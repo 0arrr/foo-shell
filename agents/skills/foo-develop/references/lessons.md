@@ -11,10 +11,19 @@ Cosas que costaron una prueba fallida. Cada una está también en su ADR.
 - **Nunca `pkill -f` con un patrón que esté en tu propia línea de comandos**: te matás la shell. Matá por PID, después de mirar el entorno del proceso (`/proc/<pid>/environ`).
 - Lo que escribe en la casa (`foo theme export`, `foo skills sync`, `engram setup`), con `HOME` temporal.
 
+- **Capturas en el niri anidado:** `niri msg action screenshot-screen` tarda ~2-3 s en escribir el archivo; esperá a que aparezca uno nuevo antes de usarlo (`tools/nested-session.sh` lo hace). Los nombres del socket y del display salen del registro de niri, no de comparar carpetas (un `wayland-N` se reusa).
+- **La UI sin Quickshell:** lo que no depende de Quickshell (los foodies, los catálogos) se prueba con `qml6` en modo offscreen (`QT_QPA_PLATFORM=offscreen`) y **`QT_FORCE_STDERR_LOGGING=1`**: sin esa variable `console.log` no sale por la terminal.
+
+## Quickshell
+
+- `LayoutMirroring` no anda puesto en una `PanelWindow` o `PopupWindow` (Qt avisa «only works with Items and Windows»): va en los Items de adentro.
+- Una `PanelWindow` que nace invisible y cambia de tamaño después queda dibujada con el tamaño del principio: dale un tamaño fijo y mostrá/ocultá.
+- `Canvas` con `renderStrategy: Canvas.Cooperative` puede quedar vacío en una capa transparente: usá `Immediate` (o `Threaded`).
+
 ## niri
 
 - `niri validate` después de cada cambio de un `.kdl`. `border { off }` en una línea falla: KDL pide salto de línea o `;`.
-- Una tecla repetida entre `config.kdl` y lo que se incluye: niri no arranca. `fooos install` saca de la config por defecto los atajos de una línea cuya tecla redefine `foo.kdl`.
+- Una tecla repetida entre `config.kdl` y lo que se incluye: niri no arranca. `fooos setup` y `fooos install` comentan en `config.kdl` los atajos (también los de varias líneas) cuya tecla redefine `foo-binds.kdl` (módulo `niri` de fooos).
 - Los `include` con la ruta completa (niri no expande `~`) y **al final**: lo incluido después pisa lo de arriba (probado: la separación 16 de la config por defecto queda en 4).
 - `focus-ring` (y no `border`) para el borde de la ventana activa: se dibuja afuera y no le quita tamaño. Las esquinas son una `window-rule` con `geometry-corner-radius` y `clip-to-geometry true`; el anillo las sigue.
 - niri recarga solo el archivo incluido cuando cambia (probado con el radio en vivo).

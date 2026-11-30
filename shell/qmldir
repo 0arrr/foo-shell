@@ -1,0 +1,6 @@
+singleton Fonts 1.0 Fonts.qml
+Theme 1.0 Theme.qml
+FooClient 1.0 FooClient.qml
+AgentClient 1.0 AgentClient.qml
+singleton Tr 1.0 Tr.qml
+singleton Motion 1.0 Motion.qml

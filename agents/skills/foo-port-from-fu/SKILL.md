@@ -31,7 +31,7 @@ Una pieza por vez, en este orden si es la fase 0: `crates/` (núcleo) → `shell
 | crates `fu-*` | `foo-*` |
 | `~/.config/fu`, `$XDG_RUNTIME_DIR/fu`, `/usr/share/fu` | `…/foo` |
 | `FU_*` (variables de entorno) | `FOO_*` |
-| `fu.kdl`, `fu-windows.kdl`, `fu-power.kdl` | `foo.kdl`, `foo-windows.kdl`, `foo-power.kdl` |
+| `fu.kdl`, `fu-windows.kdl`, `fu-power.kdl` | `foo-layout.kdl`, `foo-rules.kdl`, `foo-binds.kdl` (ADR 0005: se repartieron de nuevo, no es un renombre) |
 | Fugy, `companion` | foodies, `foodies` (clave de config) |
 | «Fu» en prosa | «foo» |
 | `Tr.t("texto en español")` y `shell/i18n/en.js`; textos fijos en el CLI, en `fud` o en `fuos` | Claves en los catálogos Fluent, en `es` y `en` (skill `foo-i18n`) |
@@ -52,7 +52,7 @@ Lo que tenga que seguir diciendo «Fu» (una mención histórica, una migración
 
 ## 5. Migración para quien ya usa Fu
 
-Si la pieza tiene configuración o archivos en la casa, sumá a `migrations/` lo que pasa de Fu a foo (por ejemplo, `~/.config/fu/config.json` → `~/.config/foo/config.json`, `include "fu.kdl"` → `include "foo.kdl"` en niri). Nunca borra lo de Fu: lo copia y avisa.
+Si la pieza tiene configuración o archivos en la casa, sumá a `migrations/` lo que pasa de Fu a foo (por ejemplo, `~/.config/fu/config.json` → `~/.config/foo/config.json`, `include "fu.kdl"` → los `include` de foo en niri, que ya hace `fooos setup` comentando el viejo). Nunca borra lo de Fu: lo copia y avisa.
 
 ## 6. Cerrar
 

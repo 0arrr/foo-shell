@@ -1,0 +1,127 @@
+# Agentes de código
+
+foo muestra lo que hace cada agente de código (Claude Code, OpenCode, Codex...) con los **foodies**: un foodie (una mascota animada) por agente que corre, y las crías de sus subagentes al lado, al 72 %. El principal, el primero que llega, es **Robotín** (especie `robot`); cada agente nuevo trae otra especie. Decisión: [ADR 0017](adr/0017-estado-del-agente.md).
+
+Esta guía cubre el estado y los comandos. Los foodies se ven en dos lugares (claves `foodies.*` de [config.md](config.md)):
+
+- **Sobre el dock** (`foodies.dock`): parados en una esquina de la pantalla (`foodies.corner`, por defecto abajo a la derecha), encima de la barra si está en ese borde, del tamaño de `foodies.size` (48 a 160 px). Al cambiar de estado muestran un globo un rato; al pasar el puntero, una etiqueta con el agente, el proyecto y qué hace (un clic la deja fija). Es una sola ventana en el primer monitor, que no reserva lugar ni toma el foco y solo recibe el puntero sobre los foodies. Sin agentes no se muestra (`shell/foodies/FoodiesOverlay.qml`).
+- **En la barra** (`foodies.bar`, el módulo `foodies`): mini-foodies de hasta cuatro agentes y un resumen («2 trabajando», «1 te necesita»); un clic abre el **panel de agentes**, con un renglón por agente: su foodie, el nombre y el proyecto, hace cuánto está así y qué hace. Sin agentes queda Robotín durmiendo. Miden 32 px, así que en una barra de menos de 34 px de grosor (`bar.height`) no se muestran.
+
+`foo config set foodies.enabled false` los apaga a todos; `food` sigue guardando el estado de los agentes. Cómo se dibujan, las especies y los estados: skill `foodie-species` y [sus estados](../agents/skills/foodie-species/references/states.md).
+
+## Comandos
+
+```sh
+foo agent set building --agent claude --session abc --task "Edit main.rs"
+foo agent status            # estado global y sesiones (--json para scripts)
+foo agent clear --agent claude --session abc   # sin opciones borra todo
+foo agent hook claude       # lee un hook de Claude Code por la entrada estándar
+foo agent install-hooks     # agrega los hooks de los foodies a la configuración de Claude Code
+```
+
+Todos necesitan `food` corriendo. `--agent` vale `cli` por defecto y `--session`, `default`.
+
+## Estados
+
+Los 13 de los foodies (los ids son el contrato de `foo agent set` y no se traducen):
+
+| Estado | Cuándo |
+|---|---|
+| `hello` | Empezó la sesión |
+| `idle` | Entre turnos, esperando un mensaje |
+| `thinking` | Recibió un pedido, o entre una herramienta y otra |
+| `reading` | Lee o busca en archivos |
+| `building` | Edita o escribe archivos |
+| `running` | Corre comandos o herramientas (Bash, MCP) |
+| `browsing` | Busca o lee en la web |
+| `delegating` | Lanzó un subagente (nace una cría) |
+| `waiting` | Te necesita: un permiso o una pregunta |
+| `done` | Terminó el turno |
+| `error` | Algo falló |
+| `sleeping` | Lo calcula `food`: un agente quieto (`idle` o `done`) duerme a los 5 minutos |
+| `bye` | La sesión se está cerrando |
+
+Con varias sesiones, el estado global es el de mayor prioridad (ADR 0017). Una sesión sin señales en 10 minutos se descarta.
+
+## Se conectan solos
+
+Al arrancar, `food` conecta con los foodies los agentes que ya se usan: los hooks de Claude Code (si existe `~/.claude`) y el plugin de OpenCode (si existe `~/.config/opencode`). Es idempotente y no pisa lo propio. Se apaga con `foo config set foodies.connect_agents false` (lo ya conectado no se quita: los hooks se sacan de `settings.json` y el plugin se borra a mano).
+
+## Hooks de Claude Code
+
+### Instalarlos con un comando
+
+```sh
+foo agent install-hooks --dry-run   # muestra a qué eventos agregaría el hook, sin escribir nada
+foo agent install-hooks             # los agrega a ~/.claude/settings.json
+```
+
+Es idempotente: si un evento ya tiene un hook de foo, no agrega otro, y no toca nada más de la configuración (el modelo, los permisos y los hooks de otros quedan como están). Antes de cambiar el archivo guarda una copia del original en `settings.json.foo-backup` (solo la primera vez), y un archivo que no es JSON válido se rechaza sin tocarlo. Ojo: al volver a escribirlo, las claves quedan ordenadas alfabéticamente. Con `--settings RUTA` se instala en otro archivo (por ejemplo, el de un proyecto); sin eso, se usa `$CLAUDE_CONFIG_DIR/settings.json` o `~/.claude/settings.json`.
+
+### A mano
+
+Cada hook corre `foo agent hook claude || true`. En `~/.claude/settings.json` (o en el del proyecto):
+
+```json
+{
+  "hooks": {
+    "SessionStart":     [{ "hooks": [{ "type": "command", "command": "foo agent hook claude || true" }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "foo agent hook claude || true" }] }],
+    "PreToolUse":       [{ "matcher": "*", "hooks": [{ "type": "command", "command": "foo agent hook claude || true" }] }],
+    "PostToolUse":      [{ "matcher": "*", "hooks": [{ "type": "command", "command": "foo agent hook claude || true" }] }],
+    "Notification":     [{ "hooks": [{ "type": "command", "command": "foo agent hook claude || true" }] }],
+    "StopFailure":      [{ "hooks": [{ "type": "command", "command": "foo agent hook claude || true" }] }],
+    "Stop":             [{ "hooks": [{ "type": "command", "command": "foo agent hook claude || true" }] }],
+    "SessionEnd":       [{ "hooks": [{ "type": "command", "command": "foo agent hook claude || true" }] }]
+  }
+}
+```
+
+`foo agent hook <lo que sea>` sale siempre con código 0, incluso si `food` no está corriendo, el JSON es inválido o el hook está mal escrito. Es a propósito: Claude Code toma el código 2 como orden de **bloquear** la acción (en `PreToolUse` rechaza la herramienta, en `UserPromptSubmit` rechaza el pedido), y el 2 es justo el código de "uso incorrecto" de `foo`.
+
+**Instalá primero un `foo` que tenga `agent`.** Un `foo` viejo contesta "comando desconocido" con código 2, y eso bloquearía cada herramienta. Para no depender de eso, los comandos de arriba terminan en `|| true`, que convierte cualquier falla en 0.
+
+| Evento de Claude | Estado |
+|---|---|
+| `SessionStart` | `hello` |
+| `UserPromptSubmit`, `PostToolUse` | `thinking` |
+| `PreToolUse` con Read, Grep, Glob | `reading` |
+| `PreToolUse` con Edit, Write, MultiEdit, NotebookEdit | `building` |
+| `PreToolUse` con Bash o una herramienta MCP | `running` |
+| `PreToolUse` con WebSearch, WebFetch | `browsing` |
+| `PreToolUse` con Agent o Task | `delegating` |
+| `PreToolUse` con cualquier otra herramienta | `thinking` |
+| `SubagentStart` / `SubagentStop` | el agente delega y nace una cría (`thinking`) / la cría se va y el agente vuelve a `thinking` |
+| `Notification` de permiso o de pedido de datos, o `PermissionRequest` | `waiting` |
+| `Notification` de espera (`idle_prompt`) | `idle` |
+| `Stop` | `done` |
+| `PostToolUseFailure`, `StopFailure` | `error` |
+| `SessionEnd` | borra la sesión |
+
+Lo demás (`PreCompact`, eventos nuevos) no cambia nada.
+
+## OpenCode
+
+Un plugin (`agents/opencode/foo-agent.js`) traduce los eventos de OpenCode 2.x a `foo agent set`. `fooos install` lo deja enlazado solo (el paquete lo trae en `/usr/share/foo/opencode/foo-agent.js`) y, para Claude Code, corre `foo agent install-hooks`. Instalación a mano, tabla de eventos y qué está verificado: [agents/opencode/README.md](../agents/opencode/README.md).
+
+## Skills y Engram
+
+`foo skills` enlaza las skills de foo (las carpetas con un `SKILL.md` de [agents/skills/](../agents/skills/README.md); en el paquete, `/usr/share/foo/skills`) en la carpeta de skills de cada agente. Es un **enlace**, no una copia: al actualizar foo las skills se actualizan solas, y las que se sacan de foo pierden su enlace. Una skill tuya con el mismo nombre no se toca.
+
+```
+foo skills                     las skills y dónde las lee cada agente (--json para scripts)
+foo skills sync                las enlaza en los agentes que ya se usan
+foo skills sync --agent claude-code,codex   en esos (y crea la carpeta si todavía no se abrieron)
+```
+
+| Agente | Dónde busca las skills |
+|---|---|
+| `claude-code` | `~/.claude/skills` |
+| `opencode` | `~/.config/opencode/skills` |
+| `codex` | `~/.codex/skills` (o `$CODEX_HOME/skills`) |
+| `gemini-cli` | `~/.gemini/skills` |
+
+Además se enlazan los **subagentes** de foo (`agents/subagents/*.md`; en el paquete, `/usr/share/foo/subagents`), solo en Claude Code (`~/.claude/agents/`), y `food` corre `foo skills sync` al arrancar para que lo nuevo aparezca solo. La entrada para los agentes es la skill `foo-orquestador`: decide qué skill o subagente usar según lo que se pide ([ADR 0049](adr/0049-skills-y-subagentes-de-foo.md)).
+
+`fooos install` instala los agentes (los de terminal y los de escritorio por separado en el asistente), instala [Engram](https://github.com/Gentleman-Programming/engram) (la memoria persistente de los agentes, `engram-bin` del AUR), corre `engram setup <agente>` para cada agente de terminal elegido y `foo skills sync` para enlazar las skills. Si algo de eso falla es un aviso y se hace a mano después. Decisiones: [ADR 0048](adr/0048-agentes-engram-y-skills.md).
+

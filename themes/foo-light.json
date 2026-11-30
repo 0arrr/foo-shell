@@ -1,0 +1,11 @@
+{
+  "description": "Variante clara de foo.",
+  "colors": {
+    "base": "#f4f7f7",
+    "surface": "#e1e8e9",
+    "accent": "#006c7e",
+    "text": "#1a2224",
+    "dim": "#58686b",
+    "danger": "#ba1a3a"
+  }
+}

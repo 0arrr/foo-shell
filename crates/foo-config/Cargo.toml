@@ -1,0 +1,12 @@
+[package]
+name = "foo-config"
+description = "Configuración de foo (~/.config/foo/config.json)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+foo-i18n = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

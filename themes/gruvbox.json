@@ -1,0 +1,11 @@
+{
+  "description": "Gruvbox oscuro.",
+  "colors": {
+    "base": "#282828",
+    "surface": "#3c3836",
+    "accent": "#fabd2f",
+    "text": "#ebdbb2",
+    "dim": "#98897a",
+    "danger": "#fb4934"
+  }
+}

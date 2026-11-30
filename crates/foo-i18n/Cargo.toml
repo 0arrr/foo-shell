@@ -1,0 +1,17 @@
+[package]
+name = "foo-i18n"
+description = "Idiomas de foo: catálogos Fluent para Rust y su versión compilada para la UI en QML"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "foo-i18n"
+path = "src/main.rs"
+
+[dependencies]
+fluent-bundle = "0.16"
+fluent-syntax = "0.12"
+unic-langid = "0.9"
+serde_json = { workspace = true }

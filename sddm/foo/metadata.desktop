@@ -1,0 +1,14 @@
+[SddmGreeterTheme]
+Name=foo
+Description=El tema de foo para SDDM: los colores de foo y Robotín, el foodie principal
+Author=foo
+License=MIT
+Type=sddm-theme
+Version=0.0.1
+Website=https://github.com/0x0ar/foo
+Screenshot=preview.png
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=foo
+Theme-API=2.0
+QtVersion=6

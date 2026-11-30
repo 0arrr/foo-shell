@@ -14,9 +14,12 @@ Referencia: artboard **«Mascotas de IA — m3-pets»** (`project/Pets.dc.html`)
 
 ## Cómo está armado
 
-- **`food`** guarda las sesiones de agentes (`agent`, `session`, `state`, `task`, `parent`, `species`) y avisa con `agent_changed`.
+Decisión: [ADR 0006](../../../docs/adr/0006-foodies.md).
+
+- **`food`** guarda las sesiones de agentes (`agent`, `session`, `state`, `activity`, `species`, `parent`, `project`, `since_ms`; crate `foo-agent`), les da la especie (la primera libre: Robotín para el primero), los duerme a los 5 minutos quietos y avisa con `agent_changed`.
 - **`foo agent …`** es la única puerta de entrada (los hooks lo llaman).
-- **La UI** dibuja: un motor de dibujo compartido (el `Pen` del diseño, portado a QML `Shape`/`Canvas`, `viewBox 0 -22 100 122`, ~12 cuadros por segundo) y **una especie = un archivo chico de parámetros y cuerpo**, como las skins de Fugy en Fu.
+- **La UI** (`shell/foodies/`): el motor del diseño portado tal cual a `FoodieDraw.js` (dibuja en un `Canvas`, `viewBox 0 -22 100 122`, 12 cuadros por segundo); cada especie es un caso de `body()` con sus anclas y su paleta. Componentes: `Foodie` (uno), `FoodieStage` (sobre el dock), `FoodiesMini` (barra), `AgentsPanel`, `FoodiesOverlay` (la ventana), y `FoodieModel.js` (lo que manda `food` → lista de agentes). SDDM lleva una copia del motor en `sddm/foo/` (una prueba exige que sea igual).
+- **Probar sin `food` ni niri:** `tools/foodie-capture.sh sheet|video|demo|demo-shot` (con `qml6` offscreen; la hoja de pruebas es `shell/foodies/sheet.qml` y la demo, `demo.qml`). **Con todo de verdad**, en un niri anidado: `tools/nested-session.sh`.
 - Dónde viven: caminando sobre el dock, abajo a la derecha, con un globo al cambiar de estado y la etiqueta al pasar el mouse; en la barra, mini-foodies («N trabajando» / «N te necesita») y un panel con la lista de agentes.
 
 ## Especie nueva
@@ -24,13 +27,14 @@ Referencia: artboard **«Mascotas de IA — m3-pets»** (`project/Pets.dc.html`)
 1. Un id en inglés y minúsculas (`drop`, `cat`…). Si está en el diseño, portá su dibujo tal cual; si es nueva, dibujo **propio** (nunca un logo ni una marca).
    Los ids van en inglés (el nombre visible, en español): `robot` (Robotín), `drop` (Gota), `cat` (Michi), `owl` (Búho), `ghost` (Fantasmita), `bunny` (Conejo), `octopus` (Pulpo), `mushroom` (Hongo). En el diseño están en español (`gota`, `michi`…): se traducen al portarlos.
 2. Archivo de la especie: anclas (`eye_y`, `mouth_y`, `eye_dx`, `top`, `c`), paleta de 6 colores y la función del cuerpo. Ojos, boca, accesorios y movimiento **son del motor**: una especie casi nunca los toca.
-3. Verla en los 13 estados y en los tres tamaños (dock, cría, mini de la barra) → **`foo-screenshots`**, con una hoja de pruebas que no necesite `food`.
-4. Documentar en `docs/foodies.md` y cerrar con **`foo-verifier`**.
+3. Su nombre visible en `i18n/*/foodies.ftl` (`foodie-species-<id>`), su lugar en `SPECIES` (en `FoodieDraw.js` y en `foo-agent`) y su paleta.
+4. Verla en los 13 estados y en los tres tamaños (dock, cría, mini de la barra): `tools/foodie-capture.sh sheet` y mirar la imagen.
+5. Documentar en `docs/agents.md` y cerrar con **`foo-verifier`**.
 
 ## Estado nuevo
 
 1. Sumalo al modelo de `food` (los estados desconocidos se muestran como `thinking`: nada se rompe).
-2. Su dibujo en el motor (ojos, boca, accesorio, movimiento) y su texto del globo.
+2. Su dibujo en el motor (ojos, boca, accesorio, movimiento) y su texto del globo (`foodie-state-<id>` en es y en, marcado `# @dynamic`).
 3. Qué lo dispara en **cada** agente: [references/states.md](references/states.md) y `foo-add-agent`.
 4. El JSON de `foo agent status --json` es contrato: sumar sí, cambiar no.
 
@@ -39,3 +43,8 @@ Referencia: artboard **«Mascotas de IA — m3-pets»** (`project/Pets.dc.html`)
 - Las animaciones representan **eventos reales**, no las decide un modelo: no gastan tokens.
 - Un foodie nunca roba el foco ni tapa lo que la persona usa; `foodies.enabled false` los apaga.
 - `animations.enabled false`: quietos, solo cambian de cara.
+
+## Trampas (encontradas en la prueba de verdad)
+
+- El `Canvas` va con `renderStrategy: Canvas.Immediate`: con `Cooperative`, en la ventana de los foodies (una capa transparente de Quickshell) quedaba vacío.
+- La ventana de los foodies tiene **tamaño fijo** (sale de la config): una capa que cambia de tamaño después de aparecer quedaba dibujada con el tamaño del principio.

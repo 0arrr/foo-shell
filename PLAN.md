@@ -25,6 +25,18 @@ foo es un **repo nuevo** que continúa a **Fu** ([github.com/0x0ar/fu](https://g
 - **Instalar sin compilar** ([ADR 0003](docs/adr/0003-prebuilt-packages.md)): la CI compila y firma los paquetes al publicar una versión, y el one-liner los baja de un repositorio de pacman propio (`[foo]`). En la máquina no se instala `rust`. Actualizar es `pacman -Syu` o `foo update`.
 - **Varios idiomas antes que nada** ([ADR 0002](docs/adr/0002-i18n.md)): la UI, los foodies, el CLI, las notificaciones y el instalador, con catálogos Fluent; `es` y `en` completos desde el primer día, y **por ahora solo esos dos**. Sumar otro es seguir `foo-i18n`.
 
+## Estado (2026-11-30)
+
+| Fase | Estado | Qué falta |
+|---|---|---|
+| 0 · Idiomas y portar Fu | **Hecha** | Revisar las traducciones al inglés (las hizo un modelo, ADR 0004); fuentes de respaldo CJK/árabe; probar un idioma de derecha a izquierda de verdad |
+| 1 · One-liner sin compilar | **Armada, sin publicar** | Push del repo; la clave de firma (`tools/make-signing-key.sh`, la corre la persona) y sus secretos en GitHub; activar Pages; etiquetar `v0.1.0`; comprobar que pacman sigue la redirección de `latest/download` |
+| 2 · Atajos y reglas de niri | **Hecha** | Probar cada atajo en una sesión real |
+| 3 · Los foodies | **Hecha** | Hooks de Codex y Gemini CLI (`foo-add-agent`); probar con un Claude Code de verdad y con OpenCode |
+| 4 · Prueba en VM | **Preparada** (`tools/vm-test.sh`) | Necesita la fase 1 publicada y bajar la imagen cloud de Arch (~550 MB) |
+
+Pruebas: 553 en `cargo test --workspace` (catálogos, paridad Rust = QML, modelo de agentes, hooks, instalador, config de niri), más `tools/check-skills.sh` y `tools/check-niri.py`. Capturas y videos en `docs/media/` (offscreen con `tools/foodie-capture.sh`; de verdad, en un niri anidado, con `tools/nested-session.sh`).
+
 ## Fases
 
 ### 0 · Idiomas y portar Fu (skills `foo-i18n` y `foo-port-from-fu`)

@@ -1,0 +1,11 @@
+{
+  "description": "Tokyo Night.",
+  "colors": {
+    "base": "#1a1b26",
+    "surface": "#24283b",
+    "accent": "#7aa2f7",
+    "text": "#c0caf5",
+    "dim": "#6c76a3",
+    "danger": "#f7768e"
+  }
+}

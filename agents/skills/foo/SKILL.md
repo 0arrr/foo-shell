@@ -36,4 +36,4 @@ Los estados que entienden los foodies están en la skill `foodie-species`.
 
 - Mirá el estado antes de cambiarlo (`foo theme`, `foo config get …`) y decí qué cambiaste y cómo volverlo atrás.
 - Un comando que falla porque no corre `food` o la UI: pasá a `foo-diagnose`.
-- Atajos y reglas de ventanas no se cambian a mano en `foo.kdl` (lo pisa una actualización): ver `foo-niri-config`.
+- Atajos y reglas de ventanas no se cambian a mano en `~/.config/niri/foo-*.kdl` (lo pisa una actualización): ver `foo-niri-config`.

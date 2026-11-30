@@ -1,0 +1,11 @@
+{
+  "description": "El tema de foo: oscuro con acento cian, los colores de la barra de Taurus.",
+  "colors": {
+    "base": "#090f10",
+    "surface": "#1b2122",
+    "accent": "#8de4f5",
+    "text": "#dde3e4",
+    "dim": "#7d8b8e",
+    "danger": "#f38ba8"
+  }
+}

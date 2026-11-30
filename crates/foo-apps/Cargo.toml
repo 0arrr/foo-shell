@@ -1,0 +1,12 @@
+[package]
+name = "foo-apps"
+description = "Aplicaciones de escritorio para el lanzador de foo: lectura de .desktop, búsqueda y lanzamiento"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+foo-i18n = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

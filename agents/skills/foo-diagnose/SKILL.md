@@ -26,7 +26,8 @@ Las unidades se saltean sin error si `WAYLAND_DISPLAY` no llegó al entorno de s
 niri validate
 ```
 
-- **Tecla repetida:** niri no arranca si `config.kdl` y `foo.kdl` usan la misma tecla. Hay que sacar la línea vieja de `config.kdl`.
+- **Tecla repetida:** niri no arranca si `config.kdl` y `foo-binds.kdl` usan la misma tecla. `fooos setup` comenta esas líneas con `// foo:` (el original queda en `config.kdl.foo-backup`); si apareció una después, comentala en `config.kdl`, nunca en `foo-binds.kdl`.
+- **`include` viejos:** `foo.kdl`, `foo-windows.kdl` y `foo-power.kdl` ya no existen (los reemplazan `foo-layout.kdl`, `foo-rules.kdl` y `foo-binds.kdl`). Si `config.kdl` todavía los incluye, `fooos setup` los comenta.
 - Los `include` van **al final** y con ruta completa (niri no expande `~`).
 
 ## Foodies

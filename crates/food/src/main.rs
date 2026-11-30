@@ -1,0 +1,828 @@
+//! `food`: el daemon de foo.
+//!
+//! Se conecta al compositor, mantiene un [`Snapshot`] al día aplicando eventos y
+//! lo sirve por un socket Unix con JSON por línea. Protocolo: docs/protocolo-food.md.
+//!
+//! Si el compositor corta la conexión, `food` termina con error; el servicio de
+//! systemd lo vuelve a levantar.
+
+mod agent;
+mod media;
+mod notify;
+mod reminders;
+mod slideshow;
+
+use std::collections::HashMap;
+use std::io::{BufRead, BufReader, Write};
+use std::os::unix::net::{UnixListener, UnixStream};
+use std::path::PathBuf;
+use std::process::ExitCode;
+use std::sync::{Arc, Mutex, OnceLock};
+use std::thread;
+use std::time::{Duration, Instant, SystemTime};
+
+use foo_apps::launcher::{self, Context, FilesState, Mode, Tab, WindowInfo};
+use foo_apps::{desktop, files, history, packages, search, App, History, Sources};
+use foo_compositor::{connect_or_detached, Event, Snapshot};
+use foo_i18n::t;
+use foo_system::{audio, battery, bluetooth, brightness, network, System};
+use serde_json::{json, Value};
+
+type State = Arc<Mutex<Snapshot>>;
+type Subscribers = Arc<Mutex<Vec<UnixStream>>>;
+type SystemState = Arc<Mutex<System>>;
+type AppsState = Arc<Mutex<Vec<App>>>;
+type FilesIndex = Arc<Mutex<FilesCache>>;
+type PackageCache = Arc<Mutex<HashMap<String, (Instant, packages::Found)>>>;
+
+/// Cuánto se guarda una búsqueda de paquetes (el AUR depende de la red y la interfaz repite la
+/// búsqueda al borrar o corregir). Si hubo avisos (el AUR falló) se guarda poco, para reintentar.
+const PACKAGES_TTL: Duration = Duration::from_secs(300);
+const PACKAGES_TTL_WITH_NOTES: Duration = Duration::from_secs(20);
+const PACKAGES_CACHE_MAX: usize = 64;
+
+/// Cuánto vale un índice de archivos antes de armar uno nuevo (segundos).
+const FILES_MAX_AGE: u64 = 600;
+
+/// El índice de archivos del lanzador. Se arma la primera vez que se busca un archivo.
+#[derive(Default)]
+struct FilesCache {
+    index: Option<Arc<files::Index>>,
+    /// Se está armando uno (en otro hilo).
+    building: bool,
+    /// Las carpetas con las que se armó, para saber si la configuración cambió.
+    roots: Vec<String>,
+}
+
+fn main() -> ExitCode {
+    match run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("food: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn socket_path() -> PathBuf {
+    std::env::var_os("XDG_RUNTIME_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir)
+        .join("foo")
+        .join("food.sock")
+}
+
+fn run() -> Result<(), Box<dyn std::error::Error>> {
+    // Los avisos y los errores de `food` salen en el idioma de la configuración; `watch_config` lo
+    // vuelve a fijar cuando la configuración cambia.
+    foo_i18n::set_language(foo_config::load().unwrap_or_default().language.as_str());
+    let compositor = connect_or_detached()?;
+    let state: State = Arc::new(Mutex::new(compositor.snapshot()?));
+    let subscribers: Subscribers = Arc::default();
+    let system: SystemState = Arc::new(Mutex::new(System::read()));
+    let sources = Sources::from_env();
+    let apps: AppsState = Arc::new(Mutex::new(desktop::load(&sources)));
+    let files_cache: FilesIndex = Arc::default();
+    let packages_cache: PackageCache = Arc::default();
+
+    // Las skills y subagentes de foo en los agentes que ya se usan: así los que llegan con una actualización
+    // aparecen solos (ADR 0049). En otro hilo y sin importar si falla: no frena el arranque.
+    std::thread::spawn(|| {
+        let _ = foo_agent::skills::sync(&foo_agent::skills::Env::system(), &[]);
+    });
+
+    // Los agentes que ya se usan (Claude Code, OpenCode) quedan conectados con los foodies. Se apaga
+    // con `foo config set foodies.connect_agents false`.
+    std::thread::spawn(|| {
+        if foo_config::load().map(|c| c.foodies.connect_agents).unwrap_or(true) {
+            let _ = foo_agent::connect::connect(&foo_agent::skills::Env::system());
+        }
+    });
+
+    let path = socket_path();
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    if UnixStream::connect(&path).is_ok() {
+        return Err(t!("food-already-running", path = path.display().to_string()).into());
+    }
+    // Si el socket existe pero nadie responde, quedó de una ejecución anterior.
+    let _ = std::fs::remove_file(&path);
+    let listener = UnixListener::bind(&path)?;
+    if compositor.name() == "none" {
+        eprintln!("food: {}", t!("food-listening-without-compositor", path = path.display().to_string()));
+    } else {
+        eprintln!(
+            "food: {}",
+            t!("food-listening", compositor = compositor.name(), path = path.display().to_string())
+        );
+    }
+
+    {
+        let state = Arc::clone(&state);
+        let system = Arc::clone(&system);
+        let apps = Arc::clone(&apps);
+        let files_cache = Arc::clone(&files_cache);
+        let packages_cache = Arc::clone(&packages_cache);
+        let subscribers = Arc::clone(&subscribers);
+        thread::spawn(move || {
+            accept_loop(listener, state, system, apps, files_cache, packages_cache, subscribers)
+        });
+    }
+    {
+        let subscribers = Arc::clone(&subscribers);
+        thread::spawn(move || watch_config(&subscribers));
+    }
+    {
+        let system = Arc::clone(&system);
+        let subscribers = Arc::clone(&subscribers);
+        thread::spawn(move || watch_system(&system, &subscribers));
+    }
+    thread::spawn(move || watch_apps(&apps, &sources));
+    {
+        let subscribers = Arc::clone(&subscribers);
+        thread::spawn(move || agent::watch(&|line| broadcast_line(&subscribers, line)));
+    }
+    // Cambiar el fondo solo, si `wallpaper.interval` lo pide.
+    slideshow::start();
+    // Avisar de los eventos del calendario unos minutos antes.
+    reminders::start();
+    {
+        // Los reproductores de música (MPRIS): un hilo propio, aparte del del sistema.
+        let subscribers = Arc::clone(&subscribers);
+        media::start(Arc::new(move |line| broadcast_line(&subscribers, line)));
+        // La CPU se mide entre dos lecturas: la primera se hace ya, para que el primer pedido compare.
+        let _ = stats_sampler();
+    }
+    {
+        // El servidor de notificaciones: reserva su nombre de D-Bus en un hilo aparte para no
+        // demorar el arranque si el bus tarda.
+        let subscribers = Arc::clone(&subscribers);
+        thread::spawn(move || notify::start(Arc::new(move |line| broadcast_line(&subscribers, line))));
+    }
+
+    compositor.subscribe(&mut |event: Event| {
+        let changed = match state.lock() {
+            Ok(mut snapshot) => apply_event(&mut snapshot, &event),
+            Err(_) => true,
+        };
+        if changed {
+            broadcast(&subscribers, &event);
+        }
+        true
+    })?;
+    Ok(())
+}
+
+fn accept_loop(
+    listener: UnixListener,
+    state: State,
+    system: SystemState,
+    apps: AppsState,
+    files_cache: FilesIndex,
+    packages_cache: PackageCache,
+    subscribers: Subscribers,
+) {
+    for conn in listener.incoming() {
+        let Ok(conn) = conn else { continue };
+        let state = Arc::clone(&state);
+        let system = Arc::clone(&system);
+        let apps = Arc::clone(&apps);
+        let files_cache = Arc::clone(&files_cache);
+        let packages_cache = Arc::clone(&packages_cache);
+        let subscribers = Arc::clone(&subscribers);
+        thread::spawn(move || {
+            if let Err(e) = handle(conn, &state, &system, &apps, &files_cache, &packages_cache, &subscribers)
+            {
+                eprintln!("food: {}", t!("food-client-error", reason = e.to_string()));
+            }
+        });
+    }
+}
+
+fn handle(
+    conn: UnixStream,
+    state: &State,
+    system: &SystemState,
+    apps: &AppsState,
+    files_cache: &FilesIndex,
+    packages_cache: &PackageCache,
+    subscribers: &Subscribers,
+) -> std::io::Result<()> {
+    let mut reader = BufReader::new(conn.try_clone()?);
+    let mut writer = conn;
+    let mut line = String::new();
+
+    while reader.read_line(&mut line)? > 0 {
+        let reply = match serde_json::from_str::<Value>(line.trim()) {
+            Ok(request) => match request.get("request").and_then(Value::as_str) {
+                Some("ping") => json!({ "ok": "pong" }),
+                // Se relee del disco en cada pedido: es un archivo chico y así siempre es el actual.
+                Some("config") => match foo_config::load() {
+                    Ok(config) => json!({ "ok": config }),
+                    Err(e) => json!({ "error": e.to_string() }),
+                },
+                // El tema de colores ya resuelto (el elegido con los colores sueltos aplicados).
+                Some("theme") => match foo_config::load() {
+                    Ok(config) => {
+                        let resolved = foo_config::theme::resolve(&config);
+                        // Los mismos colores para niri y Zen (solo escribe si cambiaron).
+                        let _ = foo_config::export::apply(&config, &resolved);
+                        json!({ "ok": resolved })
+                    }
+                    Err(e) => json!({ "error": e.to_string() }),
+                },
+                // Con `"fresh": true` se lee el sistema en el momento, en vez de usar lo último
+                // que sondeó `food`: la UI lo pide después de una acción para ver el resultado ya.
+                // Los eventos del calendario entre dos fechas (propios y de los `.ics`).
+                Some("calendar_events") => calendar_events(&request),
+                // `foo calendar add|remove` avisa que cambiaron los eventos: la UI los vuelve a pedir.
+                Some("calendar_refresh") => {
+                    broadcast_line(subscribers, r#"{"event":"calendar_changed"}"#);
+                    json!({ "ok": "sent" })
+                }
+                // Uso de CPU y memoria: se mide cuando se pide (ver foo_system::stats).
+                // Con `"processes": true` suma los procesos que más usan (recorrer /proc cuesta: solo
+                // cuando se pide, por ejemplo con el panel de recursos abierto).
+                Some("stats") => {
+                    let stats = stats_sampler().lock().map(|mut s| s.sample()).unwrap_or_default();
+                    let mut value = serde_json::to_value(&stats).unwrap_or(Value::Null);
+                    if request.get("processes").and_then(Value::as_bool) == Some(true) {
+                        let top = processes_sampler().lock().map(|mut s| s.sample()).unwrap_or_default();
+                        value["processes"] = serde_json::to_value(top).unwrap_or(Value::Null);
+                    }
+                    json!({ "ok": value })
+                }
+                Some("system") => {
+                    if request.get("fresh").and_then(Value::as_bool) == Some(true) {
+                        store_system(system, subscribers, System::read());
+                    } else if request.get("levels").and_then(Value::as_bool) == Some(true) {
+                        // Solo el volumen y el brillo: rápido. Lo usan `foo volume` y `foo brightness`
+                        // al terminar, para que el OSD no espere al próximo ciclo.
+                        if let Ok(mut next) = system.lock().map(|s| s.clone()) {
+                            read_levels(&mut next, false);
+                            store_system(system, subscribers, next);
+                        }
+                    }
+                    match system.lock() {
+                        Ok(system) => json!({ "ok": &*system }),
+                        Err(_) => json!({ "error": t!("food-state-unavailable") }),
+                    }
+                }
+                // Las redes Wi-Fi a la vista. Con `"rescan": true` pide un escaneo nuevo, que
+                // tarda unos segundos: la UI abre una conexión aparte para no frenar las demás.
+                Some("wifi_list") => {
+                    let rescan = request.get("rescan").and_then(Value::as_bool) == Some(true);
+                    match network::wifi_list(rescan) {
+                        Ok(list) => json!({ "ok": list }),
+                        Err(e) => json!({ "error": e.to_string() }),
+                    }
+                }
+                // Aplicaciones que coinciden con `query` (todas, por uso, si está vacía).
+                Some("apps") => {
+                    let query = request.get("query").and_then(Value::as_str).unwrap_or("");
+                    let limit =
+                        request.get("limit").and_then(Value::as_u64).unwrap_or(8).clamp(1, 50) as usize;
+                    match apps.lock() {
+                        Ok(apps) => {
+                            let found = search::search(&apps, query, &History::load(), history::now(), limit);
+                            json!({ "ok": found })
+                        }
+                        Err(_) => json!({ "error": t!("food-state-unavailable") }),
+                    }
+                }
+                // Búsqueda del lanzador: aplicaciones, ventanas, archivos y comandos.
+                Some("launcher_search") => {
+                    let query = request.get("query").and_then(Value::as_str).unwrap_or("");
+                    // Hasta 200: la cuadrícula de emojis muestra bastantes más que la lista.
+                    let limit =
+                        request.get("limit").and_then(Value::as_u64).map(|n| n.clamp(1, 200) as usize);
+                    // La pestaña activa de la UI; sin ella (el CLI) se mezclan aplicaciones y ventanas.
+                    let tab = request.get("tab").and_then(Value::as_str).and_then(Tab::from_name);
+                    json!({ "ok": launcher_search(query, limit, tab, state, apps, files_cache, packages_cache) })
+                }
+                // Abrir, cerrar o alternar el lanzador: `food` solo lo reenvía a la UI.
+                Some("launcher") => match request.get("action").and_then(Value::as_str) {
+                    Some(action @ ("toggle" | "open" | "close")) => {
+                        broadcast_line(
+                            subscribers,
+                            &json!({ "event": "launcher", "action": action }).to_string(),
+                        );
+                        json!({ "ok": "sent" })
+                    }
+                    _ => json!({ "error": t!("food-launcher-action-invalid") }),
+                },
+                // Abrir, cerrar o alternar el visor de fondos de pantalla: solo se reenvía a la UI.
+                Some("wallpaper_picker") => match request.get("action").and_then(Value::as_str) {
+                    Some(action @ ("toggle" | "open" | "close")) => {
+                        broadcast_line(
+                            subscribers,
+                            &json!({ "event": "wallpaper_picker", "action": action }).to_string(),
+                        );
+                        json!({ "ok": "sent" })
+                    }
+                    _ => {
+                        json!({ "error": t!("food-wallpaper-picker-action-invalid") })
+                    }
+                },
+                // Abrir, cerrar o alternar la ventana de apagar y reiniciar: solo se reenvía a la UI.
+                Some("power_menu") => match request.get("action").and_then(Value::as_str) {
+                    Some(action @ ("toggle" | "open" | "close")) => {
+                        broadcast_line(
+                            subscribers,
+                            &json!({ "event": "power_menu", "action": action }).to_string(),
+                        );
+                        json!({ "ok": "sent" })
+                    }
+                    _ => {
+                        json!({ "error": t!("food-power-menu-action-invalid") })
+                    }
+                },
+                // Abrir, cerrar o alternar la bienvenida: solo se reenvía a la UI.
+                Some("welcome") => match request.get("action").and_then(Value::as_str) {
+                    Some(action @ ("toggle" | "open" | "close")) => {
+                        broadcast_line(
+                            subscribers,
+                            &json!({ "event": "welcome", "action": action }).to_string(),
+                        );
+                        json!({ "ok": "sent" })
+                    }
+                    _ => json!({ "error": t!("food-welcome-action-invalid") }),
+                },
+                // Abrir, cerrar o alternar la ventana de ajustes (con una pestaña): también solo se
+                // reenvía a la UI.
+                Some("settings") => {
+                    let action = request.get("action").and_then(Value::as_str).unwrap_or("open");
+                    let tab = request.get("tab").and_then(Value::as_str).unwrap_or("");
+                    let valid_tab =
+                        tab.is_empty() || (tab.len() <= 24 && tab.chars().all(|c| c.is_ascii_lowercase()));
+                    if !matches!(action, "toggle" | "open" | "close") {
+                        json!({ "error": t!("food-settings-action-invalid") })
+                    } else if !valid_tab {
+                        json!({ "error": t!("food-settings-tab-invalid") })
+                    } else {
+                        broadcast_line(
+                            subscribers,
+                            &json!({ "event": "settings", "action": action, "tab": tab }).to_string(),
+                        );
+                        json!({ "ok": "sent" })
+                    }
+                }
+                // Estado de los agentes de código (los foodies): ver agent.rs.
+                Some(name @ ("agent" | "agent_set" | "agent_clear")) => {
+                    agent::handle(name, &request, &|line| broadcast_line(subscribers, line))
+                }
+                // Reproductores de música (MPRIS): ver media.rs.
+                Some("media") => media::handle(&request, &|line| broadcast_line(subscribers, line)),
+                // Notificaciones: ver notify.rs.
+                Some(
+                    name @ ("notifications" | "notify" | "notify_dismiss" | "notify_hold" | "notify_clear"
+                    | "notify_dnd" | "notify_action"),
+                ) => notify::handle(name, &request),
+                Some("snapshot") => match state.lock() {
+                    Ok(snapshot) => json!({ "ok": &*snapshot }),
+                    Err(_) => json!({ "error": t!("food-state-unavailable") }),
+                },
+                Some("subscribe") => {
+                    writeln!(writer, "{}", json!({ "ok": "subscribed" }))?;
+                    let stream = writer.try_clone()?;
+                    if let Ok(mut subs) = subscribers.lock() {
+                        subs.push(stream);
+                    }
+                    // A partir de acá la conexión solo recibe eventos.
+                    return Ok(());
+                }
+                Some(other) => json!({ "error": t!("food-request-unknown", request = other) }),
+                None => json!({ "error": t!("food-field-missing", field = "request") }),
+            },
+            Err(e) => json!({ "error": t!("food-json-invalid", reason = e.to_string()) }),
+        };
+        writeln!(writer, "{reply}")?;
+        line.clear();
+    }
+    Ok(())
+}
+
+/// Aplica el evento al estado y dice si lo cambió.
+///
+/// Los compositores repiten eventos (por ejemplo Hyprland manda `window_focused` dos
+/// veces al abrir una ventana, y `workspaces_changed` antes y después de cada cambio).
+/// Un evento que no cambia nada no le sirve a nadie: los suscriptores aplican los
+/// eventos sobre su propio snapshot, así que el resultado es el mismo sin ellos.
+fn apply_event(snapshot: &mut Snapshot, event: &Event) -> bool {
+    let before = snapshot.clone();
+    snapshot.apply(event);
+    *snapshot != before
+}
+
+/// Manda el evento a todos los suscriptores y descarta los que se desconectaron.
+fn broadcast(subscribers: &Subscribers, event: &Event) {
+    let Ok(line) = serde_json::to_string(event) else { return };
+    broadcast_line(subscribers, &line);
+}
+
+fn broadcast_line(subscribers: &Subscribers, line: &str) {
+    if let Ok(mut subs) = subscribers.lock() {
+        subs.retain_mut(|stream| writeln!(stream, "{line}").is_ok());
+    }
+}
+
+/// Mantiene al día el estado del sistema (audio, red, Bluetooth, batería) y avisa con
+/// `{"event":"system_changed"}` cuando cambia algo.
+///
+/// Sondea: el volumen cada medio segundo (para que se note al instante cuando se cambia desde
+/// la UI o con las teclas) y el resto, que cuesta más y cambia menos, cada 3 segundos.
+fn watch_system(system: &SystemState, subscribers: &Subscribers) {
+    let mut tick: u32 = 0;
+    loop {
+        thread::sleep(Duration::from_millis(500));
+        tick = tick.wrapping_add(1);
+        let slow = tick % 6 == 0;
+
+        let Ok(mut next) = system.lock().map(|s| s.clone()) else { return };
+        read_levels(&mut next, slow);
+        // La batería se lee de `sysfs`: no lanza procesos, así que va en cada ciclo.
+        next.battery = battery::read();
+        if slow {
+            next.network = network::read();
+            next.bluetooth = bluetooth::read();
+        }
+
+        store_system(system, subscribers, next);
+    }
+}
+
+/// Busca `query` en el lanzador. `limit` por defecto es `launcher.results` de la configuración.
+fn launcher_search(
+    query: &str,
+    limit: Option<usize>,
+    tab: Option<Tab>,
+    state: &State,
+    apps: &AppsState,
+    files_cache: &FilesIndex,
+    packages_cache: &PackageCache,
+) -> launcher::Output {
+    let config = foo_config::load().unwrap_or_default();
+    let limit = limit.unwrap_or(config.launcher.results as usize);
+
+    // Las ventanas abiertas, con el workspace donde están.
+    let windows: Vec<WindowInfo> = state
+        .lock()
+        .map(|snapshot| {
+            snapshot
+                .windows
+                .iter()
+                .map(|w| WindowInfo {
+                    id: w.id,
+                    title: w.title.clone().unwrap_or_default(),
+                    app_id: w.app_id.clone().unwrap_or_default(),
+                    workspace: w.workspace_id.and_then(|id| {
+                        snapshot.workspaces.iter().find(|ws| ws.id == id).map(|ws| {
+                            ws.name.clone().unwrap_or_else(|| {
+                                if ws.idx > 0 {
+                                    ws.idx.to_string()
+                                } else {
+                                    ws.id.to_string()
+                                }
+                            })
+                        })
+                    }),
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+
+    // El índice de archivos solo se toca si se buscan archivos.
+    let index =
+        if launcher::parse(query).mode == Mode::Files { files_index(files_cache, &config) } else { None };
+    let files_state = match (&index, config.launcher.files.enabled) {
+        (_, false) => FilesState::Disabled,
+        (Some(index), true) => FilesState::Ready(index),
+        (None, true) => FilesState::Indexing,
+    };
+
+    let home = std::env::var_os("HOME").map(std::path::PathBuf::from);
+    let history = History::load();
+    let Ok(apps) = apps.lock() else { return launcher::Output::default() };
+    let path: Vec<PathBuf> =
+        std::env::var_os("PATH").map(|p| std::env::split_paths(&p).collect()).unwrap_or_default();
+    let find_packages = |text: &str, limit: usize| search_packages(packages_cache, text, limit, &path);
+    // Si hay una fuente de emojis solo se mira cuando se buscan emojis, y una sola vez.
+    static EMOJI_FONT: OnceLock<bool> = OnceLock::new();
+    let wants_emoji = tab == Some(Tab::Emoji) || launcher::parse(query).mode == Mode::Emoji;
+    let emoji_font = !wants_emoji || *EMOJI_FONT.get_or_init(|| foo_apps::emoji::font_available(&path));
+    let ctx = Context {
+        apps: &apps,
+        history: &history,
+        now: history::now(),
+        windows: &windows,
+        files: files_state,
+        home: home.as_deref(),
+        emoji_font,
+        packages: Some(&find_packages),
+    };
+    launcher::search_in(&ctx, query, limit, tab)
+}
+
+/// Busca paquetes, guardando el resultado un rato: repetir la misma búsqueda no vuelve a gastar red.
+fn search_packages(cache: &PackageCache, query: &str, limit: usize, path: &[PathBuf]) -> packages::Found {
+    // La misma búsqueda con otras mayúsculas o espacios es la misma búsqueda.
+    let key = format!("{limit}:{}", query.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase());
+    if let Ok(cache) = cache.lock() {
+        if let Some((at, found)) = cache.get(&key) {
+            let ttl = if found.notes.is_empty() { PACKAGES_TTL } else { PACKAGES_TTL_WITH_NOTES };
+            if at.elapsed() < ttl {
+                return found.clone();
+            }
+        }
+    }
+    // La búsqueda va fuera del candado: tarda y no tiene que frenar a las demás.
+    let found = packages::search(query, limit, path);
+    if let Ok(mut cache) = cache.lock() {
+        if cache.len() >= PACKAGES_CACHE_MAX {
+            // Se tira lo más viejo.
+            if let Some(oldest) = cache.iter().min_by_key(|(_, (at, _))| *at).map(|(k, _)| k.clone()) {
+                cache.remove(&oldest);
+            }
+        }
+        cache.insert(key, (Instant::now(), found.clone()));
+    }
+    found
+}
+
+/// El índice de archivos vigente, si ya hay uno. Si falta, está viejo o cambiaron las carpetas
+/// configuradas, arma uno nuevo en otro hilo (mientras tanto sigue sirviendo el viejo).
+fn files_index(cache: &FilesIndex, config: &foo_config::Config) -> Option<Arc<files::Index>> {
+    if !config.launcher.files.enabled {
+        return None;
+    }
+    let wanted = config.launcher.files.roots.clone();
+    let Ok(mut state) = cache.lock() else { return None };
+    if state.roots != wanted {
+        // Otras carpetas: lo que había ya no vale.
+        state.index = None;
+        state.roots = wanted.clone();
+    }
+    let stale =
+        state.index.as_ref().map_or(true, |i| history::now().saturating_sub(i.built_at) > FILES_MAX_AGE);
+    if stale && !state.building {
+        state.building = true;
+        let cache = Arc::clone(cache);
+        thread::spawn(move || {
+            let index = files::build(&files::Options::new(expand_roots(&wanted)));
+            if let Ok(mut state) = cache.lock() {
+                // Si mientras tanto cambiaron las carpetas, este índice ya no corresponde.
+                if state.roots == wanted {
+                    state.index = Some(Arc::new(index));
+                }
+                state.building = false;
+            }
+        });
+    }
+    state.index.clone()
+}
+
+/// Las carpetas a recorrer: la configuración (con `~` expandido) o, si está vacía, la del usuario.
+fn expand_roots(roots: &[String]) -> Vec<std::path::PathBuf> {
+    let home = std::env::var_os("HOME").map(std::path::PathBuf::from);
+    let mut out: Vec<std::path::PathBuf> = roots
+        .iter()
+        .filter_map(|r| match (r.strip_prefix('~'), &home) {
+            (Some(rest), Some(home)) => Some(home.join(rest.trim_start_matches('/'))),
+            (Some(_), None) => None,
+            (None, _) => Some(std::path::PathBuf::from(r)),
+        })
+        .collect();
+    if out.is_empty() {
+        out.extend(home);
+    }
+    out
+}
+
+/// Recarga las aplicaciones cuando cambian las carpetas de `.desktop` (se instala o se borra una).
+fn watch_apps(apps: &AppsState, sources: &Sources) {
+    let mut last = desktop::fingerprint(sources);
+    loop {
+        thread::sleep(Duration::from_secs(2));
+        let now = desktop::fingerprint(sources);
+        if now != last {
+            last = now;
+            let fresh = desktop::load(sources);
+            if let Ok(mut current) = apps.lock() {
+                *current = fresh;
+            }
+        }
+    }
+}
+
+/// Guarda el estado nuevo y, si cambió algo, avisa a los suscriptores.
+/// Actualiza el volumen, el silencio y el brillo: lo que cambia seguido y se lee rápido (un proceso
+/// y un archivo). `with_device` vuelve a leer también el nombre de la salida de audio.
+fn read_levels(next: &mut System, with_device: bool) {
+    match audio::read_volume() {
+        Some((volume, muted)) => {
+            if !next.audio.available || with_device {
+                next.audio.device = audio::read_device();
+            }
+            next.audio.available = true;
+            next.audio.volume = volume;
+            next.audio.muted = muted;
+        }
+        None => next.audio = audio::Audio::default(),
+    }
+    next.brightness = brightness::read();
+}
+
+fn store_system(system: &SystemState, subscribers: &Subscribers, next: System) {
+    let changed = match system.lock() {
+        Ok(mut current) if *current != next => {
+            *current = next;
+            true
+        }
+        _ => false,
+    };
+    if changed {
+        broadcast_line(subscribers, r#"{"event":"system_changed"}"#);
+    }
+}
+
+/// El que mide la CPU entre un pedido y el siguiente. Se crea (y se lee una vez) la primera vez, así
+/// que el primer pedido ya compara contra algo.
+fn stats_sampler() -> &'static Mutex<foo_system::stats::Sampler> {
+    static SAMPLER: OnceLock<Mutex<foo_system::stats::Sampler>> = OnceLock::new();
+    SAMPLER.get_or_init(|| {
+        let mut sampler = foo_system::stats::Sampler::new();
+        sampler.sample();
+        Mutex::new(sampler)
+    })
+}
+
+/// Los eventos del calendario entre `from` y `to` (`AAAA-MM-DD`; por defecto, hoy y los 41 días que
+/// siguen: lo que cubre un mes en pantalla). Se acota a 400 días.
+fn calendar_events(request: &Value) -> Value {
+    use foo_system::dates::{add_days, format_ymd, parse_ymd, today};
+    // `None` si no se pidió; `Some(Err(()))` si se pidió mal.
+    let date = |key: &str| request.get(key).and_then(Value::as_str).map(|s| parse_ymd(s).ok_or(()));
+    let from = match date("from") {
+        Some(Ok(d)) => d,
+        Some(Err(_)) => return json!({ "error": t!("food-date-invalid", field = "from") }),
+        None => today(),
+    };
+    let to = match date("to") {
+        Some(Ok(d)) => d,
+        Some(Err(_)) => return json!({ "error": t!("food-date-invalid", field = "to") }),
+        None => add_days(from, 41),
+    };
+    let span = foo_system::events::span_days(from, to);
+    if !(1..=400).contains(&span) {
+        return json!({ "error": t!("food-range-invalid", max = 400) });
+    }
+    let ics = foo_config::load().map(|c| c.calendar.ics).unwrap_or_default();
+    let events = foo_system::events::collect(&foo_system::events::store_path(), &ics, from, to);
+    json!({ "ok": { "from": format_ymd(from), "to": format_ymd(to), "events": events } })
+}
+
+/// El que mide el uso por proceso (ver `foo_system::processes`).
+fn processes_sampler() -> &'static Mutex<foo_system::processes::Sampler> {
+    static SAMPLER: OnceLock<Mutex<foo_system::processes::Sampler>> = OnceLock::new();
+    SAMPLER.get_or_init(|| Mutex::new(foo_system::processes::Sampler::new()))
+}
+
+/// Avisa con `{"event":"config_changed"}` cuando cambia el archivo de configuración.
+///
+/// Mira la fecha de modificación cada 100 ms (así un ajuste que se arrastra se ve casi en vivo; es
+/// una consulta de metadatos del archivo). No manda la configuración nueva:
+/// el suscriptor la pide con `{"request":"config"}`.
+fn watch_config(subscribers: &Subscribers) {
+    let path = foo_config::path();
+    let stamp = || std::fs::metadata(&path).and_then(|m| m.modified()).ok();
+    let mut last = stamp();
+    let mut language = foo_config::load().unwrap_or_default().language;
+    let mut files: HashMap<PathBuf, SystemTime> = HashMap::new();
+    let mut tick = 0u32;
+    loop {
+        thread::sleep(Duration::from_millis(100));
+        let now = stamp();
+        if now != last {
+            last = now;
+            // Un cambio de idioma vale también para lo que dice `food` (los avisos del calendario, los
+            // errores que contesta). Se fija solo si cambió: armar el traductor lee los catálogos.
+            if let Ok(config) = foo_config::load() {
+                if config.language != language {
+                    foo_i18n::set_language(config.language.as_str());
+                    language = config.language;
+                }
+            }
+            broadcast_line(subscribers, r#"{"event":"config_changed"}"#);
+        }
+        // Cada segundo: si cambió el contenido de una imagen de fondo sin cambiarle el nombre (un
+        // editor que la guarda de nuevo, un video que se reemplaza), la UI la vuelve a cargar.
+        tick = tick.wrapping_add(1);
+        if tick % 10 == 0 {
+            if let Ok(config) = foo_config::load() {
+                let wall = &config.wallpaper;
+                let stamps: Vec<(PathBuf, Option<SystemTime>)> = std::iter::once(&wall.image)
+                    .chain(wall.monitors.values())
+                    .filter(|p| wall.enabled && !p.is_empty())
+                    .map(|p| (PathBuf::from(p), std::fs::metadata(p).and_then(|m| m.modified()).ok()))
+                    .collect();
+                if wallpaper_files_changed(&mut files, stamps) {
+                    broadcast_line(subscribers, r#"{"event":"wallpaper_reload"}"#);
+                }
+            }
+        }
+    }
+}
+
+/// Compara la fecha de modificación de los fondos con la de la vez anterior (`seen`, que queda
+/// actualizada). Es verdadero solo si un archivo que ya estaba cambió: uno nuevo en la lista (porque
+/// se eligió otro fondo) no cuenta, de eso se ocupa el aviso de configuración.
+fn wallpaper_files_changed(
+    seen: &mut HashMap<PathBuf, SystemTime>,
+    now: Vec<(PathBuf, Option<SystemTime>)>,
+) -> bool {
+    let mut changed = false;
+    let mut next = HashMap::new();
+    for (path, stamp) in now {
+        let Some(stamp) = stamp else { continue };
+        if seen.get(&path).is_some_and(|before| *before != stamp) {
+            changed = true;
+        }
+        next.insert(path, stamp);
+    }
+    *seen = next;
+    changed
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use foo_compositor::{Window, Workspace};
+
+    #[test]
+    fn a_wallpaper_that_changes_under_the_same_name_is_noticed_but_a_new_one_is_not() {
+        let t0 = SystemTime::UNIX_EPOCH + Duration::from_secs(1000);
+        let t1 = t0 + Duration::from_secs(5);
+        let (a, b) = (PathBuf::from("/x/a.png"), PathBuf::from("/x/b.png"));
+        let mut seen = HashMap::new();
+        // La primera vez solo se aprende.
+        assert!(!wallpaper_files_changed(&mut seen, vec![(a.clone(), Some(t0))]));
+        assert!(!wallpaper_files_changed(&mut seen, vec![(a.clone(), Some(t0))]));
+        // El mismo archivo con otra fecha: avisa una sola vez.
+        assert!(wallpaper_files_changed(&mut seen, vec![(a.clone(), Some(t1))]));
+        assert!(!wallpaper_files_changed(&mut seen, vec![(a.clone(), Some(t1))]));
+        // Se eligió otro fondo (nuevo en la lista): no es una recarga.
+        assert!(!wallpaper_files_changed(&mut seen, vec![(b.clone(), Some(t0))]));
+        // Un archivo que no se puede leer un momento se ignora y no rompe.
+        assert!(!wallpaper_files_changed(&mut seen, vec![(b, None)]));
+        assert!(!wallpaper_files_changed(&mut seen, vec![]));
+    }
+
+    fn window(title: &str) -> Window {
+        Window {
+            id: 7,
+            title: Some(title.into()),
+            app_id: Some("foot".into()),
+            workspace_id: Some(1),
+            focused: true,
+            floating: false,
+        }
+    }
+
+    fn workspace(id: i64) -> Workspace {
+        Workspace {
+            id,
+            idx: id as u32,
+            name: None,
+            output: Some("DP-1".into()),
+            active: true,
+            focused: true,
+            windows: 0,
+            urgent: false,
+        }
+    }
+
+    #[test]
+    fn repeated_events_are_dropped() {
+        let mut snap = Snapshot::default();
+        let ws = Event::WorkspacesChanged { workspaces: vec![workspace(1)] };
+        assert!(apply_event(&mut snap, &ws));
+        assert!(!apply_event(&mut snap, &ws));
+
+        let open = Event::WindowChanged { window: window("foot") };
+        assert!(apply_event(&mut snap, &open));
+        assert!(!apply_event(&mut snap, &open));
+        assert!(!apply_event(&mut snap, &Event::WindowFocused { id: Some(7) }));
+    }
+
+    #[test]
+    fn real_changes_pass_through() {
+        let mut snap = Snapshot::default();
+        apply_event(&mut snap, &Event::WorkspacesChanged { workspaces: vec![workspace(1)] });
+        apply_event(&mut snap, &Event::WindowChanged { window: window("foot") });
+        // El título cambia: es un evento real aunque la ventana sea la misma.
+        assert!(apply_event(&mut snap, &Event::WindowChanged { window: window("foo@host:~") }));
+        assert!(apply_event(&mut snap, &Event::WindowClosed { id: 7 }));
+        assert!(!apply_event(&mut snap, &Event::WindowClosed { id: 7 }));
+    }
+}

@@ -1,0 +1,15 @@
+post_install() {
+  cat <<'MSG'
+==> foo está instalado. Para arrancarlo con tu sesión gráfica:
+      systemctl --user enable --now food.service foo-shell.service
+    Eso necesita que tu compositor le pase su entorno a systemd (niri-session y uwsm lo hacen). Si
+    no, arrancalos desde el compositor: mirá /usr/share/foo/compositors/ y /usr/share/doc/foo-shell/.
+==> Si usás SDDM, el inicio de sesión con el tema de foo se activa con:  foo-sddm enable
+==> Si tenés otro servidor de notificaciones o otra bandeja (por ejemplo la shell que usabas),
+    cerralo o apagá lo de foo: `foo config set tray.enabled false`.
+MSG
+}
+
+post_upgrade() {
+  echo "==> foo actualizado: reiniciá la shell con 'systemctl --user restart food foo-shell'."
+}

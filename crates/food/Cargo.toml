@@ -1,0 +1,17 @@
+[package]
+name = "food"
+description = "Daemon de foo: mantiene el estado del compositor y lo sirve a la UI y a los agentes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+foo-i18n = { workspace = true }
+foo-compositor = { workspace = true }
+foo-config = { workspace = true }
+foo-apps = { workspace = true }
+foo-agent = { workspace = true }
+foo-notify = { workspace = true }
+foo-system = { workspace = true }
+serde_json = { workspace = true }

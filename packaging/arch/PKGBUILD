@@ -1,0 +1,112 @@
+# foo: shell para Wayland (niri y Hyprland), pensada para personas y agentes de IA.
+#
+# Este PKGBUILD construye el ÁRBOL DE TRABAJO que lo contiene (packaging/arch/../..), sin descargar
+# nada: así lo usan la CI al publicar una versión (.github/workflows/release.yml, que fija `pkgver`
+# con la etiqueta) y quien desarrolla. Cómo se usa: packaging/README.md y docs/release.md.
+
+pkgname=foo-shell
+pkgver=0.0.1
+pkgrel=1
+pkgdesc='Shell para Wayland (niri y Hyprland), pensada para personas y agentes de IA'
+arch=('x86_64' 'aarch64')
+license=('MIT')
+# Hace falta Quickshell (la UI), polkit (pedir contraseñas) y la fuente de íconos de la barra. El
+# resto de los módulos (red, audio, Bluetooth...) se apaga solo si falta su herramienta.
+depends=('quickshell' 'polkit' 'xdg-utils' 'fontconfig' 'ttf-nerd-fonts-symbols')
+makedepends=('cargo')
+checkdepends=('dbus' 'qt6-declarative')
+optdepends=(
+  'qt6-multimedia-ffmpeg: fondos de pantalla en video'
+  'ffmpeg: colores y miniaturas de los fondos en video'
+  'adwaita-fonts: la tipografía (Adwaita Mono) de la barra y los menús'
+  'matugen: colores del tema sacados del fondo de pantalla (foo theme auto)'
+  'niri: uno de los dos compositores soportados'
+  'hyprland: uno de los dos compositores soportados'
+  'networkmanager: red y Wi-Fi'
+  'wireplumber: volumen y salida de audio'
+  'pipewire-audio: los plugins de ALSA y Bluetooth de PipeWire (sin ellos no hay sonido)'
+  'pipewire-pulse: pactl, que usa foo volume'
+  'bluez: Bluetooth'
+  'wl-clipboard: copiar emojis'
+  'wtype: pegar emojis directo en la ventana'
+  'noto-fonts-emoji: ver los emojis a color'
+  'yay: paquetes del AUR en el lanzador'
+  'paru: paquetes del AUR en el lanzador'
+  'flatpak: paquetes de Flatpak en el lanzador'
+  'libnotify: notify-send, para probar las notificaciones'
+  'sddm: el inicio de sesión con el tema de foo (foo-sddm enable)'
+)
+install=foo-shell.install
+
+_root="$(realpath "$startdir/../..")"
+
+prepare() {
+  rm -rf "$srcdir/foo"
+  mkdir -p "$srcdir/foo"
+  # El árbol de trabajo, sin lo que se genera (compilación y restos de makepkg) ni el historial.
+  tar -C "$_root" \
+    --exclude=./target --exclude=./.git \
+    --exclude=./packaging/arch/src --exclude=./packaging/arch/pkg --exclude='*.pkg.tar.*' \
+    -cf - . | tar -C "$srcdir/foo" -xf -
+  cd "$srcdir/foo"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$srcdir/foo"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  cd "$srcdir/foo"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --release
+}
+
+package() {
+  cd "$srcdir/foo"
+
+  # Los programas, en /usr/bin: de root y sin permiso de escritura para nadie más. Eso importa:
+  # instalar paquetes del AUR con 2 contraseñas en vez de 5 exige que `foo` sea de fiar
+  # (docs/adr/0015-ayudante-privilegiado-del-aur.md).
+  install -Dm755 target/release/foo  "$pkgdir/usr/bin/foo"
+  install -Dm755 target/release/food "$pkgdir/usr/bin/food"
+  install -Dm755 target/release/fooos "$pkgdir/usr/bin/fooos"
+  install -Dm755 packaging/bin/foo-shell "$pkgdir/usr/bin/foo-shell"
+  install -Dm755 packaging/bin/foo-sddm  "$pkgdir/usr/bin/foo-sddm"
+
+  # La UI y los fragmentos opcionales de configuración de los compositores.
+  install -d "$pkgdir/usr/share/foo"
+  cp -r shell "$pkgdir/usr/share/foo/shell"
+  cp -r compositors "$pkgdir/usr/share/foo/compositors"
+  cp -r agents/skills "$pkgdir/usr/share/foo/skills"
+  cp -r agents/subagents "$pkgdir/usr/share/foo/subagents"
+  # El plugin de OpenCode que les cuenta a los foodies lo que hace (el instalador lo enlaza en ~/.config/opencode/plugins).
+  install -Dm644 agents/opencode/foo-agent.js "$pkgdir/usr/share/foo/opencode/foo-agent.js"
+  # El tema de SDDM (trae su copia del motor de los foodies; -L por si algún día vuelve a haber enlaces).
+  cp -rL sddm/foo "$pkgdir/usr/share/foo/sddm"
+  find "$pkgdir/usr/share/foo" -type d -exec chmod 755 {} +
+  find "$pkgdir/usr/share/foo" -type f -exec chmod 644 {} +
+
+  # Sin la barra de título que dibujan las aplicaciones (con el botón de cerrar): GTK y kitty leen
+  # estos archivos de /etc/xdg y lo que el usuario ponga en su carpeta los pisa. Zen lo recibe en foo.css.
+  install -Dm644 packaging/xdg/gtk-3.0/settings.ini "$pkgdir/etc/xdg/gtk-3.0/settings.ini"
+  install -Dm644 packaging/xdg/gtk-4.0/settings.ini "$pkgdir/etc/xdg/gtk-4.0/settings.ini"
+  install -Dm644 packaging/xdg/kitty/kitty.conf     "$pkgdir/etc/xdg/kitty/kitty.conf"
+
+  # Las unidades de systemd del usuario.
+  install -Dm644 packaging/systemd/food.service      "$pkgdir/usr/lib/systemd/user/food.service"
+  install -Dm644 packaging/systemd/foo-shell.service "$pkgdir/usr/lib/systemd/user/foo-shell.service"
+
+  # Documentación y licencia.
+  install -d "$pkgdir/usr/share/doc/$pkgname"
+  cp -r docs/. "$pkgdir/usr/share/doc/$pkgname/"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  find "$pkgdir/usr/share/doc/$pkgname" -type d -exec chmod 755 {} +
+  find "$pkgdir/usr/share/doc/$pkgname" -type f -exec chmod 644 {} +
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

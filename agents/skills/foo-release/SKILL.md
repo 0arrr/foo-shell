@@ -7,6 +7,14 @@ description: Publicar una versión de foo Shell - número de versión, notas, et
 
 Cómo funciona el repositorio: [ADR 0003](../../../docs/adr/0003-prebuilt-packages.md). La CI compila, firma y publica; **nadie sube paquetes a mano**.
 
+## La primera vez (una sola vez por proyecto)
+
+1. La persona corre `tools/make-signing-key.sh <carpeta fuera del repo>` (vos no: es su clave). Deja la pública en `packaging/keys/foo.asc` y la huella en `install/get.sh`.
+2. La persona carga los secretos `FOO_GPG_PRIVATE_KEY` y `FOO_GPG_PASSPHRASE` en GitHub (Settings › Secrets › Actions) y activa GitHub Pages con «GitHub Actions» como fuente.
+3. Los workflows: `.github/workflows/release.yml` (etiquetas `v*.*.*`), `ci.yml` (cada push) y `pages.yml` (la página y el one-liner).
+
+Detalle para personas: [docs/release.md](../../../docs/release.md).
+
 ## Antes de etiquetar
 
 1. **Todo verde:** subagente **`foo-verifier`** en la rama que se publica.

@@ -1,0 +1,29 @@
+// foo: layout de niri. `fooos setup` lo incluye al final de ~/.config/niri/config.kdl. Los colores del
+// anillo de foco los pisa ~/.config/foo/export/niri.kdl (`foo theme export`), que va después.
+
+layout {
+    gaps 4
+    center-focused-column "never"
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+    default-column-width { proportion 0.5; }
+    // El borde de la ventana activa es el anillo de foco: se dibuja afuera y no le quita tamaño.
+    focus-ring {
+        width 1
+        active-color "#D0BCFF"
+        inactive-color "#00000000"
+    }
+    border {
+        off
+    }
+}
+
+// La lista de atajos de niri no aparece sola al iniciar sesión (Mod+Shift+/ la abre).
+hotkey-overlay {
+    skip-at-startup
+}
+
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"

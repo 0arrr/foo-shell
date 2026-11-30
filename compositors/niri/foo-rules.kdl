@@ -1,0 +1,31 @@
+// foo: reglas de ventanas para niri. `fooos setup` lo incluye al final de ~/.config/niri/config.kdl.
+// El radio de las esquinas lo pisa ~/.config/foo/export/niri.kdl (lo genera `foo theme export` con
+// `theme.radius`), que se incluye después.
+
+// Sin la barra de título que dibujan las propias aplicaciones (GTK, libadwaita): se cierra con Mod+Q.
+prefer-no-csd
+
+// Esquinas redondeadas en todas las ventanas; el anillo de foco las sigue.
+window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+}
+
+// WezTerm elige su propio ancho.
+window-rule {
+    match app-id=r#"^org\.wezfurlong\.wezterm$"#
+    default-column-width {}
+}
+
+// El Picture-in-Picture de Firefox abre flotando.
+window-rule {
+    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    open-floating true
+}
+
+// Los gestores de contraseñas no salen en capturas ni en grabaciones de pantalla.
+window-rule {
+    match app-id=r#"^org\.keepassxc\.KeePassXC$"#
+    match app-id=r#"^org\.gnome\.World\.Secrets$"#
+    block-out-from "screen-capture"
+}

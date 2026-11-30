@@ -16,7 +16,7 @@ description: Atajos de teclado, reglas de ventanas y layout de niri en foo Shell
 | `foo-layout.kdl` | Layout: gaps, columnas, foco |
 | `~/.config/foo/export/niri.kdl` | Colores y radio de esquinas, **generado** por `foo theme export` (no va al repo) |
 
-`docs/keybindings.md` tiene la tabla de atajos para personas, y `fooos setup` saca de `config.kdl` las líneas cuyas teclas redefine foo (con copia antes).
+`docs/keybindings.md` tiene la tabla de atajos para personas. `fooos setup` (y `fooos install`, sobre la config por defecto de niri) copia los tres archivos a `~/.config/niri/`, comenta en `config.kdl` con `// foo:` las líneas cuyas teclas redefine foo y los `include` viejos, agrega los `include` al final y guarda copia en `config.kdl.foo-backup` (`install/fooos/src/niri.rs`).
 
 ## Traer la configuración de una máquina
 

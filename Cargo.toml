@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = ["install/fooos", "crates/foo-i18n", "crates/foo-compositor", "crates/foo-config", "crates/foo-system", "crates/foo-apps", "crates/foo-agent", "crates/foo-notify", "crates/foo-cli", "crates/food"]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+license = "MIT"
+rust-version = "1.75"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+foo-i18n = { path = "crates/foo-i18n" }
+foo-compositor = { path = "crates/foo-compositor" }
+foo-config = { path = "crates/foo-config" }
+foo-system = { path = "crates/foo-system" }
+foo-apps = { path = "crates/foo-apps" }
+foo-agent = { path = "crates/foo-agent" }
+foo-notify = { path = "crates/foo-notify" }
+
+[profile.release]
+lto = "thin"
+strip = true

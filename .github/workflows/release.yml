@@ -1,0 +1,94 @@
+# Publica una versión (ADR 0003): al empujar una etiqueta `vX.Y.Z`, compila los paquetes en un
+# contenedor de Arch, los firma con la clave de foo, arma el repositorio de pacman `[foo]` y lo sube al
+# Release de esa etiqueta. El one-liner apunta a `releases/latest/download`.
+#
+# Secretos (Settings > Secrets and variables > Actions):
+#   FOO_GPG_PRIVATE_KEY   la clave privada de foo en ASCII (gpg --armor --export-secret-keys)
+#   FOO_GPG_PASSPHRASE    su frase (vacía si no tiene)
+# Paso a paso y rotación: docs/release.md (skill foo-release).
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Etiqueta existente a volver a publicar (vX.Y.Z)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - name: Herramientas
+        run: |
+          pacman -Syu --noconfirm --needed git rust github-cli qt6-declarative niri python
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - name: La versión del paquete sale de la etiqueta
+        run: |
+          version="${TAG#v}"
+          case "$version" in *[!0-9.]*|"") echo "etiqueta inválida: $TAG"; exit 1 ;; esac
+          sed -i "s/^pkgver=.*/pkgver=$version/" packaging/arch/PKGBUILD
+          grep -q "^pkgver=$version$" packaging/arch/PKGBUILD
+      - name: Compilar y probar (makepkg, como un usuario común)
+        run: |
+          useradd -m builder
+          chown -R builder: "$GITHUB_WORKSPACE"
+          su builder -c "cd '$GITHUB_WORKSPACE/packaging/arch' && makepkg --syncdeps --noconfirm --cleanbuild" || {
+            # makepkg --syncdeps necesita sudo para el usuario que compila.
+            echo 'builder ALL=(ALL) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/builder
+            su builder -c "cd '$GITHUB_WORKSPACE/packaging/arch' && makepkg --syncdeps --noconfirm --cleanbuild"
+          }
+      - name: Firmar y armar el repositorio [foo]
+        env:
+          FOO_GPG_PRIVATE_KEY: ${{ secrets.FOO_GPG_PRIVATE_KEY }}
+          FOO_GPG_PASSPHRASE: ${{ secrets.FOO_GPG_PASSPHRASE }}
+        run: |
+          set -eu
+          [ -n "$FOO_GPG_PRIVATE_KEY" ] || { echo "falta el secreto FOO_GPG_PRIVATE_KEY"; exit 1; }
+          export GNUPGHOME="$(mktemp -d)"
+          chmod 700 "$GNUPGHOME"
+          echo "allow-loopback-pinentry" > "$GNUPGHOME/gpg-agent.conf"
+          printf '%s' "$FOO_GPG_PRIVATE_KEY" | gpg --batch --import
+          fpr="$(gpg --with-colons --list-secret-keys | awk -F: '$1=="fpr"{print $10; exit}')"
+          mkdir -p dist
+          # Solo el paquete de verdad: makepkg deja también foo-shell-debug-… (lección de Fu).
+          cp packaging/arch/foo-shell-[0-9]*.pkg.tar.zst dist/
+          cd dist
+          for pkg in *.pkg.tar.zst; do
+            gpg --batch --yes --pinentry-mode loopback --passphrase "$FOO_GPG_PASSPHRASE" \
+              --local-user "$fpr" --detach-sign "$pkg"
+          done
+          # repo-add firma la base con la misma clave (`--sign` usa GPGKEY).
+          GPGKEY="$fpr" repo-add --sign --verify foo.db.tar.zst *.pkg.tar.zst
+          # GitHub Releases no guarda enlaces: foo.db y foo.files van como archivos.
+          for f in foo.db foo.files; do
+            cp --remove-destination "$(readlink -f "$f")" "$f"
+            [ -e "$f.tar.zst.sig" ] && cp "$f.tar.zst.sig" "$f.sig"
+          done
+          gpg --armor --export "$fpr" > foo.asc
+          sha256sum * > SHA256SUMS
+          ls -la
+      - name: Subir al Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "foo $TAG" --notes "Paquetes firmados del repositorio [foo]. Instalar: curl -fsSL https://0x0ar.github.io/foo/install.sh | sh"
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber ./*

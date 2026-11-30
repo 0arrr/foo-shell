@@ -1,0 +1,15 @@
+[package]
+name = "fooos"
+description = "Instalador de foo: deja una instalación de Arch Linux o CachyOS con foo andando"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "fooos"
+path = "src/main.rs"
+
+[dependencies]
+foo-i18n = { workspace = true }
+ratatui = "0.29"

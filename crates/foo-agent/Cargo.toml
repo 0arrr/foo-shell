@@ -1,0 +1,12 @@
+[package]
+name = "foo-agent"
+description = "Estado de los agentes de código para foo: sesiones, prioridad y traducción de hooks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+foo-i18n = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

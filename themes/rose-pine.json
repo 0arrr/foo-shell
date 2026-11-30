@@ -1,0 +1,11 @@
+{
+  "description": "Rosé Pine.",
+  "colors": {
+    "base": "#191724",
+    "surface": "#26233a",
+    "accent": "#ebbcba",
+    "text": "#e0def4",
+    "dim": "#7f7a99",
+    "danger": "#eb6f92"
+  }
+}

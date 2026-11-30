@@ -1,0 +1,13 @@
+[package]
+name = "foo-notify"
+description = "Servidor de notificaciones de foo: el modelo, el almacén y el servicio de D-Bus (org.freedesktop.Notifications)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+foo-i18n = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+zbus = "4.4.0"

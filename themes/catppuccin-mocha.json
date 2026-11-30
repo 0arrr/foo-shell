@@ -1,0 +1,11 @@
+{
+  "description": "Catppuccin Mocha.",
+  "colors": {
+    "base": "#1e1e2e",
+    "surface": "#313244",
+    "accent": "#cba6f7",
+    "text": "#cdd6f4",
+    "dim": "#8b90a8",
+    "danger": "#f38ba8"
+  }
+}

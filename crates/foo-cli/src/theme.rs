@@ -1,0 +1,192 @@
+//! `foo theme`: los temas de colores.
+//!
+//! Lee y escribe la configuración (`theme.name`, `theme.accent`...): no necesita `food` ni un
+//! compositor. La UI se entera sola porque `food` avisa cuando cambia el archivo. Decisiones:
+//! docs/adr/0025-themes.md.
+
+use foo_config::theme::{self, Resolved};
+use foo_config::Error as ConfigError;
+use foo_i18n::t;
+use serde_json::json;
+
+use crate::{print_json, CliError};
+
+/// Comandos `foo theme ...`. `None` si `words` no es uno de ellos.
+pub fn command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
+    let ["theme", rest @ ..] = words else { return None };
+    Some(run(rest, json))
+}
+
+fn invalid(message: String) -> CliError {
+    CliError::Config(ConfigError::Invalid(message))
+}
+
+fn run(args: &[&str], json: bool) -> Result<(), CliError> {
+    match args {
+        [] | ["get"] => show(json),
+        ["list"] => list(json),
+        ["set", name] => {
+            // Que exista (de foo o propio) y se pueda leer, antes de guardarlo.
+            theme::load(name)?;
+            let name = name.to_string();
+            foo_config::modify_in(&foo_config::path(), |c| c.theme.name = name)?;
+            done(json)
+        }
+        ["color", key, value] => {
+            if !theme::KEYS.contains(key) {
+                let keys = theme::KEYS.join(", ");
+                return Err(invalid(t!("cli-theme-color-invalid", key = *key, keys = keys)));
+            }
+            let value = if *value == "reset" { String::new() } else { value.to_string() };
+            foo_config::set_in(&foo_config::path(), &format!("theme.{key}"), &json!(value).to_string())?;
+            done(json)
+        }
+        ["auto"] => {
+            let on = foo_config::load()?.theme.auto;
+            if json {
+                return print_json(&json!({ "auto": on }));
+            }
+            println!("{}", if on { "on" } else { "off" });
+            Ok(())
+        }
+        ["auto", state @ ("on" | "off")] => {
+            let on = *state == "on";
+            let config = foo_config::modify_in(&foo_config::path(), |c| c.theme.auto = on)?;
+            // Generar la paleta ahora (queda en el caché) para avisar de una vez si algo falla.
+            if let (true, Some(error)) = (on, theme::resolve(&config).error) {
+                eprintln!("foo: {}", t!("cli-auto-colors-failed", error = error.to_string()));
+            }
+            done(json)
+        }
+        ["mode", mode @ ("dark" | "light" | "auto")] => {
+            foo_config::set_in(&foo_config::path(), "theme.mode", &json!(mode).to_string())?;
+            done(json)
+        }
+        ["radius"] => {
+            let radius = foo_config::load()?.theme.radius;
+            if json {
+                return print_json(&json!({ "radius": radius }));
+            }
+            println!("{radius}");
+            Ok(())
+        }
+        ["radius", px] => {
+            // El redondeo de las esquinas de las ventanas (0 a 32 px); se escribe de una vez para niri.
+            foo_config::set_in(&foo_config::path(), "theme.radius", px)?;
+            done(json)
+        }
+        ["font"] => {
+            let font = foo_config::load()?.theme.font;
+            if json {
+                return print_json(&json!({ "font": font }));
+            }
+            println!("{font}");
+            Ok(())
+        }
+        ["font", family @ ..] if !family.is_empty() => {
+            // `foo theme font JetBrains Mono` (sin comillas) también vale; `reset` vuelve a la de siempre.
+            let family = family.join(" ");
+            let family = if family == "reset" { theme::DEFAULT_FONT.to_string() } else { family };
+            foo_config::set_in(&foo_config::path(), "theme.font", &json!(family).to_string())?;
+            done(json)
+        }
+        ["reset"] => {
+            foo_config::modify_in(&foo_config::path(), |c| c.theme = Default::default())?;
+            done(json)
+        }
+        // Escribe ahora los colores para niri y Zen (también con `theme.apps` apagado: se pidió a mano).
+        ["export"] => {
+            let now = resolved()?;
+            let report = foo_config::export::sync(
+                &foo_config::export::Env::system(),
+                &now.colors,
+                foo_config::load()?.theme.radius,
+            );
+            if json {
+                return print_json(&report);
+            }
+            if report.written.is_empty() && report.errors.is_empty() {
+                println!("{}", t!("cli-theme-export-unchanged"));
+            }
+            for file in &report.written {
+                println!("{}", t!("cli-theme-export-written", file = file.to_string()));
+            }
+            for error in &report.errors {
+                eprintln!("foo: {}", t!("cli-theme-export-write-failed", error = error.to_string()));
+            }
+            if report.errors.is_empty() {
+                Ok(())
+            } else {
+                let message = t!("cli-theme-export-some-failed");
+                Err(CliError::Config(foo_config::Error::Io(std::io::Error::other(message))))
+            }
+        }
+        ["set"] | ["color"] | ["color", _] | ["mode"] | ["mode", _] | ["auto", _] => {
+            Err(CliError::Usage(t!("cli-theme-usage")))
+        }
+        _ => Err(CliError::Usage(t!("cli-theme-usage"))),
+    }
+}
+
+fn resolved() -> Result<Resolved, CliError> {
+    Ok(theme::resolve(&foo_config::load()?))
+}
+
+/// Después de un cambio: muestra el tema que quedó.
+fn done(json: bool) -> Result<(), CliError> {
+    let now = resolved()?;
+    // Los mismos colores para niri y Zen (solo escribe lo que cambió).
+    if let Ok(config) = foo_config::load() {
+        let _ = foo_config::export::apply(&config, &now);
+    }
+    if json {
+        return print_json(&now);
+    }
+    Ok(())
+}
+
+fn show(json: bool) -> Result<(), CliError> {
+    let now = resolved()?;
+    if json {
+        return print_json(&now);
+    }
+    match (&now.source[..], &now.image) {
+        ("wallpaper", Some(image)) => {
+            println!(
+                "{}",
+                t!("cli-theme-from-wallpaper", name = now.name.as_str(), image = image.to_string())
+            )
+        }
+        _ => println!("{}", now.name),
+    }
+    println!(
+        "  {}",
+        t!("cli-theme-font", font = foo_config::load().map(|c| c.theme.font).unwrap_or_default())
+    );
+    for key in theme::KEYS {
+        let mark = if now.overridden.iter().any(|k| k == key) {
+            format!(" {}", t!("cli-theme-overridden"))
+        } else {
+            String::new()
+        };
+        println!("  {key:<8} {}{mark}", now.colors.get(key).unwrap_or_default());
+    }
+    if let Some(error) = &now.error {
+        eprintln!("foo: {}", t!("cli-theme-fallback", error = error.to_string()));
+    }
+    Ok(())
+}
+
+fn list(json: bool) -> Result<(), CliError> {
+    let all = theme::list();
+    if json {
+        return print_json(&all);
+    }
+    let current = resolved()?.name;
+    for info in all {
+        let mark = if info.name == current { "*" } else { " " };
+        let origin = if info.builtin { String::new() } else { format!(" {}", t!("cli-theme-custom")) };
+        println!("{mark} {:<18} {}{origin}", info.name, info.description);
+    }
+    Ok(())
+}

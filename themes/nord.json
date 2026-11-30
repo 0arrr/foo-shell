@@ -1,0 +1,11 @@
+{
+  "description": "Nord.",
+  "colors": {
+    "base": "#2e3440",
+    "surface": "#3b4252",
+    "accent": "#88c0d0",
+    "text": "#eceff4",
+    "dim": "#8a96ad",
+    "danger": "#bf616a"
+  }
+}

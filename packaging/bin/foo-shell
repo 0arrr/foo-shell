@@ -1,0 +1,7 @@
+#!/bin/sh
+# Arranca la UI de foo (Quickshell). Necesita `food` corriendo (ver packaging/README.md).
+#
+# FOO_SHELL_DIR cambia la carpeta de la UI: sirve para probar una copia de desarrollo sin instalarla
+# (`FOO_SHELL_DIR=~/proyectos/foo/shell foo-shell`).
+dir="${FOO_SHELL_DIR:-/usr/share/foo/shell}"
+exec quickshell -p "$dir/shell.qml" "$@"

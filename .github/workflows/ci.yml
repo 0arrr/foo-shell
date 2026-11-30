@@ -1,0 +1,29 @@
+# Comprobaciones de cada cambio, las mismas que el subagente foo-verifier: formato, clippy, pruebas
+# (idiomas incluidos, con qml6 para comparar la UI con Rust), skills y la config de niri.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: Herramientas
+        run: pacman -Syu --noconfirm --needed git rust qt6-declarative niri python ffmpeg
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
+      - run: tools/check-skills.sh
+      - run: python3 -I tools/check-niri.py
+      - name: Shell scripts (sintaxis)
+        run: sh -n install/get.sh && bash -n tools/*.sh

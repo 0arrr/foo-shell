@@ -22,7 +22,7 @@ El código está en [github.com/0x0ar/foo](https://github.com/0x0ar/foo). Hasta 
 
 ## Qué hace `fooos setup`
 
-Preflight (Arch, no root, red, sudo) → **idioma y teclado** (lo primero; todo lo que sigue se muestra en ese idioma, y queda como `language` de foo) → asistente (agentes, terminal, shell, apps) → paquetes → niri (incluye `foo.kdl`, saca teclas repetidas, guarda copia) → agentes → `engram setup <agente>` por cada uno → `foo skills sync` → hooks de los foodies → servicios de usuario (`food`, `foo-shell`) → `foo doctor`. Cada paso es idempotente: correrlo dos veces no rompe nada.
+Preflight (Arch, no root, red, sudo) → **idioma y teclado** (lo primero; todo lo que sigue se muestra en ese idioma, y queda como `language` de foo) → asistente (agentes, terminal, shell, apps) → paquetes → niri (`foo theme export` y los `include` de `foo-layout.kdl`, `foo-rules.kdl` y `foo-binds.kdl`; comenta las teclas repetidas y guarda copia en `config.kdl.foo-backup`) → agentes → `engram setup <agente>` por cada uno → `foo skills sync` → hooks de los foodies → servicios de usuario (`food`, `foo-shell`) → `foo doctor`. Cada paso es idempotente: correrlo dos veces no rompe nada.
 
 ## Reglas
 

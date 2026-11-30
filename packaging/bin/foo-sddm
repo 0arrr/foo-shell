@@ -1,0 +1,98 @@
+#!/bin/sh
+# El inicio de sesión de foo en SDDM: instala el tema, lo activa y le copia los colores de `foo theme`.
+#
+#   foo-sddm status     qué tema usa SDDM y si el de foo está instalado
+#   foo-sddm enable     instala el tema «foo» y se lo pone a SDDM (pide la contraseña con sudo)
+#   foo-sddm sync       copia los colores del tema de foo que tenés elegido al de SDDM
+#   foo-sddm disable    vuelve al tema que tenía SDDM antes de `enable`
+#
+# SDDM corre como otro usuario y no lee ~/.config/foo: por eso los colores se copian a
+# /usr/share/sddm/themes/foo/theme.conf.user (docs/sddm.md). Variables: FOO_SDDM_SOURCE (la carpeta del
+# tema; por defecto /usr/share/foo/sddm o, desde el repositorio, sddm/foo), FOO_SDDM_ROOT (otra raíz,
+# para ensayar sin tocar el sistema: ver las pruebas en docs/sddm.md).
+
+set -eu
+
+ROOT="${FOO_SDDM_ROOT:-}"
+THEMES="$ROOT/usr/share/sddm/themes"
+DEST="$THEMES/foo"
+MAIN_CONF="$ROOT/etc/sddm.conf"
+DROPIN="$ROOT/etc/sddm.conf.d/10-foo.conf"
+BACKUP="$ROOT/etc/sddm.conf.d/10-foo.previous"
+
+here="$(cd "$(dirname "$0")" && pwd)"
+if [ -n "${FOO_SDDM_SOURCE:-}" ]; then SOURCE="$FOO_SDDM_SOURCE"
+elif [ -d "$ROOT/usr/share/foo/sddm" ]; then SOURCE="$ROOT/usr/share/foo/sddm"
+else SOURCE="$here/../../sddm/foo"; fi
+
+die() { echo "foo-sddm: $*" >&2; exit 1; }
+
+# El tema que SDDM tiene puesto: el último `Current=` de la configuración (el archivo principal gana).
+current() {
+  for f in "$ROOT"/usr/lib/sddm/sddm.conf.d/*.conf "$ROOT"/etc/sddm.conf.d/*.conf "$MAIN_CONF"; do
+    [ -f "$f" ] || continue
+    sed -n 's/^[[:space:]]*Current[[:space:]]*=[[:space:]]*//p' "$f"
+  done | tail -n 1
+}
+
+# Los seis colores de `foo theme`, como líneas «clave=#rrggbb» (se leen como la persona, antes de pedir root).
+colors() {
+  command -v foo >/dev/null 2>&1 || return 0
+  foo theme 2>/dev/null | awk '$1 ~ /^(base|surface|accent|text|dim|danger)$/ && $2 ~ /^#[0-9a-fA-F]{6}$/ { print $1 "=" $2 }'
+}
+
+as_root() {
+  if [ "$(id -u)" -eq 0 ] || [ -n "$ROOT" ]; then "$@"
+  elif command -v sudo >/dev/null 2>&1; then sudo "$@"
+  else pkexec "$@"; fi
+}
+
+write_user_conf() {
+  # $1: archivo con las líneas de colores
+  { echo "[General]"; cat "$1"; } | as_root tee "$DEST/theme.conf.user" >/dev/null
+}
+
+case "${1:-status}" in
+  status)
+    echo "tema de SDDM:   $(current || true)"
+    if [ -d "$DEST" ]; then echo "tema de foo:     instalado ($DEST)"; else echo "tema de foo:     no instalado"; fi
+    [ -f "$DEST/theme.conf.user" ] && echo "colores:        $(tr '\n' ' ' < "$DEST/theme.conf.user")" || true
+    ;;
+  enable)
+    [ -f "$SOURCE/Main.qml" ] || die "no encuentro el tema de foo en $SOURCE (FOO_SDDM_SOURCE lo cambia)"
+    command -v sddm >/dev/null 2>&1 || [ -n "$ROOT" ] || die "SDDM no está instalado (sudo pacman -S sddm)"
+    tmp="$(mktemp)"; trap 'rm -f "$tmp"' EXIT
+    colors > "$tmp"
+    prev="$(current || true)"
+    as_root mkdir -p "$THEMES" "$(dirname "$DROPIN")"
+    as_root rm -rf "$DEST"
+    as_root cp -rL "$SOURCE" "$DEST"
+    as_root chmod -R a+rX "$DEST"
+    [ -s "$tmp" ] && write_user_conf "$tmp"
+    # Se guarda cuál había (una sola vez) para `disable`.
+    if [ -n "$prev" ] && [ "$prev" != "foo" ] && [ ! -f "$BACKUP" ]; then echo "$prev" | as_root tee "$BACKUP" >/dev/null; fi
+    printf '[Theme]\nCurrent=foo\n' | as_root tee "$DROPIN" >/dev/null
+    # El archivo principal (/etc/sddm.conf) gana sobre /etc/sddm.conf.d: si fija otro tema, se cambia ahí.
+    if [ -f "$MAIN_CONF" ] && grep -q '^[[:space:]]*Current[[:space:]]*=' "$MAIN_CONF"; then
+      as_root sed -i 's/^\([[:space:]]*Current[[:space:]]*=\).*/\1fu/' "$MAIN_CONF"
+    fi
+    echo "listo: SDDM usa el tema «foo» (antes: ${prev:-ninguno}). Se ve en el próximo inicio de sesión."
+    ;;
+  sync)
+    [ -d "$DEST" ] || die "el tema de foo no está instalado: corré primero «foo-sddm enable»"
+    tmp="$(mktemp)"; trap 'rm -f "$tmp"' EXIT
+    colors > "$tmp"
+    [ -s "$tmp" ] || die "no pude leer los colores (¿está foo en el PATH?)"
+    write_user_conf "$tmp"
+    echo "listo: SDDM usa ahora los colores de «foo theme»."
+    ;;
+  disable)
+    prev=""; [ -f "$BACKUP" ] && prev="$(cat "$BACKUP")"
+    as_root rm -f "$DROPIN" "$BACKUP"
+    if [ -f "$MAIN_CONF" ] && [ -n "$prev" ] && grep -q '^[[:space:]]*Current[[:space:]]*=foo[[:space:]]*$' "$MAIN_CONF"; then
+      as_root sed -i "s/^\([[:space:]]*Current[[:space:]]*=\).*/\1$prev/" "$MAIN_CONF"
+    fi
+    echo "listo: SDDM vuelve a ${prev:-su tema por defecto}. (El tema de foo sigue instalado.)"
+    ;;
+  *) echo "uso: foo-sddm status | enable | sync | disable" >&2; exit 2 ;;
+esac

@@ -1,0 +1,40 @@
+// El movimiento de la UI: las duraciones de las transiciones. Todo lo que se anima las toma de acá, así
+// `animations.*` en la configuración las cambia de una vez (shell.qml copia `animations` a `config`):
+// el interruptor general y el de cada componente las dejan en 0 (lo que aparece o desaparece lo
+// hace de golpe) y `speed` las acorta o las alarga.
+pragma Singleton
+import QtQuick
+
+QtObject {
+    // `animations` de la configuración (puede faltar mientras carga).
+    property var config: ({})
+
+    readonly property bool enabled: config.enabled !== false
+    // 50 a 200 (100 es lo normal; más es más rápido).
+    readonly property real speed: Math.max(50, Math.min(200, Number(config.speed) || 100))
+    function ms(base) { return Math.round(base * 100 / speed); }
+    // ¿Está encendida la de ese componente?
+    function on(kind) { return enabled && config[kind] !== false; }
+
+    // Detalles (hover, un cambio de color).
+    readonly property int fast: enabled ? ms(110) : 0
+    // Lo normal: aparecer o desaparecer una tarjeta, una fila.
+    readonly property int normal: enabled ? ms(170) : 0
+    // Paneles grandes (lanzador, visor de fondos).
+    readonly property int slow: enabled ? ms(220) : 0
+
+    // Cada componente tiene la suya: en 0 si está apagada.
+    readonly property int menusMs: on("menus") ? normal : 0
+    readonly property int launcherMs: on("launcher") ? slow : 0
+    readonly property int pickerMs: on("wallpaper_picker") ? slow : 0
+    readonly property int notificationsMs: on("notifications") ? slow : 0
+    readonly property int polkitMs: on("polkit") ? slow : 0
+    readonly property int welcomeMs: on("welcome") ? slow : 0
+
+    // La curva de lo que entra y de lo que sale.
+    readonly property int easeIn: Easing.OutCubic
+    readonly property int easeOut: Easing.InCubic
+    // Cuánto se desplaza (px) un menú al entrar y la escala de la que parte.
+    readonly property real slide: 8
+    readonly property real from: 0.96
+}
