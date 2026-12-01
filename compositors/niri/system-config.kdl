@@ -1,0 +1,10 @@
+// foo: la configuración de niri para quien no tiene una propia. El paquete la instala en
+// /etc/niri/config.kdl, que niri usa cuando no existe ~/.config/niri/config.kdl (si no, crearía la suya
+// de fábrica, que muestra la lista de atajos al iniciar). Son solo los archivos de foo: el layout (con
+// `hotkey-overlay { skip-at-startup }`), las reglas de ventanas y los atajos. Para cambiar algo,
+// `fooos setup` arma ~/.config/niri/config.kdl con estos mismos archivos y la config de niri de siempre.
+// docs/adr/0022-niri-system-config.md
+
+include "/usr/share/foo/compositors/niri/foo-layout.kdl"
+include "/usr/share/foo/compositors/niri/foo-rules.kdl"
+include "/usr/share/foo/compositors/niri/foo-binds.kdl"

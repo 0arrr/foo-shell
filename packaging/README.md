@@ -30,6 +30,7 @@ Lo que instala:
 | `/usr/bin/foo-shell` | lanza la UI: `quickshell -p /usr/share/foo/shell/shell.qml` (`FOO_SHELL_DIR` cambia la carpeta) |
 | `/usr/share/foo/shell/` | la UI |
 | `/usr/share/foo/compositors/` | la configuración de niri que deja `fooos setup` (`foo-layout.kdl`, `foo-rules.kdl`, `foo-binds.kdl`) y el fragmento de Hyprland |
+| `/etc/niri/config.kdl` | La config de niri para quien no tiene `~/.config/niri/config.kdl` (los archivos de foo, sin la lista de atajos al iniciar; ADR 0022) |
 | `/usr/lib/systemd/user/` | `food.service`, `foo-shell.service` y `foo-clipboard.service` |
 | `/etc/pam.d/foo-lock` | cómo comprueba la contraseña la pantalla de bloqueo (`auth include login`; ver [docs/lock.md](../docs/lock.md)) |
 | `/usr/share/doc/foo-shell/` | la documentación |

@@ -42,7 +42,7 @@ optdepends=(
 )
 install=foo-shell.install
 # La persona puede cambiar cómo se comprueba la contraseña del bloqueo.
-backup=('etc/pam.d/foo-lock')
+backup=('etc/pam.d/foo-lock' 'etc/niri/config.kdl')
 
 _root="$(realpath "$startdir/../..")"
 
@@ -89,6 +89,8 @@ package() {
   install -d "$pkgdir/usr/share/foo"
   cp -r shell "$pkgdir/usr/share/foo/shell"
   cp -r compositors "$pkgdir/usr/share/foo/compositors"
+  # La config de niri para quien no tiene una propia (sin la lista de atajos al iniciar): ADR 0022.
+  install -Dm644 compositors/niri/system-config.kdl "$pkgdir/etc/niri/config.kdl"
   cp -r agents/skills "$pkgdir/usr/share/foo/skills"
   cp -r agents/subagents "$pkgdir/usr/share/foo/subagents"
   # El plugin de OpenCode que les cuenta a los foodies lo que hace (el instalador lo enlaza en ~/.config/opencode/plugins).

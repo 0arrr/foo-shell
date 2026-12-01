@@ -96,6 +96,14 @@ def main():
         print(f"{'bien' if good else 'mal'}: niri validate de los archivos solos" + ("" if good else f"\n{msg}"))
         ok &= good
 
+        # La config de sistema (/etc/niri/config.kdl, ADR 0022), con las rutas del repo.
+        system = open(os.path.join(NIRI, "system-config.kdl")).read().replace("/usr/share/foo/compositors/niri", NIRI)
+        sysconf = os.path.join(tmp, "system.kdl")
+        open(sysconf, "w").write(system)
+        good, msg = validate(sysconf)
+        print(f"{'bien' if good else 'mal'}: niri validate de la config de sistema" + ("" if good else f"\n{msg}"))
+        ok &= good
+
         # La imagen de Arch de la CI no trae /usr/share/doc (NoExtract): sin la config de ejemplo de
         # niri esta prueba se saltea, avisando.
         if not os.path.exists(base):
