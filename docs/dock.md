@@ -6,6 +6,7 @@ Una barra de íconos abajo y al centro de cada monitor, como el artboard «Dock,
 - Debajo de cada ícono, un puntito si tiene ventanas abiertas: ancho si tiene varias y del color primario si una de ellas es la enfocada.
 - Al pasar el mouse el ícono sube y crece (180 ms, la curva del diseño) y arriba aparece su nombre con cuántas ventanas tiene.
 - **Clic:** si no está abierta, se abre (`foo launch <id>`); si está abierta, se enfoca su ventana (`foo focus window <id>`); si ya estaba enfocada y tiene varias, pasa a la siguiente.
+- **Clic derecho:** un menú de Material 3 con «Fijar en el dock» o «Quitar del dock» (`foo dock pin|unpin <id>`) y, si está abierta, «Nueva ventana» (`foo launch <id>`). Se cierra al elegir, con otro clic en el dock o cuando el mouse se va. En el launcher, el clic derecho en una aplicación tiene el mismo «Fijar en el dock».
 - Si el tema de íconos no tiene el de la aplicación, se dibuja su inicial sobre un cuadrado de `secondaryContainer` (lo que muestra el diseño).
 
 ## Configuración

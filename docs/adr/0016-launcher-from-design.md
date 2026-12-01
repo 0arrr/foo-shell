@@ -51,3 +51,6 @@ Además, la pestaña Archivos se quedaba en «Indexando archivos…» para siemp
 
 La persona pidió que foo arranque el historial. `packaging/systemd/foo-clipboard.service` corre `wl-paste --watch cliphist store` en la sesión gráfica; se saltea sin `cliphist` o si ya hay otro `wl-paste --watch … cliphist store` del mismo usuario (para no guardar todo dos veces). `fooos` instala `cliphist` entre los recomendados y habilita la unidad con `food.service` y `foo-shell.service`; el paquete lo pone en `optdepends`. Se probó con `systemd-analyze --user verify` y la condición a mano; **no** se probó la unidad corriendo (cliphist no está instalado en la máquina de desarrollo).
 
+## Confirmado por la persona (2026-11-30)
+
+Los íconos reales de las aplicaciones quedan detrás de `launcher.extras` (por defecto, las iniciales del diseño) y «Quitar» se muestra en los dos estados del launcher.

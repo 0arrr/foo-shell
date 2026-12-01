@@ -284,7 +284,7 @@ fn extras(loc: &Localizer) -> Vec<(Choice, bool)> {
         ),
         (
             choice(
-                "noto-fonts-emoji,ttf-roboto",
+                "noto-fonts-emoji,ttf-roboto,aur:ttf-roboto-flex",
                 &t!("installer-extra-fonts" in loc),
                 &t!("installer-extra-fonts-note" in loc),
             ),

@@ -32,13 +32,20 @@ Rectangle {
         // Sin animaciones: la captura es un instante (como el artboard con `animation: none`).
         Motion.config = { enabled: false };
         const tab = { apps: "apps", search: "apps", emoji: "emoji", packages: "packages", clipboard: "clipboard",
-            extras: "apps" }[stateName] || "packages";
+            extras: "apps", menu: "apps" }[stateName] || "packages";
         fakeFoo.launcherTab = tab;
         const query = { search: "studio", packages: "android" }[stateName]
             || (install && stateName !== "clipboard" ? "android" : "");
         content.query = query;
         fakeFoo.searchLauncher(query);
         content.current = 0;
+        // El menú del clic derecho en la primera aplicación.
+        if (stateName === "menu") menuSoon.start();
+    }
+    Timer {
+        id: menuSoon
+        interval: 300
+        onTriggered: if (content.items.length > 0) content.openAppMenu(content.items[0], 420, 250)
     }
 
     // i18n: no (todo lo de abajo son datos de ejemplo de los artboards)

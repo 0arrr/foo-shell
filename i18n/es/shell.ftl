@@ -431,6 +431,10 @@ dock-item-windows = { $name } · { $count ->
        *[other] { $count } ventanas
     }
 dock-item-open = { $name } · abierta
+# El menú del clic derecho en el dock y en el launcher.
+dock-menu-pin = Fijar en el dock
+dock-menu-unpin = Quitar del dock
+dock-menu-new-window = Nueva ventana
 screenshot-what = Qué capturar
 screenshot-mode-region = Región
 screenshot-mode-window = Ventana

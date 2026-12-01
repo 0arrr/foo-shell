@@ -28,6 +28,7 @@ shot dock/dock-sheet.qml dock-normal --SHEET_STATE=normal
 shot dock/dock-sheet.qml dock-hover --SHEET_STATE=hover
 shot dock/dock-sheet.qml dock-hidden --SHEET_STATE=hidden
 shot dock/dock-sheet.qml dock-size-64 --SHEET_STATE=normal --SHEET_SIZE=64
+shot dock/dock-sheet.qml dock-menu --SHEET_STATE=menu
 
 shot screenshot/screenshot-sheet.qml shot-selector
 shot screenshot/screenshot-sheet.qml shot-selector-window --SHEET_MODE=window --SHEET_DELAY=3 --SHEET_OUTPUT=copy

@@ -32,3 +32,7 @@ La persona pidió que la UI sea **idéntica** a los artboards (ADR 0009). El tem
 - `sddm-greeter-qt6 --test-mode` con el tema copiado con `cp -rL`, dentro de un niri anidado y aislado (HOME, XDG_RUNTIME_DIR y D-Bus propios): carga, lee los usuarios y sesiones de verdad, muestra el reloj, la fecha en español y la sesión niri (`docs/media/greeter/sddm-test-mode-nested.png`). Ahí se encontró y arregló que el reloj se cortaba (el ancho se calculaba antes de cargar la letra).
 - `cargo test` de `foo-i18n`, `foo-config` y la prueba de `sync` de `foo-cli` (los roles van al `theme.conf.user`).
 - **No se probó**: un inicio de sesión de verdad, SDDM corriendo como servicio, los botones de energía reales (en modo de prueba SDDM no los habilita; nunca se apretaron), `foo greeter sync` con `pkexec` ni `foo-sddm enable` sobre `/usr/share/sddm` (prohibido en esta máquina), varios monitores, ni con Roboto Flex instalada: no está en esta máquina, así que artboard y tema caen a FreeSans; Qt elige la negrita para el peso 500 (Firefox elige la normal) y el reloj queda unos 6 px más arriba por las métricas de esa letra.
+
+## Confirmado por la persona (2026-11-30)
+
+Las iniciales del segundo usuario usan el rol `cyan_container` / `on_cyan_container` del tema (el que sumó el launcher, ADR 0016) en vez de `avatar_2`, que se sacó de `theme.conf`. `foo greeter sync` ya copia ese rol con los demás. El tercero sigue con `avatar_3`.

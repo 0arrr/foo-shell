@@ -54,3 +54,5 @@ La ventana de Ajustes ya guardaba `dock.*`, `lock.*` e `idle.*` (ADR 0014), pero
 ## Confirmado por la persona (2026-11-30)
 
 Quedan `Mod+Alt+L` (bloquear) y `Mod+Shift+S` (la barra de capturas). Los atajos de emojis y portapapeles del diseño (`Super+.`, `Super+V`) no se agregan: esas teclas ya están usadas en la config de niri; `foo launcher toggle emoji|clipboard` sigue disponible.
+
+También pidió fijar aplicaciones con el clic derecho: en el dock, un menú de Material 3 (`shell/ContextMenu.qml`: surfaceContainer, radio 4, opciones de 48) con «Fijar en el dock» / «Quitar del dock» y «Nueva ventana» si está abierta; en el launcher, el mismo menú en cada aplicación. Pasa por `foo dock pin|unpin`. El diseño no tiene este menú: es lo más parecido a los menús del resto del canvas. Para que entre, la ventana del dock tiene 140 px arriba en vez de 56 (transparentes y fuera de la máscara de entrada). Probado en hojas (`dock-menu`, `launcher-menu`); **no** con clics reales en Quickshell.

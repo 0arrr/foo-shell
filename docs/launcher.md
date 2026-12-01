@@ -17,6 +17,8 @@ Se abre con `foo launcher toggle`, con el botón de búsqueda de la barra, o con
 
 La primera vez se abre en la pestaña de `launcher.tab` (`apps`, `emoji`, `packages` o `clipboard`); después, en la última que usaste, mientras la shell esté corriendo. Cuántos resultados se ven lo decide `launcher.results` ([config.md](config.md)).
 
+Con el **clic derecho** en una aplicación se abre un menú con «Fijar en el dock» o «Quitar del dock» (`foo dock pin|unpin`, [dock.md](dock.md)).
+
 ## Pestañas
 
 | Pestaña | Prefijo | Qué busca | Enter |

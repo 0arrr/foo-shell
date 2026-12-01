@@ -19,7 +19,7 @@ Todas las comparaciones con los artboards tenían la misma diferencia: la letra,
 - Con Roboto Flex instalada, la UI pesa lo mismo que el diseño; sin ella, nada cambia.
 - Un texto nuevo con `font.weight` suelto se verá mal con Roboto Flex: hay que usar las funciones de `Fonts`.
 - El reloj del greeter que se dibuja en un Canvas (`ctx.font`) no puede pedir un estilo: con Roboto Flex el Light sale Regular.
-- Sigue abierto cómo se instala Roboto Flex en las máquinas (no está en los repositorios oficiales de Arch; ADR 0007).
+- Roboto Flex se instala del AUR, como decidió la persona: el paquete `ttf-roboto-flex` (la letra de Google, versión 3.200) va en `optdepends` del paquete de foo y entre las tipografías del asistente de `fooos install` (`aur:ttf-roboto-flex`). Con `fooos setup` en un sistema que ya existe hay que instalarlo a mano. No se depende de él con `depends`, porque `makepkg -s` y `pacman` no resuelven paquetes del AUR.
 
 ## Cómo se probó
 

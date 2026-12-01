@@ -27,6 +27,7 @@ optdepends=(
   'pipewire-audio: los plugins de ALSA y Bluetooth de PipeWire (sin ellos no hay sonido)'
   'pipewire-pulse: pactl, que usa foo volume'
   'bluez: Bluetooth'
+  'ttf-roboto-flex: la letra del diseño (está en el AUR; sin ella se usa Roboto)'
   'cliphist: historial del portapapeles (pestaña Portapapeles del launcher; lo guarda foo-clipboard.service)'
   'wl-clipboard: copiar emojis, y las capturas fuera de niri (foo screenshot)'
   'grim: capturas de pantalla fuera de niri (Hyprland y otros; en niri se usan las de niri)'

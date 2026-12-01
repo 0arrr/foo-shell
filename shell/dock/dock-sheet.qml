@@ -39,6 +39,7 @@ Rectangle {
     ]
 
     DockContent {
+        id: dockContent
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         // Escondido: baja todo su alto más el margen (como Dock.qml).
@@ -48,6 +49,12 @@ Rectangle {
         size: sheet.size
         forcedHover: sheet.state_ === "hover" ? 3 : -1
         onActivated: item => console.log("ACT (no se hace) " + item.id)   // i18n: no
+        // `menu`: el menú del clic derecho abierto en Terminal (fijada, con ventanas).
+    }
+    Timer {
+        interval: 200
+        running: sheet.state_ === "menu"
+        onTriggered: dockContent.openMenuFor(2)
     }
 
     Timer {

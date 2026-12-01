@@ -25,6 +25,26 @@ Item {
     property int forcedHover: -1
 
     signal activated(var item)
+    // El menú del clic derecho: fijar o sacar del dock, y abrir otra ventana.
+    signal pinToggled(var item)
+    signal launchNew(var item)
+
+    // El ícono con el menú abierto (-1: cerrado) y dónde va.
+    property int menuIndex: -1
+    property Item menuAnchor: null
+    readonly property var menuItem: menuIndex >= 0 ? items[menuIndex] : null
+    // El menú, para la máscara de entrada de la ventana.
+    readonly property Item menu: contextMenu
+    // Abrir el menú de un ícono por su número (la hoja de pruebas).
+    function openMenuFor(index) {
+        const s = slots.itemAt(index);
+        if (s) openMenu(index, s.children[1]);
+    }
+    function openMenu(index, anchor) {
+        if (menuIndex === index) { menuIndex = -1; return; }
+        menuAnchor = anchor;
+        menuIndex = index;
+    }
 
     readonly property var c: palette_
     readonly property int hovered: forcedHover >= 0 ? forcedHover : mouseIndex
@@ -74,6 +94,7 @@ Item {
         spacing: 6
 
         Repeater {
+            id: slots
             model: root.items
 
             Row {
@@ -101,7 +122,7 @@ Item {
                     id: button
                     readonly property var item: slot.modelData
                     readonly property int windows: (item.windows || []).length
-                    readonly property bool lifted: root.hovered === slot.index
+                    readonly property bool lifted: root.hovered === slot.index && root.menuIndex < 0
                     width: root.size + 4
                     height: root.size + 8
                     activeFocusOnTab: true
@@ -184,11 +205,17 @@ Item {
                     MouseArea {
                         anchors.fill: parent
                         hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
                         cursorShape: Qt.PointingHandCursor
                         onEntered: root.mouseIndex = slot.index
                         onExited: if (root.mouseIndex === slot.index) root.mouseIndex = -1
-                        onClicked: root.activated(button.item)
+                        onClicked: mouse => {
+                            if (mouse.button === Qt.RightButton) { root.openMenu(slot.index, button); return; }
+                            root.menuIndex = -1;
+                            root.activated(button.item);
+                        }
                     }
+                    Keys.onMenuPressed: root.openMenu(slot.index, button)
 
                     // El nombre (el `title` del diseño): un globo de Material 3 arriba del ícono.
                     Rectangle {
@@ -214,5 +241,40 @@ Item {
                 }
             }
         }
+    }
+
+    // El menú del clic derecho, arriba del ícono (14 px, como el nombre). Se cierra al elegir, con
+    // otro clic en el dock o cuando el mouse se va del dock y del menú.
+    ContextMenu {
+        id: contextMenu
+        z: 20
+        visible: root.menuItem !== null
+        palette_: root.palette_
+        options: {
+            const it = root.menuItem;
+            if (!it) return [];
+            const list = [{ label: it.pinned ? Tr.t("dock-menu-unpin") : Tr.t("dock-menu-pin") }];
+            if (it.launchable && (it.windows || []).length > 0) list.push({ label: Tr.t("dock-menu-new-window") });
+            return list;
+        }
+        x: {
+            if (!root.menuAnchor) return 0;
+            const p = root.menuAnchor.mapToItem(root, root.menuAnchor.width / 2, 0);
+            return Math.round(Math.max(0, Math.min(root.width - width, p.x - width / 2)));
+        }
+        y: root.menuAnchor ? Math.round(root.menuAnchor.mapToItem(root, 0, 0).y - height - 14) : 0
+        onPicked: index => {
+            const it = root.menuItem;
+            root.menuIndex = -1;
+            if (!it) return;
+            if (index === 0) root.pinToggled(it);
+            else root.launchNew(it);
+        }
+    }
+    HoverHandler { id: dockHover }
+    Timer {
+        interval: 700
+        running: root.menuIndex >= 0 && !dockHover.hovered && !contextMenu.hovered
+        onTriggered: root.menuIndex = -1
     }
 }

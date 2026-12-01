@@ -148,6 +148,21 @@ Item {
         const secondary = item.secondary || ["package", "remove"].concat(p.source === "flatpak" ? ["--flatpak"] : [], [p.name]);
         job.start(Object.assign({}, item, { secondary: secondary }), "remove");
     }
+    // El menú del clic derecho en una aplicación: fijarla o sacarla del dock (`foo dock pin|unpin`).
+    property var menuApp: null
+    property real menuX: 0
+    property real menuY: 0
+    function appId(item) { return item && item.action && item.action[0] === "launch" ? (item.action[1] || "") : ""; }
+    function isPinned(id) {
+        const list = (foo.config && foo.config.dock && foo.config.dock.pinned) || [];
+        const bare = s => String(s).replace(/\.desktop$/, "");
+        return list.some(p => bare(p) === bare(id));
+    }
+    function openAppMenu(item, x, y) {
+        menuX = x;
+        menuY = y;
+        menuApp = item;
+    }
     function deleteClip(index) {
         const item = items[index];
         if (!item || !item.secondary) return;
@@ -155,7 +170,7 @@ Item {
         refresh.restart();
     }
 
-    onItemsChanged: current = Math.min(current, Math.max(0, items.length - 1))
+    onItemsChanged: { current = Math.min(current, Math.max(0, items.length - 1)); menuApp = null; }
     onTabChanged: { current = 0; debounce.restart(); }
     // Al terminar una instalación se anota, así la fila muestra «Instalado» sin esperar a food.
     onPhaseChanged: {
@@ -635,8 +650,19 @@ Item {
                 id: rowArea
                 anchors.fill: parent
                 hoverEnabled: true
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
                 cursorShape: Qt.PointingHandCursor
-                onClicked: { root.current = row.index; root.activate(row.index); }
+                onClicked: mouse => {
+                    if (mouse.button === Qt.RightButton) {
+                        if (root.appId(row.item) === "") return;
+                        root.current = row.index;
+                        const p = row.mapToItem(root, mouse.x, mouse.y);
+                        root.openAppMenu(row.item, p.x, p.y);
+                        return;
+                    }
+                    root.current = row.index;
+                    root.activate(row.index);
+                }
             }
         }
     }
@@ -845,6 +871,31 @@ Item {
                 onClicked: root.current = crow.index
                 onDoubleClicked: root.activate(crow.index)
             }
+        }
+    }
+
+    // El menú del clic derecho (ContextMenu), donde se hizo el clic. Un clic afuera lo cierra.
+    MouseArea {
+        anchors.fill: parent
+        z: 19
+        visible: root.menuApp !== null
+        acceptedButtons: Qt.AllButtons
+        onClicked: root.menuApp = null
+    }
+    ContextMenu {
+        id: appMenu
+        z: 20
+        visible: root.menuApp !== null
+        palette_: root.colors
+        readonly property string id_: root.appId(root.menuApp)
+        readonly property bool pinned: id_ !== "" && root.isPinned(id_)
+        options: [{ label: pinned ? Tr.t("dock-menu-unpin") : Tr.t("dock-menu-pin") }]
+        x: Math.round(Math.max(8, Math.min(root.width - width - 8, root.menuX)))
+        y: Math.round(Math.max(8, Math.min(root.height - height - 8, root.menuY)))
+        onPicked: {
+            const id = appMenu.id_, pin = !appMenu.pinned;
+            root.menuApp = null;
+            if (id !== "") root.foo.act(["dock", pin ? "pin" : "unpin", id]);
         }
     }
 }

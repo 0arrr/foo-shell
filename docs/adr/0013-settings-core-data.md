@@ -87,3 +87,7 @@ Los nuevos en `system.ftl` (clima, perfil), `core.ftl` (`config-weather-*`, `com
 - `foo greeter test` y `foo greeter sync` con `pkexec` de verdad: nunca se ejecutaron; solo el argv y, `sync`, en una raíz de mentira.
 - `system info` en otro hardware (NVIDIA, Intel, portátiles con DMI de relleno, sin udev): cubierto con árboles de mentira, no con equipos reales.
 - La UI que muestra todo esto (la hace otro cambio, en `shell/settings/`).
+
+## Confirmado por la persona (2026-11-30)
+
+Que la búsqueda de la ciudad mande a Open-Meteo, además del texto, el código del idioma de la interfaz (para que los nombres vengan en ese idioma) está bien.

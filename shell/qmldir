@@ -5,3 +5,4 @@ AgentClient 1.0 AgentClient.qml
 singleton Tr 1.0 Tr.qml
 singleton Motion 1.0 Motion.qml
 Icon 1.0 Icon.qml
+ContextMenu 1.0 ContextMenu.qml

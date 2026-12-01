@@ -26,7 +26,8 @@ PanelWindow {
     readonly property bool exclusive: cfg.exclusive === true && !autohide
     // A 20 px del borde (el diseño) y lugar arriba para que el ícono crezca y para el nombre.
     readonly property int gap: 20
-    readonly property int headroom: 56
+    // (y para el menú del clic derecho: 14 + dos opciones de 48 + 16).
+    readonly property int headroom: 140
 
     visible: cfg.enabled !== false && dock.items.length > 0
     anchors { bottom: true; left: true; right: true }
@@ -45,7 +46,10 @@ PanelWindow {
     Timer { id: leave; interval: 400; onTriggered: win.hovering = false }
 
     // Solo la barra recibe el mouse; escondida, la franja del borde.
-    mask: Region { item: win.shown ? content.bar : edge }
+    mask: Region {
+        item: win.shown ? content.bar : edge
+        Region { item: content.menuIndex >= 0 ? content.menu : null }
+    }
 
     Item {
         id: edge
@@ -69,6 +73,8 @@ PanelWindow {
         size: Math.max(32, Math.min(72, win.cfg.size || 48))
         iconSource: name => win.dock.iconSource(name)
         onActivated: item => win.dock.activate(item)
+        onPinToggled: item => win.foo.act(["dock", item.pinned ? "unpin" : "pin", item.id])
+        onLaunchNew: item => win.foo.act(["launch", item.id])
 
         HoverHandler {
             onHoveredChanged: {

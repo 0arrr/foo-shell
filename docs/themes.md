@@ -106,7 +106,7 @@ Los foodies y la carátula de la música tienen sus propios colores. Nada cambia
 
 ## Tipografía
 
-Toda la UI usa una sola familia de letra: por defecto **Roboto Flex**, la del diseño. Roboto Flex no está en los repositorios oficiales de Arch: si no está instalada se usa **Roboto** (`ttf-roboto`, que instala foo) y, si tampoco, la sans-serif del sistema. Se cambia al instante:
+Toda la UI usa una sola familia de letra: por defecto **Roboto Flex**, la del diseño. Roboto Flex está en el AUR (`ttf-roboto-flex`; `fooos install` la instala con las tipografías, y si no: `yay -S ttf-roboto-flex`). Si no está instalada se usa **Roboto** (`ttf-roboto`, que instala foo) y, si tampoco, la sans-serif del sistema. Se cambia al instante:
 
 ```sh
 foo theme font                  # la actual

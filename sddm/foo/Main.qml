@@ -46,7 +46,7 @@ Rectangle {
     // Las iniciales de cada usuario, en rueda: [fondo, texto].
     readonly property var tints: [
         [primaryContainer, primaryContainerInk],
-        [conf("avatar_2", "#0f4c5c"), conf("on_avatar_2", "#b8eaff")],
+        [conf("cyan_container", "#0f4c5c"), conf("on_cyan_container", "#b8eaff")],
         [conf("avatar_3", "#5c3328"), conf("on_avatar_3", "#ffdbd0")]
     ]
     readonly property string family: conf("font", "Roboto Flex")

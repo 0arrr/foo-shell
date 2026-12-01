@@ -1,7 +1,7 @@
 // La tipografía de la UI: una sola familia para todos los textos (los íconos son dibujos de trazo,
 // ver Icon.qml). Lo pedido sale de `theme.font` de la configuración (shell.qml lo copia a `requested`)
-// y por defecto es Roboto Flex, la del diseño (docs/adr/0007-material-3-base.md). Roboto Flex no está
-// en los repositorios oficiales de Arch: si no está instalada se usa Roboto (`ttf-roboto`, que instala
+// y por defecto es Roboto Flex, la del diseño (docs/adr/0007-material-3-base.md). Roboto Flex viene
+// del AUR (`ttf-roboto-flex`, ADR 0021): si no está instalada se usa Roboto (`ttf-roboto`, que instala
 // foo) y, si tampoco, la sans-serif del sistema (Qt 6.12 no admite una lista de respaldo en `font`,
 // así que se elige acá). Cambiarla se ve al instante.
 pragma Singleton

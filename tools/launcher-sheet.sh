@@ -15,7 +15,7 @@ out="${1:?uso: tools/launcher-sheet.sh <carpeta> [idioma] [estados…]}"
 lang="${2:-es}"
 shift $(( $# >= 2 ? 2 : 1 ))
 states=("$@")
-[ ${#states[@]} -gt 0 ] || states=(apps search emoji packages install waiting auth auth-error working done failed clipboard extras)
+[ ${#states[@]} -gt 0 ] || states=(apps search emoji packages install waiting auth auth-error working done failed clipboard extras menu)
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
 qml="$(command -v qml6 || echo /usr/lib/qt6/bin/qml)"

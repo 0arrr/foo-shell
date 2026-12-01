@@ -34,4 +34,4 @@ La persona pidió que la UI sea **idéntica** a los artboards (ADR 0009). El mot
 
 ## Confirmado por la persona (2026-11-30)
 
-El primer foodie sigue siendo **Robotín** (no Gota, como el artboard).
+El primer foodie sigue siendo **Robotín** (no Gota, como el artboard), y las zetas de `sleeping` se siguen dibujando (como dice el código del artboard).
