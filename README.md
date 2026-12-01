@@ -1,14 +1,33 @@
 # foo Shell
 
-Shell para Wayland (niri primero) pensada para personas y agentes de IA. Se instala con un comando sobre un Arch Linux recién instalado y deja listos el compositor con sus atajos, los agentes de IA que elijas, su memoria con [engram](https://github.com/Gentleman-Programming/engram) y los **foodies**: mascotas animadas que muestran qué está haciendo cada agente.
+Shell para Wayland (niri primero) pensada para personas y agentes de IA, sobre Arch Linux. Se instala con un comando y deja listos el compositor con sus atajos, los agentes de IA que elijas, su memoria con [engram](https://github.com/Gentleman-Programming/engram) y los **foodies**: mascotas animadas que muestran qué está haciendo cada agente.
 
-- **Continuación de [Fu](https://github.com/0x0ar/fu)**: se porta su código (Rust + Quickshell/QML) a este repo con nombres nuevos.
-- **Agent first**, como Omarchy: todo lo que hace la UI existe en el CLI `foo --json`, y el repo trae skills para que un agente sepa instalarlo, usarlo y desarrollarlo.
-- **Instalación en una línea**, como Serpantinum (solo la idea: foo es MIT).
+```sh
+curl -fsSL https://0x0ar.github.io/foo/install.sh | sh
+```
 
-**Código:** <https://github.com/0x0ar/foo> · **Instalar** (cuando exista la primera versión): `curl -fsSL https://0x0ar.github.io/foo/install.sh | sh`
+Instala los paquetes ya compilados y firmados del repositorio `[foo]`; en tu máquina no se compila nada. Otras formas (sobre un Arch que ya tenés, un pendrive, el sistema completo): [Instalar foo](site/guide/install.md).
 
-> Estado: **recién empezado**. Todavía no hay código; el plan está en [PLAN.md](PLAN.md).
+> **Estado: v0.1.0, la primera versión.** Todo está probado con pruebas automáticas, hojas sin sesión y Quickshell de verdad en un niri aislado, pero **todavía no en una instalación real de punta a punta**: el comando de una línea en una máquina limpia, una contraseña real al desbloquear o al iniciar sesión, varios monitores y Hyprland. Lo que falta probar está en cada [ADR](docs/adr/) y en [docs/todo.md](docs/todo.md).
+
+![Ajustes de foo: la página Barra](docs/media/settings/settings-bar.png)
+
+## Qué trae
+
+La interfaz es la de un diseño Material 3 (violeta, oscuro por defecto, Roboto Flex) copiado medida por medida ([ADR 0009](docs/adr/0009-identical-to-design.md)):
+
+- **Barra** con notch: módulos y estilos configurables, calendario con el clima, música, red, Bluetooth, sonido y sistema ([docs/bar.md](docs/bar.md)).
+- **Ajustes** con 14 páginas: barra, pantalla y luz nocturna, temas, fondo, dock, red, Bluetooth, sonido, notificaciones, launcher, energía, bloqueo, atajos y el equipo ([docs/settings.md](docs/settings.md)).
+- **Launcher**: aplicaciones, emojis, paquetes (instala con polkit sin salir) y el historial del portapapeles ([docs/launcher.md](docs/launcher.md)).
+- **Notificaciones** y OSD, **dock**, **capturas**, **pantalla de bloqueo** con inactividad, **menú de energía** e **inicio de sesión** (tema de SDDM).
+- **Foodies**: un foodie por agente de IA que está trabajando, con crías para los subagentes. Hoy se conectan solos Claude Code (hooks) y OpenCode (plugin); Codex y Gemini CLI reciben las skills, pero sus foodies todavía no ([docs/agents.md](docs/agents.md)).
+- **Temas** que también pintan GTK, Qt, kitty y foot ([docs/themes.md](docs/themes.md)).
+- En **español (rioplatense) e inglés**.
+
+## Para personas y agentes
+
+- **Todo pasa por `foo`**, con `--json`: lo que hace la UI se puede hacer desde la terminal o desde un agente.
+- El repo trae **skills** para que un agente sepa instalar, usar, diagnosticar y desarrollar foo. Leé [AGENTS.md](AGENTS.md); la entrada es **`foo-orchestrator`**.
 
 ## Programas
 
@@ -19,9 +38,12 @@ Shell para Wayland (niri primero) pensada para personas y agentes de IA. Se inst
 | `foo-shell` | La UI en Quickshell |
 | `fooos` | El instalador (`fooos setup` en un Arch existente, `fooos install` desde el live ISO) |
 
-## Para agentes
+## Más
 
-Leé [AGENTS.md](AGENTS.md). Las skills están en [agents/skills/](agents/skills/) y la entrada es **`foo-orchestrator`**.
+- **Página del proyecto y guía:** <https://0x0ar.github.io/foo/>
+- **Decisiones:** [docs/adr/](docs/adr/) · **Plan:** [PLAN.md](PLAN.md) · **Cambios:** [CHANGELOG.md](CHANGELOG.md)
+- **Publicar una versión:** [docs/release.md](docs/release.md)
+- Es la **continuación de [Fu](https://github.com/0x0ar/fu)**, con nombres nuevos. La instalación en una línea toma la idea de Serpantinum y lo de pensar primero en agentes, la de Omarchy (solo las ideas: foo es MIT).
 
 ## Licencia
 
