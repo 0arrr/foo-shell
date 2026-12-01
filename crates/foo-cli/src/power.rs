@@ -1,8 +1,10 @@
-//! `foo power`: apagar, reiniciar, suspender y cerrar sesión, y la ventana que los ofrece (docs/power.md).
+//! `foo power`: bloquear, suspender, hibernar, cerrar sesión, reiniciar y apagar, y la ventana que los
+//! ofrece (docs/power.md).
 //!
-//! Nada de esto es de un compositor: apagar, reiniciar y suspender son de `systemd` (`systemctl`), y cerrar
-//! la sesión es de `logind` (`loginctl`), así que sirve igual en niri y en Hyprland. La ventana
-//! (`foo power menu`) la dibuja la UI; `food` solo le reenvía el pedido.
+//! Nada de esto es de un compositor: suspender, hibernar, reiniciar y apagar son de `systemd`
+//! (`systemctl`), y bloquear y cerrar la sesión son de `logind` (`loginctl`), así que sirve igual en niri
+//! y en Hyprland. La ventana (`foo power menu`) la dibuja la UI; `food` solo le reenvía el pedido.
+//! `foo power info` le da a la ventana lo que muestra arriba: usuario, equipo y tiempo encendido.
 
 use std::process::Command;
 
@@ -12,9 +14,8 @@ use serde_json::json;
 
 use crate::{fud_request, print_json, CliError};
 
-/// Las acciones, con lo que hace cada una en systemd o logind.
-const ACTIONS: [(&str, &str); 4] =
-    [("off", "poweroff"), ("reboot", "reboot"), ("suspend", "suspend"), ("logout", "terminate-session")];
+/// Las acciones, en el orden del menú.
+const ACTIONS: [&str; 6] = ["lock", "suspend", "hibernate", "logout", "reboot", "off"];
 
 /// Comandos `foo power ...`. `None` si `words` no es uno de ellos.
 pub fn command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
@@ -26,7 +27,8 @@ fn run(args: &[&str], json: bool) -> Result<(), CliError> {
     match args {
         [] | ["menu"] => menu("toggle", json),
         ["menu", a @ ("open" | "close" | "toggle")] => menu(a, json),
-        [action] if ACTIONS.iter().any(|(name, _)| name == action) => perform(action, json),
+        ["info"] => info(json),
+        [action] if ACTIONS.contains(action) => perform(action, json),
         _ => Err(CliError::Usage(t!("cli-power-usage"))),
     }
 }
@@ -40,14 +42,21 @@ fn menu(action: &str, json: bool) -> Result<(), CliError> {
 }
 
 /// El programa y los argumentos de una acción. `session` es `$XDG_SESSION_ID` y `user` es `$USER`: cerrar la
-/// sesión termina la sesión actual (o, si no se sabe cuál es, todas las del usuario).
+/// sesión termina la sesión actual (o, si no se sabe cuál es, todas las del usuario). Bloquear le pide a
+/// logind que bloquee la sesión: lo hace el bloqueador que esté escuchando (el de foo, a través de `food`, u otro).
 fn argv(action: &str, session: Option<&str>, user: Option<&str>) -> Option<Vec<String>> {
     let strings = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    let session = session.filter(|s| !s.is_empty());
     Some(match action {
         "off" => strings(&["systemctl", "poweroff"]),
         "reboot" => strings(&["systemctl", "reboot"]),
         "suspend" => strings(&["systemctl", "suspend"]),
-        "logout" => match (session.filter(|s| !s.is_empty()), user.filter(|u| !u.is_empty())) {
+        "hibernate" => strings(&["systemctl", "hibernate"]),
+        "lock" => match session {
+            Some(session) => strings(&["loginctl", "lock-session", session]),
+            None => strings(&["loginctl", "lock-sessions"]),
+        },
+        "logout" => match (session, user.filter(|u| !u.is_empty())) {
             (Some(session), _) => strings(&["loginctl", "terminate-session", session]),
             (None, Some(user)) => strings(&["loginctl", "terminate-user", user]),
             (None, None) => return None,
@@ -80,6 +89,68 @@ fn perform(action: &str, json: bool) -> Result<(), CliError> {
     Ok(())
 }
 
+/// Lo que muestra la ventana arriba: `usuario@equipo · encendido hace 3 h 12 min`, y si se puede
+/// hibernar (`null` si logind no contesta).
+fn info(json: bool) -> Result<(), CliError> {
+    // `$USER`, o `$LOGNAME`, o lo que diga `id` (un entorno sin variables, como el de las pruebas).
+    let user = ["USER", "LOGNAME"]
+        .iter()
+        .find_map(|v| std::env::var(v).ok().filter(|u| !u.is_empty()))
+        .or_else(|| {
+            let out = Command::new("id").arg("-un").output().ok()?;
+            Some(String::from_utf8_lossy(&out.stdout).trim().to_string()).filter(|u| !u.is_empty())
+        })
+        .unwrap_or_default();
+    let host = std::fs::read_to_string("/proc/sys/kernel/hostname")
+        .or_else(|_| std::fs::read_to_string("/etc/hostname"))
+        .map(|h| h.trim().to_string())
+        .unwrap_or_default();
+    let uptime = std::fs::read_to_string("/proc/uptime").ok().and_then(|t| parse_uptime(&t)).unwrap_or(0);
+    let can_hibernate = Command::new("busctl")
+        .args(["--system", "call", "org.freedesktop.login1", "/org/freedesktop/login1"])
+        .args(["org.freedesktop.login1.Manager", "CanHibernate"])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .and_then(|o| parse_can(&String::from_utf8_lossy(&o.stdout)));
+    if json {
+        return print_json(&json!({
+            "user": user,
+            "host": host,
+            "uptime_seconds": uptime,
+            "can_hibernate": can_hibernate,
+        }));
+    }
+    println!("{}", t!("cli-power-info", user = user, host = host, uptime = uptime_text(uptime)));
+    if can_hibernate == Some(false) {
+        println!("{}", t!("cli-power-no-hibernate"));
+    }
+    Ok(())
+}
+
+/// Los segundos encendido, de `/proc/uptime` (`12345.67 54321.00`).
+fn parse_uptime(text: &str) -> Option<u64> {
+    text.split_whitespace().next()?.parse::<f64>().ok().map(|s| s as u64)
+}
+
+/// La respuesta de `CanHibernate` (`s "yes"`): sí solo con `yes`.
+fn parse_can(text: &str) -> Option<bool> {
+    let value = text.trim().strip_prefix("s ")?.trim_matches('"');
+    Some(value == "yes")
+}
+
+/// `3 h 12 min`, `45 min` o `2 d 5 h`.
+fn uptime_text(seconds: u64) -> String {
+    let (days, hours, minutes) = (seconds / 86_400, seconds % 86_400 / 3600, seconds % 3600 / 60);
+    if days > 0 {
+        t!("cli-power-uptime-days", days = days, hours = hours)
+    } else if hours > 0 {
+        t!("cli-power-uptime-hours", hours = hours, minutes = minutes)
+    } else {
+        t!("cli-power-uptime-minutes", minutes = minutes)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -92,7 +163,24 @@ mod tests {
         assert_eq!(argv("logout", Some("3"), Some("ana")).unwrap(), ["loginctl", "terminate-session", "3"]);
         assert_eq!(argv("logout", Some(""), Some("ana")).unwrap(), ["loginctl", "terminate-user", "ana"]);
         assert_eq!(argv("logout", None, None), None);
-        assert_eq!(argv("hibernate", None, None), None);
+        assert_eq!(argv("hibernate", None, None).unwrap(), ["systemctl", "hibernate"]);
+        assert_eq!(argv("lock", Some("3"), None).unwrap(), ["loginctl", "lock-session", "3"]);
+        assert_eq!(argv("lock", None, None).unwrap(), ["loginctl", "lock-sessions"]);
+        assert_eq!(argv("explotar", None, None), None);
+    }
+
+    #[test]
+    fn the_info_reads_uptime_and_logind_answers() {
+        assert_eq!(parse_uptime("11520.42 40000.00\n"), Some(11520));
+        assert_eq!(parse_uptime(""), None);
+        assert_eq!(parse_can("s \"yes\"\n"), Some(true));
+        assert_eq!(parse_can("s \"na\""), Some(false));
+        assert_eq!(parse_can("s \"challenge\""), Some(false));
+        assert_eq!(parse_can("basura"), None);
+        foo_i18n::set_language("es");
+        assert_eq!(uptime_text(11_520), "3 h 12 min");
+        assert_eq!(uptime_text(45 * 60 + 30), "45 min");
+        assert_eq!(uptime_text(2 * 86_400 + 5 * 3600), "2 d 5 h");
     }
 
     #[test]

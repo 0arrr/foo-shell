@@ -15,3 +15,4 @@ foo-agent = { workspace = true }
 foo-notify = { workspace = true }
 foo-system = { workspace = true }
 serde_json = { workspace = true }
+libc = "0.2"

@@ -15,8 +15,12 @@ import "polkit"
 import "settings"
 import "power"
 import "welcome"
+import "dock"
+import "screenshot"
+import "lock"
 
 ShellRoot {
+    id: root
     FooClient { id: client }
     // El estado de los agentes de código (los foodies): una sola conexión para todo.
     AgentClient { id: agentClient }
@@ -30,12 +34,17 @@ ShellRoot {
     CalendarClient { id: calendarClient }
     // Las notificaciones (el servidor vive en food): una sola conexión para todo.
     NotifyClient { id: notifyClient }
+    // `foo osd show …` llega por la conexión de eventos de las notificaciones.
+    Connections {
+        target: notifyClient
+        function onOsdRequested(kind, value, on) { osdState.request(kind, value, on); }
+    }
     Theme { id: fuTheme; palette: client.theme }
     // La tipografía de toda la UI (`theme.font`): se copia al singleton `Fonts`.
     Binding {
         target: Fonts
         property: "requested"
-        value: (client.config.theme && client.config.theme.font) || "Adwaita Mono"
+        value: (client.config.theme && client.config.theme.font) || "Roboto Flex"
     }
 
     // El idioma de toda la UI (`language`): se copia al singleton `Tr`.
@@ -81,6 +90,8 @@ ShellRoot {
         SettingsWindow {
             foo: client
             palette_: fuTheme.colors
+            stats: statsClient
+            media: mediaClient
         }
     }
 
@@ -95,8 +106,29 @@ ShellRoot {
         }
     }
 
+    // La barra: la del diseño (TopBar, artboard «Topbar») con los estilos `modular` y `solid` arriba;
+    // la de antes (Bar) con `fill` o `notch`, o en otro borde (docs/adr/0009-identical-to-design.md).
+    readonly property bool designBar: (client.config.bar.style === "modular" || client.config.bar.style === "solid")
+        && (client.config.bar.position || "top") === "top"
     Variants {
-        model: Quickshell.screens
+        // `bar.monitors`: en cuáles va (vacío: en todos).
+        model: root.designBar ? Quickshell.screens.filter(sc => {
+            const only = client.config.bar.monitors || [];
+            return only.length === 0 || only.indexOf(sc.name) >= 0;
+        }) : []
+        TopBar {
+            required property var modelData
+            screen: modelData
+            foo: client
+            theme: fuTheme
+            media: mediaClient
+            stats: statsClient
+            agent: agentClient
+            notify: notifyClient
+        }
+    }
+    Variants {
+        model: root.designBar ? [] : Quickshell.screens
         Bar {
             required property var modelData
             screen: modelData
@@ -142,7 +174,13 @@ ShellRoot {
         palette_: fuTheme.colors
     }
 
-    // El lanzador se muestra solo en el monitor enfocado.
+    // El lanzador se muestra solo en el monitor enfocado. La instalación de paquetes que se pide desde
+    // él es una sola para toda la shell, y pide la contraseña de polkit adentro del lanzador.
+    PackageJob {
+        id: packageJob
+        foo: client
+        polkit: polkitAgent
+    }
     Variants {
         model: Quickshell.screens
         Launcher {
@@ -150,6 +188,7 @@ ShellRoot {
             screen: modelData
             foo: client
             palette_: fuTheme.colors
+            job: packageJob
         }
     }
 
@@ -187,7 +226,40 @@ ShellRoot {
 
     // Agente de polkit: pide la contraseña cuando algo necesita privilegios (ver polkit/AuthDialog.qml).
     AuthDialog {
+        id: polkitAgent
         foo: client
         palette_: fuTheme.colors
+        handledElsewhere: packageJob.handlesAuth
+    }
+
+    // El dock (`dock.*`), abajo en cada monitor; los íconos los arma food (dock/DockClient.qml).
+    DockClient { id: dockClient; foo: client }
+    Variants {
+        model: (client.config.dock && client.config.dock.enabled === false) ? [] : Quickshell.screens
+        Dock {
+            required property var modelData
+            screen: modelData
+            foo: client
+            palette_: fuTheme.colors
+            dock: dockClient
+        }
+    }
+
+    // La barra de capturas (`foo screenshot`), en el monitor enfocado.
+    ScreenshotTool {
+        foo: client
+        palette_: fuTheme.colors
+    }
+
+    // La pantalla de bloqueo (`foo lock`) y la inactividad (`idle.*`).
+    Lock {
+        id: screenLock
+        foo: client
+        palette_: fuTheme.colors
+    }
+    Idle {
+        foo: client
+        lock: screenLock
+        media: mediaClient
     }
 }

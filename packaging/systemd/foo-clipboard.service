@@ -1,0 +1,20 @@
+[Unit]
+Description=foo: historial del portapapeles (cliphist), para la pestaña Portapapeles del launcher
+Documentation=file:///usr/share/doc/foo-shell/launcher.md
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+# Sin cliphist no hay historial: la unidad se saltea en silencio (cliphist es opcional).
+ConditionPathExists=/usr/bin/cliphist
+ConditionPathExists=/usr/bin/wl-paste
+
+[Service]
+# Si la sesión ya guarda el historial con su propio `wl-paste --watch cliphist store` (por ejemplo, desde
+# la config del compositor), no se arranca otro: se guardaría todo dos veces.
+ExecCondition=/bin/sh -c '! pgrep -a -u %U wl-paste | grep -q "cliphist store"'
+ExecStart=/usr/bin/wl-paste --watch /usr/bin/cliphist store
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

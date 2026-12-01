@@ -9,6 +9,10 @@
 // directo de este campo al agente de polkit y nunca se guarda, ni se escribe en un registro, ni
 // llega a otro proceso de foo (ver docs/adr/0014-agente-de-polkit.md). Si ya hay otro agente
 // registrado en la sesión, polkit rechaza el nuestro y este diálogo nunca aparece.
+//
+// Cuando la contraseña es para una instalación que se pidió desde el lanzador y el lanzador está
+// abierto, se pide adentro del lanzador (artboard «LauncherInstall», launcher/PackageJob.qml) y esta
+// ventana no aparece (`handledElsewhere`).
 import QtQuick
 import Quickshell
 import Quickshell.Services.Polkit
@@ -20,6 +24,8 @@ Scope {
 
     required property var foo
     required property var palette_
+    // Otro (el lanzador) está mostrando este pedido: esta ventana no aparece.
+    property bool handledElsewhere: false
 
     PolkitAgent { id: agent }
 
@@ -39,7 +45,7 @@ Scope {
             readonly property bool onThisScreen: root.foo.focusedOutputName === ""
                 ? screen === Quickshell.screens[0] : root.foo.focusedOutputName === screen.name
 
-            readonly property bool shown: root.pending && onThisScreen
+            readonly property bool shown: root.pending && onThisScreen && !root.handledElsewhere
             // Cuánto se ve (0 a 1): entra y sale animado. La ventana sigue visible mientras sale.
             property real reveal: shown ? 1 : 0
             Behavior on reveal {

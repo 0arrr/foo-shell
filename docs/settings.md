@@ -1,50 +1,39 @@
 # Ventana de ajustes
 
-Una ventana con todos los ajustes de foo, agrupados en secciones. Decisiones: [ADR 0030](adr/0030-ajustes-y-orden-de-la-barra.md).
+La ventana de ajustes es el artboard «Configuración» del canvas de diseño, copiado medida por medida (1280×800, navegación de 272 px, tarjetas de radio 24). Decisiones: [ADR 0014](adr/0014-settings-window-from-design.md); antes, [ADR 0030](adr/0030-ajustes-y-orden-de-la-barra.md).
 
 ```sh
 foo settings                  # la abre
-foo settings bar              # la abre en una pestaña (bar, theme, wallpaper, launcher, notifications, foodies, system, animations)
+foo settings network          # la abre en una página
 foo settings toggle           # la abre o la cierra (también close)
 ```
 
-También se abre desde el panel de ajustes rápidos (la pastilla de los controles, «Todos los ajustes…»). Se cierra con **Esc** o con la ✕ de la ventana. Los cambios **se aplican al instante** y todos pasan por `foo` (`foo config set`, `foo theme`, `foo wallpaper` y `foo bar`), así que cualquier cosa que hagas ahí también se puede hacer desde la terminal. Si un valor no vale, el pie de la ventana muestra el error de `foo` y no cambia nada.
+También se abre desde los paneles de la barra («Configuración de red», «… Bluetooth», «… de sonido»). Se cierra con **Esc**. Los cambios **se aplican al instante** y todos pasan por `foo`, así que lo mismo se puede hacer desde la terminal.
 
-## Secciones
+## Páginas
 
-| Sección | Qué se ajusta |
-|---|---|
-| **Barra** | Estilo (pestaña o franja), posición, grosor, largo y el **orden de los módulos** (abajo). |
-| **Tema** | Tarjetas con los temas (clic para elegir uno), colores sacados del fondo (con modo y esquema) y los seis colores sueltos. |
-| **Fondo** | Que foo dibuje el fondo, la imagen actual con anterior, siguiente y al azar, la carpeta y el ajuste. |
-| **Lanzador** | Terminal, cantidad de resultados y la búsqueda de archivos (con sus carpetas). |
-| **Notificaciones** | Esquina, monitores, duración, cuántas a la vez, historial y sonido. |
-| **Foodies** | Mostrarlos, conectar los agentes solos, los foodies sobre el dock (esquina y tamaño) y los mini-foodies con el panel de agentes en la barra (`foodies.*`). |
-| **Sistema** | El cartel de volumen y brillo, la bandeja, el calendario (semana, números, avisos y los `.ics`) y las pastillas de CPU y memoria. |
+| Página (`foo settings …`) | Qué se ajusta | De dónde salen los datos |
+|---|---|---|
+| Barra (`bar`) | Partida o notch único, modular o sólida, notch central, expandir al pasar el mouse, alto, monitores; vista previa en vivo; dónde va cada módulo (`bar.modules`) y su diseño (`bar.styles`) | `bar.*` |
+| Pantalla (`display`) | Monitores (tocar para elegir, arrastrar para acomodar), encendido, resolución, frecuencia, escala, rotación; aviso «¿Mantener…?» que revierte a los 15 s; luz nocturna | `foo display`, `foo night` ([display.md](display.md)) |
+| Temas (`theme`) | Los 12 colores del diseño, vista previa, modo, tipo de esquema, tipografía, otras apps | `foo theme`, `theme.targets.*` ([themes.md](themes.md)) |
+| Fondo de pantalla (`wallpaper`) | Carpeta, fondos, tomar los colores, transición | `foo wallpaper list --colors`, `wallpaper.transition` |
+| Dock (`dock`) | Mostrarlo, ocultarlo solo, reservar espacio, apps abiertas, tamaño, fijadas | `dock.*` |
+| Red (`network`) | Wi-Fi, modo avión, cable, redes a la vista y guardadas | `foo network …` |
+| Bluetooth (`bluetooth`) | Encendido, visible, buscar 15 s, vinculados y cercanos | `foo bluetooth …` |
+| Sonido (`sound`) | Salida, micrófono, dispositivo de salida, volumen por aplicación | `foo audio`, `foo volume`, `foo mic` |
+| Notificaciones (`notifications`) | No molestar, las críticas igual, sonido, posición, duración, silenciar apps | `foo notify …`, `notifications.*` |
+| Launcher (`launcher`) | Pestaña inicial, resultados, emoji, terminal, AUR, Flatpak, letras mínimas | `launcher.*`, `foo launcher terminals` |
+| Energía (`power`) | Perfil de energía, cuenta regresiva y confirmaciones del menú | `foo power profile`, `power.*` |
+| Bloqueo (`lock`) | Pantalla de bloqueo, inactividad, inicio de sesión (SDDM) | `lock.*`, `idle.*`, `foo greeter` |
+| Atajos (`keys`) | Los atajos de foo que tiene el compositor | `foo keys` |
+| Acerca de (`about`) | Procesador, gráficos, memoria, placa, sistema | `foo system info` |
 
-## Buscar un ajuste
+## Lo que no está en el diseño
 
-El campo de arriba de la barra lateral (o la tecla **/**, o **Ctrl+F**) busca por nombre, sin importar mayúsculas ni tildes («posicion» encuentra «Posición»), y también por palabras relacionadas («fuente» lleva a «Familia de letra», «agenda» a los calendarios). **↑ ↓** eligen un resultado, **Enter** (o un clic) abre la pestaña, se desplaza hasta el ajuste y lo resalta un momento; **Esc** borra la búsqueda.
+Por defecto se ve solo lo del diseño. Con `foo config set settings.extra_pages true` aparecen, después de un separador, las páginas de antes (foodies, animaciones, sistema e idioma, y las versiones avanzadas de barra, tema, fondo, launcher y notificaciones). La búsqueda de ajustes de la ventana anterior ya no está.
 
-Un ajuste que no aplica con otro (por ejemplo, el largo de la barra con el estilo «franja») se ve apagado.
+## Pruebas
 
-## El orden de la barra
-
-En **Barra**, el editor tiene cuatro columnas: **Inicio** (izquierda, o arriba en una barra vertical), **Centro**, **Fin** (derecha, o abajo) y **Ocultos**. Cada módulo es un chip que se **arrastra**: a otra columna, o a otra posición de la misma. Una raya marca dónde va a caer; soltar fuera de las columnas no cambia nada, y un clic suelto en un chip tampoco. Al soltar se ve al instante y se manda `foo bar move`.
-
-**Con el teclado:** un clic en un módulo (o **Tab** hasta el editor y una flecha) lo selecciona. **← →** lo pasan a la parte anterior o siguiente (inicio, centro, fin y ocultos), **↑ ↓** lo suben o bajan dentro de su parte, **Supr** lo oculta y **Esc** suelta la selección.
-
-```sh
-foo bar                              # qué hay en cada parte, y los ocultos
-foo bar modules                      # todos los módulos y dónde está cada uno (--json)
-foo bar move clock start 2           # el reloj, segundo del inicio (posición desde 1)
-foo bar move cpu hidden              # oculta un módulo
-foo bar move cpu end                 # lo vuelve a poner, al final del fin
-foo bar reset                        # el orden por defecto
-```
-
-Los módulos y su configuración (`bar.layout`) están en [config.md](config.md#módulos-de-la-barra). Si el centro no entra sin pisar al inicio o al fin (una barra angosta con muchos módulos), sus módulos pasan a continuación del inicio, para que, por ejemplo, el reloj no desaparezca.
-
-## Idioma
-
-En **Sistema › Idioma** se elige entre «Del sistema» (por defecto), «Español» y «English»; el cambio se ve al instante. Equivale a `foo config set language auto|es|en` ([ADR 0040](adr/0040-idiomas.md)). La búsqueda de ajustes entiende los dos idiomas.
+- `tools/settings-sheet.sh <carpeta> [idioma] [páginas…]`: cada página en qml6 offscreen con los datos de ejemplo del artboard (solo en la hoja), para compararla con el artboard. `SETTINGS_HEIGHT=1640` la saca entera.
+- `UI_SCREENS_ONLY=settings tools/ui-screens.sh <carpeta>`: la ventana de verdad en un niri anidado y aislado, con los datos de la máquina.

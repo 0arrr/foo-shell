@@ -16,7 +16,7 @@ MenuPopup {
     readonly property var player: media.current
     readonly property bool playing: player !== null && player.state === "playing"
 
-    function icon(codePoint) { return String.fromCodePoint(codePoint); }
+    function icon(name) { return name; }   // el nombre de un ícono (IconPaths.js)
 
     // Lo que suena.
     Row {
@@ -46,12 +46,12 @@ MenuPopup {
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: menu.media.raise()
             }
-            Text {
+            Icon {
                 anchors.centerIn: parent
                 visible: art.status !== Image.Ready
-                text: menu.icon(0xF075A)
+                name: menu.icon("music")
                 color: menu.palette_.dim
-                font { family: "Symbols Nerd Font"; pixelSize: 38 }
+                size: 38
             }
         }
 
@@ -113,12 +113,12 @@ MenuPopup {
         spacing: 18
 
         // Aleatorio (si el reproductor lo admite).
-        Text {
+        Icon {
             anchors.verticalCenter: parent.verticalCenter
             visible: menu.player !== null && menu.player.shuffle !== null
-            text: menu.icon(0xF049F)
+            name: menu.icon("shuffle")
             color: menu.player && menu.player.shuffle === true ? menu.palette_.accent : menu.palette_.dim
-            font { family: "Symbols Nerd Font"; pixelSize: 20 }
+            size: 20
             MouseArea {
                 anchors { fill: parent; margins: -8 }
                 cursorShape: Qt.PointingHandCursor
@@ -126,11 +126,11 @@ MenuPopup {
             }
         }
 
-        Text {
+        Icon {
             anchors.verticalCenter: parent.verticalCenter
-            text: menu.icon(0xF04AE)
+            name: menu.icon("skip-previous")
             color: menu.player && menu.player.can_previous ? menu.palette_.text : menu.palette_.dim
-            font { family: "Symbols Nerd Font"; pixelSize: 24 }
+            size: 24
             MouseArea {
                 anchors { fill: parent; margins: -8 }
                 enabled: menu.player !== null && menu.player.can_previous
@@ -144,11 +144,11 @@ MenuPopup {
             height: 48
             radius: 24
             color: menu.player && (menu.player.can_play || menu.player.can_pause) ? menu.palette_.accent : menu.palette_.surface
-            Text {
+            Icon {
                 anchors.centerIn: parent
-                text: menu.icon(menu.playing ? 0xF03E4 : 0xF040A)
+                name: menu.icon(menu.playing ? "pause" : "play")
                 color: menu.palette_.base
-                font { family: "Symbols Nerd Font"; pixelSize: 24 }
+                size: 24
             }
             MouseArea {
                 anchors.fill: parent
@@ -158,11 +158,11 @@ MenuPopup {
             }
         }
 
-        Text {
+        Icon {
             anchors.verticalCenter: parent.verticalCenter
-            text: menu.icon(0xF04AD)
+            name: menu.icon("skip-next")
             color: menu.player && menu.player.can_next ? menu.palette_.text : menu.palette_.dim
-            font { family: "Symbols Nerd Font"; pixelSize: 24 }
+            size: 24
             MouseArea {
                 anchors { fill: parent; margins: -8 }
                 enabled: menu.player !== null && menu.player.can_next
@@ -172,12 +172,12 @@ MenuPopup {
         }
 
         // Repetir (si el reproductor lo admite): nada, la lista o la pista.
-        Text {
+        Icon {
             anchors.verticalCenter: parent.verticalCenter
             visible: menu.player !== null && menu.player.loop_status !== null
-            text: menu.icon(menu.player && menu.player.loop_status === "track" ? 0xF0458 : 0xF0456)
+            name: menu.icon(menu.player && menu.player.loop_status === "track" ? "repeat-once" : "repeat")
             color: menu.player && menu.player.loop_status && menu.player.loop_status !== "none" ? menu.palette_.accent : menu.palette_.dim
-            font { family: "Symbols Nerd Font"; pixelSize: 20 }
+            size: 20
             MouseArea {
                 anchors { fill: parent; margins: -8 }
                 cursorShape: Qt.PointingHandCursor
@@ -190,7 +190,7 @@ MenuPopup {
     LevelSlider {
         visible: menu.player !== null && menu.player.volume !== null
         palette_: menu.palette_
-        glyph: menu.icon(0xF057E)
+        glyph: menu.icon("volume-high")
         value: menu.player && menu.player.volume !== null ? Math.round(menu.player.volume * 100) : 0
         onMoved: v => menu.media.setVolume(v)
     }

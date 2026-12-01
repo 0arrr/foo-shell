@@ -4,20 +4,9 @@
 ## La ventana
 
 settings-window-title = { -brand } · Ajustes
-settings-sidebar-title = Ajustes
-settings-search-placeholder = Buscar ajuste…  ( / )
-settings-search-no-results = Ningún ajuste se llama así.
-# Debajo de cada resultado: la pestaña y la sección donde está el ajuste.
-settings-search-result-place = { $tab } › { $section }
-settings-footer-hint = Los cambios se aplican al instante · Esc cierra
 
 ## Las pestañas
 
-settings-tab-bar = Barra
-settings-tab-theme = Tema
-settings-tab-wallpaper = Fondo
-settings-tab-launcher = Lanzador
-settings-tab-notifications = Notificaciones
 settings-tab-foodies = Foodies
 settings-tab-system = Sistema
 settings-tab-animations = Animaciones
@@ -41,7 +30,9 @@ settings-unit-minutes = { $value } min
 
 settings-bar-section-shape = Forma
 settings-bar-style = Estilo
-settings-bar-style-hint = Pestaña centrada sobre el borde, o una franja a lo largo de todo el borde.
+settings-bar-style-hint = Modular y sólida son la barra del diseño (arriba, con el notch de la hora). Pestaña y franja son las de antes, con módulos a elección.
+settings-bar-style-modular = Modular
+settings-bar-style-solid = Sólida
 settings-bar-style-notch = Pestaña
 settings-bar-style-fill = Franja
 settings-bar-position = Posición
@@ -98,13 +89,14 @@ settings-theme-mode-dark = Oscuro
 settings-theme-mode-light = Claro
 settings-theme-mode-auto = Según la imagen
 settings-theme-scheme = Esquema
+# @dynamic
 settings-theme-scheme-hint = Qué tan vivos salen los colores (tonal-spot es el más suave; vibrant, el más fuerte).
 settings-theme-section-windows = Ventanas
 settings-theme-radius = Esquinas redondeadas
 settings-theme-radius-hint = Cuánto se redondean las esquinas de las ventanas (0 las deja rectas). Lo aplica niri: hace falta que su configuración incluya el archivo de { -brand }.
 settings-theme-section-typography = Tipografía
 settings-theme-font = Familia de letra
-settings-theme-font-hint = El nombre de una familia instalada. Por defecto Adwaita Mono, la de Taurus. Se ve al instante.
+settings-theme-font-hint = El nombre de una familia instalada. Por defecto Roboto Flex, la del diseño (si no está, Roboto). Se ve al instante.
 settings-theme-section-colors = Colores sueltos
 settings-theme-colors-help = Pisan un color del tema (o del fondo). Se escriben como #rrggbb; vacío usa el del tema.
 settings-theme-color-base = Fondo
@@ -425,3 +417,409 @@ settings-search-system-ics = eventos agenda khal vdirsyncer thunderbird google c
 settings-search-system-stats = cpu memoria recursos pastillas
 # @dynamic
 settings-search-system-stats-warn = cpu memoria porcentaje rojo recursos
+
+## La ventana de ajustes del diseño (artboard «Configuración»)
+
+settings-title = Configuración
+settings-sections = Secciones
+settings-applies-instantly = Los cambios se aplican al instante
+settings-less = Menos
+settings-more = Más
+settings-never = Nunca
+settings-unit-px = { $value } px
+settings-unit-s = { $value } s
+settings-unit-min = { $value } min
+settings-unit-k = { $value } K
+settings-unit-gb = { $value } GB
+settings-unit-pct = { $value }%
+settings-page-bar = Barra
+settings-page-bar-subtitle = Diseño general, ubicación de cada módulo y su estilo
+settings-page-display = Pantalla
+settings-page-display-subtitle = Monitores, resolución, escala y luz nocturna
+settings-page-theme = Temas
+settings-page-theme-subtitle = Modo, colores Material 3 y tipografía para todos los módulos
+settings-page-wallpaper = Fondo de pantalla
+settings-page-wallpaper-subtitle = Elegí un fondo; el tema puede tomar sus colores
+settings-page-dock = Dock
+settings-page-dock-subtitle = Aplicaciones fijadas y abiertas en la parte de abajo
+settings-page-network = Red
+settings-page-network-subtitle = Wi-Fi, conexión por cable y redes guardadas
+settings-page-bluetooth = Bluetooth
+settings-page-bluetooth-subtitle = Vincular, conectar y quitar dispositivos
+settings-page-sound = Sonido
+settings-page-sound-subtitle = Dispositivos de salida y entrada, volumen por aplicación
+settings-page-notifications = Notificaciones
+settings-page-notifications-subtitle = Ventanas emergentes, historial y No molestar
+settings-page-launcher = Launcher
+settings-page-launcher-subtitle = Aplicaciones, emojis y paquetes
+settings-page-power = Energía
+settings-page-power-subtitle = Perfil de energía y menú de apagado
+settings-page-lock = Bloqueo
+settings-page-lock-subtitle = Pantalla de bloqueo, inactividad e inicio de sesión
+settings-page-keys = Atajos
+settings-page-keys-subtitle = Combinaciones de teclas para todos los módulos
+settings-page-about = Acerca de
+settings-page-about-subtitle = Información del equipo
+settings-page-legacybar = Barra (estilos de antes)
+settings-page-legacytheme = Tema (avanzado)
+settings-page-legacywallpaper = Fondo (avanzado)
+settings-page-legacylauncher = Launcher (avanzado)
+settings-page-legacynotifications = Notificaciones (avanzado)
+settings-page-legacy-subtitle = Ajustes que no están en el diseño
+settings-bar-general = Diseño general
+settings-bar-shape = Diseño
+settings-bar-shape-desc = Píldoras a los lados con notch central, o todo dentro de un notch
+settings-bar-shape-split = Barra completa
+settings-bar-shape-island = Notch único
+settings-bar-style-desc = Cada grupo en su píldora o una franja de fondo
+settings-bar-notch = Notch central
+settings-bar-notch-desc = Los paneles se despliegan desde el notch
+settings-bar-expand = Expandir al pasar el mouse
+settings-bar-expand-desc = Muestra la fecha completa y el clima
+settings-bar-bar-height = Alto de la barra
+settings-bar-monitors = Monitores
+settings-bar-monitors-desc = Dónde se muestra la barra
+settings-bar-monitors-all = Todos
+settings-bar-preview = Vista previa
+settings-bar-modules = Ubicación de los módulos
+settings-bar-modules-hint = Tocá un módulo para moverlo · los que están juntos comparten píldora
+settings-bar-left = Izquierda
+settings-bar-center = Centro · notch
+settings-bar-center-island = Centro (todo va al notch)
+settings-bar-right = Derecha
+settings-bar-selected = Seleccionado: { $module }
+settings-bar-pick-module = Elegí un módulo
+settings-bar-tool-left = ◀ Izquierda
+settings-bar-tool-right = Derecha ▶
+settings-bar-tool-up = ▲ Antes
+settings-bar-tool-down = ▼ Después
+settings-bar-tool-split = Separar de la píldora
+settings-bar-tool-join = Unir con el anterior
+settings-bar-tool-remove = Quitar
+settings-bar-add = Agregar:
+settings-bar-add-module = + { $module }
+settings-bar-designs = Diseño de cada módulo
+settings-bar-mod-launcher = Launcher
+settings-bar-mod-workspaces = Workspaces
+settings-bar-mod-media = Multimedia
+settings-bar-mod-clock = Hora
+settings-bar-mod-weather = Clima
+settings-bar-mod-tray = Bandeja
+settings-bar-mod-sysmon = Sistema
+settings-bar-mod-keyboard = Teclado
+settings-bar-mod-network = Red
+settings-bar-mod-bluetooth = Bluetooth
+settings-bar-mod-volume = Volumen
+settings-bar-mod-battery = Batería
+settings-bar-mod-layout = Cambiar diseño
+settings-bar-mod-power = Energía
+settings-bar-weather-temp = { $temp }°
+settings-bar-temp = { $temp }°
+# @dynamic
+settings-bar-ws-pills = Píldoras
+# @dynamic
+settings-bar-ws-pills-desc = El activo se estira
+# @dynamic
+settings-bar-ws-numbers = Números
+# @dynamic
+settings-bar-ws-numbers-desc = Cada workspace con su número
+# @dynamic
+settings-bar-ws-dots = Puntos
+# @dynamic
+settings-bar-ws-dots-desc = Todos iguales, el activo en color
+# @dynamic
+settings-bar-clock-classic = Clásico
+# @dynamic
+settings-bar-clock-classic-desc = Fecha corta y hora
+# @dynamic
+settings-bar-clock-stacked = Compacto
+# @dynamic
+settings-bar-clock-stacked-desc = Hora y fecha numérica
+# @dynamic
+settings-bar-clock-time = Solo hora
+# @dynamic
+settings-bar-clock-time-desc = Lo mínimo
+# @dynamic
+settings-bar-media-classic = Clásico
+# @dynamic
+settings-bar-media-classic-desc = Carátula, título y controles
+# @dynamic
+settings-bar-media-compact = Compacto
+# @dynamic
+settings-bar-media-compact-desc = Carátula y título
+# @dynamic
+settings-bar-media-hidden = Oculto sin música
+# @dynamic
+settings-bar-media-hidden-desc = Desaparece cuando no suena nada
+# @dynamic
+settings-bar-sys-text = Texto
+# @dynamic
+settings-bar-sys-text-desc = Etiqueta y valor
+# @dynamic
+settings-bar-sys-minimal = Mínimo
+# @dynamic
+settings-bar-sys-minimal-desc = Solo los valores
+# @dynamic
+settings-bar-sys-bars = Barras
+# @dynamic
+settings-bar-sys-bars-desc = Medidores pequeños
+# @dynamic
+settings-bar-net-both = Ícono y nombre
+# @dynamic
+settings-bar-net-both-desc = Muestra la red
+# @dynamic
+settings-bar-net-icon = Solo ícono
+# @dynamic
+settings-bar-net-icon-desc = Más compacto
+# @dynamic
+settings-bar-net-text = Solo texto
+# @dynamic
+settings-bar-net-text-desc = Sin ícono
+# @dynamic
+settings-bar-vol-both = Ícono y porcentaje
+# @dynamic
+settings-bar-vol-both-desc = Por defecto
+# @dynamic
+settings-bar-vol-icon = Solo ícono
+# @dynamic
+settings-bar-vol-icon-desc = Más compacto
+# @dynamic
+settings-bar-vol-text = Solo porcentaje
+# @dynamic
+settings-bar-vol-text-desc = Sin ícono
+settings-display-layout = Disposición
+settings-display-layout-hint = Arrastrá para acomodar · tocá para elegir
+settings-display-mode-short = { $width }×{ $height } · { $hz } Hz
+settings-display-off = Apagado
+settings-display-monitor-title = { $name } · { $role }
+settings-display-primary = Monitor principal
+settings-display-secondary = Monitor secundario
+settings-display-enabled = Activado
+settings-display-resolution = Resolución
+settings-display-refresh = Frecuencia de actualización
+settings-display-hz = { $hz } Hz
+settings-display-scale = Escala
+settings-display-rotation = Rotación
+settings-display-rotation-flipped = Espejada
+settings-display-rotation-flipped-deg = Espejada y { $deg }°
+settings-display-rotation-normal = Normal
+settings-display-keep = ¿Mantener esta configuración? Se revierte en { $seconds } s
+settings-display-revert = Revertir
+settings-display-keep-button = Mantener
+settings-night-section = Luz nocturna
+settings-night = Luz nocturna
+settings-night-desc = Reduce la luz azul para descansar la vista
+settings-night-missing = Hace falta wlsunset, hyprsunset o gammastep
+settings-night-temperature = Temperatura
+settings-night-auto = Automática
+settings-night-auto-desc = Se enciende al atardecer y se apaga al amanecer
+settings-theme-colors = Colores
+settings-theme-violet = Violeta
+settings-theme-blue = Azul
+settings-theme-green = Verde
+settings-theme-pink = Rosa
+settings-theme-orange = Naranja
+settings-theme-teal = Turquesa
+settings-theme-wallpaper = Del fondo
+settings-theme-preview = Vista previa
+settings-theme-preview-button = Botón
+settings-theme-preview-tonal = Tonal
+settings-theme-appearance = Apariencia
+settings-theme-mode-label = Modo
+settings-theme-mode-automatic = Automático
+settings-theme-scheme-type = Tipo de esquema
+settings-theme-scheme-desc = Cómo se generan los tonos desde el color base
+# @dynamic
+settings-theme-scheme-tonal-spot = Tonal spot
+# @dynamic
+settings-theme-scheme-content = Contenido
+# @dynamic
+settings-theme-scheme-expressive = Expresivo
+# @dynamic
+settings-theme-scheme-fidelity = Fidelidad
+# @dynamic
+settings-theme-scheme-fruit-salad = Ensalada de frutas
+# @dynamic
+settings-theme-scheme-monochrome = Monocromo
+# @dynamic
+settings-theme-scheme-neutral = Neutro
+# @dynamic
+settings-theme-scheme-rainbow = Arcoíris
+settings-theme-typeface = Tipografía
+settings-theme-apps = Aplicar a GTK, Qt y terminal
+settings-theme-apps-desc = Exporta los colores a los archivos de cada aplicación
+settings-theme-other-apps = Otras apps
+settings-theme-gtk = GTK 3 y 4 (libadwaita)
+settings-theme-gtk-desc = Archivos, Configuración de GNOME, apps GTK
+settings-theme-qt = Qt 5 y 6
+settings-theme-qt-desc = Necesita qt5ct / qt6ct
+settings-theme-kitty = Kitty
+settings-theme-kitty-desc = Se recarga sola
+settings-theme-foot = Foot
+settings-theme-borders = Bordes de ventanas de { $compositor }
+settings-theme-borders-desc = Ventana activa con el color primario
+settings-wallpaper-change-dir = Cambiar carpeta
+settings-wallpaper-options = Opciones
+settings-wallpaper-colors = Tomar los colores del fondo
+settings-wallpaper-colors-desc = Genera el tema Material 3 a partir de la imagen
+settings-wallpaper-tool = Herramienta
+settings-wallpaper-tool-desc = Detectada automáticamente
+settings-wallpaper-tool-foo = { -brand }
+settings-wallpaper-transition = Transición
+settings-wallpaper-transition-grow = Crecer desde el cursor
+settings-wallpaper-transition-fade = Fundido
+settings-wallpaper-transition-none = Ninguna
+settings-dock-general = General
+settings-dock-enabled = Mostrar el dock
+settings-dock-autohide = Ocultar automáticamente
+settings-dock-autohide-desc = Aparece al llevar el mouse abajo
+settings-dock-exclusive = Reservar espacio
+settings-dock-exclusive-desc = Las ventanas no lo tapan
+settings-dock-running = Mostrar apps abiertas no fijadas
+settings-dock-size = Tamaño de los íconos
+settings-dock-pinned = Fijadas
+settings-dock-unpin = Quitar
+settings-network-connections = Conexiones
+settings-network-wifi = Wi-Fi
+settings-network-airplane = Modo avión
+settings-network-airplane-desc = Apaga Wi-Fi y Bluetooth
+settings-network-wired = Cableado · { $device }
+settings-network-connected = Conectado
+settings-network-connected-f = Conectada
+settings-network-disconnected = Desconectado
+settings-network-no-cable = Sin cable
+settings-network-gbps = { $value } Gb/s
+settings-network-mbps = { $value } Mb/s
+settings-network-ip = IP { $ip }
+settings-network-details = Detalles
+settings-network-available = Redes disponibles
+settings-network-open = Abierta
+settings-network-signal-excellent = excelente
+settings-network-signal-good = buena
+settings-network-signal-fair = regular
+settings-network-signal-weak = débil
+settings-network-connect = Conectar
+settings-network-disconnect = Desconectar
+settings-network-password = Contraseña
+settings-network-saved = Redes guardadas
+settings-network-autoconnect = Se conecta automáticamente
+settings-network-saved-one = Guardada
+settings-network-forget = Olvidar
+settings-bt-adapter = Adaptador
+settings-bt-power = Bluetooth
+settings-bt-visible = Visible para otros dispositivos
+settings-bt-scan = Buscar dispositivos
+settings-bt-scan-desc = Durante 15 segundos
+settings-bt-scanning = Buscando… mantené el dispositivo en modo vinculación
+settings-bt-scan-button = Buscar
+settings-bt-stop = Detener
+settings-bt-mine = Mis dispositivos
+settings-bt-connected = Conectado
+settings-bt-connected-battery = Conectado · batería { $battery }%
+settings-bt-paired = Vinculado
+settings-bt-connect = Conectar
+settings-bt-disconnect = Desconectar
+settings-bt-nearby = Dispositivos cercanos
+settings-bt-available = Disponible
+settings-bt-pair = Vincular
+settings-sound-volume = Volumen general
+settings-sound-output = Salida
+settings-sound-mic = Micrófono
+settings-sound-outputs = Dispositivos de salida
+settings-sound-default = Predeterminado
+settings-sound-in-use = En uso
+settings-sound-use = Usar
+settings-sound-apps = Aplicaciones
+settings-sound-playing = Reproduciendo
+settings-sound-muted = Silenciada
+settings-sound-mute = Silenciar
+settings-sound-unmute = Activar sonido
+settings-notify-general = General
+settings-notify-dnd = No molestar
+settings-notify-dnd-desc = Las notificaciones van directo al historial
+settings-notify-critical = Mostrar las críticas igual
+settings-notify-critical-desc = Batería baja, errores del sistema
+settings-notify-sound = Sonido
+settings-notify-position = Posición
+settings-notify-top-left = Arriba izq.
+settings-notify-top-center = Arriba
+settings-notify-top-right = Arriba der.
+settings-notify-timeout = Duración
+settings-notify-apps = Aplicaciones que notificaron
+settings-notify-app-count = { $count ->
+        [one] Una notificación
+       *[other] { $count } notificaciones
+    }
+settings-notify-app-muted = Silenciada
+settings-notify-mute = Silenciar
+settings-notify-unmute = Activar
+settings-launcher-general = General
+settings-launcher-tab = Pestaña inicial
+settings-launcher-tab-apps = Aplicaciones
+settings-launcher-tab-emoji = Emojis
+settings-launcher-tab-packages = Paquetes
+settings-launcher-max-results = Resultados máximos
+settings-launcher-emoji = Al elegir un emoji
+settings-launcher-emoji-copy = Copiar
+settings-launcher-emoji-type = Copiar y escribir
+settings-launcher-terminal-desc = Para instalar paquetes
+settings-launcher-terminal-auto = Automática
+settings-launcher-packages = Paquetes
+settings-launcher-aur = Incluir AUR
+settings-launcher-aur-desc = Con paru o yay
+settings-launcher-flatpak = Incluir Flatpak
+settings-launcher-min-chars = Letras mínimas para buscar
+settings-power-profile-section = Perfil de energía
+settings-power-profile = Perfil
+settings-power-profile-desc = Requiere power-profiles-daemon
+settings-power-profile-saver = Ahorro
+settings-power-profile-balanced = Equilibrado
+settings-power-profile-performance = Rendimiento
+settings-power-menu-section = Menú de energía
+settings-power-countdown = Cuenta regresiva
+settings-power-confirm-hibernate = Confirmar hibernar
+settings-power-confirm-logout = Confirmar cierre de sesión
+settings-power-confirm-reboot = Confirmar reinicio
+settings-power-confirm-poweroff = Confirmar apagado
+settings-lock-section = Pantalla de bloqueo
+settings-lock-theme = Usar el tema de { -brand }
+settings-lock-theme-desc = Con los colores de tu tema
+settings-lock-blur = Fondo desenfocado
+settings-lock-blur-desc = Usa tu fondo de pantalla
+settings-lock-test = Probar el bloqueo
+settings-lock-now = Bloquear ahora
+settings-idle-section = Inactividad
+settings-idle-dim = Atenuar la pantalla
+settings-idle-dim-desc = Baja el brillo como aviso
+settings-idle-lock = Bloquear
+settings-idle-off = Apagar la pantalla
+settings-idle-suspend = Suspender
+settings-lock-before-sleep = Bloquear antes de suspender
+settings-idle-media = No suspender mientras suena audio
+settings-idle-media-desc = Música, videos, llamadas
+settings-greeter-section = Pantalla de inicio de sesión
+settings-greeter-name = Tema de SDDM de { -brand }
+settings-greeter-active = Activo en SDDM · usa una copia de tu tema
+settings-greeter-inactive = No es el tema elegido en SDDM
+settings-greeter-installed = Instalado
+settings-greeter-missing = No instalado
+settings-greeter-test = Probar sin cerrar sesión
+settings-greeter-test-button = Probar
+settings-greeter-sync = Colores y fondo
+settings-greeter-sync-desc = Pide tu contraseña (polkit)
+settings-greeter-sync-button = Copiar mi tema y fondo
+settings-keys-modules = Módulos
+settings-keys-screenshots = Capturas
+settings-keys-media = Multimedia
+settings-about-hardware = Equipo
+settings-about-system = Sistema
+settings-about-cpu = Procesador
+settings-about-gpu = Gráficos
+settings-about-memory = Memoria
+settings-about-board = Placa madre
+settings-about-distro = Distribución
+settings-about-kernel = Kernel
+settings-about-compositor = Compositor
+settings-about-uptime = Encendido
+settings-about-uptime-hm = hace { $hours } h { $minutes } min
+settings-about-uptime-m = hace { $minutes } min

@@ -17,15 +17,15 @@ MenuPopup {
     // Dispositivo al que se le pidió "olvidar" y espera la confirmación.
     property string confirming: ""
 
-    function icon(codePoint) { return String.fromCodePoint(codePoint); }
+    function icon(name) { return name; }   // el nombre de un ícono (IconPaths.js)
     function glyphFor(kind) {
         // Íconos de Material Design según el tipo que informa BlueZ.
-        if (kind === "audio-headset" || kind === "audio-headphones") return icon(0xF02CB);
-        if (kind === "input-keyboard") return icon(0xF030C);
-        if (kind === "input-mouse") return icon(0xF037D);
-        if (kind === "input-gaming") return icon(0xF0297);
-        if (kind === "phone") return icon(0xF011C);
-        return icon(0xF04C3);   // altavoz u otro
+        if (kind === "audio-headset" || kind === "audio-headphones") return icon("headphones");
+        if (kind === "input-keyboard") return icon("keyboard");
+        if (kind === "input-mouse") return icon("mouse");
+        if (kind === "input-gaming") return icon("gamepad");
+        if (kind === "phone") return icon("phone");
+        return icon("speaker");   // altavoz u otro
     }
     // Qué tan cerca está, según la señal (dBm).
     function proximity(rssi) {
@@ -83,7 +83,7 @@ MenuPopup {
             label: modelData.name
             highlighted: modelData.connected
             busy: menu.foo.btBusy !== ""
-            actionGlyph: menu.icon(0xF01B4)   // papelera
+            actionGlyph: menu.icon("trash")   // papelera
             status: menu.confirming === modelData.address ? Tr.t("bar-bluetooth-forget")
                 : (menu.foo.btBusy === modelData.address
                     ? (modelData.connected ? Tr.t("bar-bluetooth-disconnecting") : Tr.t("bar-bluetooth-connecting"))
@@ -218,7 +218,7 @@ MenuPopup {
     MenuRow {
         visible: menu.foo.system.bluetooth.powered
         palette_: menu.palette_
-        glyph: menu.icon(0xF0450)
+        glyph: menu.icon("refresh")
         label: menu.foo.btScanning ? Tr.t("bar-scan-busy") : Tr.t("bar-bluetooth-scan")
         busy: menu.foo.btScanning || menu.foo.btPairing !== ""
         onClicked: menu.foo.scanBluetooth()

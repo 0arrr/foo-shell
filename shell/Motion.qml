@@ -31,6 +31,10 @@ QtObject {
     readonly property int polkitMs: on("polkit") ? slow : 0
     readonly property int welcomeMs: on("welcome") ? slow : 0
 
+    // La curva «emphasized» de Material 3, cubic-bezier(0.2, 0, 0, 1): la del diseño para cambios de
+    // forma (el radio de un mosaico al pasar el mouse). Para `easing.bezierCurve`.
+    readonly property var emphasized: [0.2, 0, 0, 1, 1, 1]
+
     // La curva de lo que entra y de lo que sale.
     readonly property int easeIn: Easing.OutCubic
     readonly property int easeOut: Easing.InCubic

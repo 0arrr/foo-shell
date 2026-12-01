@@ -75,6 +75,12 @@ system-media-property-rejected = { $player } rejected the change to { $property 
 
 system-network-missing-ssid = the network name is missing
 system-network-no-active-wifi = there's no active Wi-Fi connection
+system-network-saved-not-found = there's no saved network called { $name }
+system-network-saved-ambiguous = there are several saved networks called { $name }: use the UUID
+
+## Audio mixer
+
+system-audio-device-not-found = there's no audio output or input { $device }
 
 ## Bluetooth pairing
 
@@ -91,3 +97,33 @@ system-pairing-target-already-paired = { $name } is already paired
 system-pairing-target-not-seen = I didn't see any device named { $name }: put the device in pairing mode and search again
 system-pairing-pin-required = the device is asking for a PIN
 system-pairing-timeout = timed out waiting for the pairing
+
+## Weather (Open-Meteo)
+
+# The weather condition for the WMO code Open-Meteo sends (shown on the weather card).
+system-weather-clear = Clear sky
+system-weather-mainly-clear = Mainly clear
+system-weather-partly-cloudy = Partly cloudy
+system-weather-overcast = Overcast
+system-weather-fog = Fog
+system-weather-drizzle = Drizzle
+system-weather-freezing-drizzle = Freezing drizzle
+system-weather-rain-light = Light rain
+system-weather-rain = Rain
+system-weather-rain-heavy = Heavy rain
+system-weather-freezing-rain = Freezing rain
+system-weather-snow = Snow
+system-weather-showers = Rain showers
+system-weather-snow-showers = Snow showers
+system-weather-storm = Thunderstorm
+system-weather-storm-hail = Thunderstorm with hail
+system-weather-unknown = No data
+system-weather-bad-reply = Open-Meteo sent a reply I don't understand: { $reason }
+system-weather-no-city = there's no city for the weather: pick one with foo weather set-city <city>
+system-weather-city-not-found = Open-Meteo found no place called “{ $text }”
+system-weather-search-invalid = type a city name (up to { $max } characters, on one line)
+
+## Power profile
+
+system-power-profile-invalid = the profile is { $valid } (got “{ $value }”)
+system-power-profile-unsupported = this machine doesn't offer the { $value } profile

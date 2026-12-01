@@ -30,15 +30,52 @@ media-player-status = { $player } · { $state ->
 ## Cartel de volumen y brillo
 
 osd-muted = mudo
+# La distribución activa, por ejemplo «Spanish (ES)».
+osd-keyboard = Teclado: { $layout }
+osd-caps-on = Bloq Mayús activado
+osd-caps-off = Bloq Mayús desactivado
 
 ## Menú de energía
 
-power-title = Energía
-power-shutdown = Apagar
-power-reboot = Reiniciar
+power-title = Menú de energía
+power-subtitle = { $user }@{ $host } · encendido hace { $uptime }
+power-uptime-minutes = { $minutes } min
+power-uptime-hours = { $hours } h { $minutes } min
+power-uptime-days = { $days } d { $hours } h
+power-lock = Bloquear
 power-suspend = Suspender
+power-hibernate = Hibernar
+power-hibernate-unavailable = Este equipo no puede hibernar
 power-logout = Cerrar sesión
-power-hints = ← → elegir · Enter confirmar · Esc cancelar
+power-reboot = Reiniciar
+power-off = Apagar
+# La tecla de cada acción: una letra, la inicial en este idioma. Tienen que coincidir con `power-hints`.
+power-key-lock = B
+power-key-suspend = S
+power-key-hibernate = H
+power-key-logout = C
+power-key-reboot = R
+power-key-off = A
+power-hints = Atajos: B · S · H · C · R · A — Esc para cerrar
+power-confirm-title-hibernate = ¿Hibernar el equipo?
+power-confirm-body-hibernate = Se guarda todo en disco y se apaga automáticamente en { $seconds } s.
+power-confirm-cta-hibernate = Hibernar
+power-confirm-title-logout = ¿Cerrar sesión?
+power-confirm-body-logout = Se cerrarán todas tus aplicaciones automáticamente en { $seconds } s.
+power-confirm-cta-logout = Cerrar sesión
+power-confirm-title-reboot = ¿Reiniciar el equipo?
+power-confirm-body-reboot = El equipo se reiniciará automáticamente en { $seconds } s.
+power-confirm-cta-reboot = Reiniciar
+power-confirm-title-off = ¿Apagar el equipo?
+power-confirm-body-off = El equipo se apagará automáticamente en { $seconds } s.
+power-confirm-cta-off = Apagar ahora
+power-running-lock = Bloqueando la sesión…
+power-running-suspend = Suspendiendo…
+power-running-hibernate = Hibernando…
+power-running-logout = Cerrando sesión…
+power-running-reboot = Reiniciando…
+power-running-off = Apagando…
+power-back = Volver al menú
 
 ## Notificaciones (tarjetas)
 
@@ -47,7 +84,8 @@ notifications-group-more = { $count ->
     [one] y 1 más de { $app }
    *[other] y { $count } más de { $app }
 }
-notifications-group-dismiss-all = descartar todas
+notifications-group-dismiss-all = Descartar todas
+notifications-close = Cerrar
 
 ## Pedido de autorización (polkit)
 
@@ -58,23 +96,17 @@ polkit-authorize = Autorizar
 
 ## Menú de notificaciones
 
+notifications-title = Notificaciones
 notifications-dnd = No molestar
-notifications-empty = Sin notificaciones
-notifications-saved = { $count ->
-    [one] 1 guardada
-   *[other] { $count } guardadas
-}
-notifications-dnd-hint = Las notificaciones llegan en silencio: acá quedan guardadas.
-notifications-all-caught-up = Todo al día.
-# Encabezado de un grupo: la aplicación y cuántas notificaciones tiene.
-notifications-group-header = { $app } · { $count }
-notifications-clear-all = Limpiar todo
+notifications-center-empty = No hay notificaciones
+notifications-dismiss = Descartar
+notifications-clear-all = Borrar todo
 # Hace cuánto llegó una notificación.
 notifications-time-now = ahora
 notifications-time-minutes = hace { $minutes } min
 notifications-time-hours = hace { $hours } h
 notifications-time-days = { $days ->
-    [one] hace 1 día
+    [one] ayer
    *[other] hace { $days } días
 }
 
@@ -169,24 +201,106 @@ stats-size-mib = { $size } MiB
 
 ## Lanzador
 
+# El lanzador (artboards «Launcher» y «LauncherInstall», ADR 0016).
+# @dynamic
 launcher-tab-apps = Aplicaciones
-launcher-tab-windows = Ventanas
-launcher-tab-files = Archivos
+# @dynamic
 launcher-tab-emoji = Emojis
+# @dynamic
 launcher-tab-packages = Paquetes
-launcher-search-apps = Buscar aplicaciones…
-launcher-search-windows = Buscar ventanas abiertas…
-launcher-search-files = Buscar archivos y carpetas…
-launcher-search-emoji = Buscar emojis (nombre o palabra clave)…
-launcher-search-packages = Buscar paquetes (repositorios, AUR y Flatpak)…
-# Qué es un resultado (las aplicaciones no llevan etiqueta).
-launcher-kind-window = ventana
-launcher-kind-file = archivo
-launcher-kind-folder = carpeta
-launcher-kind-command = comando
-launcher-hints = Tab: pestañas · >: comando
-launcher-no-apps = No hay aplicaciones.
-launcher-no-match = Nada coincide con “{ $query }”.
+# @dynamic
+launcher-tab-clipboard = Portapapeles
+# Ventanas y Archivos: solo con launcher.extras.
+# @dynamic
+launcher-tab-windows = Ventanas
+# @dynamic
+launcher-tab-files = Archivos
+# @dynamic
+launcher-search-apps = Buscar aplicaciones
+# @dynamic
+launcher-search-emoji = Buscar emojis (en español o inglés)
+# @dynamic
+launcher-search-packages = Buscar paquetes
+# @dynamic
+launcher-search-clipboard = Buscar en el portapapeles
+# @dynamic
+launcher-search-windows = Buscar ventanas abiertas
+# @dynamic
+launcher-search-files = Buscar archivos y carpetas
+# El cartelito a la derecha del campo: los prefijos que llevan a otra pestaña.
+# @dynamic
+launcher-prefix-apps = : emojis · ! paquetes
+# @dynamic
+launcher-prefix-emoji = :
+# @dynamic
+launcher-prefix-packages = !
+# @dynamic
+launcher-prefix-clipboard = ;
+# @dynamic
+launcher-prefix-windows = w
+# @dynamic
+launcher-prefix-files = f
+# Al lado de la aplicación elegida: la tecla que la abre (es el nombre de la tecla).
+launcher-enter = Enter
+launcher-no-apps-match = No hay aplicaciones que coincidan
+launcher-footer-apps = { $count ->
+    [one] 1 aplicación · Enter abre
+   *[other] { $count } aplicaciones · Enter abre
+}
+# $emoji es el emoji elegido y $name su nombre.
+# @dynamic
+launcher-footer-emoji-copy = { $emoji }  { $name } · Enter copia
+# @dynamic
+launcher-footer-emoji-type = { $emoji }  { $name } · Enter lo escribe
+launcher-footer-emoji-none = Sin resultados
+# @dynamic
+launcher-footer-packages = Enter instala · se autoriza con polkit
+# @dynamic
+launcher-footer-packages-busy = Instalando con pkexec · la contraseña la pide polkit
+launcher-footer-clipboard = Enter copia · Supr borra · historial de cliphist
+launcher-footer-windows = Enter enfoca la ventana
+launcher-footer-files = Enter abre
+# $keys son los números de las pestañas: 1/2/3.
+launcher-footer-keys = Ctrl+{ $keys } cambia de pestaña · Esc cierra
+launcher-package-installed = Instalado
+launcher-package-remove = Quitar
+launcher-package-install = Instalar
+launcher-package-busy = En curso…
+# @dynamic
+launcher-job-install-title = Instalando { $name }
+# @dynamic
+launcher-job-remove-title = Quitando { $name }
+# @dynamic
+launcher-job-installed-title = { $name } instalado
+# @dynamic
+launcher-job-removed-title = { $name } quitado
+# @dynamic
+launcher-job-install-failed-title = No se pudo instalar { $name }
+# @dynamic
+launcher-job-remove-failed-title = No se pudo quitar { $name }
+launcher-job-waiting = Esperando autorización…
+launcher-job-auth = Ingresá tu contraseña para continuar
+# @dynamic
+launcher-job-installing = Descargando e instalando · { $percent }%
+# @dynamic
+launcher-job-removing = Quitando · { $percent }%
+# @dynamic
+launcher-job-installed = Listo. Ya podés abrirlo desde Aplicaciones.
+# @dynamic
+launcher-job-removed = Listo. Ya no está instalado.
+launcher-job-failed = Algo salió mal. Mirá el registro: { $path }
+launcher-job-done = Listo
+# @dynamic
+launcher-job-success-install = { $name } se instaló correctamente
+# @dynamic
+launcher-job-success-remove = { $name } se quitó correctamente
+# $user es el usuario que autoriza.
+# @dynamic
+launcher-auth-install = Para instalar { $name } como administrador · usuario «{ $user }»
+# @dynamic
+launcher-auth-remove = Para quitar { $name } como administrador · usuario «{ $user }»
+launcher-auth-password = Contraseña
+launcher-auth-empty = Ingresá tu contraseña.
 
 ## Bienvenida (la guía del primer inicio)
 
@@ -247,3 +361,110 @@ wallpaper-no-favorites = Todavía no marcaste favoritos: tocá la ☆ de una ima
 wallpaper-no-name-match = Ninguna imagen se llama así.
 wallpaper-hints = ← ↑ ↓ → elegir  ·  Enter poner y cerrar  ·  Ctrl+Enter poner y seguir  ·  Ctrl+R al azar  ·  Ctrl+F favorito  ·  Esc cerrar
 wallpaper-hints-only-monitor = ← ↑ ↓ → elegir  ·  Enter poner y cerrar  ·  Ctrl+Enter poner y seguir  ·  Ctrl+R al azar  ·  Ctrl+F favorito  ·  Esc cerrar  ·  solo en { $monitor }
+
+## La barra del diseño (shell/bar/TopBar.qml, artboard «Topbar»)
+topbar-open-launcher = Abrir launcher
+topbar-workspace = Workspace { $n }
+topbar-workspace-active = Workspace { $n } (activo)
+topbar-media = Multimedia
+topbar-media-playing = { $artist } · reproduciendo
+topbar-media-paused = { $artist } · en pausa
+topbar-media-previous = Anterior
+topbar-media-play = Reproducir
+topbar-media-pause = Pausar
+topbar-media-next = Siguiente
+topbar-calendar = Calendario
+topbar-weekdays = L M M J V S D
+topbar-detail-hint = Clic para ver el calendario
+topbar-system-monitor = Monitor del sistema
+topbar-cpu = CPU
+topbar-ram = RAM
+topbar-temp = TEMP
+topbar-keyboard-layout = Distribución de teclado
+topbar-wifi = Wi-Fi
+topbar-wifi-off = Apagado
+topbar-wifi-disconnected = Sin conectar
+topbar-ethernet = Cable
+topbar-wifi-connected = Conectada
+topbar-wifi-secured = Protegida
+topbar-wifi-open = Abierta
+topbar-wifi-is-off = El Wi-Fi está apagado
+topbar-network-settings = Configuración de red
+topbar-bluetooth = Bluetooth
+topbar-bluetooth-connected = Conectado
+topbar-bluetooth-connected-battery = Conectado · { $battery } %
+topbar-bluetooth-paired = Vinculado
+topbar-bluetooth-is-off = El Bluetooth está apagado
+topbar-bluetooth-settings = Configuración de Bluetooth
+topbar-volume = Volumen
+topbar-volume-output = Salida
+topbar-volume-mic = Micrófono
+topbar-volume-down = Bajar volumen
+topbar-volume-up = Subir volumen
+topbar-mic-down = Bajar micrófono
+topbar-mic-up = Subir micrófono
+topbar-sound-mixer = Mezclador de sonido
+topbar-sys-title = Sistema
+topbar-sys-cpu = CPU
+topbar-sys-memory = Memoria
+topbar-sys-temperature = Temperatura
+topbar-sys-disk = Disco { $path }
+topbar-sys-uptime = Encendido hace { $uptime }
+topbar-sys-load = carga { $load }
+topbar-to-island = Cambiar a notch único
+topbar-to-split = Cambiar a barra completa
+topbar-power-menu = Menú de energía
+
+topbar-weather-degrees = { $temp }°
+topbar-weather-range = { $high }° / { $low }°
+topbar-today = Hoy
+# La fecha numérica debajo de la hora (bar.styles.clock = stacked).
+topbar-day-month = { $day }/{ $month }
+topbar-battery = Batería: { $percent } %
+topbar-detail-hint-weather = { $weather } · sensación térmica { $feels }° · clic para ver el calendario
+
+## Dock, capturas y bloqueo (shell/dock/, shell/screenshot/, shell/lock/, artboard «Dock, capturas y bloqueo»)
+
+# El nombre de un ícono del dock al pasar el mouse, con cuántas ventanas tiene abiertas.
+dock-item-windows = { $name } · { $count ->
+        [one] 1 ventana
+       *[other] { $count } ventanas
+    }
+dock-item-open = { $name } · abierta
+screenshot-what = Qué capturar
+screenshot-mode-region = Región
+screenshot-mode-window = Ventana
+screenshot-mode-screen = Pantalla
+screenshot-delay-now = Ya
+screenshot-delay-seconds = { $seconds } s
+screenshot-output-both = Copiar y guardar
+screenshot-output-copy = Solo copiar
+screenshot-shoot = Capturar
+screenshot-close = Cerrar
+# El aviso al capturar. $target: region, window o screen; $folder: la carpeta (~/Imágenes/Capturas).
+screenshot-toast-pick-save = Elegí { $target ->
+        [region] la región
+        [window] la ventana
+       *[screen] la pantalla
+    } · se copia y se guarda en { $folder }
+screenshot-toast-pick-copy = Elegí { $target ->
+        [region] la región
+        [window] la ventana
+       *[screen] la pantalla
+    } · se copia al portapapeles
+screenshot-toast-delay-save = En { $delay } s se captura { $target ->
+        [region] la región
+        [window] la ventana
+       *[screen] la pantalla
+    } · se copia y se guarda en { $folder }
+screenshot-toast-delay-copy = En { $delay } s se captura { $target ->
+        [region] la región
+        [window] la ventana
+       *[screen] la pantalla
+    } · se copia al portapapeles
+# La fecha de la pantalla de bloqueo: «lunes, 30 de noviembre».
+lock-date = { $weekday }, { $day } de { $month }
+lock-password = Contraseña
+lock-hint = Escribí tu contraseña
+lock-wrong-password = Contraseña incorrecta
+lock-unlock = Desbloquear

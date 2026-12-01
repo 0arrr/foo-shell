@@ -19,7 +19,13 @@ food-json-invalid = invalid JSON: { $reason }
 food-launcher-action-invalid = the launcher action must be toggle, open or close
 food-wallpaper-picker-action-invalid = the wallpaper picker action must be toggle, open or close
 food-power-menu-action-invalid = the power menu action must be toggle, open or close
+food-screenshot-tool-action-invalid = the screenshot bar action must be toggle, open or close
+food-lock-state-invalid = `locked` must be true or false
+food-logind-unavailable = could not listen to logind (locking with loginctl and before sleep will not work): { $reason }
+food-lock-inhibit-reason = Lock the screen before sleeping
 food-welcome-action-invalid = the welcome screen action must be toggle, open or close
+food-notify-center-action-invalid = the notification center action must be toggle, open or close
+food-osd-kind-invalid = the OSD must be volume, brightness, mic, layout or caps
 food-settings-action-invalid = the settings action must be toggle, open or close
 food-settings-tab-invalid = the settings tab is a lowercase name
 food-date-invalid = "{ $field }" must be YYYY-MM-DD
@@ -44,3 +50,8 @@ food-reminder-now = Today at { $time } (now)
 food-reminder-soon = Today at { $time } (in { $minutes } min)
 food-reminder-now-at-place = Today at { $time } (now) · { $place }
 food-reminder-soon-at-place = Today at { $time } (in { $minutes } min) · { $place }
+
+## Night light
+
+food-night-exited = night light: { $tool } exited ({ $status })
+food-night-failed = night light: could not start { $tool }: { $reason }

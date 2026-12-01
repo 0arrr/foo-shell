@@ -7,14 +7,17 @@
 use std::env;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::net::UnixStream;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use foo_i18n::t;
 use serde::de::DeserializeOwned;
 use serde::Deserialize;
 
+use crate::display::{self, DisplayOutput};
+use crate::keyboard::short_name;
 use crate::model::non_empty;
-use crate::{Compositor, Error, Event, Output, Result, Window, Workspace, WorkspaceRef};
+use crate::screenshot;
+use crate::{Change, Compositor, Error, Event, Keyboard, Output, Result, Window, Workspace, WorkspaceRef};
 
 pub struct Hyprland {
     dir: PathBuf,
@@ -100,6 +103,69 @@ impl Compositor for Hyprland {
         self.dispatch(&lua, &legacy)
     }
 
+    /// Con `grim` y `slurp`; la ventana enfocada, por la posición que da `activewindow`.
+    fn screenshot(&self, target: screenshot::Target, file: &Path) -> Result<screenshot::Delivery> {
+        let output = self.outputs().ok().and_then(|o| o.into_iter().find(|o| o.focused)).map(|o| o.name);
+        let window = match target {
+            screenshot::Target::Window => {
+                let active: HActiveWindow = self.query("activewindow")?;
+                screenshot::geometry(active.at[0], active.at[1], active.size[0], active.size[1])
+            }
+            _ => None,
+        };
+        screenshot::with_grim(target, output.as_deref(), window, file)
+    }
+
+    /// `dispatch dpms off|on`. Sin verificar con la sintaxis Lua de Hyprland >= 0.57.
+    fn power_outputs(&self, on: bool) -> Result<()> {
+        let state = if on { "on" } else { "off" };
+        self.dispatch(
+            &format!("dispatch hl.dsp.dpms({{action=\"{state}\"}})"),
+            &format!("dispatch dpms {state}"),
+        )
+    }
+
+    fn keyboard(&self) -> Result<Keyboard> {
+        let devices: HDevices = self.query("devices")?;
+        Ok(convert_keyboard(&devices.keyboards))
+    }
+
+    /// `hyprctl switchxkblayout all next`: no es un `dispatch`, así que no cambió con la sintaxis Lua.
+    fn next_keyboard_layout(&self) -> Result<()> {
+        let reply = self.request(NEXT_LAYOUT)?;
+        if reply.trim() == "ok" {
+            Ok(())
+        } else {
+            Err(Error::Protocol(format!("hyprland: {}", reply.trim())))
+        }
+    }
+
+    /// `monitors all`: también los apagados, que `monitors` no lista.
+    fn displays(&self) -> Result<Vec<DisplayOutput>> {
+        Ok(display::hyprland::convert(self.query("monitors all")?))
+    }
+
+    /// `keyword monitor <regla>` con la regla completa del monitor (Hyprland no cambia un solo
+    /// ajuste). Sin verificar con la configuración en Lua de Hyprland >= 0.57 (ADR 0012).
+    fn configure_output(&self, name: &str, change: &Change) -> Result<()> {
+        let outputs = self.displays()?;
+        let output = outputs.iter().find(|o| o.name == name).ok_or_else(|| {
+            Error::InvalidArgument(t!(
+                "compositor-display-output-unknown",
+                output = name,
+                outputs = outputs.iter().map(|o| o.name.as_str()).collect::<Vec<_>>().join(", ")
+            ))
+        })?;
+        let command = format!("keyword monitor {}", display::hyprland::rule(output, change));
+        let reply = self.request(&command)?;
+        if reply.trim() == "ok" {
+            Ok(())
+        } else {
+            let reason = reply.trim().to_string();
+            Err(Error::Protocol(t!("compositor-display-command-failed", command = command, reason = reason)))
+        }
+    }
+
     fn subscribe(&self, on_event: &mut dyn FnMut(Event) -> bool) -> Result<()> {
         let stream = UnixStream::connect(self.dir.join(".socket2.sock"))?;
         for line in BufReader::new(stream).lines() {
@@ -114,6 +180,11 @@ impl Compositor for Hyprland {
                     None => continue,
                 },
                 Raw::WorkspacesDirty => Event::WorkspacesChanged { workspaces: self.workspaces()? },
+                // Un teclado que no se pudo leer no corta la escucha: se corrige con el próximo evento.
+                Raw::KeyboardDirty => match self.keyboard() {
+                    Ok(keyboard) => Event::KeyboardLayoutsChanged { keyboard },
+                    Err(_) => continue,
+                },
                 Raw::OutputsDirty => {
                     if !on_event(Event::OutputsChanged { outputs: self.outputs()? }) {
                         return Ok(());
@@ -181,8 +252,66 @@ struct HClient {
     mapped: bool,
 }
 
+/// `j/activewindow`: dónde está la ventana enfocada (en píxeles lógicos globales).
+#[derive(Debug, Deserialize)]
+struct HActiveWindow {
+    #[serde(default)]
+    at: [i64; 2],
+    #[serde(default)]
+    size: [i64; 2],
+}
+
 fn default_true() -> bool {
     true
+}
+
+/// `j/devices`: solo los teclados.
+#[derive(Debug, Deserialize)]
+struct HDevices {
+    #[serde(default)]
+    keyboards: Vec<HKeyboard>,
+}
+
+#[derive(Debug, Deserialize)]
+struct HKeyboard {
+    /// Los códigos de xkb separados por coma: `"us,es"`.
+    #[serde(default)]
+    layout: String,
+    /// El nombre largo de la activa: `"English (US)"`.
+    #[serde(default)]
+    active_keymap: String,
+    /// El índice de la activa (solo en las versiones nuevas de Hyprland).
+    #[serde(default)]
+    active_layout_index: Option<u32>,
+    /// Es el teclado principal (el que manda en la barra).
+    #[serde(default)]
+    main: bool,
+}
+
+/// El pedido de `hyprctl switchxkblayout all next`.
+const NEXT_LAYOUT: &str = "switchxkblayout all next";
+
+/// La distribución del teclado principal (o del primero, si ninguno está marcado como principal).
+/// `layouts` son los códigos de xkb; el nombre largo es el de `active_keymap`. Si Hyprland no da el
+/// índice de la activa, se busca el código que tenga el mismo nombre corto que `active_keymap`.
+fn convert_keyboard(keyboards: &[HKeyboard]) -> Keyboard {
+    let Some(main) = keyboards.iter().find(|k| k.main).or(keyboards.first()) else {
+        return Keyboard::default();
+    };
+    let layouts: Vec<String> =
+        main.layout.split(',').map(str::trim).filter(|l| !l.is_empty()).map(String::from).collect();
+    let short = short_name(&main.active_keymap);
+    let current = main
+        .active_layout_index
+        .filter(|i| (*i as usize) < layouts.len())
+        .or_else(|| layouts.iter().position(|l| short_name(l) == short).map(|i| i as u32))
+        .unwrap_or(0);
+    let name = if main.active_keymap.is_empty() {
+        layouts.get(current as usize).cloned().unwrap_or_default()
+    } else {
+        main.active_keymap.clone()
+    };
+    Keyboard { short: short_name(&name), name, current, layouts }
 }
 
 fn convert_outputs(monitors: Vec<HMonitor>) -> Vec<Output> {
@@ -260,6 +389,8 @@ enum Raw {
     WorkspacesDirty,
     /// Cambiaron los monitores.
     OutputsDirty,
+    /// Cambió la distribución del teclado (o se recargó la configuración): hay que pedirla.
+    KeyboardDirty,
 }
 
 fn parse_line(line: &str) -> Option<Raw> {
@@ -280,6 +411,8 @@ fn parse_line(line: &str) -> Option<Raw> {
             Some(Raw::WorkspacesDirty)
         }
         "monitoradded" | "monitorremoved" => Some(Raw::OutputsDirty),
+        // activelayout>>TECLADO,DISTRIBUCIÓN (llega por cada teclado: food descarta lo que no cambia)
+        "activelayout" | "configreloaded" => Some(Raw::KeyboardDirty),
         _ => None,
     }
 }
@@ -344,6 +477,11 @@ mod tests {
         assert_eq!(parse_line("workspacev2>>web,web"), Some(Raw::WorkspaceActivated(named_id("web"))));
         assert_eq!(parse_line("focusedmonv2>>DP-1,web"), Some(Raw::WorkspaceActivated(named_id("web"))));
         assert_eq!(parse_line("basura"), None);
+        assert_eq!(
+            parse_line("activelayout>>at-translated-set-2-keyboard,Spanish"),
+            Some(Raw::KeyboardDirty)
+        );
+        assert_eq!(parse_line("configreloaded>>"), Some(Raw::KeyboardDirty));
     }
 
     #[test]
@@ -505,6 +643,41 @@ mod tests {
             }
         });
         (Hyprland { dir }, seen)
+    }
+
+    #[test]
+    fn converts_the_main_keyboard() {
+        let devices: HDevices = serde_json::from_str(
+            r#"{"mice":[],"keyboards":[
+                {"address":"0x1","name":"power-button","layout":"us","active_keymap":"English (US)","main":false},
+                {"address":"0x2","name":"at-translated-set-2-keyboard","layout":"us,es","variant":",",
+                 "active_keymap":"Spanish","capsLock":false,"numLock":true,"main":true}
+            ]}"#,
+        )
+        .unwrap();
+        let k = convert_keyboard(&devices.keyboards);
+        assert_eq!(k.layouts, ["us", "es"]);
+        assert_eq!((k.current, k.name.as_str(), k.short.as_str()), (1, "Spanish", "ES"));
+
+        // Con el índice que dan las versiones nuevas, manda el índice.
+        let k = convert_keyboard(&[HKeyboard {
+            layout: "latam,us".into(),
+            active_keymap: "Spanish (Latin American)".into(),
+            active_layout_index: Some(0),
+            main: false,
+        }]);
+        assert_eq!((k.current, k.short.as_str()), (0, "LA"));
+
+        assert_eq!(convert_keyboard(&[]), Keyboard::default());
+    }
+
+    #[test]
+    fn next_layout_is_a_plain_command() {
+        let (hypr, seen) = fake_hyprland("layout", |_| "ok".into());
+        hypr.next_keyboard_layout().unwrap();
+        assert_eq!(*seen.lock().unwrap(), vec!["switchxkblayout all next"]);
+        let (hypr, _) = fake_hyprland("layout-error", |_| "device not found".into());
+        assert!(hypr.next_keyboard_layout().is_err());
     }
 
     #[test]

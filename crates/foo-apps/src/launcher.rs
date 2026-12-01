@@ -2,14 +2,22 @@
 //! en una sola lista de resultados.
 //!
 //! La UI tiene una pestaña por tipo ([`Tab`]); sin pestaña (el CLI) se buscan aplicaciones y
-//! ventanas abiertas. Un prefijo escrito pasa por encima de la pestaña:
+//! ventanas abiertas. Un prefijo escrito pasa por encima de la pestaña (los del diseño, ADR 0016):
+//!
+//! | Se escribe | Busca |
+//! |---|---|
+//! | `:texto` | emojis |
+//! | `!texto` | paquetes (repositorios, AUR y Flatpak) |
+//! | `;texto` | el historial del portapapeles |
+//!
+//! Y, solo con `launcher.extras` (lo que foo tenía y el diseño no):
 //!
 //! | Se escribe | Busca |
 //! |---|---|
 //! | `w texto` | solo ventanas abiertas |
 //! | `f texto` | solo archivos y carpetas |
 //! | `e texto` | emojis |
-//! | `p texto` | paquetes (repositorios y AUR) |
+//! | `p texto` | paquetes |
 //! | `> comando` | ofrece ejecutar el comando |
 //! | `>> comando` | ofrece ejecutarlo dentro de un terminal |
 //!
@@ -23,6 +31,7 @@ use std::path::Path;
 use foo_i18n::t;
 use serde::{Deserialize, Serialize};
 
+use crate::clipboard::{Clip, ClipKind};
 use crate::desktop::App;
 use crate::emoji;
 use crate::files::{self, Index};
@@ -40,6 +49,8 @@ pub enum Kind {
     Command,
     Package,
     Emoji,
+    /// Una entrada del historial del portapapeles.
+    Clip,
 }
 
 /// Un resultado.
@@ -54,6 +65,28 @@ pub struct Item {
     pub action: Vec<String>,
     /// Una etiqueta corta que la UI muestra en vez del nombre del tipo (`instalado`, `AUR`...).
     pub tag: Option<String>,
+    /// La otra acción del resultado: «Quitar» en un paquete instalado, borrar una entrada del
+    /// portapapeles (Supr).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub secondary: Option<Vec<String>>,
+    /// Un paquete: sus datos, para dibujar el repositorio y la descripción por separado.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub package: Option<packages::Package>,
+    /// Una entrada del portapapeles: qué es (texto, código, color o imagen).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub clip: Option<ClipKind>,
+}
+
+impl Item {
+    fn new(
+        kind: Kind,
+        title: String,
+        subtitle: Option<String>,
+        icon: Option<String>,
+        action: Vec<String>,
+    ) -> Item {
+        Item { kind, title, subtitle, icon, action, tag: None, secondary: None, package: None, clip: None }
+    }
 }
 
 /// Una pestaña de la UI: el tipo de cosa que se busca cuando no se escribe un prefijo.
@@ -64,6 +97,7 @@ pub enum Tab {
     Files,
     Emoji,
     Packages,
+    Clipboard,
 }
 
 impl Tab {
@@ -74,17 +108,22 @@ impl Tab {
             "files" => Some(Tab::Files),
             "emoji" => Some(Tab::Emoji),
             "packages" => Some(Tab::Packages),
+            "clipboard" => Some(Tab::Clipboard),
             _ => None,
         }
     }
 
-    fn mode(self) -> Mode {
+    /// Lo que se busca en esta pestaña sin prefijo. Ventanas y Archivos son de `launcher.extras`:
+    /// sin eso buscan aplicaciones.
+    pub fn mode(self, extras: bool) -> Mode {
         match self {
             Tab::Apps => Mode::Apps,
-            Tab::Windows => Mode::Windows,
-            Tab::Files => Mode::Files,
+            Tab::Windows if extras => Mode::Windows,
+            Tab::Files if extras => Mode::Files,
+            Tab::Windows | Tab::Files => Mode::Apps,
             Tab::Emoji => Mode::Emoji,
             Tab::Packages => Mode::Packages,
+            Tab::Clipboard => Mode::Clipboard,
         }
     }
 }
@@ -99,6 +138,7 @@ pub enum Mode {
     Files,
     Emoji,
     Packages,
+    Clipboard,
     Command {
         terminal: bool,
     },
@@ -110,15 +150,25 @@ pub struct Parsed {
     pub text: String,
 }
 
-/// Separa el prefijo del modo del texto a buscar. Sin prefijo, el modo es mixto.
+/// Separa el prefijo del modo del texto a buscar. Sin prefijo, el modo es mixto. Reconoce todos
+/// los prefijos (también los de `launcher.extras`).
 pub fn parse(query: &str) -> Parsed {
-    parse_in(query, Mode::Mixed)
+    parse_in(query, Mode::Mixed, true)
 }
 
-/// Como [`parse`], pero sin prefijo el modo es `default` (el de la pestaña activa).
-pub fn parse_in(query: &str, default: Mode) -> Parsed {
+/// Como [`parse`], pero sin prefijo el modo es `default` (el de la pestaña activa). Sin `extras`
+/// solo valen los prefijos del diseño (`:`, `!`, `;`).
+pub fn parse_in(query: &str, default: Mode, extras: bool) -> Parsed {
     let q = query.trim_start();
-    let (mode, rest) = if let Some(rest) = q.strip_prefix(">>") {
+    let (mode, rest) = if let Some(rest) = q.strip_prefix(':') {
+        (Mode::Emoji, rest)
+    } else if let Some(rest) = q.strip_prefix('!') {
+        (Mode::Packages, rest)
+    } else if let Some(rest) = q.strip_prefix(';') {
+        (Mode::Clipboard, rest)
+    } else if !extras {
+        (default, q)
+    } else if let Some(rest) = q.strip_prefix(">>") {
         (Mode::Command { terminal: true }, rest)
     } else if let Some(rest) = q.strip_prefix('>') {
         (Mode::Command { terminal: false }, rest)
@@ -135,6 +185,12 @@ pub fn parse_in(query: &str, default: Mode) -> Parsed {
     };
     // `w` o `f` solos (todavía sin espacio) son una búsqueda común: puede ser una aplicación.
     Parsed { mode, text: rest.trim().to_string() }
+}
+
+/// Lo que se va a buscar con `query` en la pestaña `tab` (sin pestaña, lo mixto del CLI). `food` lo
+/// usa para saber qué preparar antes de buscar (el índice de archivos, la fuente de emojis).
+pub fn mode_for(query: &str, tab: Option<Tab>, extras: bool) -> Mode {
+    parse_in(query, tab.map_or(Mode::Mixed, |t| t.mode(extras)), extras).mode
 }
 
 /// Una ventana abierta, tal como la ve el compositor.
@@ -169,6 +225,13 @@ pub struct Context<'a> {
     /// Busca paquetes (`texto`, cuántos). `None` si no se puede (por ejemplo, en las pruebas).
     #[allow(clippy::type_complexity)]
     pub packages: Option<&'a dyn Fn(&str, usize) -> packages::Found>,
+    /// El historial del portapapeles (`texto`, cuántos); `None` adentro si no hay `cliphist`.
+    #[allow(clippy::type_complexity)]
+    pub clipboard: Option<&'a dyn Fn(&str, usize) -> Option<Vec<Clip>>>,
+    /// `launcher.extras`: las pestañas y los prefijos que el diseño no tiene.
+    pub extras: bool,
+    /// `launcher.emoji = type`: elegir un emoji lo copia **y** lo escribe; si no, solo lo copia.
+    pub emoji_types: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -176,6 +239,9 @@ pub struct Output {
     pub results: Vec<Item>,
     /// Un aviso para mostrar en vez de resultados (por ejemplo "Indexando archivos…").
     pub note: Option<String>,
+    /// Cuántos coinciden en total (en Aplicaciones), aunque se muestren menos.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub total: Option<usize>,
 }
 
 /// Busca `query` y devuelve hasta `limit` resultados: aplicaciones y ventanas, salvo que un prefijo
@@ -186,24 +252,44 @@ pub fn search(ctx: &Context, query: &str, limit: usize) -> Output {
 
 /// Como [`search`], pero con la pestaña activa de la UI: sin prefijo, busca solo lo de esa pestaña.
 pub fn search_in(ctx: &Context, query: &str, limit: usize, tab: Option<Tab>) -> Output {
-    let parsed = parse_in(query, tab.map_or(Mode::Mixed, Tab::mode));
+    let parsed = parse_in(query, tab.map_or(Mode::Mixed, |t| t.mode(ctx.extras)), ctx.extras);
     match parsed.mode {
-        Mode::Mixed => Output { results: mixed(ctx, &parsed.text, limit), note: None },
+        Mode::Mixed => Output { results: mixed(ctx, &parsed.text, limit), ..Output::default() },
         Mode::Apps => {
-            let found = search::search_scored(ctx.apps, &parsed.text, ctx.history, ctx.now, limit);
-            Output { results: found.into_iter().map(|(_, app)| app_item(app)).collect(), note: None }
+            let mut found = search::search_scored(ctx.apps, &parsed.text, ctx.history, ctx.now, usize::MAX);
+            let total = found.len();
+            found.truncate(limit);
+            Output {
+                results: found.into_iter().map(|(_, app)| app_item(app)).collect(),
+                note: None,
+                total: Some(total),
+            }
         }
         Mode::Emoji => {
             let found = emoji::search(emoji::all(), &parsed.text, limit, ctx.history, ctx.now);
             let note = (!ctx.emoji_font && !found.is_empty()).then(|| t!("apps-launcher-no-emoji-font"));
-            Output { results: found.into_iter().map(emoji_item).collect(), note }
+            let results = found.into_iter().map(|e| emoji_item(e, ctx.emoji_types)).collect();
+            Output { results, note, total: None }
         }
         Mode::Packages => match ctx.packages {
-            None => Output { results: vec![], note: Some(t!("apps-launcher-packages-unavailable")) },
+            None => Output { note: Some(t!("apps-launcher-packages-unavailable")), ..Output::default() },
             Some(search_packages) => {
                 let found = search_packages(&parsed.text, limit);
                 let note = (!found.notes.is_empty()).then(|| found.notes.join(" "));
-                Output { results: found.packages.iter().map(package_item).collect(), note }
+                Output { results: found.packages.iter().map(package_item).collect(), note, total: None }
+            }
+        },
+        Mode::Clipboard => match ctx.clipboard.and_then(|list| list(&parsed.text, limit)) {
+            None => Output { note: Some(t!("apps-launcher-clipboard-unavailable")), ..Output::default() },
+            Some(clips) => {
+                let note = clips.is_empty().then(|| {
+                    if parsed.text.is_empty() {
+                        t!("apps-launcher-clipboard-empty")
+                    } else {
+                        t!("apps-launcher-clipboard-none")
+                    }
+                });
+                Output { results: clips.iter().map(clip_item).collect(), note, total: None }
             }
         },
         Mode::Windows => {
@@ -222,15 +308,15 @@ pub fn search_in(ctx: &Context, query: &str, limit: usize, tab: Option<Tab>) -> 
             hits.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
             let results: Vec<Item> = hits.into_iter().take(limit).map(|(_, w)| window_item(w)).collect();
             let note = results.is_empty().then(|| t!("apps-launcher-no-windows"));
-            Output { results, note }
+            Output { results, note, total: None }
         }
         Mode::Files => match &ctx.files {
             FilesState::Disabled => Output {
-                results: vec![],
                 note: Some(t!("apps-launcher-files-disabled", key = "launcher.files.enabled")),
+                ..Output::default()
             },
             FilesState::Indexing => {
-                Output { results: vec![], note: Some(t!("apps-launcher-files-indexing")) }
+                Output { note: Some(t!("apps-launcher-files-indexing")), ..Output::default() }
             }
             FilesState::Ready(index) => {
                 let found = files::search(index, &parsed.text, limit);
@@ -241,31 +327,31 @@ pub fn search_in(ctx: &Context, query: &str, limit: usize, tab: Option<Tab>) -> 
                 } else {
                     None
                 };
-                Output { results: found.into_iter().map(|e| file_item(e, ctx.home)).collect(), note }
+                let results = found.into_iter().map(|e| file_item(e, ctx.home)).collect();
+                Output { results, note, total: None }
             }
         },
         Mode::Command { terminal } => {
             if parsed.text.is_empty() {
-                return Output { results: vec![], note: Some(t!("apps-launcher-command-empty")) };
+                return Output { note: Some(t!("apps-launcher-command-empty")), ..Output::default() };
             }
             let mut action = vec!["run".to_string()];
             if terminal {
                 action.push("--terminal".to_string());
             }
             action.push(parsed.text.clone());
-            let item = Item {
-                kind: Kind::Command,
-                title: t!("apps-launcher-command-title", command = parsed.text.as_str()),
-                subtitle: Some(if terminal {
+            let item = Item::new(
+                Kind::Command,
+                t!("apps-launcher-command-title", command = parsed.text.as_str()),
+                Some(if terminal {
                     t!("apps-launcher-command-in-terminal")
                 } else {
                     t!("apps-launcher-command-in-background")
                 }),
-                icon: Some("utilities-terminal".into()),
+                Some("utilities-terminal".into()),
                 action,
-                tag: None,
-            };
-            Output { results: vec![item], note: None }
+            );
+            Output { results: vec![item], ..Output::default() }
         }
     }
 }
@@ -291,14 +377,13 @@ fn mixed(ctx: &Context, text: &str, limit: usize) -> Vec<Item> {
 }
 
 fn app_item(app: &App) -> Item {
-    Item {
-        kind: Kind::App,
-        title: app.name.clone(),
-        subtitle: app.comment.clone().or_else(|| app.generic_name.clone()),
-        icon: app.icon.clone(),
-        action: vec!["launch".into(), app.id.clone()],
-        tag: None,
-    }
+    Item::new(
+        Kind::App,
+        app.name.clone(),
+        app.comment.clone().or_else(|| app.generic_name.clone()),
+        app.icon.clone(),
+        vec!["launch".into(), app.id.clone()],
+    )
 }
 
 fn window_item(window: &WindowInfo) -> Item {
@@ -310,42 +395,66 @@ fn window_item(window: &WindowInfo) -> Item {
         (true, Some(w)) => Some(t!("apps-launcher-window-workspace", workspace = w)),
         (true, None) => None,
     };
-    Item {
-        kind: Kind::Window,
+    Item::new(
+        Kind::Window,
         title,
         subtitle,
-        icon: (!window.app_id.is_empty()).then(|| window.app_id.to_lowercase()),
-        action: vec!["focus".into(), "window".into(), window.id.to_string()],
-        tag: None,
-    }
+        (!window.app_id.is_empty()).then(|| window.app_id.to_lowercase()),
+        vec!["focus".into(), "window".into(), window.id.to_string()],
+    )
 }
 
 fn file_item(entry: &files::Entry, home: Option<&Path>) -> Item {
-    Item {
-        kind: if entry.is_dir { Kind::Folder } else { Kind::File },
-        title: entry.name.clone(),
-        subtitle: entry.path.parent().map(|dir| files::tilde(dir, home)),
-        icon: Some(if entry.is_dir { "folder" } else { "text-x-generic" }.into()),
-        action: vec!["open".into(), entry.path.display().to_string()],
-        tag: None,
-    }
+    Item::new(
+        if entry.is_dir { Kind::Folder } else { Kind::File },
+        entry.name.clone(),
+        entry.path.parent().map(|dir| files::tilde(dir, home)),
+        Some(if entry.is_dir { "folder" } else { "text-x-generic" }.into()),
+        vec!["open".into(), entry.path.display().to_string()],
+    )
 }
 
-/// Un emoji. El título es el emoji mismo (la UI lo dibuja grande) y activarlo lo copia al portapapeles.
-fn emoji_item(emoji: &emoji::Emoji) -> Item {
-    Item {
-        kind: Kind::Emoji,
-        title: emoji.emoji.clone(),
+/// Un emoji. El título es el emoji mismo (la UI lo dibuja grande) y activarlo lo copia al
+/// portapapeles y, con `types` (`launcher.emoji = type`), además lo escribe en la ventana de antes.
+fn emoji_item(emoji: &emoji::Emoji, types: bool) -> Item {
+    Item::new(
+        Kind::Emoji,
+        emoji.emoji.clone(),
         // El nombre en el idioma de la interfaz: la tabla trae español e inglés.
-        subtitle: Some(if foo_i18n::current().locale().starts_with("es") {
+        Some(if foo_i18n::current().locale().starts_with("es") {
             emoji.name_es.clone()
         } else {
             emoji.name_en.clone()
         }),
-        icon: None,
-        action: vec!["emoji".into(), "paste".into(), emoji.emoji.clone()],
-        tag: None,
-    }
+        None,
+        vec!["emoji".into(), if types { "paste" } else { "copy" }.into(), emoji.emoji.clone()],
+    )
+}
+
+/// Una entrada del portapapeles: activarla la vuelve a copiar; la acción secundaria (Supr) la borra.
+fn clip_item(clip: &Clip) -> Item {
+    let (title, subtitle) = if clip.kind == ClipKind::Image {
+        let format = clip.format.as_deref().unwrap_or("").to_uppercase();
+        let size = clip.size.as_deref().unwrap_or("");
+        let title = t!("apps-launcher-clip-image-title", format = format.as_str(), size = size);
+        let subtitle = match &clip.dimensions {
+            Some(d) => t!("apps-launcher-clip-image", dimensions = d.replace('x', "×").as_str()),
+            None => t!("apps-launcher-clip-image-plain"),
+        };
+        (title, subtitle)
+    } else {
+        (clip.preview.clone(), t!("apps-launcher-clip-text"))
+    };
+    let mut item = Item::new(
+        Kind::Clip,
+        title,
+        Some(subtitle),
+        None,
+        vec!["clipboard".into(), "copy".into(), clip.id.clone()],
+    );
+    item.secondary = Some(vec!["clipboard".into(), "delete".into(), clip.id.clone()]);
+    item.clip = Some(clip.kind);
+    item
 }
 
 /// Un paquete. Si ya está instalado, activarlo muestra su información; si no, lo instala (en
@@ -373,14 +482,26 @@ fn package_item(package: &packages::Package) -> Item {
         action.push("--aur".to_string());
     }
     action.push(package.name.clone());
-    Item {
-        kind: Kind::Package,
-        title: package.name.clone(),
-        subtitle: Some(format!("{} {} · {}", package.repo, package.version, package.description)),
-        icon: Some("package-x-generic".into()),
+    // Un paquete instalado se puede quitar («Quitar» en el artboard «Launcher»).
+    let secondary = package.installed.then(|| {
+        let mut remove = vec!["package".to_string(), "remove".to_string()];
+        if package.is_flatpak() {
+            remove.push("--flatpak".to_string());
+        }
+        remove.push(package.name.clone());
+        remove
+    });
+    let mut item = Item::new(
+        Kind::Package,
+        package.name.clone(),
+        Some(format!("{} {} · {}", package.repo, package.version, package.description)),
+        Some("package-x-generic".into()),
         action,
-        tag: Some(tag),
-    }
+    );
+    item.tag = Some(tag);
+    item.secondary = secondary;
+    item.package = Some(package.clone());
+    item
 }
 
 #[cfg(test)]
@@ -440,6 +561,10 @@ mod tests {
             home: None,
             emoji_font: true,
             packages: None,
+            clipboard: None,
+            // Las pruebas de antes usan los prefijos de foo (`w `, `f `, `>`…).
+            extras: true,
+            emoji_types: true,
         }
     }
 
@@ -479,8 +604,25 @@ mod tests {
         // `p` o `f` sin espacio todavía son una búsqueda común.
         assert_eq!(parse("pcm"), Parsed { mode: Mode::Mixed, text: "pcm".into() });
         // Sin prefijo manda el modo por defecto (el de la pestaña).
-        assert_eq!(parse_in("kitty", Mode::Windows), Parsed { mode: Mode::Windows, text: "kitty".into() });
-        assert_eq!(parse_in("f kitty", Mode::Windows), Parsed { mode: Mode::Files, text: "kitty".into() });
+        assert_eq!(
+            parse_in("kitty", Mode::Windows, true),
+            Parsed { mode: Mode::Windows, text: "kitty".into() }
+        );
+        assert_eq!(
+            parse_in("f kitty", Mode::Windows, true),
+            Parsed { mode: Mode::Files, text: "kitty".into() }
+        );
+        // Los del diseño: `:` emojis, `!` paquetes, `;` portapapeles, sin espacio.
+        assert_eq!(parse(":fuego"), Parsed { mode: Mode::Emoji, text: "fuego".into() });
+        assert_eq!(parse("!android"), Parsed { mode: Mode::Packages, text: "android".into() });
+        assert_eq!(parse(";git"), Parsed { mode: Mode::Clipboard, text: "git".into() });
+        // Sin `launcher.extras` los de foo no son prefijos: se busca el texto tal cual.
+        assert_eq!(
+            parse_in("w kitty", Mode::Apps, false),
+            Parsed { mode: Mode::Apps, text: "w kitty".into() }
+        );
+        assert_eq!(parse_in("> ls", Mode::Apps, false), Parsed { mode: Mode::Apps, text: "> ls".into() });
+        assert_eq!(parse_in("!kitty", Mode::Apps, false).mode, Mode::Packages);
         assert_eq!(
             parse("> ls -la"),
             Parsed { mode: Mode::Command { terminal: false }, text: "ls -la".into() }
@@ -634,6 +776,20 @@ mod tests {
         assert_eq!(out.results[4].action, ["package", "install", "--flatpak", "org.example.Kitty"]);
         assert_eq!(out.results[5].action, ["package", "info", "--flatpak", "org.example.Instalado"]);
         assert_eq!(out.note.as_deref(), Some("El AUR no está disponible (falta yay o paru)."));
+        // Los instalados se pueden quitar; los datos del paquete van aparte para dibujarlos.
+        assert_eq!(
+            out.results[0].secondary.as_deref(),
+            Some(&["package".to_string(), "remove".into(), "kitty".into()][..])
+        );
+        assert_eq!(
+            out.results[5].secondary.as_deref(),
+            Some(
+                &["package".to_string(), "remove".into(), "--flatpak".into(), "org.example.Instalado".into()]
+                    [..]
+            )
+        );
+        assert!(out.results[1].secondary.is_none());
+        assert_eq!(out.results[2].package.as_ref().unwrap().repo, "aur");
         // Con el prefijo `p ` desde otra pestaña.
         assert_eq!(titles(&search_in(&c, "p kitty", 10, Some(Tab::Apps))).len(), 6);
         // Sin forma de buscar paquetes se avisa.
@@ -662,6 +818,73 @@ mod tests {
         assert!(warned.note.unwrap().contains("fuente de emojis"));
         // Sin resultados no hay nada que avisar.
         assert!(search_in(&no_font, "zzzzxq", 5, Some(Tab::Emoji)).note.is_none());
+    }
+
+    #[test]
+    fn the_files_tab_asks_for_the_index_without_a_prefix() {
+        // Lo que dejaba «Indexando archivos…» para siempre: food solo armaba el índice si se
+        // escribía `f `, pero la UI saca el prefijo y manda la pestaña.
+        assert_eq!(mode_for("informe", Some(Tab::Files), true), Mode::Files);
+        assert_eq!(mode_for("f informe", None, true), Mode::Files);
+        assert_eq!(mode_for("informe", Some(Tab::Files), false), Mode::Apps);
+        assert_eq!(mode_for(":gato", Some(Tab::Apps), false), Mode::Emoji);
+    }
+
+    #[test]
+    fn without_extras_only_the_design_tabs_exist() {
+        let w = world();
+        let c = Context { extras: false, ..ctx(&w, FilesState::Ready(&w.index)) };
+        // Ventanas y Archivos buscan aplicaciones; `w ` y `>` no son prefijos.
+        assert!(search_in(&c, "fire", 10, Some(Tab::Windows)).results.iter().all(|i| i.kind == Kind::App));
+        assert!(search_in(&c, "informe", 10, Some(Tab::Files)).results.iter().all(|i| i.kind == Kind::App));
+        assert!(search_in(&c, "> ls", 10, Some(Tab::Apps)).results.iter().all(|i| i.kind != Kind::Command));
+        // `:` sí: es del diseño.
+        assert_eq!(search_in(&c, ":fuego", 3, Some(Tab::Apps)).results[0].title, "🔥");
+    }
+
+    #[test]
+    fn apps_say_how_many_match_in_total() {
+        let w = world();
+        let out = search_in(&ctx(&w, FilesState::Disabled), "", 2, Some(Tab::Apps));
+        assert_eq!(out.results.len(), 2);
+        assert_eq!(out.total, Some(3));
+    }
+
+    #[test]
+    fn emojis_copy_unless_they_are_set_to_type() {
+        let w = world();
+        let c = Context { emoji_types: false, ..ctx(&w, FilesState::Disabled) };
+        assert_eq!(search_in(&c, "fuego", 1, Some(Tab::Emoji)).results[0].action, ["emoji", "copy", "🔥"]);
+    }
+
+    #[test]
+    fn the_clipboard_tab_lists_cliphist() {
+        foo_i18n::set_language("es");
+        let w = world();
+        let list = |query: &str, limit: usize| {
+            let clips = crate::clipboard::parse_list(
+                "9\tgit status\n8\t[[ binary data 241 KiB png 1920x1080 ]]\n7\t#D0BCFF\n",
+                &|word| word == "git",
+            );
+            Some(crate::clipboard::filter(clips, query, limit))
+        };
+        let c = Context { clipboard: Some(&list), ..ctx(&w, FilesState::Disabled) };
+        let out = search_in(&c, "", 10, Some(Tab::Clipboard));
+        assert_eq!(titles(&out), ["git status", "Imagen PNG de 241 KiB", "#D0BCFF"]);
+        assert_eq!(out.results[0].clip, Some(ClipKind::Code));
+        assert_eq!(out.results[0].subtitle.as_deref(), Some("Texto"));
+        assert_eq!(out.results[1].subtitle.as_deref(), Some("Imagen · 1920×1080"));
+        assert_eq!(out.results[0].action, ["clipboard", "copy", "9"]);
+        assert_eq!(
+            out.results[0].secondary.as_deref(),
+            Some(&["clipboard".to_string(), "delete".into(), "9".into()][..])
+        );
+        // Con `;` desde otra pestaña, y lo que no coincide avisa.
+        assert_eq!(search_in(&c, ";git", 10, Some(Tab::Apps)).results.len(), 1);
+        assert!(search_in(&c, "zzz", 10, Some(Tab::Clipboard)).note.is_some());
+        // Sin cliphist se avisa.
+        let none = search_in(&ctx(&w, FilesState::Disabled), "", 10, Some(Tab::Clipboard));
+        assert!(none.results.is_empty() && none.note.unwrap().contains("cliphist"));
     }
 
     #[test]

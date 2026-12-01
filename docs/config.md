@@ -15,14 +15,15 @@ Un valor inválido o una clave desconocida no escribe nada y sale con código 2.
 
 | Clave | Tipo | Por defecto | Significado |
 |---|---|---|---|
-| `bar.style` | `"fill"` \| `"notch"` | `"notch"` | Estilo de la barra (ver abajo). |
-| `bar.position` | `"bottom"` \| `"top"` \| `"left"` \| `"right"` | `"bottom"` | Borde de la pantalla donde va la barra. |
+| `bar.style` | `"modular"` \| `"solid"` \| `"fill"` \| `"notch"` | `"modular"` | Estilo de la barra. `modular` y `solid` son la barra del diseño ([bar.md](bar.md)): cápsulas sueltas, o sobre una franja. `fill` y `notch` son las de antes, con los módulos de `bar.layout` (ver abajo). |
+| `bar.position` | `"bottom"` \| `"top"` \| `"left"` \| `"right"` | `"top"` | Borde de la pantalla donde va la barra. La del diseño va solo arriba: en otro borde se usa la de antes. |
+| `bar.island` | `true` \| `false` | `false` | En la barra del diseño: todo adentro del notch («isla») en vez de cápsulas a los costados. El botón de las tres cápsulas lo cambia. |
 | `bar.height` | número, 24 a 80 | `40` | Grosor de la barra en píxeles lógicos: su alto arriba o abajo, su ancho en un costado. Se llama `height` por compatibilidad. |
 | `bar.width` | número, 10 a 100 | `34` | Largo en % del borde de la pantalla. Solo cuenta en `notch`. |
 
 ### Módulos de la barra
 
-`bar.layout` dice qué módulos van en cada parte de la barra y en qué orden. Se cambia arrastrando en la ventana de ajustes ([settings.md](settings.md)) o con `foo bar`.
+Solo en los estilos de antes (`fill` y `notch`). `bar.layout` dice qué módulos van en cada parte de la barra y en qué orden. Se cambia arrastrando en la ventana de ajustes ([settings.md](settings.md)) o con `foo bar`.
 
 | Clave | Tipo | Por defecto | Significado |
 |---|---|---|---|
@@ -37,7 +38,14 @@ Los módulos son: `launcher`, `workspaces`, `title`, `clock`, `foodies`, `tray`,
 | Clave | Tipo | Por defecto | Significado |
 |---|---|---|---|
 | `launcher.terminal` | texto | `""` | Terminal para las aplicaciones que lo piden. Vacío: `$TERMINAL` y, si no, el primero instalado. Un solo programa (`kitty`) corre con `-e`; con varias palabras (`foot -a foo -e`) se usa tal cual como prefijo. |
-| `launcher.results` | número, 3 a 15 | `8` | Cuántos resultados muestra. |
+| `launcher.results` | número, 3 a 60 | `8` | Cuántos resultados muestra. |
+| `launcher.tab` | `apps` \| `emoji` \| `packages` \| `clipboard` (\| `windows` \| `files` con `extras`) | `apps` | La pestaña con la que se abre la primera vez. |
+| `launcher.emoji` | `copy` \| `type` | `copy` | Qué hace Enter sobre un emoji: copiarlo, o copiarlo y escribirlo en la ventana de antes (con `wtype`). |
+| `launcher.packages.aur` | `true` \| `false` | `true` | Buscar paquetes también en el AUR (con `yay` o `paru`). |
+| `launcher.packages.flatpak` | `true` \| `false` | `true` | Buscar paquetes también en Flatpak. |
+| `launcher.packages.min_chars` | número, 1 a 5 | `2` | Cuántas letras hacen falta para buscar paquetes. |
+| `launcher.clipboard` | `true` \| `false` | `true` | La pestaña Portapapeles (el historial de `cliphist`, si está instalado). |
+| `launcher.extras` | `true` \| `false` | `false` | Lo que foo tiene y el diseño no: las pestañas Ventanas y Archivos, los prefijos `w ` `f ` `e ` `p ` y `>`, los íconos de las aplicaciones y la información de un paquete instalado ([launcher.md](launcher.md)). |
 | `launcher.files.enabled` | `true` \| `false` | `true` | Apagarlo desactiva la búsqueda de archivos: no se recorre ninguna carpeta. |
 | `launcher.files.roots` | lista de rutas | `[]` | Carpetas donde buscar archivos. Vacío: la carpeta del usuario. `~` al principio vale por esa carpeta. Se cambia con JSON: `foo config set launcher.files.roots '["~/Documentos", "/mnt/datos"]'`. |
 
@@ -53,6 +61,7 @@ Los foodies muestran qué hace cada agente de IA: uno por agente, con las crías
 | `foodies.size` | número, 48 a 160 | `96` | Tamaño de un foodie del dock, en píxeles lógicos. Las crías miden el 72 %. |
 | `foodies.bar` | `true` \| `false` | `true` | Los mini-foodies en la barra (el módulo `foodies`) y el panel de agentes que abren con un clic. |
 | `foodies.connect_agents` | `true` \| `false` | `true` | Al arrancar, `food` conecta con los foodies los agentes que ya se usan (tienen su carpeta de configuración): agrega los hooks a `~/.claude/settings.json` (con copia en `settings.json.foo-backup`) y enlaza el plugin en `~/.config/opencode/plugins/`. No pisa un `foo-agent.js` propio. En `false` no toca nada; lo ya conectado no se quita. |
+| `foodies.extras` | `true` \| `false` | `false` | Lo que foo tiene y el artboard de los foodies no ([ADR 0020](adr/0020-foodies-from-design.md)): Robotín durmiendo en la barra cuando no hay agentes (sin el resumen), el aviso «Ningún agente trabajando» en el panel y las horas en «hace cuánto» (sin esto, minutos). |
 
 Una configuración de Fu con `companion` (la de Fugy) se sigue leyendo: `enabled`, `corner` y `connect_agents` pasan a `foodies`, lo demás (`mode`, `scale`, `skin`, `sleep_after`) se ignora, y al guardar queda como `foodies`.
 
@@ -60,7 +69,7 @@ Una configuración de Fu con `companion` (la de Fugy) se sigue leyendo: `enabled
 
 | Clave | Tipo | Por defecto | Significado |
 |---|---|---|---|
-| `notifications.position` | `"top-left"` \| `"top-right"` \| `"bottom-left"` \| `"bottom-right"` | `"top-right"` | Esquina donde se apilan las tarjetas. |
+| `notifications.position` | `"top-left"` \| `"top-center"` \| `"top-right"` \| `"bottom-left"` \| `"bottom-right"` | `"top-right"` | Dónde se apilan las tarjetas: una esquina o arriba al centro. `foo notify list --json` la trae como `position`. |
 | `notifications.timeout` | número, 1 a 120 | `7` | Segundos que se muestra una tarjeta normal. Las de urgencia baja duran 6/10 de eso; las críticas no vencen solas. |
 | `notifications.max_visible` | número, 1 a 8 | `4` | Cuántas tarjetas se ven a la vez; la más vieja pasa al historial. |
 | `notifications.history` | número, 10 a 500 | `100` | Cuántas notificaciones guarda el historial. |
@@ -68,7 +77,9 @@ Una configuración de Fu con `companion` (la de Fugy) se sigue leyendo: `enabled
 | `notifications.sound` | `true` \| `false` | `true` | Suena el sonido que pide una notificación (necesita `pw-play`, `paplay` o `canberra-gtk-play`). |
 | `notifications.sound_volume` | número, 0 a 100 | `100` | Volumen de esos sonidos (propio: no cambia el volumen del sistema). |
 | `notifications.default_sound` | nombre de un sonido del tema | `""` | Sonido para las notificaciones que no piden ninguno (las de urgencia baja no suenan). Vacío: ninguno. |
-| `notifications.group` | `true` \| `false` | `true` | Agrupar en pantalla las tarjetas de una misma aplicación: se ve la más nueva y «N más». |
+| `notifications.group` | `true` \| `false` | `false` | Agrupar en pantalla las tarjetas de una misma aplicación: se ve la más nueva y «y N más». Apagado por defecto: el diseño no agrupa. |
+| `notifications.critical_in_dnd` | `true` \| `false` | `true` | Con «no molestar», las notificaciones críticas (batería baja...) se muestran igual. Apagado, van directo al historial como las demás. |
+| `notifications.muted_apps` | lista de nombres | `[]` | Aplicaciones silenciadas (por su nombre o su `.desktop`, sin distinguir mayúsculas; hasta 200, de hasta 128 caracteres): lo que mandan va directo al historial, sin tarjeta ni sonido, aunque sea crítico. Se cambia con `foo notify mute\|unmute <aplicación>`. |
 
 Ver [notifications.md](notifications.md). Los cambios valen desde la notificación siguiente.
 
@@ -99,9 +110,41 @@ El cartel que aparece un instante al cambiar el volumen o el brillo (ver [system
 
 | Clave | Tipo | Por defecto | Significado |
 |---|---|---|---|
-| `osd.enabled` | `true` \| `false` | `true` | Apagarlo no muestra ningún cartel; el volumen y el brillo se cambian igual. |
-| `osd.position` | `"top"` \| `"bottom"` | `"bottom"` | Borde donde va, centrado. Se corre para no quedar debajo de la barra si está en ese borde. |
+| `osd.enabled` | `true` \| `false` | `true` | Apagarlo no muestra ningún cartel (volumen, brillo, micrófono, teclado y Bloq Mayús); se cambian igual. |
+| `osd.position` | `"top"` \| `"bottom"` | `"bottom"` | Borde donde va, centrado, a 84 px del borde (como en el diseño). |
 | `osd.timeout` | número, 500 a 5000 | `1500` | Milisegundos que se queda a la vista después del último cambio. |
+| `power.countdown` | número, 3 a 30 | `10` | Segundos de la cuenta regresiva del menú de energía antes de hibernar, cerrar sesión, reiniciar o apagar ([power.md](power.md)). |
+| `power.confirm.hibernate` · `power.confirm.logout` · `power.confirm.reboot` · `power.confirm.poweroff` | `true` \| `false` | `true` | Si el menú de energía pide confirmación (con la cuenta regresiva) antes de esa acción. Apagada, se hace apenas se elige. |
+
+### Dock, bloqueo e inactividad
+
+Las lee la UI ([dock.md](dock.md), [lock.md](lock.md)); se cambian en Ajustes › Dock y Ajustes › Bloqueo.
+
+| Clave | Tipo | Por defecto | Significado |
+|---|---|---|---|
+| `dock.enabled` | `true` \| `false` | `true` | Muestra el dock abajo, en cada monitor. |
+| `dock.autohide` | `true` \| `false` | `false` | Se esconde hacia abajo y vuelve al llevar el mouse al borde. |
+| `dock.exclusive` | `true` \| `false` | `false` | Reserva su lugar: las ventanas no lo tapan (no vale con `autohide`). |
+| `dock.running` | `true` \| `false` | `true` | Muestra también las aplicaciones abiertas que no están fijadas. |
+| `dock.size` | número, 32 a 72 | `48` | El lado de los íconos, en píxeles. |
+| `dock.pinned` | lista de ids de `.desktop` | `[]` | Las fijadas, en orden (`foo dock pin <app>` / `unpin`). |
+| `lock.theme` | `true` \| `false` | `true` | La pantalla de bloqueo con las manchas de color del tema. |
+| `lock.blur` | `true` \| `false` | `true` | Con el fondo de pantalla desenfocado (si foo dibuja el fondo). |
+| `lock.before_sleep` | `true` \| `false` | `true` | Bloquear antes de suspender (food demora la suspensión hasta que el bloqueo está puesto, 3 s como mucho). |
+| `idle.dim` · `idle.lock` · `idle.off` · `idle.suspend` | número de minutos, 0 a 60 (0 es nunca) | `4` · `5` · `10` · `30` | Sin usar la computadora: atenuar la pantalla, bloquear, apagar los monitores y suspender. |
+| `idle.media_inhibit` | `true` \| `false` | `true` | No suspender mientras suena algo (un reproductor MPRIS en «playing»). |
+
+### Clima
+
+El clima de [Open-Meteo](https://open-meteo.com), sin clave ni cuenta ([weather.md](weather.md), [ADR 0012](adr/0013-settings-core-data.md)). **Apagado por defecto:** hasta que se enciende no se manda nada. Lo único que sale de la máquina son las coordenadas de la ciudad (y el texto que buscás con `foo weather search`).
+
+| Clave | Tipo | Por defecto | Significado |
+|---|---|---|---|
+| `weather.enabled` | `true` \| `false` | `false` | `food` pide el clima y lo pone en el estado del sistema (`system.weather`). |
+| `weather.city` | texto, hasta 200 caracteres | `""` | El nombre que se muestra. `foo weather set-city <texto>` lo completa junto con las coordenadas. |
+| `weather.latitude` · `weather.longitude` | número (−90 a 90, −180 a 180) o `null` | `null` | Las coordenadas que se le mandan a Open-Meteo. Sin ellas no se pide nada. |
+| `weather.units` | `"celsius"` \| `"fahrenheit"` | `"celsius"` | En qué vienen las temperaturas. |
+| `weather.refresh_minutes` | número, 10 a 1440 | `30` | Cada cuántos minutos se vuelve a pedir. |
 
 ### Calendario y recursos
 
@@ -133,8 +176,13 @@ Los colores de toda la UI (ver [themes.md](themes.md)). Se manejan con `foo them
 | `theme.name` | texto | `"foo"` | El tema: uno de los que vienen con foo o un archivo propio de `~/.config/foo/themes/`. Si no existe se usa `foo`. |
 | `theme.auto` | `true` \| `false` | `false` | Sacar los colores del fondo de pantalla (con `matugen`) en vez de usar `theme.name`. |
 | `theme.mode` | `"dark"` \| `"light"` \| `"auto"` | `"dark"` | Claro u oscuro para los colores del fondo. `auto`: según qué tan clara es la imagen. |
-| `theme.font` | texto | `"Adwaita Mono"` | La tipografía de la UI: el nombre de una familia instalada (si no está, Qt usa la de por defecto). |
-| `theme.apps` | booleano | `true` | Escribir los colores también para otras apps (el borde de las ventanas de niri y Zen Browser, ver [themes.md](themes.md#otras-apps-niri-y-zen-browser)). Apagado, foo no toca nada fuera de su carpeta. |
+| `theme.font` | texto | `"Roboto Flex"` | La tipografía de la UI: el nombre de una familia instalada (si no está: Roboto Flex, Roboto o la sans-serif del sistema). |
+| `theme.apps` | booleano | `true` | Escribir los colores también para otras apps (niri, Zen Browser, GTK, Qt y las terminales, ver [themes.md](themes.md#otras-apps)). Es el interruptor «Aplicar a GTK, Qt y terminal» de Ajustes › Temas. Apagado, foo no toca nada fuera de su carpeta y no escribe ninguno de `theme.targets`. |
+| `theme.targets.gtk` | booleano | `true` | GTK 3 y 4 (libadwaita): escribe `~/.config/gtk-3.0/foo.css` y `~/.config/gtk-4.0/foo.css`. |
+| `theme.targets.qt` | booleano | `true` | Qt 5 y 6: escribe el esquema `foo` de qt5ct y qt6ct (`~/.config/qt5ct/colors/foo.conf`, `~/.config/qt6ct/colors/foo.conf`). |
+| `theme.targets.kitty` | booleano | `true` | Kitty: escribe `~/.config/kitty/foo-theme.conf` y recarga las kitty abiertas. |
+| `theme.targets.foot` | booleano | `false` | Foot: escribe `~/.config/foot/foo-theme.ini`. |
+| `theme.targets.borders` | booleano | `true` | El borde de 1 px de la ventana activa en niri, con el color primario. Apagado, `niri.kdl` sigue con la separación y las esquinas pero no dice nada de bordes (quedan los de tu configuración de niri). |
 | `theme.radius` | entero | `12` | El redondeo de las esquinas de las ventanas de niri, en píxeles (0 a 32; 0 las deja rectas). También en Ajustes › Tema › Ventanas y con `foo theme radius <px>`. |
 | `theme.scheme` | texto | `"tonal-spot"` | El esquema de `matugen`: `tonal-spot`, `content`, `expressive`, `fidelity`, `fruit-salad`, `monochrome`, `neutral`, `rainbow`, `vibrant` o `smart`. |
 | `theme.base`, `theme.surface`, `theme.accent`, `theme.text`, `theme.dim`, `theme.danger` | `#rrggbb` o `""` | `""` | Pisan un color del tema. Vacío: el del tema. |
@@ -154,6 +202,17 @@ El fondo que dibuja foo (ver [wallpaper.md](wallpaper.md)). Se maneja con `foo w
 | `wallpaper.video_on_battery` | `true` \| `false` | `false` | Un video de fondo sigue reproduciéndose con la computadora a batería. Apagado, se pausa mientras no esté enchufada. |
 | `wallpaper.interval` | número, 0 a 1440 | `0` | Cada cuántos minutos cambia el fondo solo (lo hace `food`). 0: no cambia solo. |
 | `wallpaper.order` | `"sequential"` \| `"random"` | `"sequential"` | En qué orden cambia solo: uno tras otro (por nombre) o al azar. |
+
+### Luz nocturna
+
+La pantalla más cálida de noche (Ajustes › Pantalla). La aplica `food`, que mantiene corriendo la primera herramienta instalada: `wlsunset`, `gammastep` o (solo en Hyprland) `hyprsunset`. Se maneja con `foo night`; detalles en [display.md](display.md).
+
+| Clave | Tipo | Por defecto | Significado |
+|---|---|---|---|
+| `night.enabled` | `true` \| `false` | `false` | Encendida. |
+| `night.temperature` | número, 2500 a 6500 | `4500` | Temperatura de noche, en kelvin (6500: sin cambio). |
+| `night.auto` | `true` \| `false` | `false` | Automática: se enciende al atardecer y se apaga al amanecer (además de `enabled`). Sin ubicación, de 19:00 a 7:00. |
+| `night.latitude`, `night.longitude` | número o `null` | `null` | Dónde estás, para el atardecer (−90 a 90 y −180 a 180). Si falta alguna, se usan `weather.latitude` y `weather.longitude`. `foo config set night.latitude -34.6`; `null` la borra. |
 
 ### Estilos de la barra
 

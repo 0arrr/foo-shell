@@ -21,14 +21,57 @@ pub const KEYS: [&str; 6] = ["base", "surface", "accent", "text", "dim", "danger
 /// El tema que se usa si no se elige otro (o si el elegido no existe).
 pub const DEFAULT: &str = "foo";
 
-const BUILTIN: [(&str, &str); 7] = [
+const BUILTIN: [(&str, &str); 17] = [
     ("foo", include_str!("../../../themes/foo.json")),
     ("foo-light", include_str!("../../../themes/foo-light.json")),
+    ("foo-green", include_str!("../../../themes/foo-green.json")),
+    ("foo-green-light", include_str!("../../../themes/foo-green-light.json")),
+    ("foo-blue", include_str!("../../../themes/foo-blue.json")),
+    ("foo-blue-light", include_str!("../../../themes/foo-blue-light.json")),
+    ("foo-pink", include_str!("../../../themes/foo-pink.json")),
+    ("foo-pink-light", include_str!("../../../themes/foo-pink-light.json")),
+    ("foo-orange", include_str!("../../../themes/foo-orange.json")),
+    ("foo-orange-light", include_str!("../../../themes/foo-orange-light.json")),
+    ("foo-teal", include_str!("../../../themes/foo-teal.json")),
+    ("foo-teal-light", include_str!("../../../themes/foo-teal-light.json")),
     ("catppuccin-mocha", include_str!("../../../themes/catppuccin-mocha.json")),
     ("nord", include_str!("../../../themes/nord.json")),
     ("gruvbox", include_str!("../../../themes/gruvbox.json")),
     ("tokyo-night", include_str!("../../../themes/tokyo-night.json")),
     ("rose-pine", include_str!("../../../themes/rose-pine.json")),
+];
+
+/// Los roles de Material 3 que la UI usa además de los seis colores, con los nombres de `matugen`.
+/// Los seis colores ya son roles de M3: `base` es `surface`, `surface` es `surface_container_high`,
+/// `accent` es `primary`, `text` es `on_surface`, `dim` es `on_surface_variant` y `danger` es `error`.
+/// Un tema que no los trae los recibe calculados a partir de los seis ([`Colors::complete`]).
+pub const ROLES: [&str; 25] = [
+    "surface_container_lowest",
+    "surface_container_low",
+    "surface_container",
+    "surface_container_highest",
+    "outline",
+    "outline_variant",
+    "on_primary",
+    "primary_container",
+    "on_primary_container",
+    "secondary_container",
+    "on_secondary_container",
+    "on_error",
+    "error_container",
+    "on_error_container",
+    "tertiary_container",
+    "on_tertiary_container",
+    "secondary",
+    "inverse_surface",
+    "inverse_on_surface",
+    "inverse_primary",
+    // Fuera de M3: los colores de categoría del diseño (las iniciales del lanzador) y el de «listo».
+    "cyan_container",
+    "on_cyan_container",
+    "olive_container",
+    "on_olive_container",
+    "success",
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -39,9 +82,108 @@ pub struct Colors {
     pub text: String,
     pub dim: String,
     pub danger: String,
+    /// Los roles de M3 ([`ROLES`]); vacíos hasta [`Colors::complete`] si el tema no los trae.
+    #[serde(flatten)]
+    pub roles: Roles,
+}
+
+/// Los roles de Material 3 de [`ROLES`]. En el JSON van al lado de los seis colores.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Roles {
+    pub surface_container_lowest: String,
+    pub surface_container_low: String,
+    pub surface_container: String,
+    pub surface_container_highest: String,
+    pub outline: String,
+    pub outline_variant: String,
+    pub on_primary: String,
+    pub primary_container: String,
+    pub on_primary_container: String,
+    pub secondary_container: String,
+    pub on_secondary_container: String,
+    pub on_error: String,
+    pub error_container: String,
+    pub on_error_container: String,
+    pub tertiary_container: String,
+    pub on_tertiary_container: String,
+    pub secondary: String,
+    pub inverse_surface: String,
+    pub inverse_on_surface: String,
+    pub inverse_primary: String,
+    pub cyan_container: String,
+    pub on_cyan_container: String,
+    pub olive_container: String,
+    pub on_olive_container: String,
+    pub success: String,
+}
+
+impl Roles {
+    fn slot(&mut self, key: &str) -> Option<&mut String> {
+        Some(match key {
+            "surface_container_lowest" => &mut self.surface_container_lowest,
+            "surface_container_low" => &mut self.surface_container_low,
+            "surface_container" => &mut self.surface_container,
+            "surface_container_highest" => &mut self.surface_container_highest,
+            "outline" => &mut self.outline,
+            "outline_variant" => &mut self.outline_variant,
+            "on_primary" => &mut self.on_primary,
+            "primary_container" => &mut self.primary_container,
+            "on_primary_container" => &mut self.on_primary_container,
+            "secondary_container" => &mut self.secondary_container,
+            "on_secondary_container" => &mut self.on_secondary_container,
+            "on_error" => &mut self.on_error,
+            "error_container" => &mut self.error_container,
+            "on_error_container" => &mut self.on_error_container,
+            "tertiary_container" => &mut self.tertiary_container,
+            "on_tertiary_container" => &mut self.on_tertiary_container,
+            "secondary" => &mut self.secondary,
+            "inverse_surface" => &mut self.inverse_surface,
+            "inverse_on_surface" => &mut self.inverse_on_surface,
+            "inverse_primary" => &mut self.inverse_primary,
+            "cyan_container" => &mut self.cyan_container,
+            "on_cyan_container" => &mut self.on_cyan_container,
+            "olive_container" => &mut self.olive_container,
+            "on_olive_container" => &mut self.on_olive_container,
+            "success" => &mut self.success,
+            _ => return None,
+        })
+    }
+
+    pub fn get(&self, key: &str) -> Option<&str> {
+        Some(match key {
+            "surface_container_lowest" => &self.surface_container_lowest,
+            "surface_container_low" => &self.surface_container_low,
+            "surface_container" => &self.surface_container,
+            "surface_container_highest" => &self.surface_container_highest,
+            "outline" => &self.outline,
+            "outline_variant" => &self.outline_variant,
+            "on_primary" => &self.on_primary,
+            "primary_container" => &self.primary_container,
+            "on_primary_container" => &self.on_primary_container,
+            "secondary_container" => &self.secondary_container,
+            "on_secondary_container" => &self.on_secondary_container,
+            "on_error" => &self.on_error,
+            "error_container" => &self.error_container,
+            "on_error_container" => &self.on_error_container,
+            "tertiary_container" => &self.tertiary_container,
+            "on_tertiary_container" => &self.on_tertiary_container,
+            "secondary" => &self.secondary,
+            "inverse_surface" => &self.inverse_surface,
+            "inverse_on_surface" => &self.inverse_on_surface,
+            "inverse_primary" => &self.inverse_primary,
+            "cyan_container" => &self.cyan_container,
+            "on_cyan_container" => &self.on_cyan_container,
+            "olive_container" => &self.olive_container,
+            "on_olive_container" => &self.on_olive_container,
+            "success" => &self.success,
+            _ => return None,
+        })
+    }
 }
 
 impl Colors {
+    /// Uno de los seis colores o de los roles de M3.
     pub fn get(&self, key: &str) -> Option<&str> {
         Some(match key {
             "base" => &self.base,
@@ -50,7 +192,7 @@ impl Colors {
             "text" => &self.text,
             "dim" => &self.dim,
             "danger" => &self.danger,
-            _ => return None,
+            _ => return self.roles.get(key),
         })
     }
 
@@ -62,8 +204,98 @@ impl Colors {
             "text" => &mut self.text,
             "dim" => &mut self.dim,
             "danger" => &mut self.danger,
-            _ => return None,
+            _ => return self.roles.slot(key),
         })
+    }
+
+    /// Completa los roles de M3 que falten calculándolos a partir de los seis colores, mezclándolos
+    /// como hace Material 3 con sus tonos (aproximado: un tema hecho con `matugen` los trae exactos).
+    pub fn complete(&mut self) {
+        let dark = luminance(&self.base).unwrap_or(0.0) < 0.4;
+        let (base, surface, accent) = (self.base.clone(), self.surface.clone(), self.accent.clone());
+        let (text, dim, danger) = (self.text.clone(), self.dim.clone(), self.danger.clone());
+        // El texto sobre un color: blanco, el fondo oscurecido o negro, el que más contraste dé.
+        let on = |color: &str| -> String {
+            let candidates = ["#ffffff".to_string(), mix(&base, "#000000", 0.6), "#000000".to_string()];
+            candidates
+                .into_iter()
+                .max_by(|a, b| {
+                    let (ca, cb) = (contrast(a, color).unwrap_or(0.0), contrast(b, color).unwrap_or(0.0));
+                    ca.total_cmp(&cb)
+                })
+                .unwrap_or_else(|| "#ffffff".to_string())
+        };
+        let derived = [
+            (
+                "surface_container_lowest",
+                if dark { mix(&base, "#000000", 0.35) } else { mix(&base, "#ffffff", 0.7) },
+            ),
+            ("surface_container_low", mix(&base, &surface, 0.35)),
+            ("surface_container", mix(&base, &surface, 0.65)),
+            ("surface_container_highest", mix(&surface, &text, 0.08)),
+            ("outline", dim.clone()),
+            ("outline_variant", mix(&surface, &dim, 0.35)),
+            ("on_primary", on(&accent)),
+            ("primary_container", mix(&base, &accent, if dark { 0.35 } else { 0.25 })),
+            ("on_primary_container", mix(&text, &accent, if dark { 0.3 } else { 0.4 })),
+            ("secondary_container", mix(&surface, &accent, 0.18)),
+            ("on_secondary_container", text.clone()),
+            ("on_error", on(&danger)),
+            ("error_container", mix(&base, &danger, 0.35)),
+            ("on_error_container", mix(&text, &danger, 0.25)),
+            // Sin un terciario propio, el contenedor terciario es el secundario corrido hacia el error.
+            ("tertiary_container", mix(&mix(&surface, &accent, 0.18), &danger, 0.3)),
+            ("on_tertiary_container", mix(&text, &danger, 0.3)),
+            // El secundario: el primario apagado hacia el texto. Los inversos (el aviso de abajo):
+            // el texto como fondo, el fondo como texto y el primario del modo contrario.
+            ("secondary", mix(&dim, &accent, 0.25)),
+            ("inverse_surface", text.clone()),
+            ("inverse_on_surface", mix(&base, &text, 0.12)),
+            (
+                "inverse_primary",
+                if dark { mix(&accent, "#000000", 0.5) } else { mix(&accent, "#ffffff", 0.5) },
+            ),
+            // Los de categoría y «listo» no dependen del acento: son los del diseño (artboard
+            // «Launcher» y «LauncherInstall»), en su versión oscura o clara.
+            ("cyan_container", (if dark { "#0f4c5c" } else { "#b8eaff" }).to_string()),
+            ("on_cyan_container", (if dark { "#b8eaff" } else { "#001f28" }).to_string()),
+            ("olive_container", (if dark { "#4c4c1f" } else { "#e6e6a8" }).to_string()),
+            ("on_olive_container", (if dark { "#e6e6a8" } else { "#1c1d00" }).to_string()),
+            ("success", (if dark { "#b7f397" } else { "#386a20" }).to_string()),
+        ];
+        for (key, value) in derived {
+            if let Some(slot) = self.roles.slot(key) {
+                if parse_color(slot).is_none() {
+                    *slot = value;
+                }
+            }
+        }
+    }
+}
+
+/// Luminancia relativa (WCAG) de un `#rrggbb`.
+fn luminance(color: &str) -> Option<f64> {
+    let hex = color.strip_prefix('#')?;
+    let channel = |i: usize| {
+        let v = u8::from_str_radix(hex.get(i..i + 2)?, 16).ok()? as f64 / 255.0;
+        Some(if v <= 0.03928 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) })
+    };
+    Some(0.2126 * channel(0)? + 0.7152 * channel(2)? + 0.0722 * channel(4)?)
+}
+
+/// Mezcla dos `#rrggbb`: `amount` 0 es `a` y 1 es `b`. Si alguno no es un color, devuelve `a`.
+pub(crate) fn mix(a: &str, b: &str, amount: f64) -> String {
+    let rgb = |c: &str| -> Option<[f64; 3]> {
+        let hex = c.strip_prefix('#')?;
+        let ch = |i: usize| u8::from_str_radix(hex.get(i..i + 2)?, 16).ok().map(f64::from);
+        Some([ch(0)?, ch(2)?, ch(4)?])
+    };
+    match (rgb(a), rgb(b)) {
+        (Some(x), Some(y)) => {
+            let c = |i: usize| (x[i] + (y[i] - x[i]) * amount).round().clamp(0.0, 255.0) as u8;
+            format!("#{:02x}{:02x}{:02x}", c(0), c(1), c(2))
+        }
+        _ => a.to_string(),
     }
 }
 
@@ -125,7 +357,7 @@ pub const SCHEMES: [&str; 10] = [
 pub const DEFAULT_SCHEME: &str = "tonal-spot";
 
 /// La tipografía por defecto (la misma que usa Taurus).
-pub const DEFAULT_FONT: &str = "Adwaita Mono";
+pub const DEFAULT_FONT: &str = "Roboto Flex";
 
 /// ¿Es un nombre de familia de letra razonable? Letras, números, espacios y `- _ . +`, hasta 64.
 pub fn valid_font(name: &str) -> bool {
@@ -214,6 +446,21 @@ fn parse(text: &str, origin: &str) -> Result<Theme> {
             *slot = color;
         }
     }
+    // Los roles de M3 son optativos; si están, tienen que ser colores.
+    for key in ROLES {
+        let raw = theme.colors.get(key).unwrap_or_default();
+        if raw.is_empty() {
+            continue;
+        }
+        let color = parse_color(raw).ok_or_else(|| {
+            let value = format!("{raw:?}");
+            Error::Invalid(t!("config-theme-file-color-invalid", origin = origin, key = key, value = value))
+        })?;
+        if let Some(slot) = colors.slot(key) {
+            *slot = color;
+        }
+    }
+    colors.complete();
     Ok(Theme { colors, ..theme })
 }
 
@@ -283,6 +530,24 @@ pub fn resolve(config: &Config) -> Resolved {
     resolve_with(&Env::system(), config)
 }
 
+/// El tema que corresponde al modo: con `light`, `<nombre>-light` si existe; con `dark`, el nombre sin
+/// `-light` si existe. Con `auto` (o sin variante) queda el nombre elegido.
+pub fn named_for_mode(dir: &Path, name: &str, mode: crate::ThemeMode) -> String {
+    let candidate = match mode {
+        crate::ThemeMode::Light if !name.ends_with("-light") => format!("{name}-light"),
+        crate::ThemeMode::Dark => match name.strip_suffix("-light") {
+            Some(dark) => dark.to_string(),
+            None => return name.to_string(),
+        },
+        _ => return name.to_string(),
+    };
+    if load_in(dir, &candidate).is_ok() {
+        candidate
+    } else {
+        name.to_string()
+    }
+}
+
 /// El mensaje de pánico si el tema compilado no se puede leer: es para quien desarrolla, no se traduce.
 const BUILTIN_IS_VALID: &str = "el tema de foo compilado es válido"; // i18n: no
 
@@ -306,7 +571,10 @@ pub fn resolve_with(env: &Env, config: &Config) -> Resolved {
     let (name, source, image, base_colors) = match from_wallpaper {
         Some((image, colors)) => ("wallpaper".to_string(), "wallpaper", Some(image), colors),
         None => {
-            let (name, theme) = match load_in(dir, &config.theme.name) {
+            // El modo también elige entre un tema y su variante clara (`foo` ↔ `foo-light`), si existe.
+            let wanted = named_for_mode(dir, &config.theme.name, config.theme.mode);
+            let (name, theme) = match load_in(dir, &wanted) {
+                Ok(theme) if wanted != config.theme.name => (wanted, theme),
                 Ok(theme) => (config.theme.name.clone(), theme),
                 Err(e) => {
                     error.get_or_insert_with(|| e.to_string());
@@ -326,6 +594,11 @@ pub fn resolve_with(env: &Env, config: &Config) -> Resolved {
             overridden.push(key.to_string());
         }
     }
+    // Un color pisado cambia los roles de M3 que salen de él: se vuelven a calcular todos.
+    if !overridden.is_empty() {
+        colors.roles = Roles::default();
+    }
+    colors.complete();
     Resolved { name, source: source.to_string(), image, colors, overridden, error }
 }
 
@@ -342,19 +615,29 @@ fn parse_matugen(json: &str, mode: &str) -> Result<Colors> {
             .and_then(parse_color)
             .ok_or_else(|| Error::Invalid(t!("config-matugen-missing-color", name = name)))
     };
-    Ok(Colors {
+    let mut colors = Colors {
         base: pick("surface")?,
         surface: pick("surface_container_high")?,
         accent: pick("primary")?,
         text: pick("on_surface")?,
         dim: pick("on_surface_variant")?,
         danger: pick("error")?,
-    })
+        roles: Roles::default(),
+    };
+    // Los roles de M3 salen tal cual de `matugen`; si falta alguno, se calcula.
+    for key in ROLES {
+        if let (Ok(color), Some(slot)) = (pick(key), colors.roles.slot(key)) {
+            *slot = color;
+        }
+    }
+    colors.complete();
+    Ok(colors)
 }
 
 /// Un número que identifica la imagen y cómo se pidió, para guardar la paleta (FNV-1a de 64 bits).
+/// `v3`: la paleta guardada trae los roles de M3 (con el contenedor terciario).
 pub(crate) fn cache_key(image: &Path, size: u64, modified_secs: u64, mode: &str, scheme: &str) -> String {
-    let text = format!("v1|{}|{size}|{modified_secs}|{mode}|{scheme}", image.display());
+    let text = format!("v4|{}|{size}|{modified_secs}|{mode}|{scheme}", image.display());
     let mut hash: u64 = 0xcbf29ce484222325;
     for byte in text.bytes() {
         hash ^= u64::from(byte);
@@ -500,14 +783,6 @@ pub fn from_image(env: &Env, image: &Path, mode: crate::ThemeMode, scheme: &str)
 
 /// Contraste entre dos colores `#rrggbb` (de 1 a 21, como WCAG).
 pub fn contrast(a: &str, b: &str) -> Option<f64> {
-    fn luminance(color: &str) -> Option<f64> {
-        let hex = color.strip_prefix('#')?;
-        let channel = |i: usize| {
-            let v = u8::from_str_radix(hex.get(i..i + 2)?, 16).ok()? as f64 / 255.0;
-            Some(if v <= 0.03928 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) })
-        };
-        Some(0.2126 * channel(0)? + 0.7152 * channel(2)? + 0.0722 * channel(4)?)
-    }
     let (la, lb) = (luminance(a)?, luminance(b)?);
     let (hi, lo) = if la > lb { (la, lb) } else { (lb, la) };
     Some((hi + 0.05) / (lo + 0.05))
@@ -622,7 +897,7 @@ mod tests {
             "#ff8800",
             "la muestra es la del propio"
         );
-        assert_eq!(all.iter().find(|i| i.name == "foo").unwrap().colors.accent, "#8de4f5");
+        assert_eq!(all.iter().find(|i| i.name == "foo").unwrap().colors.accent, "#d0bcff");
         assert_eq!(load_in(&dir, "nord").unwrap().colors.accent, "#ff8800");
         assert_eq!(load_in(&dir, "gruvbox").unwrap().colors.accent, "#fabd2f");
         assert!(load_in(&dir, "roto").is_err());
@@ -635,7 +910,7 @@ mod tests {
         let dir = temp_dir("resolve");
         let mut config = Config::default();
         let plain = resolve_with(&test_env(&dir), &config);
-        assert_eq!((plain.name.as_str(), plain.colors.accent.as_str()), ("foo", "#8de4f5"));
+        assert_eq!((plain.name.as_str(), plain.colors.accent.as_str()), ("foo", "#d0bcff"));
         assert!(plain.overridden.is_empty() && plain.error.is_none());
 
         config.theme.name = "nord".into();
@@ -960,5 +1235,74 @@ mod tests {
         )
         .unwrap();
         assert_eq!(ok.colors.accent, "#ffaa00");
+    }
+
+    fn all_roles_are_colors(colors: &Colors, what: &str) {
+        for key in KEYS.iter().chain(ROLES.iter()) {
+            let value = colors.get(key).unwrap_or_default();
+            assert!(parse_color(value).is_some(), "{what}: {key} = {value:?}");
+        }
+    }
+
+    #[test]
+    fn every_theme_has_all_material_3_roles() {
+        for (name, text) in BUILTIN {
+            all_roles_are_colors(&parse(text, name).unwrap().colors, name);
+        }
+        // El de foo y los de los ajustes de color del diseño traen sus roles exactos (no calculados).
+        let foo = load_in(Path::new("/nonexistent"), DEFAULT).unwrap().colors;
+        assert_eq!(foo.roles.primary_container, "#4f378b");
+        assert_eq!(foo.roles.surface_container, "#211f26");
+        assert_eq!(foo.roles.tertiary_container, "#633b48");
+        let green = load_in(Path::new("/nonexistent"), "foo-green").unwrap().colors;
+        assert_eq!(green.roles.primary_container, "#235107");
+        assert_eq!(foo.roles.inverse_on_surface, "#322f35");
+        assert_eq!(foo.roles.secondary, "#ccc2dc");
+        let dir = Path::new("/nonexistent");
+        // El modo elige la variante clara si existe, y vuelve a la oscura.
+        assert_eq!(named_for_mode(dir, "foo-blue", crate::ThemeMode::Light), "foo-blue-light");
+        assert_eq!(named_for_mode(dir, "foo-blue-light", crate::ThemeMode::Dark), "foo-blue");
+        assert_eq!(named_for_mode(dir, "nord", crate::ThemeMode::Light), "nord");
+        assert_eq!(named_for_mode(dir, "foo", crate::ThemeMode::Auto), "foo");
+        // Un tema sin roles los recibe calculados, con contraste para leer.
+        let nord = load_in(Path::new("/nonexistent"), "nord").unwrap().colors;
+        assert!(contrast(&nord.roles.on_primary, &nord.accent).unwrap() >= 4.5);
+        assert!(contrast(&nord.roles.on_error, &nord.danger).unwrap() >= 4.5);
+        // Un rol que no es un color es un error, como los seis.
+        let bad = r##"{"colors":{"base":"#000","surface":"#111","accent":"#fa0","text":"#fff","dim":"#888","danger":"#f00","outline":"gris"}}"##;
+        assert!(parse(bad, "t").unwrap_err().to_string().contains("outline"));
+    }
+
+    #[test]
+    fn overriding_a_color_recomputes_the_roles() {
+        let _lock = script_lock();
+        let dir = temp_dir("roles");
+        let mut config = Config::default();
+        config.theme.accent = "#ff8800".into();
+        let resolved = resolve_with(&test_env(&dir), &config);
+        all_roles_are_colors(&resolved.colors, "pisado");
+        assert_ne!(resolved.colors.roles.primary_container, "#235107", "ya no es el verde del tema");
+        assert_eq!(resolved.colors.roles.primary_container, mix(&resolved.colors.base, "#ff8800", 0.35));
+    }
+
+    #[test]
+    fn matugen_roles_are_taken_as_they_come() {
+        let mut tree = serde_json::json!({ "colors": {} });
+        for (i, key) in
+            ["surface", "surface_container_high", "primary", "on_surface", "on_surface_variant", "error"]
+                .iter()
+                .chain(ROLES.iter())
+                .enumerate()
+        {
+            tree["colors"][key] = serde_json::json!({ "dark": { "color": format!("#0000{i:02x}") } });
+        }
+        let colors = parse_matugen(&tree.to_string(), "dark").unwrap();
+        assert_eq!(colors.accent, "#000002");
+        assert_eq!(colors.roles.surface_container_lowest, "#000006");
+        assert_eq!(colors.roles.on_error_container, "#000013");
+        // El JSON lleva los roles al lado de los seis colores (lo que lee la UI).
+        let json = serde_json::to_value(&colors).unwrap();
+        assert_eq!(json["primary_container"], "#00000d");
+        assert_eq!(json["accent"], "#000002");
     }
 }

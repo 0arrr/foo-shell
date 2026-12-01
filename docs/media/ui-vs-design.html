@@ -1,0 +1,226 @@
+<title>foo frente al diseño</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: una columna de pantallas; en cada una, diseño y captura real lado a lado (apiladas en el teléfono). */
+:root {
+  --bg: #FEF7FF; --surface: #F3EDF7; --card: #FFFFFF; --line: #CAC4D0;
+  --fg: #1D1B20; --dim: #49454F; --accent: #6750A4; --accent-soft: #E8DEF8;
+  --bad: #B3261E; --bad-soft: #F9DEDC; --warn: #7D5700; --warn-soft: #FFDEA6; --ok: #2E6B2F; --ok-soft: #C8F0C2;
+  --display: 'Roboto Flex', Roboto, system-ui, sans-serif;
+  --mono: 'Roboto Mono', ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141218; --surface: #1D1B20; --card: #2B2930; --line: #49454F;
+  --fg: #E6E0E9; --dim: #CAC4D0; --accent: #D0BCFF; --accent-soft: #4A4458;
+  --bad: #F2B8B5; --bad-soft: #601410; --warn: #FFDEA6; --warn-soft: #5C4100; --ok: #B7F397; --ok-soft: #1F4D20;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141218; --surface: #1D1B20; --card: #2B2930; --line: #49454F;
+  --fg: #E6E0E9; --dim: #CAC4D0; --accent: #D0BCFF; --accent-soft: #4A4458;
+  --bad: #F2B8B5; --bad-soft: #601410; --warn: #FFDEA6; --warn-soft: #5C4100; --ok: #B7F397; --ok-soft: #1F4D20;
+  color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.55 var(--display); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 40px; }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; font-weight: 500; margin: 0; text-wrap: balance; }
+h2 { font-size: 24px; font-weight: 500; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); margin: 0; }
+p { margin: 0; max-width: 70ch; }
+code { font-family: var(--mono); font-size: .88em; background: var(--surface); padding: 1px 6px; border-radius: 6px; }
+header { display: flex; flex-direction: column; gap: 12px; }
+.lead { color: var(--dim); font-size: 18px; }
+.verdict { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tile b { font-size: 15px; }
+.tile span { color: var(--dim); font-size: 14px; }
+.chip { align-self: flex-start; font-size: 12px; font-weight: 600; letter-spacing: .04em; border-radius: 8px; padding: 3px 10px; }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.chip.ok { background: var(--ok-soft); color: var(--ok); }
+.screen { display: flex; flex-direction: column; gap: 16px; padding-top: 32px; border-top: 1px solid var(--line); }
+.screen-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 760px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+figure { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+figure img { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); background: #0B0A0E; display: block; }
+figcaption { font-size: 13px; color: var(--dim); }
+.missing { border: 1px dashed var(--line); border-radius: 14px; min-height: 180px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--dim); font-size: 15px; }
+ul.diff { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 80ch; }
+ul.diff li::marker { color: var(--accent); }
+.note { background: var(--surface); border-radius: 16px; padding: 16px 20px; color: var(--dim); font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>foo frente al diseño</h1>
+  <p class="lead">Cada artboard del canvas «Menú de energía Material 3» al lado de lo que dibuja hoy foo, corriendo en un niri anidado y aislado (30 de noviembre de 2026). Salvo los foodies, la UI sigue siendo la de Fu: no se parece al diseño en ninguna pantalla.</p>
+</header>
+
+<section class="verdict" aria-label="Resumen">
+  <div class="tile"><span class="chip bad">Lejos</span><b>Menú de energía, launcher, barra, configuración, notificaciones, inicio de sesión</b><span>Existen, pero con el aspecto de Fu.</span></div>
+  <div class="tile"><span class="chip bad">No existe</span><b>Dock, capturas, bloqueo, inactividad, portapapeles, instalar desde el launcher</b><span>No hay pantalla en <code>shell/</code> o no se pudo mostrar.</span></div>
+  <div class="tile"><span class="chip ok">Cerca</span><b>Foodies</b><span>Usan el motor de dibujo del diseño; falta el resto de la escena.</span></div>
+</section>
+
+<section class="screen" aria-labelledby="after">
+  <div class="screen-head"><h2 id="after">Después de la base</h2><span class="chip warn">En curso</span></div>
+  <p>Primer paso hecho: tema Material 3 verde (semilla <code>#4caf50</code>, tonal-spot), letra Roboto Flex (en estas capturas la sans-serif del sistema, porque Roboto no está instalada) y 70 íconos de trazo en lugar de Nerd Font. Las pantallas todavía no tienen la composición del diseño.</p>
+  <div class="pair">
+    <figure><img src="ui/power-menu.png" alt="Antes: menú de energía cian y monoespaciado" loading="lazy"><figcaption>Antes · menú de energía</figcaption></figure>
+    <figure><img src="base/power-menu.png" alt="Después: menú de energía verde con íconos de trazo" loading="lazy"><figcaption>Después · menú de energía</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="ui/settings-bar.png" alt="Antes: configuración cian" loading="lazy"><figcaption>Antes · configuración</figcaption></figure>
+    <figure><img src="base/settings-bar.png" alt="Después: configuración verde con íconos de trazo" loading="lazy"><figcaption>Después · configuración</figcaption></figure>
+  </div>
+  <figure><img src="base/bar-notch-bottom-detail.png" alt="Después: la barra con íconos de trazo" loading="lazy"><figcaption>Después · la barra</figcaption></figure>
+  <figure><img src="base/icons-sheet.png" alt="Hoja con los 70 íconos de trazo" loading="lazy"><figcaption>Los íconos de trazo nuevos, a 18 y 32 px</figcaption></figure>
+</section>
+
+<section class="screen" aria-labelledby="base">
+  <div class="screen-head"><h2 id="base">Lo que cambia en todas las pantallas</h2><span class="chip bad">Base</span></div>
+  <p>Cuatro diferencias de base explican casi todo lo demás. Arreglarlas primero acerca todas las pantallas de una vez.</p>
+  <ul class="diff">
+    <li><b>Colores.</b> El diseño es Material 3 violeta oscuro: surface <code>#1D1B20</code>, contenedores <code>#2B2930</code> y <code>#36343B</code>, primary <code>#D0BCFF</code>, secondaryContainer <code>#4A4458</code>. foo arranca con el tema «foo» de Fu: base <code>#090f10</code>, surface <code>#1b2122</code> y acento cian <code>#8de4f5</code> (los colores de la barra de Taurus), con bordes de color.</li>
+    <li><b>Letra.</b> El diseño usa Roboto Flex (400/500). foo usa Adwaita Mono por defecto: todo se ve monoespaciado y en negrita.</li>
+    <li><b>Íconos.</b> El diseño usa íconos de trazo de 24 px (stroke 2, puntas redondeadas). foo usa la fuente Symbols Nerd Font en 22 lugares del QML.</li>
+    <li><b>Formas.</b> El diseño usa radios grandes (28 diálogos, 20 mosaicos, 16 filas, 28 la búsqueda), sin bordes y con sombra. foo usa radios de 10 a 22 y bordes finos de color.</li>
+  </ul>
+</section>
+
+<section class="screen" aria-labelledby="power">
+  <div class="screen-head"><h2 id="power">Menú de energía</h2><span class="chip ok">Hecho</span></div>
+  <p>Rehecho como el artboard, en verde. Abajo, la tarjeta corriendo en Quickshell dentro de un niri anidado; la confirmación y el «Apagando…» salen de la hoja de pruebas (qml6 offscreen, sin ejecutar nada).</p>
+  <div class="pair">
+    <figure><img src="design/Main.png" alt="Diseño: tarjeta con seis mosaicos en grilla de 3 por 2" loading="lazy"><figcaption>Diseño · Main.dc.html</figcaption></figure>
+    <figure><img src="power/real.png" alt="foo ahora: la misma tarjeta en verde, con Hibernar apagado" loading="lazy"><figcaption>foo ahora · Quickshell en niri anidado (esta máquina no puede hibernar)</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="power/confirm-off.png" alt="Confirmación de apagado con cuenta regresiva" loading="lazy"><figcaption>Confirmación de Apagar, con la cuenta regresiva</figcaption></figure>
+    <figure><img src="power/en-confirm-reboot.png" alt="Confirmación de reinicio en inglés" loading="lazy"><figcaption>En inglés: Reiniciar, con atajos L · S · H · O · R · P</figcaption></figure>
+  </div>
+  <ul class="diff">
+    <li>Igual al diseño: medidas, radios, colores por rol de M3, encabezado con <code>usuario@equipo · encendido hace …</code>, seis acciones, confirmación con barra, «Volver al menú», atajos de una letra.</li>
+    <li>Distinto a propósito: Bloquear, Suspender e Hibernar cierran el menú antes de actuar (si no, seguiría abierto al volver); Hibernar se apaga si el equipo no puede.</li>
+    <li>Sin probar todavía: ejecutar las acciones desde el menú y usarlo con teclado y mouse dentro de Quickshell.</li>
+  </ul>
+</section>
+
+<section class="screen" aria-labelledby="launcher">
+  <div class="screen-head"><h2 id="launcher">Launcher</h2><span class="chip bad">Lejos</span></div>
+  <div class="pair">
+    <figure><img src="design/Launcher.png" alt="Diseño: búsqueda redonda, tres pestañas con ícono y lista de apps con inicial" loading="lazy"><figcaption>Diseño · Launcher.dc.html</figcaption></figure>
+    <figure><img src="ui/launcher-apps.png" alt="foo hoy: campo con borde celeste y cinco pestañas tipo píldora" loading="lazy"><figcaption>foo hoy · <code>shell/launcher/Launcher.qml</code></figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="ui/launcher-emoji.png" alt="foo hoy: pestaña de emojis en grilla de 8 columnas" loading="lazy"><figcaption>foo hoy · emojis (el diseño usa 10 columnas, celdas de 56 px, radio 16)</figcaption></figure>
+    <figure><img src="ui/launcher-packages-search.png" alt="foo hoy: paquetes con íconos faltantes a cuadros magenta" loading="lazy"><figcaption>foo hoy · paquetes: íconos que no cargan y la pestaña tapa la ayuda</figcaption></figure>
+  </div>
+  <ul class="diff">
+    <li>Búsqueda de 56 px de alto, radio 28, fondo <code>#36343B</code>, sin borde, con la pista <code>: emojis · ! paquetes</code> a la derecha. foo: campo con borde celeste y radio 10.</li>
+    <li>Tres pestañas (Aplicaciones, Emojis, Paquetes) con ícono arriba, texto y subrayado de 3 px en primary. foo tiene cinco (suma Ventanas y Archivos) como píldoras. Falta decidir si Ventanas y Archivos se quedan.</li>
+    <li>Filas de 64 px, radio 16, la primera resaltada con secondaryContainer y «Enter» a la derecha. foo usa filas más bajas sin esa marca.</li>
+    <li>Pie con conteo (<code>9 aplicaciones · Enter abre</code>) y <code>Ctrl+1/2/3 cambia de pestaña · Esc cierra</code>.</li>
+    <li>Error aparte del diseño: en Paquetes los íconos salen como un cuadriculado magenta (imagen que falta) y la pestaña «Paquetes» se monta sobre la ayuda «Tab: pestañas».</li>
+  </ul>
+</section>
+
+<section class="screen" aria-labelledby="install">
+  <div class="screen-head"><h2 id="install">Launcher: instalación y portapapeles</h2><span class="chip bad">Lejos</span></div>
+  <div class="pair">
+    <figure><img src="design/LauncherInstall.png" alt="Diseño: pestaña Paquetes con botón Instalar y cuarta pestaña Portapapeles" loading="lazy"><figcaption>Diseño · LauncherInstall.dc.html</figcaption></figure>
+    <div class="missing">El panel de instalación dentro del launcher (polkit, barra de progreso, registro de pacman) y la pestaña Portapapeles con cliphist no existen en foo. El pedido de contraseña es una ventana aparte: <code>shell/polkit/AuthDialog.qml</code>.</div>
+  </div>
+</section>
+
+<section class="screen" aria-labelledby="bar">
+  <div class="screen-head"><h2 id="bar">Barra con notch</h2><span class="chip bad">Lejos</span></div>
+  <div class="pair">
+    <figure><img src="design/Topbar.png" alt="Diseño: barra arriba con píldoras a los lados y notch central con fecha, hora y clima" loading="lazy"><figcaption>Diseño · Topbar.dc.html</figcaption></figure>
+    <figure><img src="ui/bar-fill-top.png" alt="foo hoy: barra oscura con píldoras celestes" loading="lazy"><figcaption>foo hoy · <code>shell/bar/Bar.qml</code>, estilo franja arriba</figcaption></figure>
+  </div>
+  <ul class="diff">
+    <li>Modular: cada grupo en su píldora (<code>#2B2930</code>) sobre el fondo, con un notch negro en el centro con <code>lun 30 nov · 00:48 · clima</code>. foo dibuja una franja casi negra y píldoras celestes.</li>
+    <li>Módulos del diseño: lanzador (botón violeta), espacios de trabajo como puntos con el activo alargado, música con carátula, notificaciones y seguridad, CPU/RAM/TEMP, idioma de teclado, Wi-Fi con nombre, Bluetooth, volumen, botón de diseño (barra completa / notch único) y Apagar rojo. En la captura de foo no aparecen clima, música (sale solo con algo sonando), idioma de teclado ni el botón de Apagar; sí hay una píldora «niri» que el diseño no tiene.</li>
+    <li>El notch se despliega al tocar la hora, la música, el CPU, el Wi-Fi, el Bluetooth o el volumen. foo abre menús aparte; no hay notch que se despliegue.</li>
+    <li>Por defecto: el diseño la pone arriba; foo, abajo.</li>
+  </ul>
+</section>
+
+<section class="screen" aria-labelledby="settings">
+  <div class="screen-head"><h2 id="settings">Configuración</h2><span class="chip bad">Lejos</span></div>
+  <div class="pair">
+    <figure><img src="design/Settings.png" alt="Diseño: menú lateral con 14 páginas y tarjetas con interruptores" loading="lazy"><figcaption>Diseño · Settings.dc.html</figcaption></figure>
+    <figure><img src="ui/settings-bar.png" alt="foo hoy: ocho pestañas con la activa celeste" loading="lazy"><figcaption>foo hoy · <code>shell/settings/SettingsWindow.qml</code></figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="ui/settings-theme.png" alt="foo hoy: pestaña Tema con siete temas" loading="lazy"><figcaption>foo hoy · Tema: el tema por defecto es «foo» celeste y la letra Adwaita Mono</figcaption></figure>
+    <div class="note"><b>Páginas</b><span>Diseño (14): Barra, Pantalla, Temas, Fondo de pantalla, Dock · Red, Bluetooth, Sonido, Notificaciones · Launcher, Energía, Bloqueo, Atajos, Acerca de.</span><span>foo (8): Barra, Tema, Fondo, Lanzador, Notificaciones, Foodies, Sistema, Animaciones.</span><span>Faltan Pantalla, Dock, Red, Bluetooth, Sonido, Energía, Bloqueo, Atajos y Acerca de. Foodies y Animaciones no están en el diseño.</span></div>
+  </div>
+  <ul class="diff">
+    <li>Encabezado del menú con ícono de engranaje en cuadrado violeta y «Configuración». foo: «Ajustes» y un buscador.</li>
+    <li>Ítem activo en secondaryContainer (<code>#4A4458</code>) con radio completo. foo: celeste lleno.</li>
+    <li>Contenido en tarjetas de radio 24 («Diseño general», «Vista previa», «Ubicación de los módulos») con interruptores M3 y botones segmentados. foo: secciones con títulos en mayúscula celestes y sin tarjetas.</li>
+    <li>La página Barra del diseño tiene una vista previa en vivo de la barra.</li>
+  </ul>
+</section>
+
+<section class="screen" aria-labelledby="notify">
+  <div class="screen-head"><h2 id="notify">Notificaciones y OSD</h2><span class="chip bad">Lejos</span></div>
+  <div class="pair">
+    <figure><img src="design/NotifyOSD.png" alt="Diseño en reposo: barra mínima con campana y contador 4" loading="lazy"><figcaption>Diseño · NotifyOSD.dc.html en reposo. Las tarjetas y el OSD aparecen con los botones de prueba; esta imagen no los muestra.</figcaption></figure>
+    <figure><img src="ui/notifications-popups.png" alt="foo hoy: tres tarjetas negras, una con borde rosa, íconos faltantes" loading="lazy"><figcaption>foo hoy · <code>shell/notifications/</code></figcaption></figure>
+  </div>
+  <ul class="diff">
+    <li>foo: tarjetas casi negras con borde (rosa en la urgente), «X» de texto para cerrar y los íconos de la app sin cargar (cuadriculado magenta).</li>
+    <li>El diseño trae una campana con contador en la barra y un centro de notificaciones. foo tiene una campana y un menú de notificaciones (<code>shell/bar/menus/NotificationMenu.qml</code>) que no se capturó porque se abre con un clic.</li>
+    <li>OSD (volumen, brillo, teclado, Bloq Mayús): no se capturó, porque dispararlo toca el audio o el brillo reales. Falta una forma de mostrarlo sin tocar el sistema.</li>
+    <li>Pendiente: renderizar el diseño con una notificación y un OSD abiertos para comparar tarjeta contra tarjeta.</li>
+  </ul>
+</section>
+
+<section class="screen" aria-labelledby="dock">
+  <div class="screen-head"><h2 id="dock">Dock, capturas y bloqueo</h2><span class="chip bad">No existe</span></div>
+  <div class="pair">
+    <figure><img src="design/DockShotLock.png" alt="Diseño: barra de captura arriba, pantalla de bloqueo, inactividad y dock" loading="lazy"><figcaption>Diseño · DockShotLock.dc.html</figcaption></figure>
+    <div class="missing">foo no tiene dock, ni barra de capturas (Región / Ventana / Pantalla, demora, copiar y guardar), ni pantalla de bloqueo con el tema, ni la página de inactividad.</div>
+  </div>
+</section>
+
+<section class="screen" aria-labelledby="greeter">
+  <div class="screen-head"><h2 id="greeter">Inicio de sesión</h2><span class="chip bad">Lejos</span></div>
+  <div class="pair">
+    <figure><img src="design/Greeter.png" alt="Diseño: hora grande, tarjeta con avatar, contraseña y sesión" loading="lazy"><figcaption>Diseño · Greeter.dc.html</figcaption></figure>
+    <div class="missing">foo trae un tema de SDDM (<code>sddm/foo/Main.qml</code>) con el estilo de Fu: cian <code>#8de4f5</code>, Adwaita Mono y Robotín reaccionando. No se capturó (SDDM no corre dentro del niri anidado).</div>
+  </div>
+  <ul class="diff">
+    <li>El diseño: hora de 96 px finita, fecha, tarjeta de radio 28 con avatar de iniciales, «Cambiar de usuario», contraseña con borde primary, botón redondo con flecha, selector de sesión y los botones Suspender, Reiniciar y Apagar abajo a la derecha. El fondo es un degradé violeta y bordó.</li>
+  </ul>
+</section>
+
+<section class="screen" aria-labelledby="pets">
+  <div class="screen-head"><h2 id="pets">Foodies</h2><span class="chip ok">Cerca</span></div>
+  <div class="pair">
+    <figure><img src="design/Pets.png" alt="Diseño: las ocho especies y tres foodies sobre el dock" loading="lazy"><figcaption>Diseño · Pets.dc.html</figcaption></figure>
+    <figure><img src="ui/foodies-session.png" alt="foo hoy: Gota, Michi y Robotín sobre la barra" loading="lazy"><figcaption>foo hoy · niri anidado (<code>docs/media/session/</code>)</figcaption></figure>
+  </div>
+  <ul class="diff">
+    <li>Los cuerpos, colores y animaciones salen del mismo motor de dibujo: coinciden.</li>
+    <li>En el diseño se paran sobre el dock; foo no tiene dock y los apoya sobre la barra.</li>
+    <li>El notch del diseño muestra los mini-foodies junto a la hora y «1 te necesita». En foo los mini-foodies van en la barra, sin ese texto.</li>
+  </ul>
+</section>
+
+<section class="screen" aria-labelledby="how">
+  <div class="screen-head"><h2 id="how">Cómo se hizo</h2></div>
+  <div class="note">
+    <span>Diseño: los nueve <code>.dc.html</code> del artefacto, renderizados en local con su propio runtime y Zen Browser headless (perfil temporal), al tamaño de cada artboard y en su estado inicial. Los estados interactivos (notch abierto, confirmación, notificaciones) no están en estas imágenes.</span>
+    <span>foo: <code>tools/ui-screens.sh</code> sobre un niri anidado con HOME, XDG_RUNTIME_DIR y D-Bus propios; nada tocó la sesión real. Imágenes en <code>docs/media/design/</code> y <code>docs/media/ui-current/</code>.</span>
+  </div>
+</section>
+</div>

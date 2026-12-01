@@ -85,7 +85,7 @@ Column {
             }
             LevelSlider {
                 palette_: root.palette_
-                glyph: String.fromCodePoint(0xF0379)
+                glyph: "display"
                 minValue: 1
                 value: root.levels[entry.modelData.id] !== undefined ? root.levels[entry.modelData.id] : entry.modelData.percent
                 onMoved: v => root.request(entry.modelData.id, v)

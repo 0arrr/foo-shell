@@ -350,6 +350,18 @@ fn gib(kb: u64) -> String {
     format!("{:.1}", kb as f64 / 1024.0 / 1024.0)
 }
 
+/// El tiempo encendido, en días y horas o en horas y minutos.
+fn uptime(seconds: u64) -> String {
+    let (days, hours, minutes) = (seconds / 86_400, seconds / 3600 % 24, seconds / 60 % 60);
+    if days > 0 {
+        t!("cli-duration-days-hours", days = days.to_string(), hours = hours.to_string())
+    } else if hours > 0 {
+        t!("cli-duration-hours-minutes", hours = hours.to_string(), minutes = format!("{minutes:02}"))
+    } else {
+        t!("cli-duration-minutes", minutes = minutes.to_string())
+    }
+}
+
 fn stats(processes: bool, json: bool) -> Result<(), CliError> {
     use foo_system::{processes::Sampler as ProcessSampler, stats::Sampler};
     // Dos lecturas con una pausa: la CPU (y la de cada proceso) se mide entre las dos.
@@ -393,6 +405,19 @@ fn stats(processes: bool, json: bool) -> Result<(), CliError> {
             t!("cli-stats-label-swap"),
             memory_value(m.swap_used_kb, m.swap_total_kb, m.swap_percent.to_string()),
         );
+    }
+    let d = &stats.disk;
+    if d.available {
+        let gib_bytes = |b: u64| format!("{:.1}", b as f64 / 1024f64.powi(3));
+        let (used, total, percent) =
+            (gib_bytes(d.used_bytes), gib_bytes(d.total_bytes), d.percent.to_string());
+        row(
+            t!("cli-stats-label-disk"),
+            t!("cli-stats-disk", used = used, total = total, percent = percent, path = d.path.as_str()),
+        );
+    }
+    if stats.uptime_seconds > 0 {
+        row(t!("cli-stats-label-uptime"), uptime(stats.uptime_seconds));
     }
     if let Some(c) = stats.temperature {
         row(t!("cli-stats-label-temperature"), t!("cli-stats-temperature-cpu", celsius = format!("{c:.0}")));
@@ -473,5 +498,13 @@ mod tests {
         assert_eq!(gib(16 * 1024 * 1024), "16.0");
         assert_eq!(gib(1536 * 1024), "1.5");
         assert_eq!(gib(0), "0.0");
+    }
+
+    #[test]
+    fn uptime_is_shown_in_days_hours_or_minutes() {
+        foo_i18n::set_language("es");
+        assert_eq!(uptime(3 * 86_400 + 5 * 3600 + 59), "3 d 5 h");
+        assert_eq!(uptime(2 * 3600 + 7 * 60), "2 h 07 min");
+        assert_eq!(uptime(59 * 60 + 30), "59 min");
     }
 }

@@ -21,11 +21,11 @@ Rectangle {
         anchors { fill: parent; leftMargin: 14; rightMargin: 10 }
         spacing: 10
 
-        Text {
+        Icon {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.glyph
+            name: root.glyph
             color: root.on ? root.palette_.base : root.palette_.text
-            font { family: "Symbols Nerd Font"; pixelSize: 20 }
+            size: 20
         }
 
         Column {

@@ -6,7 +6,7 @@ Empaquetado por distro. Hoy solo **Arch Linux** (y derivadas, como CachyOS). Dec
 arch/PKGBUILD         el paquete `foo-shell`
 arch/foo-shell.install lo que se le dice a quien lo instala
 bin/foo-shell          lanza la UI (Quickshell) desde donde esté instalada
-systemd/              las unidades del usuario: food.service y foo-shell.service
+systemd/              las unidades del usuario: food.service, foo-shell.service y foo-clipboard.service (el historial del portapapeles con cliphist)
 ```
 
 ## Construir e instalar
@@ -30,17 +30,24 @@ Lo que instala:
 | `/usr/bin/foo-shell` | lanza la UI: `quickshell -p /usr/share/foo/shell/shell.qml` (`FOO_SHELL_DIR` cambia la carpeta) |
 | `/usr/share/foo/shell/` | la UI |
 | `/usr/share/foo/compositors/` | la configuración de niri que deja `fooos setup` (`foo-layout.kdl`, `foo-rules.kdl`, `foo-binds.kdl`) y el fragmento de Hyprland |
-| `/usr/lib/systemd/user/` | `food.service` y `foo-shell.service` |
+| `/usr/lib/systemd/user/` | `food.service`, `foo-shell.service` y `foo-clipboard.service` |
+| `/etc/pam.d/foo-lock` | cómo comprueba la contraseña la pantalla de bloqueo (`auth include login`; ver [docs/lock.md](../docs/lock.md)) |
 | `/usr/share/doc/foo-shell/` | la documentación |
 
 **`foo` tiene que estar en un lugar de root** (`/usr/bin`). Si estuviera en tu carpeta personal, cualquier programa tuyo podría reemplazarlo y el `pkexec` de un paquete del AUR lo correría como root, así que foo desconfía de ese `foo` y vuelve a pedir una contraseña por cada paso ([ADR 0015](../docs/adr/0015-ayudante-privilegiado-del-aur.md)). Con el paquete instalado, un paquete del AUR pide 2 contraseñas.
+
+## Capturas y bloqueo: qué hace falta
+
+- **Capturas** (`foo screenshot`, [docs/screenshots.md](../docs/screenshots.md)): en **niri** nada más (usa las capturas de niri, que copian solas al portapapeles). En **Hyprland** y otros compositores: `grim` (captura), `slurp` (elegir la región) y `wl-clipboard` (copiar), opcionales del paquete.
+- **Bloqueo** (`foo lock`, [docs/lock.md](../docs/lock.md)): Quickshell con `Quickshell.Services.Pam` (viene en el paquete `quickshell`), un compositor con `ext-session-lock-v1` (niri y Hyprland lo tienen) y el archivo de PAM `/etc/pam.d/foo-lock` que instala el paquete. Sin ese archivo se usa el servicio `login`.
+- **Inactividad** (`idle.*`): un compositor con `ext-idle-notify-v1` (niri y Hyprland). Bloquear antes de suspender usa logind (systemd).
 
 ## Arrancar
 
 Con systemd, si tu compositor le pasa su entorno al gestor del usuario (`niri-session`, `uwsm`, o `systemctl --user import-environment WAYLAND_DISPLAY` más la variable propia del compositor):
 
 ```sh
-systemctl --user enable --now food.service foo-shell.service
+systemctl --user enable --now food.service foo-shell.service foo-clipboard.service
 ```
 
 Las unidades se **saltean en silencio** (no fallan) si `WAYLAND_DISPLAY` no está en el entorno de systemd, y se reinician solas si se caen.

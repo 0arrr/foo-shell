@@ -1,0 +1,4 @@
+#%PAM-1.0
+# foo: la pantalla de bloqueo (shell/lock/Lock.qml) comprueba la contraseña con este servicio, que es el
+# mismo que el inicio de sesión en la consola (incluye pam_faillock: varios intentos fallidos esperan).
+auth include login

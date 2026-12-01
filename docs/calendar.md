@@ -51,7 +51,11 @@ Dos pastillas en la barra, con un ícono y el porcentaje (en una barra angosta, 
 La UI pregunta a `food` cada 2 segundos (cada segundo con el panel abierto), y solo con `stats.enabled`: apagado, no se mide nada. La CPU se mide entre un pedido y el siguiente, así que no hay un sondeo permanente.
 
 ```sh
-foo stats                 # cpu, núcleos, memoria, swap y temperatura (mide medio segundo)
+foo stats                 # cpu, núcleos, memoria, swap, disco, tiempo encendido y temperatura (mide medio segundo)
 foo stats --processes     # y los procesos que más CPU y memoria usan
-foo stats --json          # { available, cpu: { percent, cores, load }, memory: { ... }, temperature, temperatures: [{ chip, label, celsius }], processes? }
+foo stats --json          # { available, cpu: { percent, cores, load }, memory: { ... }, temperature, temperatures: [{ chip, label, celsius }], disk: { ... }, uptime_seconds, processes? }
 ```
+
+- `disk`: el disco de `/`, leído con `statvfs` (sin lanzar `df`): `{ "available", "path": "/", "percent", "used_bytes", "total_bytes", "free_bytes" }`. `percent` es el `Use%` de `df`: lo usado sobre lo que puede usar una persona común (lo reservado para root no cuenta), redondeado para arriba; `free_bytes` es lo libre sin lo reservado.
+- `uptime_seconds`: segundos desde que arrancó el equipo (`/proc/uptime`); 0 si no se pudo leer.
+- La carga promedio ya estaba: es `cpu.load` (1, 5 y 15 minutos).

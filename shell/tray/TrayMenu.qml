@@ -28,16 +28,16 @@ MenuPopup {
         // Casillas y selectores: Material Design (checkbox y radio, marcados o no).
         const checked = entry.checkState === Qt.Checked;
         if (entry.buttonType === QsMenuButtonType.CheckBox)
-            return String.fromCodePoint(checked ? 0xF0132 : 0xF0131);
+            return checked ? "check-box" : "box";
         if (entry.buttonType === QsMenuButtonType.RadioButton)
-            return String.fromCodePoint(checked ? 0xF0E1E : 0xF0E1D);
+            return checked ? "radio-on" : "radio-off";
         return "";
     }
 
     MenuRow {
         visible: menu.stack.length > 0
         palette_: menu.palette_
-        glyph: String.fromCodePoint(0xF004D)
+        glyph: "arrow-left"
         label: Tr.t("common-back")
         onClicked: menu.stack = menu.stack.slice(0, -1)
     }
@@ -71,15 +71,13 @@ MenuPopup {
                 color: area.containsMouse && entry.modelData.enabled ? menu.palette_.surface : "transparent"
 
                 // Casilla o selector; si no hay, el ícono que mande la aplicación.
-                Text {
+                Icon {
                     id: mark
                     anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-                    width: 18
-                    horizontalAlignment: Text.AlignHCenter
-                    visible: text !== ""
-                    text: entry.separator ? "" : menu.glyph(entry.modelData)
+                    visible: name !== ""
+                    name: entry.separator ? "" : menu.glyph(entry.modelData)
                     color: entry.modelData.enabled ? menu.palette_.accent : menu.palette_.dim
-                    font { family: "Symbols Nerd Font"; pixelSize: 15 }
+                    size: 15
                 }
                 Image {
                     anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }

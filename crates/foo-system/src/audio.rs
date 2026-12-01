@@ -1,4 +1,5 @@
-//! Audio vía PipeWire (`wpctl`), sobre la salida predeterminada.
+//! Audio vía PipeWire (`wpctl`), sobre la salida predeterminada y el micrófono (la entrada
+//! predeterminada).
 
 use serde::{Deserialize, Serialize};
 
@@ -8,6 +9,7 @@ use crate::exec::{run, run_checked};
 use crate::Result;
 
 const SINK: &str = "@DEFAULT_AUDIO_SINK@";
+const SOURCE: &str = "@DEFAULT_AUDIO_SOURCE@";
 /// Límite de tiempo de las escrituras.
 const WRITE_TIMEOUT: Duration = Duration::from_secs(3);
 /// Tope de volumen que acepta `wpctl` (150 %).
@@ -22,6 +24,38 @@ pub struct Audio {
     pub muted: bool,
     /// Nombre de la salida predeterminada (por ejemplo `JBL Flip 6`).
     pub device: Option<String>,
+    /// El micrófono (la entrada predeterminada). Un `food` viejo no lo manda: por eso tiene valor
+    /// por defecto.
+    #[serde(default)]
+    pub mic: Mic,
+}
+
+/// El micrófono: la entrada predeterminada de PipeWire.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Mic {
+    /// Hay una entrada predeterminada que responde (sin micrófono, `false`).
+    pub available: bool,
+    /// Volumen en porcentaje (puede pasar de 100).
+    pub volume: u32,
+    pub muted: bool,
+}
+
+/// A qué nodo de PipeWire se le habla.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Target {
+    /// La salida predeterminada (parlantes, auriculares).
+    Output,
+    /// La entrada predeterminada (el micrófono).
+    Mic,
+}
+
+impl Target {
+    fn node(self) -> &'static str {
+        match self {
+            Target::Output => SINK,
+            Target::Mic => SOURCE,
+        }
+    }
 }
 
 /// Lee volumen y silencio. `None` si no hay servidor de audio.
@@ -34,37 +68,78 @@ pub fn read_device() -> Option<String> {
     parse_description(&run("wpctl", &["inspect", SINK])?)
 }
 
-pub fn read() -> Audio {
-    match read_volume() {
-        Some((volume, muted)) => Audio { available: true, volume, muted, device: read_device() },
-        None => Audio::default(),
+/// Lee volumen y silencio del micrófono. Sin entrada predeterminada (no hay micrófono), no
+/// disponible.
+pub fn read_mic() -> Mic {
+    match run("wpctl", &["get-volume", SOURCE]).as_deref().and_then(parse_volume) {
+        Some((volume, muted)) => Mic { available: true, volume, muted },
+        None => Mic::default(),
     }
 }
 
-/// Fija el volumen en porcentaje (0 a 150).
+pub fn read() -> Audio {
+    let mic = read_mic();
+    match read_volume() {
+        Some((volume, muted)) => Audio { available: true, volume, muted, device: read_device(), mic },
+        None => Audio { mic, ..Audio::default() },
+    }
+}
+
+/// Fija el volumen de la salida en porcentaje (0 a 150).
 pub fn set_volume(percent: u32) -> Result<()> {
-    let value = format!("{}%", percent.min(150));
-    wpctl(&["set-volume", "-l", LIMIT, SINK, &value])
+    set_volume_of(Target::Output, percent)
 }
 
-/// Sube (`delta` positivo) o baja el volumen esa cantidad de puntos porcentuales.
+/// Sube (`delta` positivo) o baja el volumen de la salida esa cantidad de puntos porcentuales.
 pub fn change_volume(delta: i32) -> Result<()> {
-    let value = format!("{}%{}", delta.unsigned_abs(), if delta >= 0 { '+' } else { '-' });
-    wpctl(&["set-volume", "-l", LIMIT, SINK, &value])
+    change_volume_of(Target::Output, delta)
 }
 
-/// `Some(true)` silencia, `Some(false)` quita el silencio, `None` alterna.
+/// Silencia la salida: `Some(true)` silencia, `Some(false)` quita el silencio, `None` alterna.
 pub fn set_muted(muted: Option<bool>) -> Result<()> {
+    set_muted_of(Target::Output, muted)
+}
+
+/// Fija el volumen de `target` en porcentaje (0 a 150).
+pub fn set_volume_of(target: Target, percent: u32) -> Result<()> {
+    wpctl(&set_volume_args(target, percent))
+}
+
+/// Sube (`delta` positivo) o baja el volumen de `target` esa cantidad de puntos porcentuales.
+pub fn change_volume_of(target: Target, delta: i32) -> Result<()> {
+    wpctl(&change_volume_args(target, delta))
+}
+
+/// Silencia `target`: `Some(true)` silencia, `Some(false)` quita el silencio, `None` alterna.
+pub fn set_muted_of(target: Target, muted: Option<bool>) -> Result<()> {
+    wpctl(&set_muted_args(target, muted))
+}
+
+/// Los argumentos de `wpctl` para fijar el volumen (con el tope de 150 %).
+pub fn set_volume_args(target: Target, percent: u32) -> Vec<String> {
+    let value = format!("{}%", percent.min(150));
+    ["set-volume", "-l", LIMIT, target.node(), &value].map(String::from).to_vec()
+}
+
+/// Los argumentos de `wpctl` para subir o bajar el volumen (`5%+`, `5%-`).
+pub fn change_volume_args(target: Target, delta: i32) -> Vec<String> {
+    let value = format!("{}%{}", delta.unsigned_abs(), if delta >= 0 { '+' } else { '-' });
+    ["set-volume", "-l", LIMIT, target.node(), &value].map(String::from).to_vec()
+}
+
+/// Los argumentos de `wpctl` para silenciar (`1`), quitar el silencio (`0`) o alternar.
+pub fn set_muted_args(target: Target, muted: Option<bool>) -> Vec<String> {
     let value = match muted {
         Some(true) => "1",
         Some(false) => "0",
         None => "toggle",
     };
-    wpctl(&["set-mute", SINK, value])
+    ["set-mute", target.node(), value].map(String::from).to_vec()
 }
 
-fn wpctl(args: &[&str]) -> Result<()> {
-    run_checked("wpctl", args, WRITE_TIMEOUT).map(|_| ()).map_err(|e| e.into_error("wpctl", "PipeWire"))
+fn wpctl(args: &[String]) -> Result<()> {
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    run_checked("wpctl", &args, WRITE_TIMEOUT).map(|_| ()).map_err(|e| e.into_error("wpctl", "PipeWire"))
 }
 
 /// `Volume: 0.45` o `Volume: 0.45 [MUTED]`.
@@ -113,6 +188,49 @@ mod tests {
         assert_eq!(parse_volume(""), None);
         assert_eq!(parse_volume("Could not connect to PipeWire"), None);
         assert_eq!(parse_volume("Volume: mucho"), None);
+    }
+
+    #[test]
+    fn wpctl_arguments_for_output_and_mic() {
+        assert_eq!(
+            set_volume_args(Target::Output, 40),
+            ["set-volume", "-l", "1.5", "@DEFAULT_AUDIO_SINK@", "40%"]
+        );
+        assert_eq!(
+            set_volume_args(Target::Mic, 300),
+            ["set-volume", "-l", "1.5", "@DEFAULT_AUDIO_SOURCE@", "150%"],
+            "con tope"
+        );
+        assert_eq!(
+            change_volume_args(Target::Mic, 5),
+            ["set-volume", "-l", "1.5", "@DEFAULT_AUDIO_SOURCE@", "5%+"]
+        );
+        assert_eq!(
+            change_volume_args(Target::Mic, -10),
+            ["set-volume", "-l", "1.5", "@DEFAULT_AUDIO_SOURCE@", "10%-"]
+        );
+        assert_eq!(set_muted_args(Target::Mic, None), ["set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle"]);
+        assert_eq!(set_muted_args(Target::Output, Some(true)), ["set-mute", "@DEFAULT_AUDIO_SINK@", "1"]);
+        assert_eq!(set_muted_args(Target::Mic, Some(false)), ["set-mute", "@DEFAULT_AUDIO_SOURCE@", "0"]);
+    }
+
+    #[test]
+    fn json_shape_adds_the_mic() {
+        let audio = Audio {
+            available: true,
+            volume: 45,
+            muted: false,
+            device: None,
+            mic: Mic { available: true, volume: 80, muted: true },
+        };
+        assert_eq!(
+            serde_json::to_string(&audio).unwrap(),
+            r#"{"available":true,"volume":45,"muted":false,"device":null,"mic":{"available":true,"volume":80,"muted":true}}"#
+        );
+        // Lo que manda un `food` viejo, sin micrófono.
+        let old: Audio =
+            serde_json::from_str(r#"{"available":true,"volume":45,"muted":false,"device":null}"#).unwrap();
+        assert_eq!(old.mic, Mic::default());
     }
 
     #[test]

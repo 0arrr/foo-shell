@@ -6,6 +6,12 @@
     "accent": "#cba6f7",
     "text": "#cdd6f4",
     "dim": "#8b90a8",
-    "danger": "#f38ba8"
+    "danger": "#f38ba8",
+    "on_primary": "#1e1e2e",
+    "primary_container": "#45475a",
+    "on_primary_container": "#cdd6f4",
+    "secondary_container": "#313244",
+    "on_secondary_container": "#cdd6f4",
+    "inverse_primary": "#8839ef"
   }
 }

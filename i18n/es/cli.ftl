@@ -42,6 +42,12 @@ cli-help-focus-workspace =
 cli-help-focus-window =
     focus window <id>
     Enfoca una ventana (el id sale de `foo windows`); cambia de workspace si hace falta
+cli-help-keyboard =
+    keyboard
+    Distribuciones del teclado y cuál está activa
+cli-help-keyboard-next =
+    keyboard next
+    Pasa a la distribución del teclado siguiente
 cli-help-config =
     config
     Muestra la configuración de foo
@@ -95,6 +101,18 @@ cli-help-notify-action =
 cli-help-notify-hold =
     notify hold <id> | release <id>
     Detiene o retoma el vencimiento de una tarjeta (lo que hace el mouse encima)
+cli-help-notify-apps =
+    notify apps
+    Las aplicaciones que notificaron (cuántas y cuándo) y las silenciadas (necesita food)
+cli-help-notify-mute =
+    notify mute|unmute <aplicación>
+    Silencia una aplicación: lo suyo va al historial sin tarjeta ni sonido
+cli-help-notify-center =
+    notify center [open|close|toggle]
+    Abre, cierra o alterna el centro de notificaciones de la barra (necesita food)
+cli-help-osd =
+    osd show volume|brightness|mic [0-150] | layout | caps [on|off]
+    Muestra el cartel del OSD sin cambiar nada del sistema (para atajos y pruebas)
 cli-help-system =
     system
     Audio, red, Bluetooth y batería (siempre JSON)
@@ -112,12 +130,13 @@ cli-help-settings =
     Abre la ventana de ajustes (bar, theme, wallpaper, launcher, notifications,
     foodies, system, animations); también settings close|toggle (necesita food y la UI)
 cli-help-launcher =
-    launcher toggle|open|close
-    Abre o cierra el lanzador (necesita food y la UI)
+    launcher toggle|open|close [pestaña]
+    Abre o cierra el lanzador, en una pestaña si se dice cuál (emoji, clipboard…; necesita food y la UI)
 cli-help-launcher-search =
-    launcher search <texto> [--limit N] [--tab apps|windows|files|emoji|packages]
+    launcher search <texto> [--limit N] [--tab apps|emoji|packages|clipboard|windows|files]
     Busca como el lanzador: aplicaciones y ventanas (o la pestaña dada); con el
-    prefijo `w ` ventanas, `f ` archivos, `e ` emojis, `p ` paquetes, `>` comando (necesita food)
+    prefijo `:` emojis, `!` paquetes, `;` portapapeles y, con launcher.extras, `w ` ventanas,
+    `f ` archivos, `>` comando (necesita food)
 cli-help-emoji-search =
     emoji search <texto> [--limit N]
     Busca emojis por nombre o palabra clave (español e inglés)
@@ -144,6 +163,21 @@ cli-help-package-install =
 cli-help-package-info =
     package info [--flatpak] <nombre>
     Información de un paquete instalado, en un terminal
+cli-help-package-remove =
+    package remove [--flatpak] <nombre>
+    Quita un paquete en segundo plano (pide la contraseña con pkexec)
+cli-help-package-status =
+    package status [--remove] <nombre>
+    Cómo va la instalación (o la quitada) de un paquete: estado, avance y las últimas líneas
+cli-help-clipboard-list =
+    clipboard list [texto] [--limit N]
+    El historial del portapapeles (cliphist), lo más nuevo primero
+cli-help-clipboard-copy =
+    clipboard copy <id>
+    Vuelve a copiar una entrada del historial
+cli-help-clipboard-delete =
+    clipboard delete <id>
+    Borra una entrada del historial
 cli-help-open =
     open <ruta>
     Abre un archivo o carpeta con la aplicación que corresponda
@@ -181,6 +215,26 @@ cli-help-brightness-displays =
 cli-help-brightness-display =
     brightness set|up|down ... --display <n>
     Lo mismo, sobre un monitor externo (el número de `brightness displays`)
+cli-help-mic =
+    mic
+    Volumen y silencio del micrófono (la entrada predeterminada)
+cli-help-mic-set =
+    mic set <0-150>
+    Fija el volumen del micrófono en porcentaje
+cli-help-mic-step =
+    mic up|down [N]
+    Sube o baja el volumen del micrófono (5 puntos por defecto)
+cli-help-mic-mute = mic mute|unmute|toggle-mute
+cli-help-audio =
+    audio
+    Salidas, entradas y el volumen de cada aplicación que suena
+cli-help-audio-default =
+    audio default <id|nombre>
+    Usa esa salida o entrada (las aplicaciones se mudan solas)
+cli-help-audio-app-volume =
+    audio app <id> volume <0-150>
+    Volumen de una aplicación
+cli-help-audio-app-mute = audio app <id> mute|unmute|toggle-mute
 cli-help-skills =
     skills [list]
     Las skills de foo y dónde las lee cada agente (claude-code, opencode, codex, gemini-cli)
@@ -189,11 +243,14 @@ cli-help-skills-sync =
     Enlaza las skills de foo en esos agentes (sin --agent, en los que ya se usan)
 cli-help-power =
     power
-    Abre la ventana de apagar, reiniciar, suspender y cerrar sesión (necesita food y la UI)
+    Abre el menú de energía: bloquear, suspender, hibernar, cerrar sesión, reiniciar y apagar (necesita food y la UI)
 cli-help-power-menu = power menu [open|close|toggle]
 cli-help-power-now =
-    power off|reboot|suspend|logout
-    Lo hace ya, sin preguntar (apagar y reiniciar con systemctl, cerrar sesión con loginctl)
+    power lock|suspend|hibernate|logout|reboot|off
+    Lo hace ya, sin preguntar (con systemctl; bloquear y cerrar sesión con loginctl)
+cli-help-power-info =
+    power info
+    Usuario, equipo, tiempo encendido y si se puede hibernar (lo que muestra el menú)
 cli-help-welcome =
     welcome [open|close|toggle]
     La bienvenida animada (la UI la muestra sola la primera vez; necesita food y la UI)
@@ -220,7 +277,7 @@ cli-help-theme-mode =
     Claro u oscuro para los colores que salen del fondo
 cli-help-theme-font =
     theme font [<familia>|reset]
-    La tipografía de la UI (hoy Adwaita Mono por defecto)
+    La tipografía de la UI (Roboto Flex por defecto)
 cli-help-theme-reset =
     theme reset
     Vuelve al tema de foo sin colores pisados
@@ -229,7 +286,10 @@ cli-help-theme-radius =
     El redondeo de las esquinas de las ventanas (0 a 32; lo aplica niri)
 cli-help-theme-export =
     theme export
-    Escribe ahora los colores para niri (borde de la ventana activa) y Zen Browser
+    Escribe ahora los colores para niri (borde de la ventana activa), Zen Browser, GTK, Qt, kitty y foot
+cli-help-theme-color-scheme =
+    theme color-scheme
+    Pone el esquema claro u oscuro de GNOME (gsettings) según el tema
 cli-help-bar =
     bar [layout]
     Qué módulos van en la barra (inicio, centro, fin) y cuáles están ocultos
@@ -259,7 +319,7 @@ cli-help-calendar-remove =
     Quita un evento propio
 cli-help-stats =
     stats
-    Uso de CPU (total, por núcleo y carga) y de memoria y swap (mide medio segundo)
+    Uso de CPU (total, por núcleo y carga), de memoria y swap y del disco, y el tiempo encendido (mide medio segundo)
 cli-help-wallpaper =
     wallpaper
     Estado del fondo de pantalla que dibuja foo
@@ -323,6 +383,15 @@ cli-help-network-wifi-connect =
 cli-help-network-wifi-disconnect =
     network wifi disconnect
     Desconecta del Wi-Fi sin apagar la radio
+cli-help-network-airplane =
+    network airplane [on|off|toggle]
+    Modo avión: apaga el Wi-Fi, el módem y el Bluetooth; al salir quedan como estaban
+cli-help-network-saved =
+    network saved
+    Redes guardadas (Wi-Fi, cable, VPN...), las activas primero
+cli-help-network-forget =
+    network forget <nombre|uuid>
+    Olvida una red guardada (borra su perfil)
 cli-help-bluetooth =
     bluetooth
     Estado del Bluetooth y dispositivos conectados
@@ -342,6 +411,9 @@ cli-help-bluetooth-pair =
 cli-help-bluetooth-forget =
     bluetooth forget <nombre|dirección>
     Olvida un dispositivo emparejado
+cli-help-bluetooth-discoverable =
+    bluetooth discoverable [on|off|toggle]
+    Visible para otros dispositivos (BlueZ lo apaga solo a los 3 minutos)
 cli-help-version =
     version
     Versión de foo
@@ -393,13 +465,17 @@ cli-config-usage = uso: foo config [get <clave> | set <clave> <valor> | path]
 cli-launch-usage = uso: foo launch <aplicación>
 cli-settings-usage = uso: foo settings [open|close|toggle] [pestaña]
 cli-settings-unknown-tab = no hay una pestaña «{ $tab }» en los ajustes (las hay: { $tabs })
-cli-launcher-tab-invalid = --tab tiene que ser apps, windows, files, emoji o packages
-cli-launcher-usage = uso: foo launcher toggle|open|close|search <texto>
+cli-launcher-tab-invalid = la pestaña tiene que ser apps, emoji, packages, clipboard, windows o files
+cli-launcher-usage = uso: foo launcher toggle|open|close [pestaña] | search <texto>
 cli-emoji-usage = uso: foo emoji search <texto> | copy <emoji> | paste <emoji>
 cli-package-installed = [instalado]
 cli-package-install-usage = uso: foo package install [--aur|--flatpak] [--terminal] <nombre>
 cli-package-info-usage = uso: foo package info [--flatpak] <nombre>
-cli-package-usage = uso: foo package search <texto> | install [--aur|--flatpak] [--terminal] <nombre> | info [--flatpak] <nombre>
+cli-package-usage = uso: foo package search <texto> | install [--aur|--flatpak] [--terminal] <nombre> | info [--flatpak] <nombre> | remove [--flatpak] <nombre> | status [--remove] <nombre>
+cli-package-remove-usage = uso: foo package remove [--flatpak] <nombre>
+cli-package-status-usage = uso: foo package status [--remove] <nombre>
+cli-package-job-failed = no pude preparar el registro del trabajo: { $error }
+cli-clipboard-usage = uso: foo clipboard list [texto] [--limit N] | copy <id> | delete <id>
 cli-package-invalid-name = { $name } no es un nombre de paquete válido
 cli-package-broker-unreachable = no pude hablar con el ayudante: { $error }
 cli-package-broker-needs-pkexec = el ayudante solo se usa a través de pkexec
@@ -429,11 +505,18 @@ cli-battery-status-left = { $percent }% { $state ->
 }, quedan { $time }
 cli-duration-hours-minutes = { $hours } h { $minutes } min
 cli-duration-minutes = { $minutes } min
+cli-duration-days-hours = { $days } d { $hours } h
 cli-volume-invalid = el volumen tiene que ser un número de 0 a 150 (llegó { $value })
 cli-volume-unavailable = audio no disponible
 cli-volume-status = { $volume }% { $device }
 cli-volume-status-muted = { $volume }% (silenciado) { $device }
 cli-volume-usage = uso: foo volume [set <0-150> | up|down [N] | mute | unmute | toggle-mute]
+cli-mic-unavailable = micrófono no disponible
+cli-mic-status = micrófono { $volume }%
+cli-mic-status-muted = micrófono { $volume }% (silenciado)
+cli-mic-usage = uso: foo mic [set <0-150> | up|down [N] | mute | unmute | toggle-mute]
+cli-keyboard-none = el compositor no informa las distribuciones del teclado
+cli-keyboard-usage = uso: foo keyboard [next]
 cli-step-invalid = el paso tiene que ser un número de 1 a 100 (llegó { $value })
 cli-brightness-invalid = el brillo tiene que ser un número de 1 a 100 (llegó { $value })
 cli-brightness-no-displays = sin monitores externos con brillo regulable
@@ -444,7 +527,7 @@ cli-brightness-usage = uso: foo brightness [set <1-100> | up|down [N] | displays
 cli-wifi-password-unreadable = no pude leer la contraseña
 cli-wifi-open = abierta
 cli-wifi-saved = (guardada)
-cli-network-usage = uso: foo network [wifi on|off|list|scan|connect <red>|disconnect]
+cli-network-usage = uso: foo network [wifi on|off|list|scan|connect <red>|disconnect | airplane [on|off|toggle] | saved | forget <red>]
 cli-network-unavailable = red no disponible
 cli-network-active = { $kind } { $name } ({ $device }) conectividad: { $connectivity }
 cli-network-active-signal = { $kind } { $name } ({ $device }) conectividad: { $connectivity }, señal { $signal }%
@@ -456,7 +539,7 @@ cli-bluetooth-seconds-invalid = --seconds tiene que ser un número de 1 a 60
 cli-bluetooth-scan-usage = uso: foo bluetooth scan [--seconds N]
 cli-bluetooth-scan-none = no encontré dispositivos nuevos (¿está en modo de emparejamiento?)
 cli-bluetooth-pair-usage = uso: foo bluetooth pair <dispositivo> [--pin <código>]
-cli-bluetooth-usage = uso: foo bluetooth [on | off | devices | scan | pair | forget | connect <dispositivo> | disconnect <dispositivo>]
+cli-bluetooth-usage = uso: foo bluetooth [on | off | devices | scan | pair | forget | connect <dispositivo> | disconnect <dispositivo> | discoverable [on|off|toggle]]
 cli-bluetooth-unavailable = bluetooth no disponible
 cli-bluetooth-off = bluetooth apagado
 cli-bluetooth-no-devices = bluetooth encendido, sin dispositivos conectados
@@ -529,8 +612,11 @@ cli-stats-label-cores = núcleos
 cli-stats-label-memory = memoria
 cli-stats-label-swap = swap
 cli-stats-label-temperature = temperatura
+cli-stats-label-disk = disco
+cli-stats-label-uptime = encendido
 cli-stats-cpu = { $percent }%  (carga { $load1 } { $load5 } { $load15 })
 cli-stats-memory = { $used } de { $total } GiB  ({ $percent }%)
+cli-stats-disk = { $used } de { $total } GiB  ({ $percent }%)  { $path }
 cli-stats-temperature-cpu = { $celsius } °C (procesador)
 cli-stats-temperature-gpu = { $celsius } °C (placa de video)
 cli-stats-top-cpu = más CPU:
@@ -575,7 +661,8 @@ cli-media-volume = volumen { $percent }%
 
 ## Notificaciones (`foo notify`)
 
-cli-notify-usage = uso: foo notify list | send <resumen> [cuerpo] [--app NOMBRE] [--icon ÍCONO] [--urgency low|normal|critical] [--timeout MS] [--action CLAVE=TEXTO]... [--transient] [--resident] [--progress 0-100] [--replace ID] [--sound NOMBRE] [--action-icons] | dismiss <id> | clear | dnd [on|off|toggle] | action <id> <clave> | hold <id> | release <id>
+cli-notify-usage = uso: foo notify list | send <resumen> [cuerpo] [--app NOMBRE] [--icon ÍCONO] [--urgency low|normal|critical] [--timeout MS] [--action CLAVE=TEXTO]... [--transient] [--resident] [--progress 0-100] [--replace ID] [--sound NOMBRE] [--action-icons] | dismiss <id> | clear | dnd [on|off|toggle] | action <id> <clave> | hold <id> | release <id> | apps | mute <aplicación> | unmute <aplicación> | center [open|close|toggle]
+cli-osd-usage = uso: foo osd show volume|brightness|mic [0-150] | show layout | show caps [on|off]
 cli-notify-id-invalid = { $value } no es un identificador de notificación (un número)
 cli-notify-inactive = (las notificaciones de foo no están activas: { $reason })
 cli-notify-dnd-on = (no molestar activado)
@@ -589,14 +676,44 @@ cli-notify-progress-invalid = --progress necesita un número de 0 a 100, llegó 
 cli-notify-missing-summary = falta el resumen: foo notify send <resumen> [cuerpo]
 cli-notify-too-many-words = sobran palabras: el cuerpo va entre comillas
 cli-notify-dnd-invalid = { $value } no es on, off ni toggle
+cli-network-airplane-usage = uso: foo network airplane [on|off|toggle]
+cli-network-forget-usage = uso: foo network forget <nombre|uuid>
+cli-bluetooth-discoverable-usage = uso: foo bluetooth discoverable [on|off|toggle]
+cli-audio-usage = uso: foo audio [default <id|nombre> | app <id> volume <0-150> | app <id> mute|unmute|toggle-mute]
+cli-audio-app-id-invalid = { $value } no es el id de una aplicación (un número, ver foo audio)
+cli-audio-unavailable = el mezclador no está disponible (falta pactl)
+cli-audio-outputs = Salidas:
+cli-audio-inputs = Entradas:
+cli-audio-apps = Aplicaciones:
+cli-notify-app-muted = (silenciada)
 
 ## Energía (`foo power`)
 
-cli-power-usage = uso: foo power [menu [open|close|toggle]] | off | reboot | suspend | logout
+cli-power-usage = uso: foo power [menu [open|close|toggle]] | info | lock | suspend | hibernate | logout | reboot | off
+cli-power-info = { $user }@{ $host } · encendido hace { $uptime }
+cli-power-no-hibernate = Este equipo no puede hibernar (hace falta un swap con lugar y que el sistema lo permita).
+cli-power-uptime-minutes = { $minutes } min
+cli-power-uptime-hours = { $hours } h { $minutes } min
+cli-power-uptime-days = { $days } d { $hours } h
 cli-power-no-session = no sé qué sesión cerrar (falta $XDG_SESSION_ID)
 cli-power-run-failed = no pude correr `{ $program }`: { $error }
 cli-power-command-failed = `{ $command }` salió con error ({ $code }): puede que no tengas permiso para esto
 cli-power-command-killed = `{ $command }` terminó por una señal: puede que no tengas permiso para esto
+
+## Dock, capturas y bloqueo (`foo dock`, `foo screenshot`, `foo lock`)
+
+cli-dock-usage = uso: foo dock [list] | dock pin <aplicación> | dock unpin <aplicación>
+cli-dock-pinned = { $app } quedó fijada en el dock
+cli-dock-unpinned = { $app } ya no está fijada en el dock
+cli-screenshot-usage = uso: foo screenshot [toggle|open|close|folder] | screenshot region|window|screen [--delay <segundos>] [--copy-only] [--dir <carpeta>]
+cli-screenshot-delay-invalid = --delay tiene que ser un número de segundos entre 0 y { $max }
+# La carpeta dentro de Imágenes donde se guardan las capturas.
+cli-screenshot-folder = Capturas
+cli-screenshot-saved = Captura copiada y guardada en { $path }
+cli-screenshot-copied = Captura copiada al portapapeles
+cli-lock-usage = uso: foo lock | lock status
+cli-lock-status-locked = La pantalla está bloqueada
+cli-lock-status-unlocked = La pantalla no está bloqueada
 
 ## Skills (`foo skills`)
 
@@ -612,12 +729,15 @@ cli-skills-some-failed = no se pudieron enlazar todas las skills
 
 ## Temas (`foo theme`)
 
-cli-theme-usage = uso: foo theme [list | set <nombre> | color <color> <#rrggbb|reset> | auto [on|off] | mode dark|light|auto | font [<familia>|reset] | radius [<px>] | export | reset]
+cli-theme-usage = uso: foo theme [list | set <nombre> | color <color> <#rrggbb|reset> | auto [on|off] | mode dark|light|auto | font [<familia>|reset] | radius [<px>] | export | color-scheme | reset]
 cli-theme-color-invalid = «{ $key }» no es un color (los hay: { $keys })
 cli-theme-export-unchanged = sin cambios: los archivos ya tenían estos colores
 cli-theme-export-written = escrito { $file }
 cli-theme-export-write-failed = no pude escribir { $error }
 cli-theme-export-some-failed = no se pudieron escribir todos los archivos
+cli-theme-export-reloaded = recargué { $app }
+cli-theme-color-scheme-set = esquema de GNOME: { $scheme }
+cli-theme-color-scheme-failed = no pude cambiar el esquema de GNOME con gsettings: { $error }
 cli-theme-from-wallpaper = { $name } (colores de { $image })
 cli-theme-font = tipografía { $font }
 cli-theme-overridden = (pisado)
@@ -662,3 +782,132 @@ cli-wallpaper-colors-theme = del tema
 
 cli-welcome-usage = uso: foo welcome [open|close|toggle] | check | reset
 cli-welcome-reset-done = la bienvenida volverá a mostrarse en el próximo inicio de la shell
+
+## Pantalla y luz nocturna (`foo display`, `foo night`)
+
+cli-help-display =
+    display
+    Monitores (modos, escala, rotación, posición) y luz nocturna
+cli-help-display-set =
+    display set <monitor> <ajuste> <valor>
+    Cambia enabled on|off, scale 1.25|125%, mode 1920x1080@60, transform normal|90|180|270|flipped…, position X Y
+cli-help-display-revert =
+    display revert
+    Vuelve los monitores a como estaban antes del último set
+cli-help-display-keep =
+    display keep
+    Confirma el último cambio (descarta lo guardado para revert)
+cli-help-display-power =
+    display off|on
+    Apaga o prende todos los monitores (lo usa la inactividad)
+cli-help-dock =
+    dock [pin|unpin <aplicación>]
+    Los íconos del dock (fijadas y abiertas), o fija y saca una aplicación
+cli-help-screenshot =
+    screenshot [toggle|open|close]
+    Abre o cierra la barra de capturas
+cli-help-screenshot-take =
+    screenshot region|window|screen [--delay <s>] [--copy-only] [--dir <carpeta>]
+    Captura, la copia al portapapeles y la guarda en Imágenes/Capturas
+cli-help-lock =
+    lock [status]
+    Bloquea la pantalla ya (o dice si está bloqueada)
+cli-help-night =
+    night
+    Estado de la luz nocturna
+cli-help-night-switch =
+    night on|off|toggle
+    Enciende o apaga la luz nocturna
+cli-help-night-temp =
+    night temp <K>
+    Temperatura de noche, de 2500 a 6500 K
+cli-help-night-auto =
+    night auto on|off
+    Automática: del atardecer al amanecer
+cli-display-usage = uso: foo display | display set <monitor> enabled|scale|mode|transform|position <valor> | display revert | display keep | display off|on
+cli-display-none = no hay monitores
+cli-display-off = apagado
+cli-display-primary = (principal)
+cli-display-line = { $mode } a { $refresh } Hz, { $scale } %, rotación { $transform }, en { $x },{ $y }
+cli-display-changed = { $output }: { $setting } { $from } → { $to } (foo display revert lo vuelve atrás)
+cli-display-nothing-to-revert = no hay un cambio de monitores para volver atrás
+cli-display-reverted = { $count ->
+    [0] los monitores ya estaban como antes
+    [one] listo: se volvió atrás 1 ajuste
+   *[other] listo: se volvieron atrás { $count } ajustes
+}
+cli-night-usage = uso: foo night [on|off|toggle] | night temp <K> | night auto on|off
+cli-night-temperature-invalid = la temperatura es un número de { $min } a { $max } K, llegó «{ $value }»
+cli-night-on = luz nocturna: encendida, { $temperature } K
+cli-night-off = luz nocturna: apagada ({ $temperature } K al encenderla)
+cli-night-auto-location = automática: del atardecer al amanecer en { $latitude }, { $longitude } (ubicación de { $source ->
+    [weather] el clima
+   *[night] la luz nocturna
+})
+cli-night-auto-fixed = automática: sin ubicación, de 19:00 a 7:00 (poné night.latitude y night.longitude)
+cli-night-tool = la aplica { $tool }
+cli-night-no-tool = no hay wlsunset, gammastep ni hyprsunset instalado: no se puede aplicar
+
+## Lo que muestra Ajustes: clima, este equipo, perfil de energía, atajos, terminales e inicio de sesión
+
+cli-help-system-info =
+    system info
+    Este equipo: procesador, placas de video, memoria, placa madre, sistema y kernel
+cli-help-weather =
+    weather
+    El clima de la ciudad configurada, de Open-Meteo (apagado por defecto)
+cli-help-weather-search =
+    weather search <texto>
+    Busca una ciudad en Open-Meteo (manda solo ese texto)
+cli-help-weather-set-city =
+    weather set-city <texto>
+    Elige la primera ciudad que encuentra y enciende el clima
+cli-help-launcher-terminals =
+    launcher terminals
+    Los terminales que conoce foo y cuáles están instalados
+cli-help-power-profile =
+    power profile
+    El perfil de energía: ahorro, equilibrado o rendimiento (powerprofilesctl)
+cli-help-power-profile-set = power profile set power-saver|balanced|performance
+cli-help-greeter =
+    greeter
+    El inicio de sesión de foo (SDDM): si está instalado, si se usa y si SDDM corre
+cli-help-greeter-test =
+    greeter test
+    Abre el inicio de sesión en modo de prueba, en una ventana
+cli-help-greeter-sync =
+    greeter sync
+    Copia los colores, la tipografía y el fondo de foo al inicio de sesión (pide la contraseña)
+cli-help-keys =
+    keys
+    Los atajos de foo que tiene el compositor (lanzador, capturas, volumen...)
+cli-weather-usage = uso: foo weather | weather search <texto> | weather set-city <texto>
+cli-weather-off = el clima está apagado o no tiene ciudad (foo weather set-city <ciudad>)
+cli-weather-now = { $city }: { $temperature }, { $description } (máx. { $high }, mín. { $low })
+cli-weather-no-results = no encontré ningún lugar con ese nombre
+cli-weather-city-set = listo: el clima es el de { $place }
+cli-keys-usage = uso: foo keys
+cli-keys-none = no encontré atajos de foo en el compositor
+cli-system-info-cpu = Procesador
+cli-system-info-gpu = Video
+cli-system-info-memory = Memoria
+cli-system-info-board = Placa madre
+cli-system-info-distro = Sistema
+cli-system-info-kernel = Kernel
+cli-system-info-compositor = Compositor
+cli-system-info-hostname = Equipo
+cli-power-profile-usage = uso: foo power profile | power profile set power-saver|balanced|performance
+cli-power-profile-unavailable = no hay perfiles de energía (falta power-profiles-daemon)
+cli-greeter-usage = uso: foo greeter | greeter test | greeter sync
+cli-greeter-yes = sí
+cli-greeter-no = no
+cli-greeter-installed = tema de foo instalado: { $value }
+cli-greeter-current = tema de SDDM: { $value }
+cli-greeter-running = SDDM corriendo: { $value }
+cli-greeter-no-theme = no encuentro el tema de foo para SDDM (instalalo con foo-sddm enable)
+cli-greeter-run-failed = no pude abrir { $program }: { $error }
+cli-greeter-not-installed = el tema de foo no está instalado en SDDM: corré primero foo-sddm enable
+cli-greeter-sync-failed = no pude copiar el tema a SDDM ({ $error })
+cli-greeter-synced = listo: el inicio de sesión usa ahora los colores y el fondo de foo
+cli-terminals-installed = instalado
+cli-terminals-missing = no instalado

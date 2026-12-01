@@ -19,35 +19,40 @@ Item {
     required property var palette_   // colores de la barra
     required property string edge    // borde de la barra: bottom, top, left o right
     property bool vertical: false
+    // Medidas: las de la barra de antes por defecto; la del diseño usa botones de 28 con íconos de 16.
+    property int itemSize: 24
+    property int glyphSize: 18
+    property real itemRadius: 8
+    property int gap: 4
 
     // Lo que se muestra: todo menos lo pasivo.
     readonly property var shown: SystemTray.items.values.filter(i => i.status !== Status.Passive)
 
     visible: shown.length > 0
-    implicitWidth: vertical ? 24 : row.implicitWidth
-    implicitHeight: vertical ? column.implicitHeight : 24
+    implicitWidth: vertical ? itemSize : row.implicitWidth
+    implicitHeight: vertical ? column.implicitHeight : itemSize
 
     component TrayIcon: Item {
         id: icon
         required property var modelData
 
-        width: 24
-        height: 24
+        width: root.itemSize
+        height: root.itemSize
 
         property bool menuOpen: false
         property bool hovered: false
 
         Rectangle {
             anchors.fill: parent
-            radius: 8
+            radius: root.itemRadius
             color: root.palette_.surface
             opacity: icon.hovered ? 0.8 : 0
         }
 
         Image {
             anchors.centerIn: parent
-            width: 18
-            height: 18
+            width: root.glyphSize
+            height: root.glyphSize
             sourceSize: Qt.size(36, 36)
             fillMode: Image.PreserveAspectFit
             asynchronous: true
@@ -117,7 +122,7 @@ Item {
     Row {
         id: row
         visible: !root.vertical
-        spacing: 4
+        spacing: root.gap
         Repeater {
             model: root.vertical ? [] : root.shown
             delegate: TrayIcon {}
@@ -127,7 +132,7 @@ Item {
     Column {
         id: column
         visible: root.vertical
-        spacing: 4
+        spacing: root.gap
         Repeater {
             model: root.vertical ? root.shown : []
             delegate: TrayIcon {}

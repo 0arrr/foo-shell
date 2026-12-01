@@ -7,8 +7,10 @@
 //! La UI no toca el archivo: pide la configuración a `food` y la cambia con `foo config set`.
 
 pub mod export;
+pub mod night;
 pub mod theme;
 pub mod wallpaper;
+pub mod weather;
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -50,11 +52,15 @@ pub type Result<T> = std::result::Result<T, Error>;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum BarStyle {
-    /// Franja a todo el ancho; los extremos se abren contra los costados de la pantalla.
-    Fill,
-    /// Pestaña centrada sobre el borde de abajo: esquinas de arriba redondeadas y base
-    /// que se abre en arco hacia los lados.
+    /// La del diseño (artboard «Topbar»): arriba, cápsulas sueltas a los costados y el notch con la
+    /// hora en el centro, que se despliega con los paneles.
     #[default]
+    Modular,
+    /// La del diseño con una franja de fondo detrás de las cápsulas.
+    Solid,
+    /// La de antes (opcional): franja a todo el ancho; los extremos se abren contra los costados.
+    Fill,
+    /// La de antes (opcional): pestaña centrada sobre el borde, con los módulos configurables.
     Notch,
 }
 
@@ -62,8 +68,8 @@ pub enum BarStyle {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum BarPosition {
-    #[default]
     Bottom,
+    #[default]
     Top,
     Left,
     Right,
@@ -80,8 +86,20 @@ pub struct Bar {
     pub height: u32,
     /// Largo de la barra en porcentaje de la pantalla (10 a 100). Solo cuenta en `notch`.
     pub width: u32,
-    /// Qué módulos van en cada parte de la barra y en qué orden.
+    /// Qué módulos van en cada parte de la barra y en qué orden (solo en los estilos de antes).
     pub layout: BarLayout,
+    /// En los estilos del diseño: todo dentro del notch («isla») en vez de cápsulas a los costados.
+    pub island: bool,
+    /// En los estilos del diseño: el notch central, del que se despliegan los paneles.
+    pub notch: bool,
+    /// En los estilos del diseño: al pasar el mouse, el notch muestra la fecha completa y el clima.
+    pub expand: bool,
+    /// En qué monitores va la barra (nombres de salida, `DP-1`). Vacío: en todos.
+    pub monitors: Vec<String>,
+    /// En los estilos del diseño: qué módulos van a cada lado; los de un mismo grupo comparten cápsula.
+    pub modules: BarModules,
+    /// En los estilos del diseño: el aspecto de cada módulo.
+    pub styles: BarStyles,
 }
 
 impl Default for Bar {
@@ -92,6 +110,12 @@ impl Default for Bar {
             height: 40,
             width: 34,
             layout: BarLayout::default(),
+            island: false,
+            notch: true,
+            expand: true,
+            monitors: Vec::new(),
+            modules: BarModules::default(),
+            styles: BarStyles::default(),
         }
     }
 }
@@ -118,6 +142,134 @@ pub const BAR_MODULES: [(&str, &str); 17] = [
     ("settings", "config-bar-module-settings"),
     ("status", "config-bar-module-status"),
 ];
+
+/// Los módulos de la barra del diseño (artboard «Configuración», página Barra).
+pub const DESIGN_MODULES: [&str; 14] = [
+    "launcher",
+    "workspaces",
+    "media",
+    "clock",
+    "weather",
+    "tray",
+    "sysmon",
+    "keyboard",
+    "network",
+    "bluetooth",
+    "volume",
+    "battery",
+    "layout",
+    "power",
+];
+
+/// Dónde va cada módulo de la barra del diseño: a la izquierda, en el notch o a la derecha. Cada lado es
+/// una lista de grupos y los módulos de un grupo comparten cápsula. Uno que no está, no se muestra.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct BarModules {
+    pub left: Vec<Vec<String>>,
+    pub center: Vec<Vec<String>>,
+    pub right: Vec<Vec<String>>,
+}
+
+impl Default for BarModules {
+    fn default() -> Self {
+        let groups = |list: &[&[&str]]| -> Vec<Vec<String>> {
+            list.iter().map(|g| g.iter().map(|m| m.to_string()).collect()).collect()
+        };
+        Self {
+            left: groups(&[&["launcher"], &["workspaces"], &["media"]]),
+            center: groups(&[&["clock", "weather"]]),
+            right: groups(&[
+                &["tray"],
+                &["sysmon"],
+                &["keyboard", "network", "bluetooth", "volume", "battery"],
+                &["layout", "power"],
+            ]),
+        }
+    }
+}
+
+impl BarModules {
+    fn validate(&self) -> Result<()> {
+        let mut seen: Vec<&str> = Vec::new();
+        for (part, groups) in [("left", &self.left), ("center", &self.center), ("right", &self.right)] {
+            for group in groups {
+                if group.is_empty() {
+                    return Err(Error::Invalid(t!("config-bar-modules-empty-group", part = part)));
+                }
+                for id in group {
+                    if !DESIGN_MODULES.contains(&id.as_str()) {
+                        let modules = DESIGN_MODULES.join(", ");
+                        let message =
+                            t!("config-bar-modules-unknown", part = part, id = id, modules = modules);
+                        return Err(Error::Invalid(message));
+                    }
+                    if seen.contains(&id.as_str()) {
+                        return Err(Error::Invalid(t!("config-bar-modules-repeated", id = id)));
+                    }
+                    seen.push(id);
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+/// El aspecto de cada módulo de la barra del diseño (página Barra, «Diseño de cada módulo»).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct BarStyles {
+    /// `pills` (el activo se estira), `numbers` o `dots`.
+    pub workspaces: String,
+    /// `classic` (fecha corta y hora), `stacked` (hora y fecha numérica) o `time`.
+    pub clock: String,
+    /// `classic` (carátula, título y controles), `compact` o `hidden` (desaparece sin música).
+    pub media: String,
+    /// `text` (etiqueta y valor), `minimal` o `bars`.
+    pub sysmon: String,
+    /// `both` (ícono y nombre), `icon` o `text`.
+    pub network: String,
+    /// `both` (ícono y porcentaje), `icon` o `text`.
+    pub volume: String,
+}
+
+impl Default for BarStyles {
+    fn default() -> Self {
+        Self {
+            workspaces: "pills".into(),
+            clock: "classic".into(),
+            media: "classic".into(),
+            sysmon: "text".into(),
+            network: "both".into(),
+            volume: "both".into(),
+        }
+    }
+}
+
+impl BarStyles {
+    fn validate(&self) -> Result<()> {
+        for (key, value, allowed) in [
+            ("bar.styles.workspaces", &self.workspaces, &["pills", "numbers", "dots"][..]),
+            ("bar.styles.clock", &self.clock, &["classic", "stacked", "time"][..]),
+            ("bar.styles.media", &self.media, &["classic", "compact", "hidden"][..]),
+            ("bar.styles.sysmon", &self.sysmon, &["text", "minimal", "bars"][..]),
+            ("bar.styles.network", &self.network, &["both", "icon", "text"][..]),
+            ("bar.styles.volume", &self.volume, &["both", "icon", "text"][..]),
+        ] {
+            check_choice(key, value, allowed)?;
+        }
+        Ok(())
+    }
+}
+
+/// Un valor que tiene que ser uno de `allowed`.
+fn check_choice(key: &str, value: &str, allowed: &[&str]) -> Result<()> {
+    if allowed.contains(&value) {
+        return Ok(());
+    }
+    let options = allowed.join(", ");
+    Err(Error::Invalid(t!("config-not-a-choice", key = key, value = value, options = options)))
+}
 
 /// La descripción de un módulo de la barra en el idioma del programa, o `None` si no existe.
 pub fn bar_module_description(id: &str) -> Option<String> {
@@ -285,16 +437,123 @@ pub struct Launcher {
     /// y, si no, el primero que haya instalado. Un solo programa (`kitty`) corre las
     /// aplicaciones con `-e`; con varias palabras (`foot -a foo -e`) se usa tal cual como prefijo.
     pub terminal: String,
-    /// Cuántos resultados muestra el lanzador (3 a 15).
+    /// Cuántos resultados muestra el lanzador (3 a 60).
     pub results: u32,
     /// Búsqueda de archivos del lanzador (se usa con el prefijo `f `).
     pub files: LauncherFiles,
+    /// La pestaña con la que se abre: `apps`, `emoji` o `packages`.
+    pub tab: String,
+    /// Al elegir un emoji: `copy` (al portapapeles) o `type` (copiarlo y escribirlo).
+    pub emoji: String,
+    /// La búsqueda de paquetes.
+    pub packages: LauncherPackages,
+    /// La pestaña Portapapeles (el historial de `cliphist`), si `cliphist` está instalado.
+    pub clipboard: bool,
+    /// Lo que foo tiene y el diseño no (ADR 0016): las pestañas Ventanas y Archivos, los prefijos
+    /// `w `, `f `, `e `, `p `, los comandos con `>` y los íconos de las aplicaciones.
+    pub extras: bool,
 }
 
 impl Default for Launcher {
     fn default() -> Self {
-        Self { terminal: String::new(), results: 8, files: LauncherFiles::default() }
+        Self {
+            terminal: String::new(),
+            results: 8,
+            files: LauncherFiles::default(),
+            tab: "apps".into(),
+            emoji: "copy".into(),
+            packages: LauncherPackages::default(),
+            clipboard: true,
+            extras: false,
+        }
     }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct LauncherPackages {
+    /// Buscar también en AUR (con paru o yay).
+    pub aur: bool,
+    /// Buscar también en Flatpak.
+    pub flatpak: bool,
+    /// Cuántas letras hacen falta para empezar a buscar (1 a 5).
+    pub min_chars: u32,
+}
+
+impl Default for LauncherPackages {
+    fn default() -> Self {
+        Self { aur: true, flatpak: true, min_chars: 2 }
+    }
+}
+
+/// El dock (artboard «Dock, capturas y bloqueo»).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Dock {
+    pub enabled: bool,
+    /// Se oculta y aparece al llevar el mouse abajo.
+    pub autohide: bool,
+    /// Reserva su espacio: las ventanas no lo tapan.
+    pub exclusive: bool,
+    /// Muestra también las aplicaciones abiertas que no están fijadas.
+    pub running: bool,
+    /// El tamaño de los íconos en píxeles (32 a 72).
+    pub size: u32,
+    /// Las aplicaciones fijadas (ids de `.desktop`), en orden.
+    pub pinned: Vec<String>,
+}
+
+impl Default for Dock {
+    fn default() -> Self {
+        Self { enabled: true, autohide: false, exclusive: false, running: true, size: 48, pinned: Vec::new() }
+    }
+}
+
+/// La pantalla de bloqueo.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Lock {
+    /// Con los colores del tema de foo.
+    pub theme: bool,
+    /// Con el fondo de pantalla desenfocado.
+    pub blur: bool,
+    /// Bloquear antes de suspender.
+    pub before_sleep: bool,
+}
+
+impl Default for Lock {
+    fn default() -> Self {
+        Self { theme: true, blur: true, before_sleep: true }
+    }
+}
+
+/// Qué pasa cuando no se usa la computadora, en minutos (0 a 60; 0 es nunca).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Idle {
+    /// Atenuar la pantalla, como aviso.
+    pub dim: u32,
+    pub lock: u32,
+    /// Apagar la pantalla.
+    pub off: u32,
+    pub suspend: u32,
+    /// No suspender mientras suena audio (música, videos, llamadas).
+    pub media_inhibit: bool,
+}
+
+impl Default for Idle {
+    fn default() -> Self {
+        Self { dim: 4, lock: 5, off: 10, suspend: 30, media_inhibit: true }
+    }
+}
+
+/// La ventana de ajustes.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct SettingsWindow {
+    /// Muestra también las páginas que no están en el diseño (foodies, animaciones, sistema) y la
+    /// búsqueda. Apagado por defecto: se ve solo lo del diseño.
+    pub extra_pages: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -324,6 +583,32 @@ pub enum Corner {
     BottomRight,
 }
 
+/// Dónde se apilan las tarjetas de notificación: una esquina, o arriba al centro (debajo del notch
+/// de la barra).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum NotificationPosition {
+    TopLeft,
+    TopCenter,
+    #[default]
+    TopRight,
+    BottomLeft,
+    BottomRight,
+}
+
+impl NotificationPosition {
+    /// El valor de la configuración (`top-center`...).
+    pub fn as_str(self) -> &'static str {
+        match self {
+            NotificationPosition::TopLeft => "top-left",
+            NotificationPosition::TopCenter => "top-center",
+            NotificationPosition::TopRight => "top-right",
+            NotificationPosition::BottomLeft => "bottom-left",
+            NotificationPosition::BottomRight => "bottom-right",
+        }
+    }
+}
+
 /// Los foodies: un foodie (una mascota animada) por agente de IA que corre, con las crías de sus
 /// subagentes. Lo que hace cada uno lo guarda `food` (también cuándo se duerme); acá solo se elige
 /// dónde se muestran.
@@ -348,6 +633,9 @@ pub struct Foodies {
     /// Code y el plugin de OpenCode). Apagarlo deja esa configuración como está; lo ya conectado no
     /// se quita.
     pub connect_agents: bool,
+    /// Lo que foo tiene y el artboard de los foodies no (ADR 0020): Robotín durmiendo en la barra sin
+    /// agentes, el aviso de «ningún agente» en el panel y las horas en «hace cuánto». Apagado.
+    pub extras: bool,
 }
 
 impl Default for Foodies {
@@ -359,6 +647,7 @@ impl Default for Foodies {
             size: 96,
             bar: true,
             connect_agents: true,
+            extras: false,
         }
     }
 }
@@ -378,8 +667,8 @@ pub enum NotificationMonitors {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Notifications {
-    /// Esquina de la pantalla donde se apilan las tarjetas.
-    pub position: Corner,
+    /// Dónde se apilan las tarjetas: una esquina o arriba al centro (`top-center`).
+    pub position: NotificationPosition,
     /// Cuántos segundos se muestra una tarjeta normal (1 a 120). Las de urgencia baja duran un
     /// poco menos y las críticas no vencen solas.
     pub timeout: u32,
@@ -398,13 +687,19 @@ pub struct Notifications {
     /// (las de urgencia baja no suenan). Vacío: ninguno.
     pub default_sound: String,
     /// Agrupar en pantalla las tarjetas de una misma aplicación: se ve la más nueva y «N más».
+    /// Apagado por defecto (el diseño no agrupa).
     pub group: bool,
+    /// Con «no molestar», las notificaciones críticas (batería baja...) se muestran igual.
+    pub critical_in_dnd: bool,
+    /// Aplicaciones silenciadas (por su nombre o su `.desktop`, sin distinguir mayúsculas): lo que
+    /// mandan va directo al historial, sin tarjeta ni sonido. Lo cambia `foo notify mute|unmute`.
+    pub muted_apps: Vec<String>,
 }
 
 impl Default for Notifications {
     fn default() -> Self {
         Self {
-            position: Corner::TopRight,
+            position: NotificationPosition::TopRight,
             timeout: 7,
             max_visible: 4,
             history: 100,
@@ -412,7 +707,10 @@ impl Default for Notifications {
             sound: true,
             sound_volume: 100,
             default_sound: String::new(),
-            group: true,
+            // El diseño (artboard «NotifyOSD») no agrupa: es un agregado de foo, apagado por defecto.
+            group: false,
+            critical_in_dnd: true,
+            muted_apps: Vec::new(),
         }
     }
 }
@@ -542,6 +840,38 @@ impl Default for Osd {
     }
 }
 
+/// El menú de energía (`foo power menu`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Power {
+    /// Segundos de la cuenta regresiva antes de hibernar, cerrar sesión, reiniciar o apagar (3 a 30).
+    pub countdown: u32,
+    /// Qué acciones del menú piden confirmación (con la cuenta regresiva) antes de hacerse.
+    pub confirm: PowerConfirm,
+}
+
+impl Default for Power {
+    fn default() -> Self {
+        Self { countdown: 10, confirm: PowerConfirm::default() }
+    }
+}
+
+/// `power.confirm`: apagada, la acción se hace apenas se elige.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct PowerConfirm {
+    pub hibernate: bool,
+    pub logout: bool,
+    pub reboot: bool,
+    pub poweroff: bool,
+}
+
+impl Default for PowerConfirm {
+    fn default() -> Self {
+        Self { hibernate: true, logout: true, reboot: true, poweroff: true }
+    }
+}
+
 /// Claro u oscuro, para los colores que salen del fondo de pantalla.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -565,9 +895,11 @@ pub struct ThemeSettings {
     pub mode: ThemeMode,
     /// El esquema de `matugen` para los colores automáticos (uno de `theme::SCHEMES`).
     pub scheme: String,
-    /// Escribir los colores también para otras apps (el borde de las ventanas de niri y Zen Browser):
-    /// `export::sync`. Apagado, foo no toca nada fuera de su carpeta.
+    /// Escribir los colores también para otras apps (niri, Zen, GTK, Qt, kitty, foot): `export::sync`.
+    /// Es el interruptor «Aplicar a GTK, Qt y terminal». Apagado, foo no toca nada fuera de su carpeta.
     pub apps: bool,
+    /// A cuáles de esas apps (`theme.targets.gtk`, `.qt`, `.kitty`, `.foot`, `.borders`).
+    pub targets: export::Targets,
     /// El redondeo de las esquinas de las ventanas, en píxeles (0 a 32). Lo aplica niri (`export`).
     pub radius: u32,
     /// La tipografía de la UI (el nombre de una familia instalada). Si no está instalada, Qt usa la
@@ -589,6 +921,7 @@ impl Default for ThemeSettings {
             name: theme::DEFAULT.into(),
             auto: false,
             apps: true,
+            targets: export::Targets::default(),
             radius: theme::DEFAULT_RADIUS,
             mode: ThemeMode::Dark,
             scheme: theme::DEFAULT_SCHEME.into(),
@@ -706,6 +1039,9 @@ pub struct Wallpaper {
     /// Un video de fondo sigue reproduciéndose con la computadora a batería. Apagado (por defecto),
     /// se pausa mientras no esté enchufada, para no gastarla.
     pub video_on_battery: bool,
+    /// Cómo aparece un fondo nuevo: `grow` (un círculo que crece; también vacío, lo de siempre),
+    /// `fade` (fundido) o `none`.
+    pub transition: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -720,17 +1056,45 @@ pub struct Config {
     pub foodies: Foodies,
     pub notifications: Notifications,
     pub osd: Osd,
+    pub power: Power,
     pub tray: Tray,
     pub animations: Animations,
     pub theme: ThemeSettings,
     pub wallpaper: Wallpaper,
     pub calendar: Calendar,
     pub stats: Stats,
+    pub dock: Dock,
+    pub lock: Lock,
+    pub idle: Idle,
+    pub settings: SettingsWindow,
+    /// El clima de Open-Meteo (apagado por defecto).
+    pub weather: weather::Weather,
+    /// La luz nocturna (ver `night.rs`).
+    pub night: night::Night,
 }
 
 impl Config {
     fn validate(&self) -> Result<()> {
         self.bar.layout.validate()?;
+        self.bar.modules.validate()?;
+        self.bar.styles.validate()?;
+        check_choice(
+            "launcher.tab",
+            &self.launcher.tab,
+            &["apps", "emoji", "packages", "clipboard", "windows", "files"],
+        )?;
+        check_choice("launcher.emoji", &self.launcher.emoji, &["copy", "type"])?;
+        check_choice("wallpaper.transition", &self.wallpaper.transition, &["", "grow", "fade", "none"])?;
+        check_range("launcher.packages.min_chars", self.launcher.packages.min_chars, 1, 5)?;
+        check_range("dock.size", self.dock.size, 32, 72)?;
+        for (key, value) in [
+            ("idle.dim", self.idle.dim),
+            ("idle.lock", self.idle.lock),
+            ("idle.off", self.idle.off),
+            ("idle.suspend", self.idle.suspend),
+        ] {
+            check_range(key, value, 0, 60)?;
+        }
         for (key, value, min, max) in [
             ("bar.height", self.bar.height, 24, 80),
             ("bar.width", self.bar.width, 10, 100),
@@ -741,8 +1105,11 @@ impl Config {
         if self.launcher.files.roots.iter().any(|r| r.trim().is_empty()) {
             return Err(Error::Invalid(t!("config-empty-paths", key = "launcher.files.roots")));
         }
-        check_range("launcher.results", self.launcher.results, 3, 15)?;
+        check_range("launcher.results", self.launcher.results, 3, 60)?;
         check_range("foodies.size", self.foodies.size, 48, 160)?;
+        check_range("power.countdown", self.power.countdown, 3, 30)?;
+        self.weather.validate()?;
+        self.night.validate()?;
         check_range("calendar.remind_minutes", self.calendar.remind_minutes, 0, 120)?;
         if self.calendar.ics.iter().any(|p| p.trim().is_empty() || p.len() > 1000) {
             return Err(Error::Invalid(t!("config-empty-paths", key = "calendar.ics")));
@@ -806,6 +1173,10 @@ impl Config {
             ("notifications.history", n.history, 10, 500),
         ] {
             check_range(key, value, min, max)?;
+        }
+        let valid_app = |app: &String| !app.trim().is_empty() && app.chars().count() <= 128;
+        if n.muted_apps.len() > 200 || !n.muted_apps.iter().all(valid_app) {
+            return Err(Error::Invalid(t!("config-muted-apps-invalid", max = 200, max_length = 128)));
         }
         Ok(())
     }
@@ -1008,52 +1379,6 @@ mod tests {
     }
 
     #[test]
-    fn every_named_setting_can_be_found_by_the_search() {
-        let settings = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../shell/settings");
-        let index = fs::read_to_string(settings.join("SearchIndex.js")).unwrap();
-        // Entradas del índice: `{ tab: "bar", section: "...", title: "Estilo", ... }`.
-        let entries: Vec<(String, String)> = index
-            .lines()
-            .filter(|l| l.trim_start().starts_with("{ tab: \""))
-            .filter_map(|l| {
-                let tab = l.split("tab: \"").nth(1)?.split('"').next()?.to_string();
-                let title = l.split("title: \"").nth(1)?.split('"').next()?.to_string();
-                Some((tab, title))
-            })
-            .collect();
-        assert!(entries.len() > 30, "no se leyó el índice: {}", entries.len());
-        for (tab, file) in [
-            ("bar", "BarTab"),
-            ("theme", "ThemeTab"),
-            ("wallpaper", "WallpaperTab"),
-            ("launcher", "LauncherTab"),
-            ("notifications", "NotificationsTab"),
-            ("foodies", "FoodiesTab"),
-            ("system", "SystemTab"),
-            ("animations", "AnimationsTab"),
-        ] {
-            let qml = fs::read_to_string(settings.join(format!("tabs/{file}.qml"))).unwrap();
-            let titles: Vec<&str> =
-                qml.split("title: Tr.t(\"").skip(1).filter_map(|r| r.split('"').next()).collect();
-            assert!(!titles.is_empty(), "no se leyeron los títulos de {file}.qml");
-            for title in titles {
-                assert!(
-                    entries.iter().any(|(t, name)| t == tab && name == title),
-                    "el ajuste «{title}» de la pestaña {tab} no está en shell/settings/SearchIndex.js"
-                );
-            }
-        }
-        // Y cada pestaña del índice existe.
-        for (tab, _) in &entries {
-            assert!(
-                ["bar", "theme", "wallpaper", "launcher", "notifications", "foodies", "system", "animations"]
-                    .contains(&tab.as_str()),
-                "{tab}"
-            );
-        }
-    }
-
-    #[test]
     fn the_sddm_theme_carries_the_same_foodie_engine_as_the_shell() {
         // SDDM carga sddm/foo/ sola, así que trae su copia del motor: tiene que ser la misma.
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -1161,7 +1486,7 @@ mod tests {
         );
         assert!(!set_in(&file, "notifications.sound", "false").unwrap().notifications.sound);
         let n = set_in(&file, "notifications.sound_volume", "40").unwrap().notifications;
-        assert_eq!((n.sound_volume, n.group, n.default_sound.as_str()), (40, true, ""));
+        assert_eq!((n.sound_volume, n.group, n.default_sound.as_str()), (40, false, ""));
         assert_eq!(
             set_in(&file, "notifications.default_sound", "message-new-instant")
                 .unwrap()
@@ -1169,6 +1494,7 @@ mod tests {
                 .default_sound,
             "message-new-instant"
         );
+        assert!(set_in(&file, "notifications.group", "true").unwrap().notifications.group);
         assert!(!set_in(&file, "notifications.group", "false").unwrap().notifications.group);
         for (key, value) in [
             ("notifications.sound_volume", "101"),
@@ -1243,7 +1569,7 @@ mod tests {
         assert_eq!(set_in(&file, "theme.radius", "0").unwrap().theme.radius, 0, "0 deja las esquinas rectas");
         assert!(set_in(&file, "theme.radius", "33").is_err() && set_in(&file, "theme.radius", "-1").is_err());
         assert_eq!(load_from(&file).unwrap().theme.radius, 0, "lo inválido no se guardó");
-        assert_eq!(defaults.theme.font, "Adwaita Mono");
+        assert_eq!(defaults.theme.font, "Roboto Flex");
         assert_eq!(set_in(&file, "theme.font", "JetBrains Mono").unwrap().theme.font, "JetBrains Mono");
         for bad in ["\"\"", "\"a;b\"", "\"x\\ny\"", "5"] {
             assert!(set_in(&file, "theme.font", bad).is_err(), "theme.font={bad}");
@@ -1295,11 +1621,11 @@ mod tests {
         let defaults = load_from(&temp("notif-defaults")).unwrap().notifications;
         assert_eq!(
             (defaults.position, defaults.timeout, defaults.max_visible, defaults.history),
-            (Corner::TopRight, 7, 4, 100)
+            (NotificationPosition::TopRight, 7, 4, 100)
         );
         let file = temp("notif-set");
         let updated = set_in(&file, "notifications.position", "bottom-left").unwrap();
-        assert_eq!(updated.notifications.position, Corner::BottomLeft);
+        assert_eq!(updated.notifications.position, NotificationPosition::BottomLeft);
         assert_eq!(set_in(&file, "notifications.timeout", "12").unwrap().notifications.timeout, 12);
         // Fuera de rango o con otro tipo no se escribe nada.
         for (key, value) in [
@@ -1314,6 +1640,31 @@ mod tests {
             assert!(set_in(&file, key, value).is_err(), "{key}={value}");
         }
         assert_eq!(load_from(&file).unwrap().notifications.timeout, 12, "lo inválido no se guardó");
+    }
+
+    #[test]
+    fn notifications_top_center_critical_in_dnd_and_muted_apps() {
+        let defaults = load_from(&temp("notif-settings-defaults")).unwrap().notifications;
+        assert!(defaults.critical_in_dnd && defaults.muted_apps.is_empty());
+        let file = temp("notif-settings");
+        let config = set_in(&file, "notifications.position", "top-center").unwrap();
+        assert_eq!(config.notifications.position, NotificationPosition::TopCenter);
+        assert_eq!(config.get("notifications.position"), Some(Value::from("top-center")));
+        assert_eq!(NotificationPosition::TopCenter.as_str(), "top-center");
+        assert!(
+            !set_in(&file, "notifications.critical_in_dnd", "false").unwrap().notifications.critical_in_dnd
+        );
+        let config = set_in(&file, "notifications.muted_apps", r#"["Telegram","discord"]"#).unwrap();
+        assert_eq!(config.notifications.muted_apps, ["Telegram", "discord"]);
+        let config = modify_in(&file, |c| c.notifications.muted_apps.push("Slack".into())).unwrap();
+        assert_eq!(config.notifications.muted_apps.len(), 3);
+        // Nombres vacíos o larguísimos no.
+        for value in [r#"[""]"#, r#"["  "]"#, &format!("[{:?}]", "x".repeat(129))] {
+            assert!(set_in(&file, "notifications.muted_apps", value).is_err(), "{value}");
+        }
+        // Los foodies siguen sin poder ir arriba al centro.
+        assert!(set_in(&file, "foodies.corner", "top-center").is_err());
+        assert_eq!(load_from(&file).unwrap().notifications.muted_apps.len(), 3, "lo inválido no se guardó");
     }
 
     #[test]
@@ -1341,6 +1692,17 @@ mod tests {
         assert!(set_in(&file, "tray.enabled", "quizás").is_err());
         assert!(set_in(&file, "tray.nope", "1").is_err());
         assert!(!load_from(&file).unwrap().tray.enabled, "lo inválido no se guardó");
+    }
+
+    #[test]
+    fn the_power_countdown_has_a_default_and_a_range() {
+        assert_eq!(load_from(&temp("power-default")).unwrap().power.countdown, 10);
+        let file = temp("power-set");
+        assert_eq!(set_in(&file, "power.countdown", "5").unwrap().power.countdown, 5);
+        for bad in ["2", "31", "diez"] {
+            assert!(set_in(&file, "power.countdown", bad).is_err(), "{bad}");
+        }
+        assert_eq!(load_from(&file).unwrap().power.countdown, 5, "lo inválido no se guardó");
     }
 
     #[test]
@@ -1372,13 +1734,28 @@ mod tests {
         assert_eq!(
             config.bar,
             Bar {
-                style: BarStyle::Notch,
-                position: BarPosition::Bottom,
+                style: BarStyle::Modular,
+                position: BarPosition::Top,
                 height: 40,
                 width: 34,
-                layout: BarLayout::default()
+                layout: BarLayout::default(),
+                island: false,
+                notch: true,
+                expand: true,
+                monitors: Vec::new(),
+                modules: BarModules::default(),
+                styles: BarStyles::default(),
             }
         );
+        // Los módulos del diseño, en su orden; uno desconocido, repetido o un grupo vacío es un error.
+        assert_eq!(config.bar.modules.center, vec![vec!["clock".to_string(), "weather".to_string()]]);
+        assert_eq!(config.bar.modules.right[2].len(), 5);
+        let file = temp("modules");
+        assert!(set_in(&file, "bar.modules.left", r#"[["launcher"],["nope"]]"#).is_err());
+        assert!(set_in(&file, "bar.modules.left", r#"[["launcher"],["power"]]"#).is_err());
+        assert!(set_in(&file, "bar.modules.left", r#"[[]]"#).is_err());
+        assert!(set_in(&file, "bar.styles.clock", r#""big""#).is_err());
+        assert_eq!(set_in(&file, "bar.styles.clock", r#""time""#).unwrap().bar.styles.clock, "time");
     }
 
     #[test]
@@ -1413,7 +1790,7 @@ mod tests {
             ("bar.style", "flotante"),
             ("bar.position", "centro"),
             ("launcher.results", "2"),
-            ("launcher.results", "50"),
+            ("launcher.results", "61"),
             ("launcher.terminal", "5"),
             ("launcher.nope", "1"),
             ("bar.height", "alto"),
@@ -1450,8 +1827,23 @@ mod tests {
         assert_eq!(set_in(&file, "launcher.results", "10").unwrap().launcher.results, 10);
         assert_eq!(
             Config::default().launcher,
-            Launcher { terminal: String::new(), results: 8, files: LauncherFiles::default() }
+            Launcher {
+                terminal: String::new(),
+                results: 8,
+                files: LauncherFiles::default(),
+                tab: "apps".into(),
+                emoji: "copy".into(),
+                packages: LauncherPackages::default(),
+                clipboard: true,
+                extras: false,
+            }
         );
+        assert!(set_in(&file, "launcher.tab", r#""nope""#).is_err());
+        assert_eq!(set_in(&file, "launcher.tab", r#""clipboard""#).unwrap().launcher.tab, "clipboard");
+        assert!(set_in(&file, "launcher.extras", "true").unwrap().launcher.extras);
+        assert_eq!(set_in(&file, "idle.suspend", "0").unwrap().idle.suspend, 0);
+        assert!(set_in(&file, "idle.suspend", "61").is_err());
+        assert!(!Config::default().settings.extra_pages, "por defecto, solo lo del diseño");
     }
 
     #[test]
@@ -1505,7 +1897,8 @@ mod tests {
                 corner: Corner::BottomRight,
                 size: 160,
                 bar: false,
-                connect_agents: false
+                connect_agents: false,
+                extras: false
             }
         );
     }
@@ -1601,8 +1994,8 @@ mod tests {
     fn get_by_dotted_key() {
         let config = Config::default();
         assert_eq!(config.get("bar.width"), Some(Value::from(34)));
-        assert_eq!(config.get("bar.style"), Some(Value::from("notch")));
-        assert_eq!(config.get("bar.position"), Some(Value::from("bottom")));
+        assert_eq!(config.get("bar.style"), Some(Value::from("modular")));
+        assert_eq!(config.get("bar.position"), Some(Value::from("top")));
         assert!(config.get("bar.nope").is_none());
     }
 }

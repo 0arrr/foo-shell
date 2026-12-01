@@ -26,7 +26,7 @@ pub mod store;
 pub use model::{Action, CloseReason, Notification, Urgency};
 pub use server::Service;
 pub use sound::Sound;
-pub use store::{NewNotification, Settings, Snapshot, Store};
+pub use store::{AppSummary, NewNotification, Settings, Snapshot, Store};
 
 /// Por qué falló algo.
 #[derive(Debug)]

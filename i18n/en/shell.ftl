@@ -30,15 +30,52 @@ media-player-status = { $player } · { $state ->
 ## Volume and brightness popup
 
 osd-muted = muted
+# The active layout, for example “Spanish (ES)”.
+osd-keyboard = Keyboard: { $layout }
+osd-caps-on = Caps Lock on
+osd-caps-off = Caps Lock off
 
 ## Power menu
 
-power-title = Power
-power-shutdown = Shut down
-power-reboot = Restart
+power-title = Power menu
+power-subtitle = { $user }@{ $host } · up { $uptime }
+power-uptime-minutes = { $minutes } min
+power-uptime-hours = { $hours } h { $minutes } min
+power-uptime-days = { $days } d { $hours } h
+power-lock = Lock
 power-suspend = Suspend
+power-hibernate = Hibernate
+power-hibernate-unavailable = This computer can't hibernate
 power-logout = Log out
-power-hints = ← → choose · Enter confirm · Esc cancel
+power-reboot = Restart
+power-off = Shut down
+# Each action's key: one letter, its initial in this language. They have to match `power-hints`.
+power-key-lock = L
+power-key-suspend = S
+power-key-hibernate = H
+power-key-logout = O
+power-key-reboot = R
+power-key-off = P
+power-hints = Shortcuts: L · S · H · O · R · P — Esc to close
+power-confirm-title-hibernate = Hibernate the computer?
+power-confirm-body-hibernate = Everything is saved to disk and it powers off automatically in { $seconds } s.
+power-confirm-cta-hibernate = Hibernate
+power-confirm-title-logout = Log out?
+power-confirm-body-logout = All your apps will close automatically in { $seconds } s.
+power-confirm-cta-logout = Log out
+power-confirm-title-reboot = Restart the computer?
+power-confirm-body-reboot = The computer will restart automatically in { $seconds } s.
+power-confirm-cta-reboot = Restart
+power-confirm-title-off = Shut down the computer?
+power-confirm-body-off = The computer will shut down automatically in { $seconds } s.
+power-confirm-cta-off = Shut down now
+power-running-lock = Locking the session…
+power-running-suspend = Suspending…
+power-running-hibernate = Hibernating…
+power-running-logout = Logging out…
+power-running-reboot = Restarting…
+power-running-off = Shutting down…
+power-back = Back to the menu
 
 ## Notifications (cards)
 
@@ -47,7 +84,8 @@ notifications-group-more = { $count ->
     [one] and 1 more from { $app }
    *[other] and { $count } more from { $app }
 }
-notifications-group-dismiss-all = dismiss all
+notifications-group-dismiss-all = Dismiss all
+notifications-close = Close
 
 ## Authorization request (polkit)
 
@@ -58,23 +96,17 @@ polkit-authorize = Authorize
 
 ## Notifications menu
 
+notifications-title = Notifications
 notifications-dnd = Do not disturb
-notifications-empty = No notifications
-notifications-saved = { $count ->
-    [one] 1 saved
-   *[other] { $count } saved
-}
-notifications-dnd-hint = Notifications arrive silently: they are kept here.
-notifications-all-caught-up = All caught up.
-# A group's header: the application and how many notifications it has.
-notifications-group-header = { $app } · { $count }
+notifications-center-empty = No notifications
+notifications-dismiss = Dismiss
 notifications-clear-all = Clear all
 # How long ago a notification arrived.
 notifications-time-now = now
 notifications-time-minutes = { $minutes } min ago
 notifications-time-hours = { $hours } h ago
 notifications-time-days = { $days ->
-    [one] 1 day ago
+    [one] yesterday
    *[other] { $days } days ago
 }
 
@@ -169,24 +201,106 @@ stats-size-mib = { $size } MiB
 
 ## Launcher
 
+# The launcher ("Launcher" and "LauncherInstall" artboards, ADR 0016).
+# @dynamic
 launcher-tab-apps = Applications
-launcher-tab-windows = Windows
-launcher-tab-files = Files
+# @dynamic
 launcher-tab-emoji = Emojis
+# @dynamic
 launcher-tab-packages = Packages
-launcher-search-apps = Search applications…
-launcher-search-windows = Search open windows…
-launcher-search-files = Search files and folders…
-launcher-search-emoji = Search emojis (name or keyword)…
-launcher-search-packages = Search packages (repositories, AUR and Flatpak)…
-# What a result is (applications have no label).
-launcher-kind-window = window
-launcher-kind-file = file
-launcher-kind-folder = folder
-launcher-kind-command = command
-launcher-hints = Tab: tabs · >: command
-launcher-no-apps = No applications.
-launcher-no-match = Nothing matches “{ $query }”.
+# @dynamic
+launcher-tab-clipboard = Clipboard
+# Windows and Files: only with launcher.extras.
+# @dynamic
+launcher-tab-windows = Windows
+# @dynamic
+launcher-tab-files = Files
+# @dynamic
+launcher-search-apps = Search applications
+# @dynamic
+launcher-search-emoji = Search emojis (in English or Spanish)
+# @dynamic
+launcher-search-packages = Search packages
+# @dynamic
+launcher-search-clipboard = Search the clipboard
+# @dynamic
+launcher-search-windows = Search open windows
+# @dynamic
+launcher-search-files = Search files and folders
+# The small tag at the right of the field: the prefixes that lead to another tab.
+# @dynamic
+launcher-prefix-apps = : emojis · ! packages
+# @dynamic
+launcher-prefix-emoji = :
+# @dynamic
+launcher-prefix-packages = !
+# @dynamic
+launcher-prefix-clipboard = ;
+# @dynamic
+launcher-prefix-windows = w
+# @dynamic
+launcher-prefix-files = f
+# Next to the chosen application: the key that opens it (the key's name).
+launcher-enter = Enter
+launcher-no-apps-match = No applications match
+launcher-footer-apps = { $count ->
+    [one] 1 application · Enter opens
+   *[other] { $count } applications · Enter opens
+}
+# $emoji is the chosen emoji and $name its name.
+# @dynamic
+launcher-footer-emoji-copy = { $emoji }  { $name } · Enter copies
+# @dynamic
+launcher-footer-emoji-type = { $emoji }  { $name } · Enter types it
+launcher-footer-emoji-none = No results
+# @dynamic
+launcher-footer-packages = Enter installs · authorized with polkit
+# @dynamic
+launcher-footer-packages-busy = Installing with pkexec · polkit asks for the password
+launcher-footer-clipboard = Enter copies · Del deletes · cliphist history
+launcher-footer-windows = Enter focuses the window
+launcher-footer-files = Enter opens
+# $keys are the tab numbers: 1/2/3.
+launcher-footer-keys = Ctrl+{ $keys } switches tabs · Esc closes
+launcher-package-installed = Installed
+launcher-package-remove = Remove
+launcher-package-install = Install
+launcher-package-busy = In progress…
+# @dynamic
+launcher-job-install-title = Installing { $name }
+# @dynamic
+launcher-job-remove-title = Removing { $name }
+# @dynamic
+launcher-job-installed-title = { $name } installed
+# @dynamic
+launcher-job-removed-title = { $name } removed
+# @dynamic
+launcher-job-install-failed-title = Couldn't install { $name }
+# @dynamic
+launcher-job-remove-failed-title = Couldn't remove { $name }
+launcher-job-waiting = Waiting for authorization…
+launcher-job-auth = Enter your password to continue
+# @dynamic
+launcher-job-installing = Downloading and installing · { $percent }%
+# @dynamic
+launcher-job-removing = Removing · { $percent }%
+# @dynamic
+launcher-job-installed = Done. You can open it from Applications now.
+# @dynamic
+launcher-job-removed = Done. It is no longer installed.
+launcher-job-failed = Something went wrong. Check the log: { $path }
+launcher-job-done = Done
+# @dynamic
+launcher-job-success-install = { $name } was installed successfully
+# @dynamic
+launcher-job-success-remove = { $name } was removed successfully
+# $user is the user who authorizes.
+# @dynamic
+launcher-auth-install = To install { $name } as administrator · user “{ $user }”
+# @dynamic
+launcher-auth-remove = To remove { $name } as administrator · user “{ $user }”
+launcher-auth-password = Password
+launcher-auth-empty = Enter your password.
 
 ## Welcome (the first-run guide)
 
@@ -247,3 +361,110 @@ wallpaper-no-favorites = You have not marked any favorites yet: click the ☆ on
 wallpaper-no-name-match = No image has that name.
 wallpaper-hints = ← ↑ ↓ → choose  ·  Enter set and close  ·  Ctrl+Enter set and keep going  ·  Ctrl+R random  ·  Ctrl+F favorite  ·  Esc close
 wallpaper-hints-only-monitor = ← ↑ ↓ → choose  ·  Enter set and close  ·  Ctrl+Enter set and keep going  ·  Ctrl+R random  ·  Ctrl+F favorite  ·  Esc close  ·  only on { $monitor }
+
+## The designed bar (shell/bar/TopBar.qml, artboard «Topbar»)
+topbar-open-launcher = Open launcher
+topbar-workspace = Workspace { $n }
+topbar-workspace-active = Workspace { $n } (active)
+topbar-media = Media
+topbar-media-playing = { $artist } · playing
+topbar-media-paused = { $artist } · paused
+topbar-media-previous = Previous
+topbar-media-play = Play
+topbar-media-pause = Pause
+topbar-media-next = Next
+topbar-calendar = Calendar
+topbar-weekdays = M T W T F S S
+topbar-detail-hint = Click to see the calendar
+topbar-system-monitor = System monitor
+topbar-cpu = CPU
+topbar-ram = RAM
+topbar-temp = TEMP
+topbar-keyboard-layout = Keyboard layout
+topbar-wifi = Wi-Fi
+topbar-wifi-off = Off
+topbar-wifi-disconnected = Not connected
+topbar-ethernet = Wired
+topbar-wifi-connected = Connected
+topbar-wifi-secured = Secured
+topbar-wifi-open = Open
+topbar-wifi-is-off = Wi-Fi is off
+topbar-network-settings = Network settings
+topbar-bluetooth = Bluetooth
+topbar-bluetooth-connected = Connected
+topbar-bluetooth-connected-battery = Connected · { $battery } %
+topbar-bluetooth-paired = Paired
+topbar-bluetooth-is-off = Bluetooth is off
+topbar-bluetooth-settings = Bluetooth settings
+topbar-volume = Volume
+topbar-volume-output = Output
+topbar-volume-mic = Microphone
+topbar-volume-down = Volume down
+topbar-volume-up = Volume up
+topbar-mic-down = Microphone down
+topbar-mic-up = Microphone up
+topbar-sound-mixer = Sound mixer
+topbar-sys-title = System
+topbar-sys-cpu = CPU
+topbar-sys-memory = Memory
+topbar-sys-temperature = Temperature
+topbar-sys-disk = Disk { $path }
+topbar-sys-uptime = Up { $uptime }
+topbar-sys-load = load { $load }
+topbar-to-island = Switch to single notch
+topbar-to-split = Switch to full bar
+topbar-power-menu = Power menu
+
+topbar-weather-degrees = { $temp }°
+topbar-weather-range = { $high }° / { $low }°
+topbar-today = Today
+# La fecha numérica debajo de la hora (bar.styles.clock = stacked).
+topbar-day-month = { $month }/{ $day }
+topbar-battery = Battery: { $percent }%
+topbar-detail-hint-weather = { $weather } · feels like { $feels }° · click to see the calendar
+
+## Dock, screenshots and lock (shell/dock/, shell/screenshot/, shell/lock/, artboard «Dock, capturas y bloqueo»)
+
+# The name of a dock icon on hover, with how many windows it has open.
+dock-item-windows = { $name } · { $count ->
+        [one] 1 window
+       *[other] { $count } windows
+    }
+dock-item-open = { $name } · open
+screenshot-what = What to capture
+screenshot-mode-region = Region
+screenshot-mode-window = Window
+screenshot-mode-screen = Screen
+screenshot-delay-now = Now
+screenshot-delay-seconds = { $seconds } s
+screenshot-output-both = Copy and save
+screenshot-output-copy = Copy only
+screenshot-shoot = Capture
+screenshot-close = Close
+# The notice when capturing. $target: region, window or screen; $folder: the folder (~/Pictures/Screenshots).
+screenshot-toast-pick-save = Pick { $target ->
+        [region] the region
+        [window] the window
+       *[screen] the screen
+    } · it is copied and saved to { $folder }
+screenshot-toast-pick-copy = Pick { $target ->
+        [region] the region
+        [window] the window
+       *[screen] the screen
+    } · it is copied to the clipboard
+screenshot-toast-delay-save = In { $delay } s { $target ->
+        [region] the region
+        [window] the window
+       *[screen] the screen
+    } is captured · it is copied and saved to { $folder }
+screenshot-toast-delay-copy = In { $delay } s { $target ->
+        [region] the region
+        [window] the window
+       *[screen] the screen
+    } is captured · it is copied to the clipboard
+# The lock screen date: «Monday, November 30».
+lock-date = { $weekday }, { $month } { $day }
+lock-password = Password
+lock-hint = Type your password
+lock-wrong-password = Wrong password
+lock-unlock = Unlock

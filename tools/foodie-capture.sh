@@ -8,6 +8,9 @@
 #                                                            la demo de la barra, el panel y el dock
 #   tools/foodie-capture.sh demo-shot <carpeta> [es|en|en-XA] <segundo>
 #                                                            una captura de la demo en ese momento
+#   tools/foodie-capture.sh pets <carpeta> [estados…]       el artboard «m3-pets» rehecho con los
+#                                                            componentes (pets-<estado>.png, más
+#                                                            pets-panel.png y pets-sub.png)
 #
 # Los cuadros salen de shell/foodies/sheet.qml; el video lo arma ffmpeg a 12 cuadros por segundo.
 set -euo pipefail
@@ -15,7 +18,7 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 mode="${1:-}"
 out="${2:-}"
-[ -n "$mode" ] && [ -n "$out" ] || { sed -n '2,8p' "$0"; exit 2; }
+[ -n "$mode" ] && [ -n "$out" ] || { sed -n '2,11p' "$0"; exit 2; }
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
 qml="$(command -v qml6 || echo /usr/lib/qt6/bin/qml)"
@@ -67,8 +70,18 @@ case "$mode" in
         at="${4:?falta el segundo}"
         run_file demo.qml "--FOODIE_OUT=$out" "--FOODIE_AT=$at" "--FOODIE_LANG=$lang"
         ;;
+    pets)
+        shift 2
+        states=("$@")
+        [ ${#states[@]} -gt 0 ] || states=(hello idle thinking reading building running browsing delegating waiting done error sleeping bye)
+        for state in "${states[@]}"; do
+            run_file pets-sheet.qml "--PETS_OUT=$out/pets-$state.png" "--PETS_STATE=$state" "--PETS_LANG=${PETS_LANG:-es}"
+        done
+        run_file pets-sheet.qml "--PETS_OUT=$out/pets-panel.png" "--PETS_STATE=building" "--PETS_PANEL=true" "--PETS_LANG=${PETS_LANG:-es}"
+        run_file pets-sheet.qml "--PETS_OUT=$out/pets-sub.png" "--PETS_STATE=delegating" "--PETS_SUB=true" "--PETS_PANEL=true" "--PETS_LANG=${PETS_LANG:-es}"
+        ;;
     *)
-        sed -n '2,8p' "$0"
+        sed -n '2,11p' "$0"
         exit 2
         ;;
 esac

@@ -1,4 +1,5 @@
-//! Uso de CPU y memoria, de `/proc` (`stat`, `meminfo` y `loadavg`).
+//! Uso de CPU y memoria, de `/proc` (`stat`, `meminfo`, `loadavg` y `uptime`), y del disco de `/`
+//! (con `statvfs`).
 //!
 //! La CPU se mide entre dos lecturas: el porcentaje es cuánto del tiempo estuvieron ocupados los
 //! núcleos **desde la lectura anterior**. Por eso hay un [`Sampler`], que se queda con la anterior;
@@ -39,6 +40,22 @@ pub struct Memory {
     pub swap_percent: u32,
 }
 
+/// El uso del disco donde está `path` (por ahora siempre `/`), como lo cuenta `df`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Disk {
+    /// Se pudo leer.
+    pub available: bool,
+    /// El punto que se midió.
+    pub path: String,
+    /// Uso, de 0 a 100: lo usado sobre lo que puede usar una persona común (lo reservado para root
+    /// no cuenta), igual que la columna `Use%` de `df`.
+    pub percent: u32,
+    pub used_bytes: u64,
+    pub total_bytes: u64,
+    /// Lo libre para una persona común (sin lo reservado para root).
+    pub free_bytes: u64,
+}
+
 /// Un sensor de temperatura (de `/sys/class/hwmon`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Sensor {
@@ -66,6 +83,67 @@ pub struct Stats {
     /// Todos los sensores de temperatura que informa el equipo.
     #[serde(default)]
     pub temperatures: Vec<Sensor>,
+    /// El disco de `/`.
+    #[serde(default)]
+    pub disk: Disk,
+    /// Segundos desde que arrancó el equipo (de `/proc/uptime`); 0 si no se pudo leer.
+    #[serde(default)]
+    pub uptime_seconds: u64,
+}
+
+/// La parte de `statvfs` que hace falta, en bloques de `fragment_size` bytes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FsCounts {
+    pub fragment_size: u64,
+    pub blocks: u64,
+    /// Libres en total (lo reservado para root incluido).
+    pub free: u64,
+    /// Libres para una persona común.
+    pub available: u64,
+}
+
+/// El uso del disco a partir de lo que da `statvfs`, con la cuenta de `df`.
+pub fn disk_from_counts(path: &str, c: FsCounts) -> Disk {
+    let total_bytes = c.blocks.saturating_mul(c.fragment_size);
+    let used = c.blocks.saturating_sub(c.free.min(c.blocks));
+    let used_bytes = used.saturating_mul(c.fragment_size);
+    let free_bytes = c.available.saturating_mul(c.fragment_size);
+    // `df` redondea para arriba: un disco con un byte usado no figura al 0 %.
+    let usable = used.saturating_add(c.available);
+    let percent = if usable == 0 { 0 } else { (used.saturating_mul(100).div_ceil(usable)).min(100) as u32 };
+    Disk { available: c.blocks > 0, path: path.to_string(), percent, used_bytes, total_bytes, free_bytes }
+}
+
+/// Lee con `statvfs` el disco donde está `path`. No disponible si falla.
+pub fn read_disk(path: &str) -> Disk {
+    let unavailable = || Disk { path: path.to_string(), ..Disk::default() };
+    let Ok(c_path) = std::ffi::CString::new(path) else { return unavailable() };
+    let mut raw = std::mem::MaybeUninit::<libc::statvfs>::uninit();
+    // SAFETY: `c_path` es una cadena C válida y `raw` tiene lugar para un `statvfs`, que la llamada
+    // llena entero cuando devuelve 0 (solo entonces se lee).
+    let raw = unsafe {
+        if libc::statvfs(c_path.as_ptr(), raw.as_mut_ptr()) != 0 {
+            return unavailable();
+        }
+        raw.assume_init()
+    };
+    #[allow(clippy::unnecessary_cast)] // los tipos de `statvfs` cambian según la plataforma
+    let counts = FsCounts {
+        fragment_size: if raw.f_frsize > 0 { raw.f_frsize as u64 } else { raw.f_bsize as u64 },
+        blocks: raw.f_blocks as u64,
+        free: raw.f_bfree as u64,
+        available: raw.f_bavail as u64,
+    };
+    disk_from_counts(path, counts)
+}
+
+/// Los segundos de `/proc/uptime` (`"12345.67 54321.00"`), redondeados para abajo.
+pub fn parse_uptime(text: &str) -> u64 {
+    text.split_whitespace()
+        .next()
+        .and_then(|w| w.parse::<f64>().ok())
+        .filter(|v| v.is_finite() && *v >= 0.0)
+        .map_or(0, |v| v as u64)
 }
 
 /// Dónde están los sensores: `/sys/class/hwmon`, o `FOO_HWMON_DIR` para probar con un árbol simulado.
@@ -225,6 +303,8 @@ impl Sampler {
             stats.temperatures = read_temperatures(&hwmon_root());
             stats.temperature = cpu_temperature(&stats.temperatures);
             stats.gpu_temperature = gpu_temperature(&stats.temperatures);
+            stats.disk = read_disk("/");
+            stats.uptime_seconds = parse_uptime(&fs::read_to_string("/proc/uptime").unwrap_or_default());
         }
         stats
     }
@@ -468,6 +548,68 @@ SwapFree:        3000000 kB
     }
 
     #[test]
+    fn disk_usage_counts_like_df() {
+        // 100 bloques de 4 KiB: 40 libres, de los que 10 son de root.
+        let c = FsCounts { fragment_size: 4096, blocks: 100, free: 40, available: 30 };
+        let d = disk_from_counts("/", c);
+        assert!(d.available);
+        assert_eq!(d.path, "/");
+        assert_eq!((d.total_bytes, d.used_bytes, d.free_bytes), (409_600, 245_760, 122_880));
+        // 60 usados sobre 60 + 30 que puede usar una persona: 66,7 % → 67 (para arriba, como df).
+        assert_eq!(d.percent, 67);
+        // Lleno hasta lo reservado: 100 %, no más.
+        let full = disk_from_counts("/", FsCounts { fragment_size: 512, blocks: 100, free: 5, available: 0 });
+        assert_eq!(full.percent, 100);
+        // Vacío o raro: sin dividir por cero ni pasar de 100.
+        let empty = disk_from_counts("/", FsCounts { fragment_size: 4096, blocks: 0, free: 0, available: 0 });
+        assert_eq!((empty.available, empty.percent, empty.total_bytes), (false, 0, 0));
+        let odd = disk_from_counts("/", FsCounts { fragment_size: 1, blocks: 10, free: 50, available: 50 });
+        assert_eq!((odd.used_bytes, odd.percent), (0, 0));
+    }
+
+    #[test]
+    fn the_real_root_disk_is_read() {
+        let d = read_disk("/");
+        assert!(d.available, "statvfs(\"/\") debería andar en cualquier Linux");
+        assert!(d.total_bytes > 0 && d.used_bytes <= d.total_bytes && d.percent <= 100);
+        assert!(!read_disk("/no/existe/esta/carpeta").available);
+        assert!(!read_disk("con\0nulo").available);
+    }
+
+    #[test]
+    fn uptime_is_read_in_whole_seconds() {
+        assert_eq!(parse_uptime("12345.67 54321.00\n"), 12345);
+        assert_eq!(parse_uptime("0.99 1.00"), 0);
+        assert_eq!(parse_uptime(""), 0);
+        assert_eq!(parse_uptime("-5 1"), 0);
+        assert_eq!(parse_uptime("nan 1"), 0);
+    }
+
+    #[test]
+    fn json_shape_adds_disk_and_uptime() {
+        let stats = Stats {
+            disk: disk_from_counts("/", FsCounts { fragment_size: 1, blocks: 100, free: 50, available: 50 }),
+            uptime_seconds: 42,
+            ..Stats::default()
+        };
+        let value = serde_json::to_value(&stats).unwrap();
+        assert_eq!(
+            value["disk"],
+            serde_json::json!({
+                "available": true, "path": "/", "percent": 50,
+                "used_bytes": 50, "total_bytes": 100, "free_bytes": 50
+            })
+        );
+        assert_eq!(value["uptime_seconds"], 42);
+        // Lo que manda un `food` viejo, sin disco ni tiempo encendido.
+        let old: Stats = serde_json::from_str(
+            r#"{"available":true,"cpu":{"percent":1,"cores":[],"load":[0,0,0]},"memory":{"total_kb":1,"used_kb":0,"percent":0,"swap_total_kb":0,"swap_used_kb":0,"swap_percent":0}}"#,
+        )
+        .unwrap();
+        assert_eq!((old.disk, old.uptime_seconds), (Disk::default(), 0));
+    }
+
+    #[test]
     fn the_real_proc_gives_sane_numbers() {
         let mut sampler = Sampler::new();
         let stats = sampler.sample();
@@ -476,5 +618,7 @@ SwapFree:        3000000 kB
         }
         assert!(stats.memory.total_kb > 0 && stats.memory.percent <= 100);
         assert!(!stats.cpu.cores.is_empty() && stats.cpu.percent <= 100);
+        assert!(stats.uptime_seconds > 0);
+        assert!(stats.disk.available && stats.disk.path == "/");
     }
 }

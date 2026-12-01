@@ -18,10 +18,12 @@ Item {
     property var system: ({
         audio: { available: false, volume: 0, muted: false, device: null },
         network: { available: false, connectivity: "unknown", wifi_present: false,
-                   wifi_enabled: false, active: null },
-        bluetooth: { available: false, powered: false, connected: [], paired: [], discovered: [] },
+                   wifi_enabled: false, active: null, wired: [], airplane: false, connection_editor: false },
+        bluetooth: { available: false, powered: false, discoverable: false, discovering: false, connected: [], paired: [], discovered: [] },
         battery: { available: false, percent: 0, state: "unknown", minutes: null, ac_online: false },
-        brightness: { available: false, percent: 0, device: null }
+        brightness: { available: false, percent: 0, device: null },
+        // El clima (Open-Meteo, `weather.*`): food lo pide cada tanto si hay una ciudad.
+        weather: { available: false, daily: [] }
     })
     // Lanzador: abierto o no, y los resultados de la última búsqueda. Cada resultado trae `kind`
     // (app, window, file, folder, command), `title`, `subtitle`, `icon` y `action`: los
@@ -34,6 +36,10 @@ Item {
     // La bienvenida del primer inicio (`foo welcome`, ver welcome/Welcome.qml).
     // La ventana de energía: apagar, reiniciar, suspender, cerrar sesión (power/PowerMenu.qml).
     property bool powerMenuOpen: false
+    // La barra de capturas (`foo screenshot`, screenshot/ScreenshotTool.qml).
+    property bool screenshotOpen: false
+    // `foo lock` (o logind antes de suspender): la pantalla de bloqueo lo escucha (lock/Lock.qml).
+    signal lockRequested()
     property bool welcomeOpen: false
     // Sube cada vez que cambia el contenido de un fondo sin cambiar su nombre: se vuelve a cargar.
     property int wallpaperReload: 0
@@ -43,11 +49,14 @@ Item {
     // Cuántas veces se pidió una pestaña: la ventana navega por su cuenta (clics, búsqueda), así que
     // pedir la misma pestaña otra vez tiene que llevarla igual.
     property int settingsTabRequest: 0
-    // Pestaña del lanzador (se recuerda mientras corre la shell) y sus nombres para food.
-    property int launcherTab: 0
-    readonly property var launcherTabs: ["apps", "windows", "files", "emoji", "packages"]
+    // Pestaña del lanzador (`apps`, `emoji`, `packages`, `clipboard`…; vacía hasta abrirlo: la
+    // primera vez es `launcher.tab`). Se recuerda mientras corre la shell. `foo launcher open
+    // <pestaña>` la cambia (launcher/Launcher.qml).
+    property string launcherTab: ""
     property var launcherItems: []
     property string launcherNote: ""
+    // Cuántas aplicaciones coinciden en total (el pie del lanzador: «N aplicaciones»).
+    property int launcherTotal: 0
     // Monitor enfocado: el lanzador se abre ahí.
     readonly property string focusedOutputName: {
         for (const o of snapshot.outputs)
@@ -70,7 +79,7 @@ Item {
     // Configuración de foo (docs/config.md). Valores por defecto hasta que food responda.
     property var config: ({
         bar: {
-            style: "notch", position: "bottom", height: 40, width: 34,
+            style: "modular", position: "top", height: 40, width: 34, island: false,
             layout: {
                 start: ["launcher", "workspaces", "title"],
                 center: ["clock"],
@@ -82,13 +91,14 @@ Item {
         foodies: { enabled: true, dock: true, corner: "bottom-right", size: 96, bar: true, connect_agents: true },
         notifications: { position: "top-right", timeout: 7, max_visible: 4, history: 100, monitors: "focused", sound: true, sound_volume: 100, default_sound: "", group: true },
         osd: { enabled: true, position: "bottom", timeout: 1500 },
+        power: { countdown: 10 },
         tray: { enabled: true },
         wallpaper: { enabled: false, image: "", dir: "", fit: "fill" }
     })
     // El tema de colores ya resuelto (docs/themes.md). Los de foo hasta que food responda.
     property var theme: ({
         name: "foo",
-        colors: { base: "#090f10", surface: "#1b2122", accent: "#8de4f5", text: "#dde3e4", dim: "#7d8b8e", danger: "#f38ba8" }
+        colors: { base: "#141218", surface: "#2b2930", accent: "#d0bcff", text: "#e6e0e9", dim: "#cac4d0", danger: "#f2b8b5" }
     })
     readonly property var focusedWindow: {
         for (const w of snapshot.windows)
@@ -166,13 +176,13 @@ Item {
     function closeSettings() { settingsOpen = false; }
 
     // Busca en el lanzador (se pide a food; vacío = lo más usado de la pestaña). Sin prefijo se busca
-    // lo de la pestaña activa; un prefijo (`w `, `f `, `p `, `>`) pasa por encima. Cada búsqueda va por su propia
+    // lo de la pestaña activa; un prefijo (`:`, `!`, `;`) pasa por encima. Cada búsqueda va por su propia
     // conexión, así que una respuesta vieja no pisa a una nueva.
     function searchLauncher(query) {
         // Los emojis se muestran en una cuadrícula: caben bastantes más que en la lista.
-        const tab = launcherTabs[launcherTab];
+        const tab = launcherTab || "apps";
         appsSock.pendingRequest = JSON.stringify({
-            request: "launcher_search", query: query, tab: tab, limit: tab === "emoji" ? 96 : undefined
+            request: "launcher_search", query: query, tab: tab, limit: tab === "emoji" ? 150 : undefined
         });
         appsSock.connected = false;
         appsSock.connected = true;
@@ -187,14 +197,17 @@ Item {
 
     // Busca dispositivos cercanos durante 12 segundos (`foo bluetooth scan`). Mientras tanto se
     // pide el estado seguido, así los que aparecen se ven enseguida.
-    function scanBluetooth() {
+    function scanBluetooth(seconds) {
         if (btScanProc.running || btPairProc.running) return;
         btScanning = true;
         btError = "";
-        btScanProc.command = [fuBin, "bluetooth", "scan", "--seconds", "12", "--json"];
+        btScanProc.command = [fuBin, "bluetooth", "scan", "--seconds", String(seconds || 12), "--json"];
         btScanProc.running = true;
         btScanPoll.restart();
     }
+
+    // Corta la búsqueda (el botón «Detener» de los ajustes).
+    function stopBluetoothScan() { btScanProc.running = false; }
 
     // Empareja un dispositivo visto en la búsqueda (`foo bluetooth pair`). Si pide un PIN, queda
     // en `btPinFor` hasta que la UI lo reintente con `pin`.
@@ -332,6 +345,7 @@ Item {
                     if (reply.ok && Array.isArray(reply.ok.results)) {
                         root.launcherItems = reply.ok.results;
                         root.launcherNote = reply.ok.note || "";
+                        root.launcherTotal = reply.ok.total || reply.ok.results.length;
                     }
                 } catch (e) {
                     console.warn("foo: respuesta inválida de food:", e);
@@ -414,7 +428,15 @@ Item {
             onRead: line => {
                 if (line.indexOf('"event":"launcher"') !== -1) {
                     try {
-                        const action = JSON.parse(line).action;
+                        const event = JSON.parse(line);
+                        const action = event.action;
+                        // `foo launcher open emoji`: con pestaña, se abre ahí (y un toggle con otra
+                        // pestaña que la abierta cambia de pestaña en vez de cerrar).
+                        if (event.tab && action !== "close") {
+                            const other = root.launcherOpen && root.launcherTab !== event.tab;
+                            root.launcherTab = event.tab;
+                            if (other) return;
+                        }
                         if (action === "toggle") root.toggleLauncher();
                         else if (action === "open") root.openLauncher();
                         else if (action === "close") root.closeLauncher();
@@ -434,6 +456,16 @@ Item {
                         console.warn("foo: evento inválido de food:", err);
                     }
                 }
+                else if (line.indexOf('"event":"screenshot_tool"') !== -1) {
+                    try {
+                        const action = JSON.parse(line).action;
+                        if (action === "toggle") root.screenshotOpen = !root.screenshotOpen;
+                        else root.screenshotOpen = action === "open";
+                    } catch (err) {
+                        console.warn("foo: evento inválido de food:", err);
+                    }
+                }
+                else if (line.indexOf('"event":"lock"') !== -1) root.lockRequested();
                 else if (line.indexOf('"event":"power_menu"') !== -1) {
                     try {
                         const action = JSON.parse(line).action;

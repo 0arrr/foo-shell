@@ -640,7 +640,14 @@ fn plan(s: &Settings, env: &Env) -> Vec<Step> {
         chroot(
             t!("installer-step-enable-global"),
             mnt,
-            &["systemctl", "--global", "enable", "food.service", "foo-shell.service"],
+            &[
+                "systemctl",
+                "--global",
+                "enable",
+                "food.service",
+                "foo-shell.service",
+                "foo-clipboard.service",
+            ],
         ),
     ]);
     // Lo que abren Mod+Return y Mod+R: el terminal elegido (`foo terminal` usa `launcher.terminal`) y, si se

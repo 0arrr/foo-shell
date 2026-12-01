@@ -94,14 +94,11 @@ fn run(args: &[&str], json: bool) -> Result<(), CliError> {
             foo_config::modify_in(&foo_config::path(), |c| c.theme = Default::default())?;
             done(json)
         }
-        // Escribe ahora los colores para niri y Zen (también con `theme.apps` apagado: se pidió a mano).
+        // Escribe ahora los colores para niri, Zen y las apps de `theme.targets` (también con `theme.apps`
+        // apagado: se pidió a mano) y recarga kitty si cambió su archivo.
         ["export"] => {
             let now = resolved()?;
-            let report = foo_config::export::sync(
-                &foo_config::export::Env::system(),
-                &now.colors,
-                foo_config::load()?.theme.radius,
-            );
+            let report = foo_config::export::export_now(&foo_config::load()?.theme, &now.colors);
             if json {
                 return print_json(&report);
             }
@@ -110,6 +107,9 @@ fn run(args: &[&str], json: bool) -> Result<(), CliError> {
             }
             for file in &report.written {
                 println!("{}", t!("cli-theme-export-written", file = file.to_string()));
+            }
+            for app in &report.reloaded {
+                println!("{}", t!("cli-theme-export-reloaded", app = app.to_string()));
             }
             for error in &report.errors {
                 eprintln!("foo: {}", t!("cli-theme-export-write-failed", error = error.to_string()));
@@ -120,6 +120,21 @@ fn run(args: &[&str], json: bool) -> Result<(), CliError> {
                 let message = t!("cli-theme-export-some-failed");
                 Err(CliError::Config(foo_config::Error::Io(std::io::Error::other(message))))
             }
+        }
+        // El esquema claro u oscuro de GNOME (gsettings), según el tema: solo cuando se pide.
+        ["color-scheme"] => {
+            let now = resolved()?;
+            let scheme = foo_config::export::set_color_scheme(&now.colors).map_err(|e| {
+                CliError::Config(foo_config::Error::Io(std::io::Error::other(t!(
+                    "cli-theme-color-scheme-failed",
+                    error = e.to_string()
+                ))))
+            })?;
+            if json {
+                return print_json(&json!({ "color_scheme": scheme }));
+            }
+            println!("{}", t!("cli-theme-color-scheme-set", scheme = scheme));
+            Ok(())
         }
         ["set"] | ["color"] | ["color", _] | ["mode"] | ["mode", _] | ["auto", _] => {
             Err(CliError::Usage(t!("cli-theme-usage")))
@@ -135,7 +150,7 @@ fn resolved() -> Result<Resolved, CliError> {
 /// Después de un cambio: muestra el tema que quedó.
 fn done(json: bool) -> Result<(), CliError> {
     let now = resolved()?;
-    // Los mismos colores para niri y Zen (solo escribe lo que cambió).
+    // Los mismos colores para niri, Zen, GTK, Qt y las terminales (solo escribe lo que cambió).
     if let Ok(config) = foo_config::load() {
         let _ = foo_config::export::apply(&config, &now);
     }

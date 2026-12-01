@@ -12,7 +12,7 @@ Los deja `fooos setup` en niri (`compositors/niri/foo-binds.kdl`, [ADR 0005](adr
 | `Mod+R` | Abre el gestor de archivos |
 | `Mod+W` | El visor de fondos de pantalla |
 | `Mod+Esc` | Apagar, reiniciar, suspender, cerrar sesión |
-| Teclas de volumen, brillo y música | `foo volume`, `foo brightness`, `foo media` (andan con la pantalla bloqueada) |
+| Teclas de volumen, micrófono, brillo y música | `foo volume`, `foo mic`, `foo brightness`, `foo media` (andan con la pantalla bloqueada) |
 
 ## Ventanas
 
@@ -54,9 +54,27 @@ Los deja `fooos setup` en niri (`compositors/niri/foo-binds.kdl`, [ADR 0005](adr
 | `Mod+Shift+R` · `Mod+Ctrl+Shift+R` · `Mod+Ctrl+R` | Anchos y altos prefijados, volver al alto |
 | `Mod+Ctrl+F` | Columna al ancho disponible |
 | `Mod+C` · `Mod+Ctrl+C` | Centrar la columna / las visibles |
-| `Impr` · `Ctrl+Impr` · `Alt+Impr` | Captura: elegir, pantalla, ventana |
+| `Impr` · `Ctrl+Impr` · `Alt+Impr` | Captura (`foo screenshot`): región, pantalla, ventana. Se copia y se guarda en `~/Imágenes/Capturas` ([screenshots.md](screenshots.md)) |
+| `Mod+Shift+S` | La barra de capturas del diseño (`foo screenshot`) |
+| `Mod+Alt+L` | Bloquear la pantalla (`foo lock`, [lock.md](lock.md)) |
 | `Super+Alt+S` | Lector de pantalla (Orca) |
 | `Mod+Shift+P` | Apagar los monitores |
 | `Mod+Shift+E` · `Ctrl+Alt+Supr` | Salir de niri |
 
-Se sacaron de la config por defecto de niri `Mod+D` (fuzzel), `Super+Alt+L` (swaylock) y `waybar`: foo trae su lanzador y su barra.
+Se sacaron de la config por defecto de niri `Mod+D` (fuzzel), `Super+Alt+L` (swaylock) y `waybar`: foo trae su lanzador, su barra y su pantalla de bloqueo (`Mod+Alt+L` es la misma tecla que tenía swaylock).
+
+## Para la UI: `foo keys`
+
+`foo keys --json` da los atajos **de foo** que tiene el compositor, para la página «Atajos» de Ajustes ([ADR 0012](adr/0013-settings-core-data.md)):
+
+```json
+[{ "group": "modules", "action": "launcher", "label": "Lanzador de aplicaciones", "combo": "Super + Espacio" },
+ { "group": "media", "action": "volume-up", "label": "Subir el volumen", "combo": "Tecla de volumen +" },
+ { "group": "screenshots", "action": "screenshot-region", "label": "Captura de una región", "combo": "Impr Pant" }]
+```
+
+- **De dónde salen:** en niri, `~/.config/niri/foo-binds.kdl` (el que instaló `fooos`); si no está, el del paquete (`/usr/share/foo/compositors/niri/`) o el del repositorio. En Hyprland, `hyprctl binds -j`. Solo se leen.
+- **Cuáles:** los que lanzan un comando `foo …` conocido y las capturas de niri (`screenshot`, `screenshot-screen`, `screenshot-window`). Los de ventanas y espacios no aparecen. Nunca se inventa uno: si no está en el archivo, no sale.
+- `group`: `modules`, `screenshots` o `media`. `action`: `launcher`, `emoji`, `clipboard`, `terminal`, `files`, `wallpaper`, `settings`, `power-menu`, `lock`, `bar-layout`, `notification-center`, `screenshot-region|screen|window|tool`, `volume-up|down|mute`, `mic-mute`, `brightness-up|down`, `media-play-pause|play|pause|stop|next|previous`.
+- `label` y `combo` vienen en el idioma de la interfaz (`Super + Espacio`, `Shift + Impr Pant`). `Mod` de niri se muestra como Super.
+- `emoji`, `clipboard`, `bar-layout`, `notification-center`, `lock` y las capturas de foo se reconocen por los comandos que se espera que tengan (`foo launcher toggle emoji|clipboard`, `foo bar style toggle`, `foo notify center`, `foo power lock` o `foo lock`, `foo screenshot region|screen|window|tool`). Desde el ADR 0018 `foo-binds.kdl` usa los de las capturas y `foo lock`; los demás, todavía no. Quien sume uno de esos comandos o atajos revisa la tabla de `crates/foo-compositor/src/keys.rs`.

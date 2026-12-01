@@ -23,12 +23,12 @@ Rectangle {
     color: area.containsMouse ? palette_.surface : "transparent"
     opacity: busy ? 0.6 : 1
 
-    Text {
+    Icon {
         id: icon
         anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-        text: root.glyph
+        name: root.glyph
         color: root.highlighted ? root.palette_.accent : root.palette_.dim
-        font { family: "Symbols Nerd Font"; pixelSize: 15 }
+        size: 15
     }
 
     Text {
@@ -44,7 +44,7 @@ Rectangle {
     }
 
     // Acción secundaria: solo se ve con el mouse encima.
-    Text {
+    Icon {
         id: action
         // Por encima del área de clic de la fila, que si no se queda con los clics. Siempre está
         // activa y solo se hace transparente sin el mouse encima: si apareciera y desapareciera,
@@ -53,9 +53,9 @@ Rectangle {
         visible: root.actionGlyph !== ""
         opacity: area.containsMouse || actionArea.containsMouse ? 1 : 0
         anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-        text: root.actionGlyph
+        name: root.actionGlyph
         color: actionArea.containsMouse ? root.palette_.danger : root.palette_.dim
-        font { family: "Symbols Nerd Font"; pixelSize: 14 }
+        size: 14
 
         MouseArea {
             id: actionArea

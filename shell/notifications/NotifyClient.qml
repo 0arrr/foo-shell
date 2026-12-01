@@ -4,7 +4,9 @@
 // `{"request":"notifications"}` al conectar y cada vez que food avisa con `notifications_changed`
 // (el aviso no trae el contenido, igual que `system_changed`). Todo lo que hace el usuario
 // (descartar, apretar un botón, «no molestar») pasa por el CLI `foo notify ...`.
-// Protocolo: docs/protocolo-food.md. Decisiones: docs/adr/0019-servidor-de-notifications.md.
+// Por la misma conexión de eventos llegan los pedidos de la UI que manda `foo` (por `food`): abrir el
+// centro de notificaciones (`foo notify center`) y mostrar el OSD (`foo osd show`).
+// Protocolo: docs/food-protocol.md. Decisiones: docs/notifications.md y docs/adr/0017.
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -24,6 +26,21 @@ Item {
     // Sin food no hay nada que mostrar, y si otro programa ocupa el nombre de D-Bus tampoco.
     readonly property bool available: connected && snapshot.available !== false
     readonly property int count: items.length
+
+    // `foo notify center open|close|toggle`: la barra abre o cierra su centro de notificaciones.
+    signal centerRequested(string action)
+    // `foo osd show <kind> [value]`: el OSD muestra ese cartel (OsdState). `value` es -1 si no vino;
+    // `on` es "on", "off" o "" (Bloq Mayús).
+    signal osdRequested(string kind, int value, string on)
+
+    // El ícono de una notificación: una ruta (`/…` o `file://…`) se abre como archivo y un nombre se
+    // busca en el tema de íconos. "" si el tema no lo tiene (la tarjeta muestra la inicial).
+    function iconPath(name) {
+        if (!name) return "";
+        if (name.indexOf("file://") === 0) return name;
+        if (name.indexOf("/") === 0) return "file://" + name;
+        return Quickshell.iconPath(name, true) || "";
+    }
 
     readonly property string fuBin: Quickshell.env("FOO_BIN") || "foo"
     readonly property string socketPath:
@@ -90,6 +107,17 @@ Item {
         parser: SplitParser {
             onRead: line => {
                 if (line.indexOf('"notifications_changed"') !== -1) root.refresh();
+                else if (line.indexOf('"event":"notification_center"') !== -1
+                         || line.indexOf('"event":"osd"') !== -1) {
+                    try {
+                        const e = JSON.parse(line);
+                        if (e.event === "notification_center") root.centerRequested(e.action || "toggle");
+                        else root.osdRequested(e.kind || "", e.value === null || e.value === undefined ? -1 : e.value,
+                                               e.on === true ? "on" : e.on === false ? "off" : "");
+                    } catch (err) {
+                        console.warn("foo: evento inválido de food:", err);
+                    }
+                }
             }
         }
         onConnectedChanged: {

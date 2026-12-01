@@ -137,6 +137,8 @@ Pen.prototype.stroke = function (color, width, alpha) {
     ctx.beginPath();
 };
 Pen.prototype.text = function (x, y, s, size, color, bold, alpha) {
+    // Sin textos (las zetas de dormir): la barra y el panel de agentes del diseño dibujan solo trazos.
+    if (this.noText) return;
     var ctx = this.ctx;
     ctx.globalAlpha = alpha === undefined ? 1 : alpha;
     ctx.fillStyle = color;
@@ -396,7 +398,8 @@ function lookFor(st, t) {
 
 // Dibuja un foodie entero. `ctx` ya tiene que estar en coordenadas del diseño (ver `fit`).
 // opts: { face: 1 o -1 (mira a la izquierda), seed: número (para que no parpadeen todos juntos),
-//         shadow: bool, palette: [c1, c2] para pisar los colores }
+//         shadow: bool, texts: bool (false: sin las zetas, como en la barra y el panel del diseño),
+//         palette: [c1, c2] para pisar los colores }
 function draw(ctx, species, state, t, opts) {
     opts = opts || {};
     var sp = ANCHORS[species] ? species : "robot";
@@ -411,6 +414,7 @@ function draw(ctx, species, state, t, opts) {
     var look = lookFor(st, t);
     var face = opts.face || 1;
     var p = new Pen(ctx);
+    p.noText = opts.texts === false;
     if (opts.shadow !== false) {
         var k = max(0.45, 1 - dy / 30);
         p.new_path(); p.ellipse(50 + dx, 95, 24 * k, 3.2 * k); p.fill(pal[0], 0.22 * k);
@@ -424,10 +428,14 @@ function draw(ctx, species, state, t, opts) {
     p.save(); p.translate(dx, -dy); overlay(p, st, t, a); p.restore();
 }
 
-// Lleva el Context2D de un Canvas de w × h a las coordenadas del diseño y lo limpia.
+// Lleva el Context2D de un Canvas de w × h a las coordenadas del diseño y lo limpia. Como el <svg> del
+// diseño (preserveAspectRatio por defecto, «xMidYMid meet»): la escala que entra entera, centrado. Así
+// una caja de 26 × 30 (la barra) o de 40 × 46 (el panel) dibuja igual que en el artboard.
 function fit(ctx, w, h) {
     ctx.reset();
     ctx.clearRect(0, 0, w, h);
-    ctx.scale(w / 100, h / 122);
+    var k = Math.min(w / 100, h / 122);
+    ctx.translate((w - 100 * k) / 2, (h - 122 * k) / 2);
+    ctx.scale(k, k);
     ctx.translate(0, 22);
 }

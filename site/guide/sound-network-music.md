@@ -18,6 +18,9 @@ foo brightness               # el brillo de la pantalla
 foo brightness up 10         # también down y set 1-100 (nunca baja de 1 %: la pantalla no se apaga)
 foo brightness displays      # monitores externos con brillo regulable por DDC/CI (necesita ddcutil)
 foo brightness set 40 --display 1
+foo audio                    # salidas, entradas y el volumen de cada aplicación que suena
+foo audio default <id>       # usa esa salida o entrada
+foo audio app <id> volume 40 # el volumen de una aplicación (también mute, unmute y toggle-mute)
 ```
 
 Al cambiarlos con las teclas del teclado aparece un cartel (el OSD). La batería está en `foo battery`.
@@ -29,12 +32,16 @@ foo network                          # la conexión en uso
 foo network wifi list                # redes a la vista
 foo network wifi connect MiRed --password-stdin     # la contraseña se lee de la entrada, no va en un argumento
 foo network wifi disconnect
+foo network airplane on              # modo avión (off deja todo como estaba)
+foo network saved                    # redes guardadas
+foo network forget <nombre>          # olvida una
 
 foo bluetooth                        # estado y dispositivos conectados
 foo bluetooth devices                # los emparejados
 foo bluetooth scan                   # busca dispositivos cerca
 foo bluetooth pair <nombre|dirección>
 foo bluetooth connect <nombre|dirección>
+foo bluetooth discoverable on        # visible para otros dispositivos (unos minutos)
 ```
 
 En la barra, las pastillas de red y Bluetooth abren paneles para hacer lo mismo con el mouse.

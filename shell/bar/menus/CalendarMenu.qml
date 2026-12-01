@@ -122,12 +122,12 @@ MenuPopup {
     Item {
         width: parent.width
         height: 28
-        Text {
+        Icon {
             id: previous
             anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-            text: String.fromCodePoint(0xF0141)
+            name: "chevron-left"
             color: menu.palette_.accent
-            font { family: "Symbols Nerd Font"; pixelSize: 20 }
+            size: 20
             MouseArea {
                 anchors { fill: parent; margins: -8 }
                 cursorShape: Qt.PointingHandCursor
@@ -148,11 +148,11 @@ MenuPopup {
                 onClicked: menu.goToday()
             }
         }
-        Text {
+        Icon {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-            text: String.fromCodePoint(0xF0142)
+            name: "chevron-right"
             color: menu.palette_.accent
-            font { family: "Symbols Nerd Font"; pixelSize: 20 }
+            size: 20
             MouseArea {
                 anchors { fill: parent; margins: -8 }
                 cursorShape: Qt.PointingHandCursor

@@ -21,31 +21,36 @@ function withSpecies(agents) {
     });
 }
 
-// Los principales en el orden en que llegaron (food les da la especie en ese orden: Robotín es el
-// primero) y cada cría después de su agente.
+// En el orden en que llegaron, como en el artboard (los agentes en el orden en que se crearon y cada
+// cría al final, cuando nace). `food` da la especie en ese orden (la primera libre: Robotín para el
+// primero), así que el orden de las especies es el de llegada. Sirve para el dock y el panel.
 function ordered(agents) {
-    const out = [];
     const rank = a => {
         const i = Draw.SPECIES.indexOf(a.species);
         return i < 0 ? Draw.SPECIES.length : i;
     };
-    agents.filter(a => !a.parent).sort((a, b) => rank(a) - rank(b)).forEach(a => {
-        out.push(a);
-        agents.filter(c => c.parent === a.id).forEach(c => out.push(c));
-    });
-    agents.filter(a => a.parent && !agents.some(p => p.id === a.parent)).forEach(a => out.push(a));
-    return out;
+    return agents.map((a, i) => ({ a: a, i: i }))
+        .sort((x, y) => rank(x.a) - rank(y.a) || x.i - y.i)
+        .map(x => x.a);
 }
 
+// Los de la barra: primero los principales y después las crías (cada grupo en orden de llegada).
+function barOrder(agents) {
+    const all = ordered(agents);
+    return all.filter(a => !a.parent).concat(all.filter(a => a.parent));
+}
+
+// Trabajando es todo lo que no está quieto ni dormido (como en el artboard).
 function isBusy(a) {
-    return ["idle", "sleeping", "bye"].indexOf(a.state) < 0;
+    return ["idle", "sleeping"].indexOf(a.state) < 0;
 }
 
-// Cuánto hace, en el idioma de la UI: `tr` es Tr.t.
-function since(tr, ms, now) {
+// Cuánto hace, en el idioma de la UI: `tr` es Tr.t. Como el artboard: segundos y después minutos;
+// con `hours` (foodies.extras), las horas pasada la hora.
+function since(tr, ms, now, hours) {
     const s = Math.max(0, Math.round((now - ms) / 1000));
     if (s < 60) return tr("foodie-since-seconds", { seconds: s });
-    if (s < 3600) return tr("foodie-since-minutes", { minutes: Math.floor(s / 60) });
+    if (s < 3600 || !hours) return tr("foodie-since-minutes", { minutes: Math.floor(s / 60) });
     return tr("foodie-since-hours", { hours: Math.floor(s / 3600) });
 }
 

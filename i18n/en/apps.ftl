@@ -57,10 +57,29 @@ apps-launcher-window-app-workspace = { $app_id } · workspace { $workspace }
 apps-launcher-window-workspace = workspace { $workspace }
 apps-launcher-tag-installed = installed
 apps-launcher-tag-repo = Repo
+apps-launcher-clipboard-unavailable = Install cliphist to see your clipboard history (and have it save what you copy with wl-paste --watch cliphist store).
+apps-launcher-clipboard-empty = The clipboard history is empty.
+apps-launcher-clipboard-none = Nothing in the clipboard matches.
+apps-launcher-clip-text = Text
+# $dimensions is the image size (1920×1080).
+apps-launcher-clip-image = Image · { $dimensions }
+apps-launcher-clip-image-plain = Image
+# $format is the format (PNG) and $size the size (241 KiB): cliphist does not keep the file name.
+apps-launcher-clip-image-title = { $format } image, { $size }
+
+## Clipboard
+
+apps-clipboard-invalid-id = { $id } is not a clipboard entry
+apps-clipboard-no-cliphist = cliphist not found: install it to have a clipboard history
+apps-clipboard-failed = could not use the clipboard history: { $error }
+apps-clipboard-not-found = there is no entry { $id } in the clipboard history
 
 ## Packages: search
 
-apps-packages-query-too-short = Type a package name (at least two letters).
+apps-packages-query-too-short = { $count ->
+    [one] Type a package name.
+   *[other] Type a package name (at least { $count } letters).
+}
 apps-packages-no-manager-or-flatpak = I couldn't find a package manager that foo supports (pacman, apt, dnf, zypper or flatpak).
 apps-packages-query-failed = Couldn't query { $manager }.
 apps-packages-query-manager-failed = Couldn't query the package manager.
@@ -89,3 +108,10 @@ apps-install-authorization-timeout = The authorization timed out.
 apps-install-aur-needs-helper = Installing from the AUR needs yay or paru.
 apps-install-done-press-enter = Done. Press Enter to close.
 apps-install-press-enter = Press Enter to close.
+
+## Removing packages in the background
+
+apps-remove-removing-title = Removing { $name }…
+apps-remove-removed-title = { $name } removed
+apps-remove-done = It was removed from the system.
+apps-remove-failed-title = Couldn't remove { $name }

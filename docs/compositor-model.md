@@ -26,6 +26,21 @@ Lo que foo entiende por salida, workspace y ventana, y cómo se traduce desde ca
 ### `Window`
 `id`, `title`, `app_id`, `workspace_id`, `focused`, `floating`.
 
+### `Keyboard`
+La distribución del teclado; en el `Snapshot`, el campo `keyboard` (un `food` viejo no lo manda).
+
+| Campo | Significado |
+|---|---|
+| `layouts` | Las distribuciones configuradas, en orden. Niri da nombres largos (`"English (US)"`, `"Spanish"`); Hyprland, los códigos de xkb (`"us"`, `"es"`). Vacía si el compositor no las informa. |
+| `current` | Índice de la activa en `layouts`. |
+| `name` | Nombre largo de la activa (`"Spanish"`); vacío si no hay. |
+| `short` | Código corto para la barra, en mayúsculas (`"ES"`, `"US"`); vacío si no hay. Sale del nombre largo: lo primero entre paréntesis si son dos letras (`English (US)` → `US`), una región conocida (`Portuguese (Brazil)` → `BR`, `Spanish (Latin American)` → `LA`), la lengua (`Spanish` → `ES`, `English (Dvorak)` → `US`) o, si no, las dos primeras letras. |
+
+`foo keyboard` las lista (`--json`: el objeto de arriba) y `foo keyboard next` pasa a la siguiente.
+
+### `DisplayOutput`
+Un monitor con su modo, escala, rotación y posición, aparte de `Output` (no va en el `Snapshot` ni en los eventos): lo piden `foo display` y la página «Pantalla» con `Compositor::displays()`, y se cambia con `Compositor::configure_output()`. Campos, comandos y cómo se traduce en cada compositor: [display.md](display.md).
+
 ### `Event`
 JSON con un campo `event`:
 
@@ -38,6 +53,8 @@ JSON con un campo `event`:
 | `window_closed` | `id` | Se cerró una ventana. |
 | `window_focused` | `id` (o `null`) | Cambió la ventana enfocada. |
 | `outputs_changed` | `outputs` | Se conectó o desconectó un monitor. |
+| `keyboard_layouts_changed` | `keyboard` | Cambiaron las distribuciones del teclado (al conectarse en niri, al recargar la configuración) o, en Hyprland, cualquier cambio de distribución. Trae el `Keyboard` completo. |
+| `keyboard_layout_switched` | `current` | Se cambió de distribución (niri): el índice de la nueva en `keyboard.layouts`. |
 
 ## Traducción
 
@@ -53,6 +70,10 @@ JSON con un campo `event`:
 | `foo focus workspace 3` | `FocusWorkspace { Index: 3 }` en el monitor enfocado | `dispatch workspace 3` |
 | `foo focus window <id>` | `FocusWindow { id }` | `dispatch hl.dsp.focus({window="address:0x…"})` (Lua) o `dispatch focuswindow address:0x…` (clásica) |
 | Eventos | `EventStream`; manda el estado completo al conectarse | `.socket2.sock`; no manda estado inicial |
+| `Keyboard` | pedido `KeyboardLayouts` (`names`, `current_idx`); eventos `KeyboardLayoutsChanged` y `KeyboardLayoutSwitched` | `j/devices`: el teclado `main` (o el primero); `layout` separado por comas, `active_keymap` y, si viene, `active_layout_index` (si no, se busca el código con el mismo nombre corto). Eventos `activelayout` y `configreloaded`: se vuelve a pedir `j/devices` |
+| `foo keyboard next` | `{"Action":{"SwitchLayout":{"layout":"Next"}}}` (`niri msg action switch-layout next`) | `switchxkblayout all next` (no es un `dispatch`) |
+| `foo display` | pedidos `Outputs` y `FocusedOutput` | `j/monitors all` |
+| `foo display set` | `niri msg output <nombre> …` | `keyword monitor <regla completa>` (sintaxis clásica) |
 
 ## Diferencias que importan
 
@@ -97,6 +118,7 @@ Probado con niri corriendo como ventana dentro de la sesión Wayland del host (b
 - **Corregido (2026-11-28):** en Hyprland 0.57.2 los workspaces nombrados no traen `id` numérico: ni en `j/workspaces`, `j/monitors` y `j/clients` (solo `address` y `name`, iguales entre sí), ni en los eventos (`workspacev2>>web,web`). Antes el JSON fallaba con `missing field id` y esos eventos se descartaban en silencio. Ahora `hyprland.rs` les asigna un **id sintético**: negativo, estable (hash FNV-1a del nombre) y con valor absoluto entre 2^40 y 2^53, para no chocar con los ids negativos reales ni perder precisión en JavaScript. Su `idx` es `0`. Verificado en la VM con una ventana abierta en `name:web`.
   - Límite conocido: el id sintético sirve para identificar el workspace en el modelo, pero no para enfocarlo. `foo focus workspace id:<sintético>` manda ese número a Hyprland y no encuentra nada; para esos workspaces hay que enfocar por nombre (`name:web`).
 - Los campos exactos de `Workspaces`, `Windows` y `Outputs` en la versión de Niri instalada.
+- **Teclado** (2026-11-30): en niri 26.04 se verificó la lectura (`KeyboardLayouts` y el `KeyboardLayoutsChanged` que llega al conectarse, con una sola distribución). **Sin probar:** `foo keyboard next` contra un niri o un Hyprland reales (no se cambia la distribución de la sesión de desarrollo), el evento `KeyboardLayoutSwitched` con dos distribuciones, y en Hyprland `j/devices`, el evento `activelayout` y si la versión instalada manda `active_layout_index` (cubiertos con un socket falso y JSON de ejemplo).
 
 ## Umbriel
 

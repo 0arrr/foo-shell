@@ -438,11 +438,21 @@ PanelWindow {
                 NumberAnimation { to: 0; duration: 200 }
                 PauseAnimation { duration: 400 }
             }
-            Text {
+            Row {
                 x: 20; y: 16
-                text: "󰍉 " + mock.query.substring(0, mock.typed) + (mock.typed < 7 ? "▏" : "")
-                color: win.palette_.text
-                font { family: Fonts.family; pixelSize: 17 }
+                spacing: 8
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "search"
+                    size: 18
+                    color: win.palette_.text
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: mock.query.substring(0, mock.typed) + (mock.typed < 7 ? "▏" : "")
+                    color: win.palette_.text
+                    font { family: Fonts.family; pixelSize: 17 }
+                }
             }
             Column {
                 x: 20; y: 56; spacing: 8

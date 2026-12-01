@@ -10,6 +10,9 @@ use crate::{fud_request, CliError};
 
 /// Comandos `foo notify ...`. `None` si `words` no es uno de ellos.
 pub fn command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
+    if let ["osd", rest @ ..] = words {
+        return Some(osd(rest, json));
+    }
     let ["notify", rest @ ..] = words else { return None };
     Some(match rest {
         ["list"] => list(json),
@@ -21,6 +24,11 @@ pub fn command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
         ["action", id, key] => action(id, key, json),
         ["hold", id] => hold(id, true, json),
         ["release", id] => hold(id, false, json),
+        ["apps"] => apps(json),
+        ["mute", app] => mute(app, true, json),
+        ["unmute", app] => mute(app, false, json),
+        ["center"] => center("toggle", json),
+        ["center", action @ ("open" | "close" | "toggle")] => center(action, json),
         _ => Err(CliError::Usage(t!("cli-notify-usage"))),
     })
 }
@@ -206,4 +214,129 @@ fn action(id: &str, key: &str, json: bool) -> Result<(), CliError> {
         return print_json(&ok(reply));
     }
     Ok(())
+}
+
+/// Las aplicaciones que notificaron (del historial de `food`) y las silenciadas.
+fn apps(json: bool) -> Result<(), CliError> {
+    let list = ok(fud_request(&json!({ "request": "notify_apps" }))?);
+    if json {
+        return print_json(&list);
+    }
+    for app in list.as_array().into_iter().flatten() {
+        let name = app.get("app").and_then(Value::as_str).unwrap_or("");
+        let count = app.get("count").and_then(Value::as_u64).unwrap_or(0);
+        let muted = if app.get("muted").and_then(Value::as_bool) == Some(true) {
+            format!(" {}", t!("cli-notify-app-muted"))
+        } else {
+            String::new()
+        };
+        println!("{count:>4}  {name}{muted}");
+    }
+    Ok(())
+}
+
+/// Abre, cierra o alterna el centro de notificaciones de la barra: `food` solo se lo reenvía a la UI.
+fn center(action: &str, json: bool) -> Result<(), CliError> {
+    fud_request(&json!({ "request": "notify_center", "action": action }))?;
+    if json {
+        return print_json(&json!({ "sent": action }));
+    }
+    Ok(())
+}
+
+/// El pedido de `foo osd show <tipo> [valor]`, o un error de uso. Solo dibuja el cartel: no cambia
+/// el volumen, el brillo ni nada del sistema (para atajos que el compositor maneja solo, como Bloq
+/// Mayús, y para probar la UI).
+fn osd_request(rest: &[&str]) -> Result<Value, CliError> {
+    let usage = || CliError::Usage(t!("cli-osd-usage"));
+    let percent = |text: &str| text.parse::<u32>().ok().filter(|n| *n <= 150).ok_or_else(usage);
+    let (kind, value, on) = match rest {
+        ["show", kind @ ("volume" | "brightness" | "mic"), value] => (*kind, Some(percent(value)?), None),
+        ["show", kind @ ("volume" | "brightness" | "mic")] => (*kind, None, None),
+        ["show", "layout"] => ("layout", None, None),
+        ["show", "caps", state @ ("on" | "off")] => ("caps", None, Some(*state == "on")),
+        ["show", "caps"] => ("caps", None, None),
+        _ => return Err(usage()),
+    };
+    Ok(json!({ "request": "osd", "kind": kind, "value": value, "on": on }))
+}
+
+fn osd(rest: &[&str], json: bool) -> Result<(), CliError> {
+    let request = osd_request(rest)?;
+    fud_request(&request)?;
+    if json {
+        return print_json(&json!({ "sent": request["kind"] }));
+    }
+    Ok(())
+}
+
+/// Agrega o quita `app` de `notifications.muted_apps` en la configuración. Vale desde la próxima
+/// notificación: `food` la lee en cada una. No necesita que `food` esté andando.
+fn mute(app: &str, on: bool, json: bool) -> Result<(), CliError> {
+    let app = app.trim();
+    if app.is_empty() {
+        return Err(CliError::Usage(t!("cli-notify-usage")));
+    }
+    foo_config::modify_in(&foo_config::path(), |c| set_muted(&mut c.notifications.muted_apps, app, on))?;
+    if json {
+        return print_json(&json!({ "app": app, "muted": on }));
+    }
+    Ok(())
+}
+
+/// Agrega `app` a la lista (si no estaba, sin distinguir mayúsculas) o la quita.
+fn set_muted(list: &mut Vec<String>, app: &str, on: bool) {
+    let same = |m: &String| m.trim().eq_ignore_ascii_case(app);
+    if on {
+        if !list.iter().any(same) {
+            list.push(app.to_string());
+        }
+    } else {
+        list.retain(|m| !same(m));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn osd_requests_are_checked_before_asking_food() {
+        let req = osd_request(&["show", "volume", "45"]).ok().unwrap();
+        assert_eq!((req["kind"].as_str(), req["value"].as_u64()), (Some("volume"), Some(45)));
+        let req = osd_request(&["show", "caps", "on"]).ok().unwrap();
+        assert_eq!((req["kind"].as_str(), req["on"].as_bool()), (Some("caps"), Some(true)));
+        assert!(osd_request(&["show", "layout"]).ok().unwrap()["value"].is_null());
+        for bad in
+            [&["show"][..], &["show", "volume", "200"], &["show", "nada"], &["show", "caps", "tal vez"], &[]]
+        {
+            assert!(matches!(osd_request(bad), Err(CliError::Usage(_))), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn muting_adds_once_and_unmuting_removes_ignoring_case() {
+        let mut list = vec!["Telegram".to_string()];
+        set_muted(&mut list, "telegram", true);
+        assert_eq!(list, ["Telegram"]);
+        set_muted(&mut list, "Discord", true);
+        assert_eq!(list, ["Telegram", "Discord"]);
+        set_muted(&mut list, "TELEGRAM", false);
+        assert_eq!(list, ["Discord"]);
+        set_muted(&mut list, "nadie", false);
+        assert_eq!(list, ["Discord"]);
+    }
+
+    #[test]
+    fn mute_and_unmute_write_the_config() {
+        let dir = std::env::temp_dir().join(format!("foo-cli-notify-mute-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let file = dir.join("config.json");
+        let change = |app: &str, on: bool| {
+            foo_config::modify_in(&file, |c| set_muted(&mut c.notifications.muted_apps, app, on)).unwrap()
+        };
+        assert_eq!(change("Telegram", true).notifications.muted_apps, ["Telegram"]);
+        assert!(change("telegram", false).notifications.muted_apps.is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

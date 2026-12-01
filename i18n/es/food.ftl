@@ -19,7 +19,13 @@ food-json-invalid = JSON inválido: { $reason }
 food-launcher-action-invalid = la acción del lanzador tiene que ser toggle, open o close
 food-wallpaper-picker-action-invalid = la acción del visor de fondos tiene que ser toggle, open o close
 food-power-menu-action-invalid = la acción de la ventana de energía tiene que ser toggle, open o close
+food-screenshot-tool-action-invalid = la acción de la barra de capturas tiene que ser toggle, open o close
+food-lock-state-invalid = `locked` tiene que ser true o false
+food-logind-unavailable = no se pudo escuchar a logind (bloquear con loginctl y antes de suspender no va a andar): { $reason }
+food-lock-inhibit-reason = Bloquear la pantalla antes de suspender
 food-welcome-action-invalid = la acción de la bienvenida tiene que ser toggle, open o close
+food-notify-center-action-invalid = la acción del centro de notificaciones tiene que ser toggle, open o close
+food-osd-kind-invalid = el OSD tiene que ser volume, brightness, mic, layout o caps
 food-settings-action-invalid = la acción de los ajustes tiene que ser toggle, open o close
 food-settings-tab-invalid = la pestaña de los ajustes es un nombre en minúsculas
 food-date-invalid = "{ $field }" tiene que ser AAAA-MM-DD
@@ -44,3 +50,8 @@ food-reminder-now = Hoy a las { $time } (ahora)
 food-reminder-soon = Hoy a las { $time } (en { $minutes } min)
 food-reminder-now-at-place = Hoy a las { $time } (ahora) · { $place }
 food-reminder-soon-at-place = Hoy a las { $time } (en { $minutes } min) · { $place }
+
+## La luz nocturna
+
+food-night-exited = la luz nocturna: { $tool } se cerró ({ $status })
+food-night-failed = la luz nocturna: no se pudo arrancar { $tool }: { $reason }

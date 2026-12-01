@@ -6,12 +6,26 @@
 mod agent;
 mod bar;
 mod calendar;
+mod clipboard;
+mod connectivity;
+mod display;
+mod dock;
+mod greeter;
+mod keys;
+mod lock;
+mod machine;
 mod media;
+mod night;
 mod notify;
 mod power;
+mod profile;
+mod screenshot;
 mod skills;
+mod sound;
+mod terminals;
 mod theme;
 mod wallpaper;
+mod weather;
 mod welcome;
 
 use std::fmt;
@@ -38,6 +52,18 @@ fn help() -> String {
         t!("cli-help-events"),
         t!("cli-help-focus-workspace"),
         t!("cli-help-focus-window"),
+        t!("cli-help-keyboard"),
+        t!("cli-help-keyboard-next"),
+        t!("cli-help-keys"),
+        t!("cli-help-display"),
+        t!("cli-help-display-set"),
+        t!("cli-help-display-revert"),
+        t!("cli-help-display-keep"),
+        t!("cli-help-display-power"),
+        t!("cli-help-night"),
+        t!("cli-help-night-switch"),
+        t!("cli-help-night-temp"),
+        t!("cli-help-night-auto"),
         t!("cli-help-config"),
         t!("cli-help-config-get"),
         t!("cli-help-config-set"),
@@ -54,12 +80,21 @@ fn help() -> String {
         t!("cli-help-notify-dnd"),
         t!("cli-help-notify-action"),
         t!("cli-help-notify-hold"),
+        t!("cli-help-notify-apps"),
+        t!("cli-help-notify-mute"),
+        t!("cli-help-notify-center"),
+        t!("cli-help-osd"),
         t!("cli-help-system"),
+        t!("cli-help-system-info"),
+        t!("cli-help-weather"),
+        t!("cli-help-weather-search"),
+        t!("cli-help-weather-set-city"),
         t!("cli-help-battery"),
         t!("cli-help-apps"),
         t!("cli-help-launch"),
         t!("cli-help-settings"),
         t!("cli-help-launcher"),
+        t!("cli-help-launcher-terminals"),
         t!("cli-help-launcher-search"),
         t!("cli-help-emoji-search"),
         t!("cli-help-emoji-copy"),
@@ -67,6 +102,11 @@ fn help() -> String {
         t!("cli-help-package-search"),
         t!("cli-help-package-install"),
         t!("cli-help-package-info"),
+        t!("cli-help-package-remove"),
+        t!("cli-help-package-status"),
+        t!("cli-help-clipboard-list"),
+        t!("cli-help-clipboard-copy"),
+        t!("cli-help-clipboard-delete"),
         t!("cli-help-open"),
         t!("cli-help-terminal"),
         t!("cli-help-files"),
@@ -80,11 +120,29 @@ fn help() -> String {
         t!("cli-help-brightness-step"),
         t!("cli-help-brightness-displays"),
         t!("cli-help-brightness-display"),
+        t!("cli-help-mic"),
+        t!("cli-help-mic-set"),
+        t!("cli-help-mic-step"),
+        t!("cli-help-mic-mute"),
+        t!("cli-help-audio"),
+        t!("cli-help-audio-default"),
+        t!("cli-help-audio-app-volume"),
+        t!("cli-help-audio-app-mute"),
         t!("cli-help-skills"),
         t!("cli-help-skills-sync"),
         t!("cli-help-power"),
         t!("cli-help-power-menu"),
         t!("cli-help-power-now"),
+        t!("cli-help-power-info"),
+        t!("cli-help-dock"),
+        t!("cli-help-screenshot"),
+        t!("cli-help-screenshot-take"),
+        t!("cli-help-lock"),
+        t!("cli-help-power-profile"),
+        t!("cli-help-power-profile-set"),
+        t!("cli-help-greeter"),
+        t!("cli-help-greeter-test"),
+        t!("cli-help-greeter-sync"),
         t!("cli-help-welcome"),
         t!("cli-help-welcome-check"),
         t!("cli-help-theme"),
@@ -97,6 +155,7 @@ fn help() -> String {
         t!("cli-help-theme-reset"),
         t!("cli-help-theme-radius"),
         t!("cli-help-theme-export"),
+        t!("cli-help-theme-color-scheme"),
         t!("cli-help-bar"),
         t!("cli-help-bar-modules"),
         t!("cli-help-bar-move"),
@@ -128,6 +187,9 @@ fn help() -> String {
         t!("cli-help-network-wifi-scan"),
         t!("cli-help-network-wifi-connect"),
         t!("cli-help-network-wifi-disconnect"),
+        t!("cli-help-network-airplane"),
+        t!("cli-help-network-saved"),
+        t!("cli-help-network-forget"),
         t!("cli-help-bluetooth"),
         t!("cli-help-bluetooth-toggle"),
         t!("cli-help-bluetooth-devices"),
@@ -135,6 +197,7 @@ fn help() -> String {
         t!("cli-help-bluetooth-scan"),
         t!("cli-help-bluetooth-pair"),
         t!("cli-help-bluetooth-forget"),
+        t!("cli-help-bluetooth-discoverable"),
         t!("cli-help-version"),
         t!("cli-help-help"),
     ];
@@ -311,12 +374,39 @@ fn main() -> ExitCode {
 }
 
 fn run(words: &[&str], json: bool) -> Result<(), CliError> {
+    // Lo que muestra Ajustes: el clima, este equipo, el perfil de energía, los atajos, los terminales y
+    // el inicio de sesión. Van primero porque comparten comienzo con otros (`system`, `power`, `launcher`).
+    type Handler = fn(&[&str], bool) -> Option<Result<(), CliError>>;
+    let settings_data: [Handler; 6] = [
+        weather::command,
+        machine::command,
+        profile::command,
+        keys::command,
+        terminals::command,
+        greeter::command,
+    ];
+    if let Some(result) = settings_data.iter().find_map(|command| command(words, json)) {
+        return result;
+    }
+
     // El estado de los agentes de código (los foodies) pasa por food.
     if let Some(result) = agent::command(words, json) {
         return result;
     }
+    // El portapapeles y los trabajos de paquetes del lanzador (`package remove|status`).
+    if let Some(result) = clipboard::command(words, json) {
+        return result;
+    }
 
     // El orden de los módulos de la barra: lee y escribe la configuración.
+    // Los monitores (modo, escala, rotación) y la luz nocturna: la página «Pantalla» de Ajustes.
+    if let Some(result) = display::command(words, json) {
+        return result;
+    }
+    if let Some(result) = night::command(words, json) {
+        return result;
+    }
+
     if let Some(result) = bar::command(words, json) {
         return result;
     }
@@ -328,6 +418,13 @@ fn run(words: &[&str], json: bool) -> Result<(), CliError> {
 
     // El fondo de pantalla también: lee y escribe la configuración.
     if let Some(result) = wallpaper::command(words, json) {
+        return result;
+    }
+
+    // El dock, las capturas y la pantalla de bloqueo (docs/adr/0018-dock-screenshots-lock.md).
+    type Ui = fn(&[&str], bool) -> Option<Result<(), CliError>>;
+    let dock_shot_lock: [Ui; 3] = [dock::command, screenshot::command, lock::command];
+    if let Some(result) = dock_shot_lock.iter().find_map(|command| command(words, json)) {
         return result;
     }
 
@@ -366,6 +463,12 @@ fn run(words: &[&str], json: bool) -> Result<(), CliError> {
         return result;
     }
 
+    // El modo avión, las redes guardadas, la visibilidad del Bluetooth y el mezclador tampoco. Van
+    // antes que `system_command`, que da error de uso para cualquier otro `network ...`.
+    if let Some(result) = connectivity::command(words, json).or_else(|| sound::command(words, json)) {
+        return result;
+    }
+
     // El sistema (audio, red, Bluetooth) tampoco.
     if let Some(result) = system_command(words, json) {
         return result;
@@ -392,6 +495,9 @@ fn run(words: &[&str], json: bool) -> Result<(), CliError> {
             Err(_) => return Err(CliError::Usage(t!("cli-focus-window-id-invalid", value = *id))),
         },
         ["focus", "window"] => return Err(CliError::Usage(t!("cli-focus-missing-window"))),
+        ["keyboard"] => Command::Keyboard,
+        ["keyboard", "next"] => Command::KeyboardNext,
+        ["keyboard", ..] => return Err(CliError::Usage(t!("cli-keyboard-usage"))),
         _ => return Err(CliError::Usage(t!("cli-unknown-command", command = words.join(" ")))),
     };
 
@@ -408,6 +514,8 @@ enum Command {
     Events,
     FocusWorkspace(WorkspaceRef),
     FocusWindow(u64),
+    Keyboard,
+    KeyboardNext,
 }
 
 impl Command {
@@ -478,6 +586,28 @@ impl Command {
             }
             Command::FocusWindow(id) => {
                 c.focus_window(id)?;
+                if json {
+                    println!("{}", json!({ "ok": true }));
+                }
+                Ok(())
+            }
+            Command::Keyboard => {
+                let keyboard = c.keyboard()?;
+                if json {
+                    return print_json(&keyboard);
+                }
+                if keyboard.layouts.is_empty() {
+                    println!("{}", t!("cli-keyboard-none"));
+                }
+                for (i, layout) in keyboard.layouts.iter().enumerate() {
+                    let current = i == keyboard.current as usize;
+                    let short = if current { keyboard.short.as_str() } else { "" };
+                    println!("{} {short:<3} {layout}", mark(current, false));
+                }
+                Ok(())
+            }
+            Command::KeyboardNext => {
+                c.next_keyboard_layout()?;
                 if json {
                     println!("{}", json!({ "ok": true }));
                 }
@@ -584,8 +714,31 @@ fn apps_command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
         ["launch", ..] => Err(CliError::Usage(t!("cli-launch-usage"))),
         ["settings", rest @ ..] if rest.len() <= 2 => {
             // foo settings [open|close|toggle] [pestaña]  (o solo la pestaña, que abre la ventana ahí)
-            const TABS: [&str; 8] =
-                ["bar", "theme", "wallpaper", "launcher", "notifications", "foodies", "system", "animations"];
+            // Las páginas del diseño y, con `settings.extra_pages`, las de antes.
+            const TABS: [&str; 22] = [
+                "bar",
+                "display",
+                "theme",
+                "wallpaper",
+                "dock",
+                "network",
+                "bluetooth",
+                "sound",
+                "notifications",
+                "launcher",
+                "power",
+                "lock",
+                "keys",
+                "about",
+                "foodies",
+                "animations",
+                "system",
+                "legacybar",
+                "legacytheme",
+                "legacywallpaper",
+                "legacylauncher",
+                "legacynotifications",
+            ];
             let (action, tab) = match rest {
                 [] => ("open", None),
                 [a @ ("open" | "close" | "toggle")] => (*a, None),
@@ -608,8 +761,15 @@ fn apps_command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
             )
         }
         ["settings", ..] => Err(CliError::Usage(t!("cli-settings-usage"))),
-        ["launcher", action @ ("toggle" | "open" | "close")] => {
-            fud_request(&json!({ "request": "launcher", "action": action })).map(|_| {
+        ["launcher", action @ ("toggle" | "open" | "close"), tab @ ..] if tab.len() <= 1 => {
+            let mut request = json!({ "request": "launcher", "action": action });
+            if let [tab] = tab {
+                if foo_apps::launcher::Tab::from_name(tab).is_none() {
+                    return Some(Err(CliError::Usage(t!("cli-launcher-tab-invalid"))));
+                }
+                request["tab"] = json!(tab);
+            }
+            fud_request(&request).map(|_| {
                 if json {
                     println!("{}", json!({ "ok": true }));
                 }
@@ -749,7 +909,14 @@ fn apps_command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
                 }
             }
             let sources = Sources::from_env();
-            let found = foo_apps::packages::search(&query.join(" "), limit, &sources.path);
+            // Dónde buscar y desde cuántas letras: lo mismo que el lanzador (`launcher.packages.*`).
+            let config = foo_config::load().unwrap_or_default().launcher.packages;
+            let options = foo_apps::packages::SearchOptions {
+                aur: config.aur,
+                flatpak: config.flatpak,
+                min_chars: config.min_chars as usize,
+            };
+            let found = foo_apps::packages::search_with(&query.join(" "), limit, &sources.path, &options);
             if json {
                 return Some(print_json(&json!({ "packages": found.packages, "notes": found.notes })));
             }
@@ -883,6 +1050,9 @@ fn package_in_background(name: &str, origin: foo_apps::packages::Origin, json: b
         return Err(AppsError::Invalid(t!("cli-package-invalid-name", name = name)).into());
     }
     let log = foo_apps::packages::install_log_path(name);
+    // Que `foo package status` no muestre el resultado de una instalación anterior mientras arranca.
+    foo_apps::packages::begin_job(&log)
+        .map_err(|e| AppsError::Launch(t!("cli-package-job-failed", error = e.to_string())))?;
     // Un paquete del AUR usa el ayudante (2 contraseñas en vez de 5) si este `foo` es de fiar para que
     // root lo corra; si no, cada paso de pacman pide la suya.
     let broker = if origin == foo_apps::packages::Origin::Aur {
@@ -1009,6 +1179,7 @@ fn fud_request(request: &serde_json::Value) -> Result<serde_json::Value, CliErro
 
 /// Comandos de audio, red y Bluetooth. `None` si `words` no es uno de ellos.
 fn system_command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
+    use foo_system::audio::Target;
     use foo_system::{audio, battery, bluetooth, brightness, network, pairing, System};
 
     let ok = |json: bool| -> Result<(), CliError> {
@@ -1112,6 +1283,39 @@ fn system_command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
         ["volume", "mute"] => audio::set_muted(Some(true)).map_err(Into::into).and_then(|_| done(json)),
         ["volume", "unmute"] => audio::set_muted(Some(false)).map_err(Into::into).and_then(|_| done(json)),
         ["volume", "toggle-mute"] => audio::set_muted(None).map_err(Into::into).and_then(|_| done(json)),
+        ["mic"] => {
+            let m = audio::read_mic();
+            if json {
+                return Some(print_json(&m));
+            }
+            if !m.available {
+                println!("{}", t!("cli-mic-unavailable"));
+            } else if m.muted {
+                println!("{}", t!("cli-mic-status-muted", volume = m.volume.to_string()));
+            } else {
+                println!("{}", t!("cli-mic-status", volume = m.volume.to_string()));
+            }
+            Ok(())
+        }
+        ["mic", "set", n] => {
+            percent(n).and_then(|n| Ok(audio::set_volume_of(Target::Mic, n)?)).and_then(|_| done(json))
+        }
+        ["mic", "up", rest @ ..] if rest.len() <= 1 => step(rest.first())
+            .and_then(|n| Ok(audio::change_volume_of(Target::Mic, n)?))
+            .and_then(|_| done(json)),
+        ["mic", "down", rest @ ..] if rest.len() <= 1 => step(rest.first())
+            .and_then(|n| Ok(audio::change_volume_of(Target::Mic, -n)?))
+            .and_then(|_| done(json)),
+        ["mic", "mute"] => {
+            audio::set_muted_of(Target::Mic, Some(true)).map_err(Into::into).and_then(|_| done(json))
+        }
+        ["mic", "unmute"] => {
+            audio::set_muted_of(Target::Mic, Some(false)).map_err(Into::into).and_then(|_| done(json))
+        }
+        ["mic", "toggle-mute"] => {
+            audio::set_muted_of(Target::Mic, None).map_err(Into::into).and_then(|_| done(json))
+        }
+        ["mic", ..] => Err(CliError::Usage(t!("cli-mic-usage"))),
         ["brightness", "displays"] => {
             use foo_system::ddc;
             let displays = ddc::detect();
@@ -1421,6 +1625,8 @@ mod tests {
         );
         // Una entrada sin descripción queda sola.
         assert!(text.contains("\n    volume mute|unmute|toggle-mute\n    brightness "));
+        assert!(text.contains("\n    mic mute|unmute|toggle-mute\n"));
+        assert!(text.contains("\n    keyboard next           Pasa a la distribución del teclado siguiente\n"));
         assert!(text.ends_with(
             "CÓDIGOS DE SALIDA:\n    0 ok · 1 error · 2 uso incorrecto · 3 no hay compositor soportado\n"
         ));

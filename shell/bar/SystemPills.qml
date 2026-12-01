@@ -49,14 +49,14 @@ Item {
         return wanted ? k.filter(kind => wanted.indexOf(kind) !== -1) : k;
     }
 
-    // Íconos Nerd Font (Material Design). Si la fuente no está instalada no se ven.
-    function icon(codePoint) { return String.fromCodePoint(codePoint); }
+    // Íconos de trazo (Icon.qml, IconPaths.js).
+    function icon(name) { return name; }   // el nombre de un ícono (IconPaths.js)
 
     // Ícono de batería según el nivel (de a 10 %), con la variante de carga.
     function batteryIcon(percent, charging) {
         const level = Math.min(10, Math.floor(percent / 10));
-        const discharge = [0xF008E, 0xF007A, 0xF007B, 0xF007C, 0xF007D, 0xF007E, 0xF007F, 0xF0080, 0xF0081, 0xF0082, 0xF0079];
-        const charge = [0xF089F, 0xF089C, 0xF0086, 0xF0087, 0xF0088, 0xF089D, 0xF0089, 0xF089E, 0xF008A, 0xF008B, 0xF0085];
+        const discharge = ["battery-empty", "battery-low", "battery-low", "battery-low", "battery-medium", "battery-medium", "battery-medium", "battery-high", "battery-high", "battery-high", "battery-full"];
+        const charge = ["battery-charging", "battery-charging", "battery-charging", "battery-charging", "battery-charging", "battery-charging", "battery-charging", "battery-charging", "battery-charging", "battery-charging", "battery-charging"];
         return icon((charging ? charge : discharge)[level]);
     }
 
@@ -72,13 +72,13 @@ Item {
         if (kind === "media") {
             // La nota cuando suena; la pausa (apagada) cuando no. El texto es qué suena.
             const p = media.current;
-            if (!p) return { glyph: icon(0xF075A), text: "", bg: c.surface, fg: c.dim };
+            if (!p) return { glyph: icon("music"), text: "", bg: c.surface, fg: c.dim };
             const playing = p.state === "playing";
             const by = p.artist ? " – " + p.artist : "";
             // Con carátula, la pastilla la lleva de fondo (oscurecida para que el texto se lea).
             const hasArt = p.art_url !== "";
             return {
-                glyph: icon(playing ? 0xF075A : 0xF03E4),
+                glyph: icon(playing ? "music" : "pause"),
                 text: (p.title || p.name) + by,
                 art: p.art_url,
                 dim: playing ? 0.25 : 0.45,
@@ -91,19 +91,19 @@ Item {
             const percent = kind === "cpu" ? stats.cpu.percent : stats.memory.percent;
             const hot = percent >= stats.warn;
             return {
-                glyph: icon(kind === "cpu" ? 0xF035B : 0xF061A),
+                glyph: icon(kind === "cpu" ? "cpu" : "memory"),
                 text: percent + "%",
                 bg: hot ? c.danger : c.surface,
                 fg: hot ? c.base : c.text
             };
         }
-        if (kind === "settings") return { glyph: icon(0xF066A), text: "", bg: c.surface, fg: c.text };
+        if (kind === "settings") return { glyph: icon("sliders"), text: "", bg: c.surface, fg: c.text };
         if (kind === "notifications") {
             // Campana tachada con «no molestar»; llena y con la cantidad si hay notificaciones.
             const n = notify, text = n.count > 0 ? String(n.count) : "";
-            if (n.dnd) return { glyph: icon(0xF009B), text: text, bg: c.surface, fg: c.dim };
-            if (n.count > 0) return { glyph: icon(0xF009E), text: text, bg: c.accent, fg: c.base };
-            return { glyph: icon(0xF009C), text: "", bg: c.surface, fg: c.dim };
+            if (n.dnd) return { glyph: icon("bell-off"), text: text, bg: c.surface, fg: c.dim };
+            if (n.count > 0) return { glyph: icon("bell-dot"), text: text, bg: c.accent, fg: c.base };
+            return { glyph: icon("bell"), text: "", bg: c.surface, fg: c.dim };
         }
         if (kind === "battery") {
             const b = system.battery, charging = b.state === "charging";
@@ -120,9 +120,9 @@ Item {
         }
         if (kind === "network") {
             const n = system.network;
-            if (!n.active) return { glyph: icon(0xF05AA), text: Tr.t("bar-network-none"), bg: c.surface, fg: c.danger };
+            if (!n.active) return { glyph: icon("wifi-off"), text: Tr.t("bar-network-none"), bg: c.surface, fg: c.danger };
             return {
-                glyph: icon(0xF0200),
+                glyph: icon("ethernet"),
                 text: Tr.t("bar-network-ethernet"),
                 bg: c.surface,
                 fg: n.connectivity === "full" ? c.accent : c.danger
@@ -130,10 +130,10 @@ Item {
         }
         if (kind === "wifi") {
             const n = system.network, link = n.active && n.active.kind === "wifi" ? n.active : null;
-            if (!n.wifi_enabled) return { glyph: icon(0xF05AA), text: "", bg: c.surface, fg: c.dim };
-            if (!link) return { glyph: icon(0xF05A9), text: Tr.t("bar-wifi-name"), bg: c.surface, fg: c.dim };
+            if (!n.wifi_enabled) return { glyph: icon("wifi-off"), text: "", bg: c.surface, fg: c.dim };
+            if (!link) return { glyph: icon("wifi"), text: Tr.t("bar-wifi-name"), bg: c.surface, fg: c.dim };
             return {
-                glyph: icon(0xF05A9),
+                glyph: icon("wifi"),
                 text: link.name,
                 bg: c.surface,
                 fg: n.connectivity === "full" ? c.accent : c.danger
@@ -141,12 +141,12 @@ Item {
         }
         if (kind === "bluetooth") {
             const b = system.bluetooth;
-            if (!b.powered) return { glyph: icon(0xF00B2), text: "", bg: c.surface, fg: c.dim };
+            if (!b.powered) return { glyph: icon("bluetooth-off"), text: "", bg: c.surface, fg: c.dim };
             if (b.connected.length === 0)
-                return { glyph: icon(0xF00AF), text: "", bg: c.surface, fg: c.text };
+                return { glyph: icon("bluetooth"), text: "", bg: c.surface, fg: c.text };
             const d = b.connected[0];
             return {
-                glyph: icon(0xF00AF),
+                glyph: icon("bluetooth"),
                 text: d.name + (d.battery !== null && d.battery !== undefined ? " " + d.battery + "%" : ""),
                 bg: c.accent,
                 fg: c.base
@@ -154,9 +154,9 @@ Item {
         }
         const a = system.audio;
         if (a.muted || a.volume === 0)
-            return { glyph: icon(0xF075F), text: a.muted ? "" : "0%", bg: c.surface, fg: c.dim };
+            return { glyph: icon("volume-off"), text: a.muted ? "" : "0%", bg: c.surface, fg: c.dim };
         return {
-            glyph: icon(a.volume < 34 ? 0xF057F : (a.volume < 67 ? 0xF0580 : 0xF057E)),
+            glyph: icon(a.volume < 34 ? "volume-low" : (a.volume < 67 ? "volume-medium" : "volume-high")),
             text: a.volume + "%",
             bg: c.accent,
             fg: c.base
@@ -221,11 +221,11 @@ Item {
             id: content
             anchors.centerIn: parent
             spacing: 5
-            Text {
+            Icon {
                 anchors.verticalCenter: parent.verticalCenter
-                text: pill.info.glyph
+                name: pill.info.glyph
                 color: pill.info.fg
-                font { family: "Symbols Nerd Font"; pixelSize: 14 }
+                size: 14
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter

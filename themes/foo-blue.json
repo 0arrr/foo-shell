@@ -1,0 +1,31 @@
+{
+  "description": "foo en azul: Material 3 oscuro con los colores del ajuste «Azul» del diseño.",
+  "colors": {
+    "base": "#141218",
+    "surface": "#2b2930",
+    "accent": "#a8c7fa",
+    "text": "#e6e0e9",
+    "dim": "#cac4d0",
+    "danger": "#f2b8b5",
+    "surface_container_lowest": "#0f0d13",
+    "surface_container_low": "#1d1b20",
+    "surface_container": "#211f26",
+    "surface_container_highest": "#36343b",
+    "outline": "#938f99",
+    "outline_variant": "#49454f",
+    "on_primary": "#062e6f",
+    "primary_container": "#0842a0",
+    "on_primary_container": "#d3e3fd",
+    "secondary_container": "#3e4759",
+    "on_secondary_container": "#dae2f9",
+    "on_error": "#601410",
+    "error_container": "#8c1d18",
+    "on_error_container": "#f9dedc",
+    "tertiary_container": "#633b48",
+    "on_tertiary_container": "#ffd8e4",
+    "secondary": "#c0c6dd",
+    "inverse_surface": "#e6e0e9",
+    "inverse_on_surface": "#322f35",
+    "inverse_primary": "#0b57d0"
+  }
+}

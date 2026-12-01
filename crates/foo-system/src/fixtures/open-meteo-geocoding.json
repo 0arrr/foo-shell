@@ -1,0 +1,59 @@
+{
+ "results": [
+  {
+   "id": 3117735,
+   "name": "Madrid",
+   "latitude": 40.4165,
+   "longitude": -3.70256,
+   "elevation": 665.0,
+   "feature_code": "PPLC",
+   "country_code": "ES",
+   "admin1_id": 3117732,
+   "admin2_id": 6355233,
+   "admin3_id": 6359304,
+   "timezone": "Europe/Madrid",
+   "population": 3255944,
+   "country_id": 2510769,
+   "country": "España",
+   "admin1": "Comunidad Autónoma de Madrid",
+   "admin2": "Provincia de Madrid",
+   "admin3": "Madrid"
+  },
+  {
+   "id": 3675707,
+   "name": "Madrid",
+   "latitude": 4.73245,
+   "longitude": -74.26419,
+   "elevation": 2547.0,
+   "feature_code": "PPLA2",
+   "country_code": "CO",
+   "admin1_id": 3685413,
+   "admin2_id": 3675708,
+   "timezone": "America/Bogota",
+   "population": 135000,
+   "country_id": 3686110,
+   "country": "Colombia",
+   "admin1": "Cundinamarca",
+   "admin2": "Madrid"
+  },
+  {
+   "id": 1704129,
+   "name": "Madrid",
+   "latitude": 9.26211,
+   "longitude": 125.96437,
+   "elevation": 19.0,
+   "feature_code": "PPLA3",
+   "country_code": "PH",
+   "admin1_id": 7521299,
+   "admin2_id": 1685214,
+   "admin3_id": 1704130,
+   "timezone": "Asia/Manila",
+   "population": 3119,
+   "country_id": 1694008,
+   "country": "Filipinas",
+   "admin2": "Province of Surigao del Sur",
+   "admin3": "Madrid"
+  }
+ ],
+ "generationtime_ms": 0.20599365
+}

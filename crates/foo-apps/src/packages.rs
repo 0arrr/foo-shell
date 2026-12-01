@@ -153,20 +153,43 @@ pub fn rank(query: &str, packages: Vec<Package>) -> Vec<Package> {
     scored.into_iter().map(|(_, p)| p).collect()
 }
 
-/// Busca `query` en los repositorios de la distribución y, según lo que haya instalado, en el AUR
-/// (`yay` o `paru`, en Arch) y en Flatpak, todo a la vez. Con menos de dos letras no se busca
-/// (devolvería miles de paquetes).
+/// Dónde buscar y desde cuántas letras: `launcher.packages.*` de la configuración.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SearchOptions {
+    /// Buscar también en el AUR (con `yay` o `paru`).
+    pub aur: bool,
+    /// Buscar también en Flatpak.
+    pub flatpak: bool,
+    /// Cuántas letras hacen falta para buscar.
+    pub min_chars: usize,
+}
+
+impl Default for SearchOptions {
+    fn default() -> Self {
+        SearchOptions { aur: true, flatpak: true, min_chars: 2 }
+    }
+}
+
+/// [`search_with`] con lo de siempre: AUR y Flatpak, desde dos letras.
 pub fn search(query: &str, limit: usize, path: &[PathBuf]) -> Found {
+    search_with(query, limit, path, &SearchOptions::default())
+}
+
+/// Busca `query` en los repositorios de la distribución y, según lo que haya instalado y lo que diga
+/// `options`, en el AUR (`yay` o `paru`, en Arch) y en Flatpak, todo a la vez. Con menos de
+/// `options.min_chars` letras no se busca (devolvería miles de paquetes).
+pub fn search_with(query: &str, limit: usize, path: &[PathBuf], options: &SearchOptions) -> Found {
     let tokens: Vec<&str> = query.split_whitespace().collect();
-    if query.chars().filter(|c| !c.is_whitespace()).count() < 2 {
-        return Found { packages: vec![], notes: vec![t!("apps-packages-query-too-short")] };
+    let min = options.min_chars.max(1);
+    if query.chars().filter(|c| !c.is_whitespace()).count() < min {
+        return Found { packages: vec![], notes: vec![t!("apps-packages-query-too-short", count = min)] };
     }
     let manager = Manager::detect(path);
-    let flatpak = in_path("flatpak", path);
+    let flatpak = options.flatpak && in_path("flatpak", path);
     if manager.is_none() && !flatpak {
         return Found { packages: vec![], notes: vec![t!("apps-packages-no-manager-or-flatpak")] };
     }
-    let helper = if manager == Some(Manager::Pacman) {
+    let helper = if manager == Some(Manager::Pacman) && options.aur {
         ["yay", "paru"].into_iter().find(|h| in_path(h, path))
     } else {
         None
@@ -222,7 +245,7 @@ pub fn search(query: &str, limit: usize, path: &[PathBuf]) -> Found {
             (_, None) => notes.push(t!("apps-packages-query-flatpak-failed")),
         }
     }
-    if manager == Some(Manager::Pacman) && helper.is_none() {
+    if manager == Some(Manager::Pacman) && options.aur && helper.is_none() {
         notes.push(t!("apps-packages-aur-unavailable"));
     }
 
@@ -324,36 +347,48 @@ fn native_install(manager: Manager, name: &str, interactive: bool) -> String {
 /// `notify-send` si existe y, si no, por D-Bus con `busctl`), y deja la salida en `log`.
 pub fn install_background_script(name: &str, origin: Origin, log: &Path, broker: Option<&Broker>) -> String {
     let log_path = log.display().to_string();
-    let log = shell_quote(&log_path);
-    let name_q = shell_quote(name);
     // Los textos de las notificaciones ya traducidos y entre comillas para `sh`.
-    let installing = shell_quote(&t!("apps-install-installing-title", name = name));
-    let may_ask_password = shell_quote(&t!("apps-install-may-ask-password"));
-    let installed = shell_quote(&t!("apps-install-installed-title", name = name));
-    let done = shell_quote(&if origin == Origin::Aur {
-        t!("apps-install-done-aur")
-    } else {
-        t!("apps-install-done")
-    });
     let failed = shell_quote(&t!("apps-install-failed-title", name = name));
-    let see_log = shell_quote(&t!("apps-install-see-log", path = log_path.as_str()));
     let not_authorized = shell_quote(&t!("apps-install-not-authorized"));
     let authorization_timeout = shell_quote(&t!("apps-install-authorization-timeout"));
     let needs_helper = shell_quote(&t!("apps-install-aur-needs-helper"));
+    let texts = Texts {
+        starting: t!("apps-install-installing-title", name = name),
+        starting_body: t!("apps-install-may-ask-password"),
+        finished: t!("apps-install-installed-title", name = name),
+        finished_body: if origin == Origin::Aur {
+            t!("apps-install-done-aur")
+        } else {
+            t!("apps-install-done")
+        },
+        failed: t!("apps-install-failed-title", name = name),
+        see_log: t!("apps-install-see-log", path = log_path.as_str()),
+    };
 
-    // La función `install` hace la instalación; `setup` y `teardown` rodean al ayudante, si hay.
+    // La función `job` hace la instalación; `setup` y `teardown` rodean al ayudante, si hay. La
+    // primera línea del registro es el comando (la UI la muestra como `$ …`).
     let (setup, install, teardown) = match (origin, broker) {
-        (Origin::Native(manager), _) => {
-            (String::new(), format!("pkexec {}", native_install(manager, "\"$name\"", false)), String::new())
-        }
-        (Origin::Flatpak, _) => {
-            (String::new(), "flatpak install -y -- \"$name\"".to_string(), String::new())
-        }
+        (Origin::Native(manager), _) => (
+            String::new(),
+            format!(
+                "printf '%s\\n' \"$ pkexec {shown}\"; pkexec {run}",
+                shown = native_install(manager, "$name", false),
+                run = native_install(manager, "\"$name\"", false)
+            ),
+            String::new(),
+        ),
+        (Origin::Flatpak, _) => (
+            String::new(),
+            "printf '%s\\n' \"$ flatpak install -y -- $name\"; flatpak install -y -- \"$name\"".to_string(),
+            String::new(),
+        ),
         (Origin::Aur, None) => (
             String::new(),
             format!(
-                "if command -v yay >/dev/null 2>&1; then yay -S --needed --noconfirm --sudo pkexec -- \"$name\"; \
-                 elif command -v paru >/dev/null 2>&1; then paru -S --needed --noconfirm --sudo pkexec -- \"$name\"; \
+                "if command -v yay >/dev/null 2>&1; then printf '%s\\n' \"$ yay -S --needed --noconfirm -- $name\"; \
+                 yay -S --needed --noconfirm --sudo pkexec -- \"$name\"; \
+                 elif command -v paru >/dev/null 2>&1; then printf '%s\\n' \"$ paru -S --needed --noconfirm -- $name\"; \
+                 paru -S --needed --noconfirm --sudo pkexec -- \"$name\"; \
                  else echo {needs_helper}; false; fi"
             ),
             String::new(),
@@ -367,10 +402,10 @@ pub fn install_background_script(name: &str, origin: Origin, log: &Path, broker:
                    tries=0\n\
                    until [ -S \"$sock\" ]; do\n\
                      if ! kill -0 \"$helper\" 2>/dev/null; then\n\
-                       notify {failed} {not_authorized}; exit 1; fi\n\
+                       finish cancelled; notify {failed} {not_authorized}; exit 1; fi\n\
                      tries=$((tries + 1))\n\
                      if [ \"$tries\" -gt 600 ]; then kill \"$helper\" 2>/dev/null\n\
-                       notify {failed} {authorization_timeout}; exit 1; fi\n\
+                       finish cancelled; notify {failed} {authorization_timeout}; exit 1; fi\n\
                      sleep 0.5\n\
                    done\n\
                    export FOO_BROKER_SOCKET=\"$sock\"\n\
@@ -379,8 +414,10 @@ pub fn install_background_script(name: &str, origin: Origin, log: &Path, broker:
                 sock = shell_quote(&broker.socket.display().to_string()),
             ),
             format!(
-                "if command -v yay >/dev/null 2>&1; then yay -S --needed --noconfirm --sudo \"$foo\" -- \"$name\"; \
-                 elif command -v paru >/dev/null 2>&1; then paru -S --needed --noconfirm --sudo \"$foo\" -- \"$name\"; \
+                "if command -v yay >/dev/null 2>&1; then printf '%s\\n' \"$ yay -S --needed --noconfirm -- $name\"; \
+                 yay -S --needed --noconfirm --sudo \"$foo\" -- \"$name\"; \
+                 elif command -v paru >/dev/null 2>&1; then printf '%s\\n' \"$ paru -S --needed --noconfirm -- $name\"; \
+                 paru -S --needed --noconfirm --sudo \"$foo\" -- \"$name\"; \
                  else echo {needs_helper}; false; fi"
             ),
             // Se apaga el ayudante pase lo que pase (y si no, se apaga solo a los 30 minutos).
@@ -389,22 +426,259 @@ pub fn install_background_script(name: &str, origin: Origin, log: &Path, broker:
                 .to_string(),
         ),
     };
+    background(name, log, &texts, &setup, &install, &teardown)
+}
+
+/// Lo que dicen las notificaciones de un trabajo en segundo plano (instalar o quitar).
+struct Texts {
+    starting: String,
+    starting_body: String,
+    finished: String,
+    finished_body: String,
+    failed: String,
+    see_log: String,
+}
+
+/// El script de un trabajo en segundo plano: avisa al empezar, corre `job` (con `setup` antes y
+/// `teardown` después) dejando la salida en `log`, y avisa al terminar. Deja el estado en el archivo
+/// de [`state_path`] (`running <pid>`, y al final `done`, `failed` o `cancelled`) para que el
+/// lanzador muestre el avance ([`job_status`]).
+fn background(name: &str, log: &Path, texts: &Texts, setup: &str, job: &str, teardown: &str) -> String {
+    let state = shell_quote(&state_path(log).display().to_string());
+    let log = shell_quote(&log.display().to_string());
+    let name_q = shell_quote(name);
+    let q = |text: &str| shell_quote(text);
     format!(
-        "name={name_q}; log={log}; mkdir -p \"$(dirname \"$log\")\"; : >\"$log\"\n\
+        "name={name_q}; log={log}; state={state}; mkdir -p \"$(dirname \"$log\")\"; : >\"$log\"\n\
+         finish() {{ echo \"$1\" >\"$state\"; }}\n\
+         echo \"running $$\" >\"$state\"\n\
          notify() {{\n\
            if command -v notify-send >/dev/null 2>&1; then notify-send -a foo -i package-x-generic \"$1\" \"$2\"\n\
            else busctl --user call org.freedesktop.Notifications /org/freedesktop/Notifications \
              org.freedesktop.Notifications Notify susssasa{{sv}}i foo 0 package-x-generic \"$1\" \"$2\" 0 0 6000 \
              >/dev/null 2>&1; fi\n\
          }}\n\
-         install() {{ {install}; }}\n\
-         notify {installing} {may_ask_password}\n\
+         job() {{ {job}; }}\n\
+         notify {starting} {starting_body}\n\
          {setup}\
-         install >>\"$log\" 2>&1; rc=$?\n\
+         job >>\"$log\" 2>&1; rc=$?\n\
          {teardown}\
-         if [ \"$rc\" -eq 0 ]; then notify {installed} {done}\n\
-         else notify {failed} {see_log}; exit 1; fi",
+         if [ \"$rc\" -eq 0 ]; then finish done; notify {finished} {finished_body}\n\
+         else if [ \"$rc\" -eq 126 ] || [ \"$rc\" -eq 127 ]; then finish cancelled; else finish failed; fi\n\
+           notify {failed} {see_log}; exit 1; fi",
+        starting = q(&texts.starting),
+        starting_body = q(&texts.starting_body),
+        finished = q(&texts.finished),
+        finished_body = q(&texts.finished_body),
+        failed = q(&texts.failed),
+        see_log = q(&texts.see_log),
     )
+}
+
+/// El comando del gestor `manager` que quita `name` (ya entre comillas), sin `pkexec` y sin preguntar.
+/// No quita dependencias ni archivos de configuración: solo el paquete.
+fn native_remove(manager: Manager, name: &str) -> String {
+    match manager {
+        Manager::Pacman => format!("pacman -R --noconfirm -- {name}"),
+        Manager::Apt => format!("env DEBIAN_FRONTEND=noninteractive apt-get remove -y -- {name}"),
+        Manager::Dnf => format!("dnf remove -y -- {name}"),
+        Manager::Zypper => format!("zypper --non-interactive remove -- {name}"),
+    }
+}
+
+/// El comando de `sh` que **quita** `name` en segundo plano («Quitar» en el lanzador): como
+/// [`install_background_script`], con `pkexec` (o `flatpak uninstall`, que pide la autorización a
+/// polkit por su cuenta). Un paquete del AUR instalado es un paquete más de pacman.
+pub fn remove_background_script(name: &str, origin: Origin, log: &Path) -> String {
+    let log_path = log.display().to_string();
+    let texts = Texts {
+        starting: t!("apps-remove-removing-title", name = name),
+        starting_body: t!("apps-install-may-ask-password"),
+        finished: t!("apps-remove-removed-title", name = name),
+        finished_body: t!("apps-remove-done"),
+        failed: t!("apps-remove-failed-title", name = name),
+        see_log: t!("apps-install-see-log", path = log_path.as_str()),
+    };
+    let job = match origin {
+        Origin::Native(manager) => format!(
+            "printf '%s\\n' \"$ pkexec {shown}\"; pkexec {run}",
+            shown = native_remove(manager, "$name"),
+            run = native_remove(manager, "\"$name\"")
+        ),
+        Origin::Aur => format!(
+            "printf '%s\\n' \"$ pkexec {shown}\"; pkexec {run}",
+            shown = native_remove(Manager::Pacman, "$name"),
+            run = native_remove(Manager::Pacman, "\"$name\"")
+        ),
+        Origin::Flatpak => {
+            "printf '%s\\n' \"$ flatpak uninstall -y -- $name\"; flatpak uninstall -y -- \"$name\""
+                .to_string()
+        }
+    };
+    background(name, log, &texts, "", &job, "")
+}
+
+/// Un trabajo en segundo plano: instalar o quitar.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Job {
+    Install,
+    Remove,
+}
+
+/// Cómo va un trabajo en segundo plano.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum JobState {
+    /// No hay registro de ninguno.
+    None,
+    Running,
+    Done,
+    Failed,
+    /// No se autorizó (se canceló el pedido de contraseña).
+    Cancelled,
+}
+
+/// El estado de un trabajo (`foo package status`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct JobStatus {
+    pub name: String,
+    pub job: Job,
+    pub state: JobState,
+    /// Una estimación del avance, de 0 a 100 (100 al terminar bien).
+    pub progress: u8,
+    /// Las últimas líneas del registro. La primera de todas es el comando (`$ pkexec pacman …`).
+    pub lines: Vec<String>,
+    pub log: PathBuf,
+}
+
+/// El registro de un trabajo: `install-<nombre>.log` o `remove-<nombre>.log`.
+pub fn job_log_path(job: Job, name: &str) -> PathBuf {
+    match job {
+        Job::Install => install_log_path(name),
+        Job::Remove => {
+            let state = crate::history::path();
+            state.parent().unwrap_or(Path::new(".")).join(format!("remove-{name}.log"))
+        }
+    }
+}
+
+/// El archivo con el estado del trabajo cuyo registro es `log` (`install-<nombre>.state`).
+pub fn state_path(log: &Path) -> PathBuf {
+    log.with_extension("state")
+}
+
+/// Deja el trabajo como «empezando» antes de lanzarlo, así quien pregunte enseguida no ve el
+/// resultado de una vez anterior.
+pub fn begin_job(log: &Path) -> std::io::Result<()> {
+    if let Some(dir) = log.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    std::fs::write(log, "")?;
+    std::fs::write(state_path(log), "starting\n")
+}
+
+/// Cómo va el trabajo `job` del paquete `name`.
+pub fn job_status(job: Job, name: &str) -> JobStatus {
+    let log = job_log_path(job, name);
+    status_from(job, name, &log)
+}
+
+fn status_from(job: Job, name: &str, log: &Path) -> JobStatus {
+    let raw_state = std::fs::read_to_string(state_path(log)).unwrap_or_default();
+    let text = std::fs::read_to_string(log).unwrap_or_default();
+    let mut words = raw_state.split_whitespace();
+    let state = match words.next() {
+        None => JobState::None,
+        Some("done") => JobState::Done,
+        Some("failed") => JobState::Failed,
+        Some("cancelled") => JobState::Cancelled,
+        // Corriendo, si el proceso sigue vivo (si lo mataron, falló).
+        Some("running") => match words.next() {
+            Some(pid) if Path::new("/proc").join(pid).exists() => JobState::Running,
+            _ => JobState::Failed,
+        },
+        // Recién lanzado: el script todavía no anotó su proceso. Si pasa mucho, no arrancó.
+        Some(_) => {
+            let fresh = std::fs::metadata(state_path(log))
+                .and_then(|m| m.modified())
+                .ok()
+                .and_then(|t| t.elapsed().ok())
+                .is_some_and(|age| age < Duration::from_secs(30));
+            if fresh {
+                JobState::Running
+            } else {
+                JobState::Failed
+            }
+        }
+    };
+    let progress = if state == JobState::Done { 100 } else { estimate_progress(&text) };
+    JobStatus {
+        name: name.to_string(),
+        job,
+        state,
+        progress,
+        lines: last_lines(&text, 6),
+        log: log.to_path_buf(),
+    }
+}
+
+/// Las últimas `count` líneas con algo escrito. De una línea que se reescribe con `\r` (las barras
+/// de avance) queda lo último.
+fn last_lines(text: &str, count: usize) -> Vec<String> {
+    let lines: Vec<String> = text
+        .lines()
+        .map(|line| line.rsplit('\r').next().unwrap_or("").trim_end().to_string())
+        .filter(|line| !line.trim().is_empty())
+        .collect();
+    lines[lines.len().saturating_sub(count)..].to_vec()
+}
+
+/// Cuánto avanzó, de 0 a 99, mirando la salida de pacman (que con `pkexec` sale en inglés: `pkexec`
+/// limpia el idioma). Las etapas de pacman cuentan `(1/3) …`, `(2/3) …` y vuelven a empezar en cada
+/// una (claves, integridad, archivos, conflictos, espacio, instalar, hooks); antes de eso se
+/// descargan los paquetes. Con otra herramienta (yay, flatpak) avanza por la cantidad de líneas.
+pub fn estimate_progress(text: &str) -> u8 {
+    const STAGES: f64 = 7.0;
+    let lines: Vec<&str> = text.lines().map(|l| l.rsplit('\r').next().unwrap_or("").trim()).collect();
+    let written = lines.iter().filter(|l| !l.is_empty()).count();
+    if written == 0 {
+        return 0;
+    }
+    let mut stage = 0usize;
+    let mut fraction = 0.0;
+    let mut total_packages = 0usize;
+    let mut downloaded = 0usize;
+    for line in &lines {
+        if let Some(rest) = line.strip_prefix("Packages (").or_else(|| line.strip_prefix("Package (")) {
+            total_packages = rest.split(')').next().and_then(|n| n.trim().parse().ok()).unwrap_or(0);
+        }
+        if line.contains("downloading") {
+            downloaded += 1;
+        }
+        if let Some((i, n)) = step(line) {
+            if i == 1 || stage == 0 {
+                stage += 1;
+            }
+            fraction = i as f64 / n.max(1) as f64;
+        }
+    }
+    let by_stage = if stage > 0 {
+        45.0 + 50.0 * (((stage - 1) as f64 + fraction) / STAGES).min(1.0)
+    } else if total_packages > 0 {
+        15.0 + 30.0 * (downloaded as f64 / total_packages as f64).min(1.0)
+    } else {
+        0.0
+    };
+    let by_lines = (5 + 2 * written).min(60) as f64;
+    by_stage.max(by_lines).min(99.0) as u8
+}
+
+/// `(2/5) installing kitty` → `(2, 5)`.
+fn step(line: &str) -> Option<(usize, usize)> {
+    let inner = line.strip_prefix('(')?.split(')').next()?;
+    let (i, n) = inner.split_once('/')?;
+    Some((i.trim().parse().ok()?, n.trim().parse().ok()?))
 }
 
 /// Entre comillas simples, para pasarlo seguro a `sh` (las comillas simples de adentro se escapan).
@@ -1019,8 +1293,91 @@ mod tests {
         foo_i18n::set_language("es");
         let path = [PathBuf::from("/no/hay/nada")];
         let short = search("k", 10, &path);
-        assert!(short.packages.is_empty() && short.notes[0].contains("dos letras"));
+        assert!(
+            short.packages.is_empty() && short.notes[0].contains("al menos 2 letras"),
+            "{:?}",
+            short.notes
+        );
         let missing = search("kitty", 10, &path);
         assert!(missing.packages.is_empty() && missing.notes[0].contains("gestor de paquetes"));
+        // `launcher.packages.min_chars`.
+        let options = SearchOptions { min_chars: 4, ..SearchOptions::default() };
+        assert!(search_with("kit", 10, &path, &options).notes[0].contains("al menos 4 letras"));
+        let one = SearchOptions { min_chars: 1, ..SearchOptions::default() };
+        assert!(search_with("k", 10, &path, &one).notes[0].contains("gestor de paquetes"));
+    }
+
+    #[test]
+    fn the_aur_and_flatpak_can_be_left_out() {
+        foo_i18n::set_language("es");
+        let (dir, calls) = fake_bin("opts", &["pacman", "yay", "flatpak"]);
+        let path = vec![dir];
+        let none = SearchOptions { aur: false, flatpak: false, min_chars: 2 };
+        let found = search_with("kitty", 10, &path, &none);
+        let called = std::fs::read_to_string(&calls).unwrap_or_default();
+        assert!(called.contains("pacman -Ss"), "{called}");
+        assert!(!called.contains("yay") && !called.contains("flatpak"), "{called}");
+        // Sin el AUR pedido no se avisa que falta yay.
+        assert!(found.notes.iter().all(|n| !n.contains("AUR")), "{:?}", found.notes);
+    }
+
+    #[test]
+    fn background_jobs_leave_their_state_and_the_command_first() {
+        foo_i18n::set_language("es");
+        let (dir, calls) = fake_bin("state", &["pkexec", "pacman", "busctl"]);
+        let log = dir.join("install-kitty.log");
+        let run = |script: &str, fail: &str| {
+            Command::new("/bin/sh")
+                .args(["-c", script])
+                .env("PATH", &dir)
+                .env("FAKE_FAIL", fail)
+                .stdin(Stdio::null())
+                .status()
+                .unwrap()
+        };
+        let script = install_background_script("kitty", Origin::Native(Manager::Pacman), &log, None);
+        assert!(run(&script, "").success());
+        let status = status_from(Job::Install, "kitty", &log);
+        assert_eq!(status.state, JobState::Done);
+        assert_eq!(status.progress, 100);
+        assert_eq!(status.lines[0], "$ pkexec pacman -S --needed --noconfirm -- kitty");
+        assert!(!run(&script, "1").success());
+        assert_eq!(status_from(Job::Install, "kitty", &log).state, JobState::Failed);
+        // Quitar: con pkexec y sin preguntar, y avisa con sus propios textos.
+        let remove_log = dir.join("remove-kitty.log");
+        let remove = remove_background_script("kitty", Origin::Native(Manager::Pacman), &remove_log);
+        assert!(run(&remove, "").success());
+        let called = std::fs::read_to_string(&calls).unwrap();
+        assert!(called.contains("pkexec pacman -R --noconfirm -- kitty"), "{called}");
+        assert!(called.contains("kitty quitado"), "{called}");
+        assert_eq!(status_from(Job::Remove, "kitty", &remove_log).state, JobState::Done);
+        assert!(remove_background_script("org.x.Y", Origin::Flatpak, &remove_log)
+            .contains("flatpak uninstall -y --"));
+        // Recién lanzado (antes de que el script anote su proceso) cuenta como corriendo.
+        begin_job(&log).unwrap();
+        let fresh = status_from(Job::Install, "kitty", &log);
+        assert_eq!((fresh.state, fresh.progress, fresh.lines.len()), (JobState::Running, 0, 0));
+        // Si el proceso anotado ya no existe, falló.
+        std::fs::write(state_path(&log), "running 999999999\n").unwrap();
+        assert_eq!(status_from(Job::Install, "kitty", &log).state, JobState::Failed);
+        // Sin nada anotado no hay trabajo.
+        assert_eq!(status_from(Job::Install, "x", &dir.join("nada.log")).state, JobState::None);
+        assert!(job_log_path(Job::Remove, "kitty").ends_with("remove-kitty.log"));
+    }
+
+    #[test]
+    fn progress_follows_the_pacman_stages() {
+        assert_eq!(estimate_progress(""), 0);
+        let start = "$ pkexec pacman -S --needed --noconfirm -- kitty\nresolving dependencies...\n";
+        let early = estimate_progress(start);
+        assert!(early > 0 && early < 20, "{early}");
+        let download = format!("{start}looking for conflicting packages...\n\nPackages (2) a-1  b-1\n\n:: Retrieving packages...\n a-1 downloading...\n");
+        let mid = estimate_progress(&download);
+        assert!(mid > early && mid < 45, "{mid}");
+        let installing = format!("{download} b-1 downloading...\n(1/2) checking keys in keyring\n(2/2) checking keys in keyring\n(1/2) checking package integrity\n(2/2) checking package integrity\n(1/2) loading package files\n(1/2) checking for file conflicts\n(1/2) checking available disk space\n(1/2) installing a\n(2/2) installing b\n");
+        let late = estimate_progress(&installing);
+        assert!(late > mid && late < 100, "{late}");
+        // Una barra que se reescribe con \r cuenta como una línea, con lo último.
+        assert_eq!(last_lines("uno\r dos\n\ntres\n", 5), [" dos", "tres"]);
     }
 }

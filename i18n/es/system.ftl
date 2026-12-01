@@ -75,6 +75,12 @@ system-media-property-rejected = { $player } rechazó el cambio de { $property }
 
 system-network-missing-ssid = falta el nombre de la red
 system-network-no-active-wifi = no hay una conexión Wi-Fi activa
+system-network-saved-not-found = no hay una red guardada llamada { $name }
+system-network-saved-ambiguous = hay varias redes guardadas llamadas { $name }: usá el UUID
+
+## Mezclador de audio
+
+system-audio-device-not-found = no hay una salida ni una entrada de audio { $device }
 
 ## Emparejamiento Bluetooth
 
@@ -91,3 +97,33 @@ system-pairing-target-already-paired = { $name } ya está emparejado
 system-pairing-target-not-seen = no vi ningún dispositivo llamado { $name }: poné el dispositivo en modo de emparejamiento y buscá de nuevo
 system-pairing-pin-required = el dispositivo pide un PIN
 system-pairing-timeout = se agotó el tiempo esperando el emparejamiento
+
+## Clima (Open-Meteo)
+
+# El estado del clima según el código WMO que manda Open-Meteo (va en la tarjeta del clima).
+system-weather-clear = Despejado
+system-weather-mainly-clear = Mayormente despejado
+system-weather-partly-cloudy = Parcialmente nublado
+system-weather-overcast = Nublado
+system-weather-fog = Niebla
+system-weather-drizzle = Llovizna
+system-weather-freezing-drizzle = Llovizna helada
+system-weather-rain-light = Lluvia débil
+system-weather-rain = Lluvia
+system-weather-rain-heavy = Lluvia fuerte
+system-weather-freezing-rain = Lluvia helada
+system-weather-snow = Nieve
+system-weather-showers = Chaparrones
+system-weather-snow-showers = Nevadas
+system-weather-storm = Tormenta
+system-weather-storm-hail = Tormenta con granizo
+system-weather-unknown = Sin datos
+system-weather-bad-reply = Open-Meteo dio una respuesta que no entiendo: { $reason }
+system-weather-no-city = no hay ciudad para el clima: elegila con foo weather set-city <ciudad>
+system-weather-city-not-found = Open-Meteo no encontró ningún lugar llamado «{ $text }»
+system-weather-search-invalid = escribí el nombre de una ciudad (hasta { $max } caracteres, en una línea)
+
+## Perfil de energía
+
+system-power-profile-invalid = el perfil es { $valid } (llegó «{ $value }»)
+system-power-profile-unsupported = este equipo no ofrece el perfil { $value }

@@ -12,19 +12,28 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
+pub mod airplane;
 pub mod audio;
 pub mod battery;
 pub mod bluetooth;
 pub mod brightness;
+pub mod caps_lock;
+pub mod connections;
 pub mod dates;
 pub mod ddc;
 pub mod events;
 mod exec;
+pub mod logind;
+pub mod machine;
 pub mod media;
+pub mod mixer;
 pub mod network;
+pub mod night;
 pub mod pairing;
+pub mod power_profile;
 pub mod processes;
 pub mod stats;
+pub mod weather;
 
 pub use audio::Audio;
 pub use battery::{Battery, BatteryState};
@@ -67,6 +76,13 @@ pub struct System {
     /// El brillo de la pantalla. Un `food` viejo no lo manda: por eso tiene valor por defecto.
     #[serde(default)]
     pub brightness: Brightness,
+    /// El clima de la ciudad configurada. Lo pide y lo completa `food` (ver [`weather`]);
+    /// [`System::read`] lo deja como no disponible.
+    #[serde(default)]
+    pub weather: weather::Weather,
+    /// Bloq Mayús (para el OSD). Un `food` viejo no lo manda: por eso tiene valor por defecto.
+    #[serde(default)]
+    pub caps_lock: caps_lock::CapsLock,
 }
 
 impl System {
@@ -78,6 +94,8 @@ impl System {
             bluetooth: bluetooth::read(),
             battery: battery::read(),
             brightness: brightness::read(),
+            weather: weather::Weather::default(),
+            caps_lock: caps_lock::read(),
         }
     }
 }

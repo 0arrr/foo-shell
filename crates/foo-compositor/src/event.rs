@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::keyboard::Keyboard;
 use crate::model::{Output, Window, Workspace};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -35,6 +36,14 @@ pub enum Event {
     OutputsChanged {
         outputs: Vec<Output>,
     },
+    /// Cambiaron las distribuciones del teclado (se recargó la configuración); trae todo.
+    KeyboardLayoutsChanged {
+        keyboard: Keyboard,
+    },
+    /// Se cambió de distribución: `current` es el índice de la nueva en `keyboard.layouts`.
+    KeyboardLayoutSwitched {
+        current: u32,
+    },
 }
 
 #[cfg(test)]
@@ -50,6 +59,15 @@ mod tests {
         assert_eq!(
             serde_json::to_string(&ev).unwrap(),
             r#"{"event":"workspace_activated","id":3,"focused":true}"#
+        );
+    }
+
+    #[test]
+    fn keyboard_events_json_shape() {
+        let ev = Event::KeyboardLayoutSwitched { current: 1 };
+        assert_eq!(
+            serde_json::to_string(&ev).unwrap(),
+            r#"{"event":"keyboard_layout_switched","current":1}"#
         );
     }
 

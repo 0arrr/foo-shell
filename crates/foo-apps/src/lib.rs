@@ -6,6 +6,7 @@
 //! - [`launcher`]: junta aplicaciones, ventanas, archivos, comandos y paquetes.
 //! - [`emoji`]: la tabla de emojis, su búsqueda y copiarlos al portapapeles.
 //! - [`packages`]: búsqueda e instalación de paquetes de Arch (repositorios y AUR).
+//! - [`clipboard`]: el historial del portapapeles (`cliphist`).
 //! - [`history`]: cuenta qué se lanzó y cuándo.
 //! - [`exec`]: convierte la línea `Exec=` en el comando a ejecutar.
 //! - [`launch`]: lanza la aplicación, desacoplada de quien la lanzó.
@@ -18,8 +19,10 @@ use std::fmt;
 use foo_i18n::t;
 
 pub mod broker;
+pub mod clipboard;
 pub mod desktop;
 pub mod distros;
+pub mod dock;
 pub mod emoji;
 pub mod exec;
 pub mod files;

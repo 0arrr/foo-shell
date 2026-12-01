@@ -7,6 +7,12 @@ foo volume                  # 45% JBL Flip 6   (--json para scripts)
 foo volume set 60           # fija el volumen, 0 a 150
 foo volume up 5             # sube (por defecto 5 puntos); down baja
 foo volume mute             # también unmute y toggle-mute
+foo mic                     # el micrófono (la entrada predeterminada): micrófono 80%   (--json)
+foo mic set 60              # igual que volume: set, up|down [N], mute, unmute, toggle-mute
+foo audio                   # el mezclador: salidas, entradas y cada aplicación que suena (--json)
+foo audio default 58        # usa esa salida o entrada (por id o por nombre del nodo)
+foo audio app 120 volume 40 # volumen de una aplicación, 0 a 150
+foo audio app 120 mute      # también unmute y toggle-mute
 foo network                 # ethernet Wired connection 1 (enp9s0) conectividad: full
 foo network wifi on         # enciende la radio Wi-Fi; off la apaga
 foo network wifi list       # redes a la vista, de más a menos señal (* es la conectada)
@@ -14,6 +20,10 @@ foo network wifi scan       # igual, pero pide un escaneo nuevo (tarda unos segu
 foo network wifi connect Casa                       # a una red abierta o ya guardada
 printf '%s\n' "$CLAVE" | foo network wifi connect Casa --password-stdin   # con contraseña
 foo network wifi disconnect # se desconecta sin apagar la radio
+foo network airplane        # modo avión: on u off (--json: { "airplane": bool })
+foo network airplane on     # apaga Wi-Fi, módem y Bluetooth; off los deja como estaban; también toggle
+foo network saved           # redes guardadas (Wi-Fi, cable, VPN...), las activas primero (--json)
+foo network forget Casa     # olvida una red guardada, por nombre o por UUID
 foo bluetooth               # dispositivos conectados
 foo bluetooth on            # enciende el adaptador; off lo apaga y corta las conexiones
 foo bluetooth devices       # dispositivos emparejados (* son los conectados)
@@ -21,6 +31,7 @@ foo bluetooth connect "JBL Flip 6"      # por nombre o por dirección; disconnec
 foo bluetooth scan                      # busca dispositivos nuevos (10 s por defecto; --seconds N)
 foo bluetooth pair "Mi mouse"           # empareja uno visto en la búsqueda (--pin 0000 si lo pide)
 foo bluetooth forget "Mi mouse"         # lo olvida
+foo bluetooth discoverable on           # visible para otros dispositivos; off, toggle; sin argumento, el estado
 foo battery                 # 66% descargando, quedan 3 h 00 min   (--json para scripts)
 foo brightness              # 50% intel_backlight                  (--json para scripts)
 foo brightness set 70       # fija el brillo, de 1 a 100 (nunca 0: la pantalla no se apaga)
@@ -28,6 +39,7 @@ foo brightness up 5         # sube (por defecto 5 puntos); down baja
 foo brightness displays     # monitores externos con brillo regulable (DDC/CI; lento)
 foo brightness set 60 --display 1   # el brillo de un monitor externo (up y down también)
 foo system                  # todo junto, siempre JSON
+foo system info             # «Acerca de este equipo»: procesador, video, memoria, placa, sistema (--json)
 ```
 
 Un valor fuera de rango, un dispositivo que no existe o que se nombra ambiguo salen con código 2. Si falta la herramienta, o la operación falla (por ejemplo `Already Connected`), salen con código 1 y el motivo real. Las lecturas nunca fallan: informan `available: false`.
@@ -36,12 +48,17 @@ Un valor fuera de rango, un dispositivo que no existe o que se nombra ambiguo sa
 
 ```json
 {
-  "audio":     { "available": true, "volume": 45, "muted": false, "device": "JBL Flip 6" },
+  "audio":     { "available": true, "volume": 45, "muted": false, "device": "JBL Flip 6",
+                 "mic": { "available": true, "volume": 80, "muted": false } },
   "network":   { "available": true, "connectivity": "full", "wifi_present": true, "wifi_enabled": true,
-                 "active": { "kind": "ethernet", "name": "Wired connection 1", "device": "enp9s0", "signal": null } },
+                 "active": { "kind": "ethernet", "name": "Wired connection 1", "device": "enp9s0", "signal": null },
+                 "wired": [ { "device": "enp9s0", "state": "connected", "connected": true,
+                              "connection": "Wired connection 1", "speed": 1000, "ipv4": "192.168.1.20" } ],
+                 "airplane": false, "connection_editor": false },
   "battery":   { "available": true, "percent": 66, "state": "discharging", "minutes": 180, "ac_online": false },
   "brightness": { "available": true, "percent": 50, "device": "intel_backlight" },
-  "bluetooth": { "available": true, "powered": true,
+  "caps_lock": { "available": true, "on": false },
+  "bluetooth": { "available": true, "powered": true, "discoverable": false, "discovering": false,
                  "connected": [ { "name": "JBL Flip 6", "address": "AA:BB:CC:DD:EE:FF", "icon": "audio-card",
                                   "battery": null, "connected": true } ],
                  "paired":    [ { "name": "JBL Flip 6", "address": "AA:BB:CC:DD:EE:FF", "icon": "audio-card",
@@ -51,6 +68,22 @@ Un valor fuera de rango, un dispositivo que no existe o que se nombra ambiguo sa
 }
 ```
 
+`foo network saved --json` devuelve una lista de `{ "name", "uuid", "type", "autoconnect", "active", "device" }`; `type` es `wifi`, `ethernet`, `vpn`, `wireguard`, `mobile` o `bluetooth` (los perfiles internos, como `lo` o los puentes de Docker, no aparecen ni se pueden olvidar). `foo network forget --json` devuelve la red olvidada.
+
+`foo audio --json` devuelve el mezclador (de `pactl -f json`, que con PipeWire atiende `pipewire-pulse`):
+
+```json
+{ "available": true,
+  "outputs": [ { "id": 58, "name": "alsa_output.pci-0000_0c_00.6.analog-stereo",
+                 "description": "Audio interno Estéreo analógico", "default": true, "volume": 45, "muted": false } ],
+  "inputs":  [ { "id": 60, "name": "alsa_input.usb-Blue_Yeti-00.analog-stereo", "description": "Yeti",
+                 "default": true, "volume": 80, "muted": false } ],
+  "apps":    [ { "id": 120, "name": "Firefox", "icon": "firefox", "binary": "firefox", "media": "YouTube",
+                 "volume": 70, "muted": false, "output": 58 } ] }
+```
+
+`id` es el índice de PulseAudio/PipeWire: cambia cuando el dispositivo o la aplicación vuelven a aparecer (hay que releer). `name` es el del nodo y no cambia; `foo audio default` acepta los dos. Las entradas no incluyen los «monitores» de las salidas. Sin `pactl`, `available: false`. `foo audio default --json` devuelve la salida o entrada elegida.
+
 `foo network wifi list --json` devuelve una lista de `{ "ssid", "signal", "security", "in_use", "known" }` (`known`: el sistema ya tiene un perfil guardado y no hace falta la contraseña); `foo bluetooth devices --json`, la de `paired`.
 
 Notas:
@@ -58,12 +91,38 @@ Notas:
 ```
 
 - `battery.state`: `charging`, `discharging`, `full` (cargada y enchufada), `idle` (enchufada pero sin cargar, por ejemplo con el límite de carga del equipo) o `unknown`. `minutes` son los que faltan para descargarse (si descarga) o para cargarse (si carga), y es `null` si el equipo no informa el consumo. `ac_online`: hay un cargador conectado. Sin batería (equipos de escritorio): `available: false`.
+- `audio.mic`: el micrófono, la entrada predeterminada de PipeWire (`@DEFAULT_AUDIO_SOURCE@`). Sin micrófono, `available: false`; no depende de que haya salida de audio. `food` lo relee cada 3 segundos y al instante después de `foo mic` (la tecla de silenciar el micrófono llama a `foo mic toggle-mute`).
 - `brightness.percent` va de 1 a 100. `device` es el de `/sys/class/backlight` que se usa.
+- `caps_lock`: Bloq Mayús, de las luces de los teclados (`/sys/class/leds/*::capslock`, que prende el compositor). `on` si alguna está prendida; sin esas luces, `available: false`. `food` lo lee cada medio segundo (lo usa el OSD).
 - `network.wifi_present`: hay un adaptador Wi-Fi. `wifi_enabled`: la radio está encendida.
 - `network.active`: la conexión Ethernet si hay una, y si no la Wi-Fi (`signal` es el porcentaje y solo existe en Wi-Fi). `kind` es `ethernet` o `wifi`.
 - `network.connectivity`: `full`, `limited`, `portal`, `none` o `unknown`.
+- `network.wired`: los adaptadores Ethernet, los conectados primero. `state` es el de NetworkManager (`connected`, `disconnected`, `unavailable` sin cable...); `speed`, en Mb/s, sale de `/sys/class/net/<device>/speed` (`null` sin enlace); `ipv4`, la primera dirección sin el prefijo, solo si está conectado.
+- `network.airplane`: el modo avión está activo, es decir, hay al menos una radio y todas (Wi-Fi, módem y Bluetooth) están apagadas, lo haya hecho foo o no. Ver [ADR 0011](adr/0011-settings-system-backend.md).
+- `network.connection_editor`: está instalado `nm-connection-editor` (el botón «Detalles» de la configuración lo abre).
+- `bluetooth.discoverable`: el equipo es visible para otros dispositivos (BlueZ lo apaga solo a los 3 minutos, su `DiscoverableTimeout`). `discovering`: hay una búsqueda en curso.
 - `bluetooth.connected`: solo los conectados ahora. `paired`: todos los emparejados, también los conectados. `discovered`: dispositivos cercanos con nombre que todavía no están emparejados, de mayor a menor señal (`rssi`, en dBm); solo hay algo si hubo una búsqueda hace poco. `battery` aparece si el dispositivo lo informa.
+- `weather`: el clima de la ciudad configurada ([weather.md](weather.md)). Lo completa `food`; `foo system` sin `food` lo da como no disponible.
 - Un módulo sin herramienta o sin servicio devuelve `"available": false` y valores vacíos.
+
+## Este equipo (`foo system info`)
+
+Para la página «Acerca de» de Ajustes ([ADR 0012](adr/0013-settings-core-data.md)). Solo lee, sin root ni procesos (salvo `lspci` si no está `/usr/share/hwdata/pci.ids`):
+
+```json
+{ "cpu": "AMD Ryzen 7 9850X3D 8-Core Processor",
+  "gpus": [ { "name": "AMD Radeon AI PRO R9700", "vram_bytes": 34208743424 } ],
+  "memory_bytes": 68719476736, "memory_text": "64 GB DDR5 6000 MT/s",
+  "board": "ASRock B850M Pro RS WiFi", "distro": "Arch Linux", "kernel": "7.3.5-2-cachyos",
+  "compositor": "niri", "hostname": "equipo", "uptime_seconds": 47078 }
+```
+
+- `cpu`: `model name` de `/proc/cpuinfo`.
+- `gpus`: cada `/sys/class/drm/cardN` con dispositivo PCI, con el nombre de `pci.ids` (o de `lspci`). `vram_bytes` solo si el controlador la informa (`mem_info_vram_total` de amdgpu); si no, `null`.
+- `memory_bytes`: la memoria instalada (la suma de los módulos que udev guardó del DMI en `/run/udev/data/+dmi:id`, legible sin root); si udev no la sabe, la que ve el kernel (`MemTotal`). `memory_text` le suma el tipo y la velocidad configurada cuando se saben; con `MemTotal` va sin redondear a un tamaño de módulo («60 GB»).
+- `board`: `board_vendor` y `board_name` de `/sys/class/dmi/id`, sin los textos de relleno («To be filled by O.E.M.», «Default string»…).
+- `distro`: `PRETTY_NAME` de `/etc/os-release`. `kernel`: `/proc/sys/kernel/osrelease`. `compositor`: el que detecta foo (`niri`, `hyprland`…).
+- Lo que no se puede leer es `null`: nunca se inventa.
 
 ## En la barra
 
@@ -78,7 +137,7 @@ Pastillas de red (la conexión por cable), Wi-Fi, Bluetooth y volumen a la derec
 
 El reloj del centro se adapta al espacio: con fecha si sobra lugar, solo la hora si hay menos, y se oculta si no entra sin pisar las pastillas. En barras angostas (menos de 900 px de largo) van sin texto, salvo el porcentaje del volumen.
 
-Los íconos son glifos de una fuente Nerd Font (se busca `Symbols Nerd Font`); sin ella se ven como cuadritos.
+Los íconos son dibujos de trazo de la propia UI (`shell/Icon.qml`, [ADR 0007](adr/0007-material-3-base.md)): no dependen de ninguna fuente.
 
 ### Menús
 

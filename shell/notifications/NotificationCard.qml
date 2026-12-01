@@ -1,209 +1,188 @@
-// Una tarjeta de notificación: ícono o imagen, aplicación, resumen, cuerpo y botones.
+// Una tarjeta de notificación en pantalla, copiada del artboard «NotifyOSD» (ADR 0017): 380 de
+// ancho, radio 24, surfaceContainerHigh, relleno 14 y sombra 0 8 24 al 35 %. Arriba el cuadrado de
+// color (NotificationIcon), la aplicación y «ahora», el resumen (15/500) y el cuerpo (13, interlineado
+// 18) y la ✕; abajo, si hay, la barra de progreso (6 px) y los botones (a la derecha, el primero lleno).
 //
-// Solo dibuja. Pide cosas con señales y quien la usa (NotificationPopups) las manda a food:
-//   dismissed()        el usuario la cerró (la ✕, o un clic si no tiene acción por defecto)
-//   activated(key)     el usuario apretó un botón; "default" es el clic en la tarjeta
-//   hoverChanged(on)   el mouse entró o salió de la tarjeta (mientras está encima no vence)
-// El cuerpo trae el marcado simple de la especificación (<b>, <i>, <u>, <a>, <br>) y food ya lo
-// dejó limpio: nunca llegan imágenes. Los enlaces solo se abren si son http, https o mailto.
+// Solo dibuja y solo usa QtQuick (se prueba offscreen con tools/notify-sheet.sh). Pide cosas con
+// señales y quien la usa las manda a food:
+//   dismissed()        la ✕ (o un clic en la tarjeta si no tiene acción por defecto)
+//   activated(key)     un botón; "default" es el clic en la tarjeta
+//   hoverChanged(on)   el mouse entró o salió (mientras está encima no vence)
+// El cuerpo trae el marcado simple de la especificación (<b>, <i>, <u>, <a>, <br>) y food ya lo dejó
+// limpio. Los enlaces solo se abren si son http, https o mailto.
 import QtQuick
-import Quickshell
+import QtQuick.Effects
 import "../"
 
-Rectangle {
+Item {
     id: card
 
-    required property var item          // la notificación (docs/protocolo-food.md)
+    required property var item          // la notificación (docs/notifications.md)
     required property var palette_
-
-    // Un texto corto junto al nombre de la aplicación (por ejemplo «hace 5 min» en el historial).
-    property string meta: ""
+    property var iconPath: name => ""   // NotifyClient.iconPath
+    property double now: Date.now()
 
     signal dismissed()
     signal activated(string key)
     signal hoverChanged(bool on)
 
-    readonly property bool critical: item.urgency === "critical"
+    readonly property var c: palette_
     // La acción "default" es el clic en la tarjeta: no lleva botón.
     readonly property var buttons: (item.actions || []).filter(a => a.key !== "default")
     readonly property bool hasDefault: (item.actions || []).some(a => a.key === "default")
-
     readonly property bool hasProgress: item.progress !== null && item.progress !== undefined
     readonly property int progress: hasProgress ? Math.max(0, Math.min(100, item.progress)) : 0
-    // Con `action-icons`, la clave de cada botón es un nombre de ícono: se dibuja el ícono (y el
-    // texto queda como ayuda). Si el tema no lo tiene, se usa el texto.
-    function actionIcon(key) {
-        if (item.action_icons !== true) return "";
-        const path = Quickshell.iconPath(key, true);
-        return path ? path : "";
+
+    implicitWidth: 380
+    implicitHeight: column.implicitHeight + 28
+    width: implicitWidth
+    height: implicitHeight
+    Accessible.role: Accessible.AlertMessage
+    Accessible.name: (item.app || "") + ": " + (item.summary || "")
+
+    RectangularShadow {
+        anchors.fill: body
+        radius: body.radius
+        offset.y: 8
+        blur: 24
+        color: Qt.rgba(0, 0, 0, 0.35)
     }
 
-    width: 380
-    height: content.implicitHeight + 24
-    radius: 14
-    color: palette_.base
-    border.width: critical ? 2 : 1
-    border.color: critical ? palette_.danger : palette_.surface
-    opacity: item.urgency === "low" ? 0.92 : 1
+    Rectangle {
+        id: body
+        anchors.fill: parent
+        radius: 24
+        color: card.c.surfaceContainerHigh
+    }
 
     // El mouse encima, aunque esté sobre un botón: una tarjeta que se está leyendo no se va.
-    HoverHandler {
-        id: hover
-        onHoveredChanged: card.hoverChanged(hovered)
-    }
+    HoverHandler { onHoveredChanged: card.hoverChanged(hovered) }
 
     // Un clic en la tarjeta: la acción por defecto, o descartar si no hay.
     MouseArea {
         anchors.fill: parent
-        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: card.hasDefault ? card.activated("default") : card.dismissed()
     }
 
-    // El ícono: la imagen de la notificación (un avatar, una carátula) si la hay; si no, el ícono
-    // de la aplicación (un nombre del tema o una ruta).
-    function iconSource() {
-        if (item.image) return "file://" + item.image;
-        const icon = item.icon || "";
-        if (icon.startsWith("/")) return "file://" + icon;
-        return Quickshell.iconPath(icon || "dialog-information", "dialog-information");
-    }
+    Column {
+        id: column
+        x: 14
+        y: 14
+        width: parent.width - 28
+        spacing: 10
 
-    Row {
-        id: content
-        x: 12
-        y: 12
-        width: parent.width - 24
-        spacing: 12
+        Row {
+            width: parent.width
+            spacing: 12
 
-        Image {
-            id: icon
-            width: 44
-            height: 44
-            sourceSize: Qt.size(88, 88)
-            fillMode: Image.PreserveAspectFit
-            asynchronous: true
-            source: card.iconSource()
+            NotificationIcon {
+                item: card.item
+                palette_: card.c
+                iconPath: card.iconPath
+                size: 40
+                radius: 14
+                letterSize: 16
+            }
+
+            Column {
+                width: parent.width - 40 - 28 - 2 * parent.spacing
+                spacing: 2
+
+                Row {
+                    width: parent.width
+                    spacing: 8
+                    Text {
+                        width: parent.width - when.implicitWidth - parent.spacing
+                        text: card.item.app || ""
+                        elide: Text.ElideRight
+                        color: card.c.onSurfaceVariant
+                        font { family: Fonts.family; pixelSize: 12 }
+                    }
+                    NotificationTime {
+                        id: when
+                        timeMs: card.item.time_ms || card.now
+                        now: card.now
+                        color: card.c.onSurfaceVariant
+                    }
+                }
+                Text {
+                    width: parent.width
+                    text: card.item.summary || ""
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 3
+                    elide: Text.ElideRight
+                    color: card.c.onSurface
+                    font { family: Fonts.family; pixelSize: 15; weight: Fonts.weight(Font.Medium); styleName: Fonts.style(Font.Medium)}
+                }
+                Text {
+                    visible: (card.item.body || "") !== ""
+                    width: parent.width
+                    text: card.item.body || ""
+                    textFormat: Text.StyledText
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 6
+                    elide: Text.ElideRight
+                    lineHeight: 18
+                    lineHeightMode: Text.FixedHeight
+                    linkColor: card.c.primary
+                    color: card.c.onSurfaceVariant
+                    font { family: Fonts.family; pixelSize: 13 }
+                    onLinkActivated: link => {
+                        if (/^(https?:|mailto:)/i.test(link)) Qt.openUrlExternally(link);
+                    }
+                    HoverHandler { enabled: parent.hoveredLink !== ""; cursorShape: Qt.PointingHandCursor }
+                }
+            }
+
+            NotificationButton {
+                palette_: card.c
+                width: 28
+                height: 28
+                icon: "close"
+                label: Tr.t("notifications-close")
+                onClicked: card.dismissed()
+            }
         }
 
-        Column {
-            width: parent.width - icon.width - parent.spacing
-            spacing: 4
-
-            Row {
-                width: parent.width
-                Text {
-                    width: parent.width - closeButton.width
-                    text: card.item.app + (card.meta !== "" ? " · " + card.meta : "")
-                    elide: Text.ElideRight
-                    color: card.palette_.dim
-                    font { family: Fonts.family; pixelSize: 11 }
-                }
-                Text {
-                    id: closeButton
-                    text: "✕"
-                    color: closeArea.containsMouse ? card.palette_.danger : card.palette_.dim
-                    font { family: Fonts.family; pixelSize: 13 }
-                    MouseArea {
-                        id: closeArea
-                        anchors { fill: parent; margins: -6 }
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: card.dismissed()
-                    }
-                }
+        // La barra de progreso (el hint `value`), por ejemplo de una descarga.
+        Rectangle {
+            visible: card.hasProgress
+            width: parent.width
+            height: 6
+            radius: 3
+            color: card.c.surfaceContainerHighest
+            clip: true
+            Rectangle {
+                width: parent.width * card.progress / 100
+                height: 6
+                radius: 3
+                color: card.c.primary
+                Behavior on width { NumberAnimation { duration: Motion.enabled ? 150 : 0 } }
             }
+        }
 
-            Text {
-                width: parent.width
-                text: card.item.summary
-                textFormat: Text.PlainText
-                wrapMode: Text.WordWrap
-                maximumLineCount: 2
-                elide: Text.ElideRight
-                color: card.palette_.text
-                font { family: Fonts.family; pixelSize: 13; bold: true }
-            }
-
-            Text {
-                visible: card.item.body !== ""
-                width: parent.width
-                text: card.item.body
-                textFormat: Text.StyledText
-                wrapMode: Text.WordWrap
-                maximumLineCount: 4
-                elide: Text.ElideRight
-                linkColor: card.palette_.accent
-                color: card.palette_.text
-                font { family: Fonts.family; pixelSize: 12 }
-                onLinkActivated: link => Qt.openUrlExternally(link)
-            }
-
-            // La barra de progreso (el hint `value`), por ejemplo de una copia o una descarga.
-            Item {
-                visible: card.hasProgress
-                width: parent.width
-                height: 14
-                Rectangle {
-                    id: progressTrack
-                    anchors { left: parent.left; right: percent.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                    height: 6
-                    radius: 3
-                    color: card.palette_.surface
-                    Rectangle {
-                        width: progressTrack.width * (card.progress / 100)
-                        height: parent.height
-                        radius: 3
-                        color: card.critical ? card.palette_.danger : card.palette_.accent
-                        Behavior on width { NumberAnimation { duration: 150 } }
-                    }
-                }
-                Text {
-                    id: percent
-                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                    text: card.progress + "%"
-                    color: card.palette_.dim
-                    font { family: Fonts.family; pixelSize: 11 }
-                }
-            }
-
-            Flow {
-                visible: card.buttons.length > 0
-                width: parent.width
-                spacing: 6
-                Repeater {
-                    model: card.buttons
-                    delegate: Rectangle {
-                        required property var modelData
-                        readonly property string iconPath: card.actionIcon(modelData.key)
-                        width: iconPath !== "" ? 34 : label.implicitWidth + 20
-                        height: iconPath !== "" ? 30 : 26
-                        radius: 8
-                        color: buttonArea.containsMouse ? card.palette_.accent : card.palette_.surface
-                        Image {
-                            visible: parent.iconPath !== ""
-                            anchors.centerIn: parent
-                            width: 20
-                            height: 20
-                            sourceSize: Qt.size(40, 40)
-                            source: parent.iconPath
-                        }
-                        Text {
-                            id: label
-                            visible: parent.iconPath === ""
-                            anchors.centerIn: parent
-                            text: modelData.label
-                            color: buttonArea.containsMouse ? card.palette_.base : card.palette_.text
-                            font { family: Fonts.family; pixelSize: 12 }
-                        }
-                        MouseArea {
-                            id: buttonArea
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: card.activated(modelData.key)
-                        }
-                    }
+        // Los botones, a la derecha: el primero lleno (primario), los demás de texto.
+        Row {
+            visible: card.buttons.length > 0
+            anchors.right: parent.right
+            spacing: 8
+            Repeater {
+                model: card.buttons
+                delegate: NotificationButton {
+                    required property var modelData
+                    required property int index
+                    // Con `action-icons` la clave es un ícono del tema; si no está, el texto.
+                    readonly property string iconUrl: card.item.action_icons === true ? card.iconPath(modelData.key) : ""
+                    palette_: card.c
+                    height: 36
+                    text: iconUrl === "" ? modelData.label : ""
+                    imageSource: iconUrl
+                    label: modelData.label
+                    color: index === 0 ? card.c.primary : "transparent"
+                    fg: index === 0 ? card.c.onPrimary : card.c.primary
+                    onClicked: card.activated(modelData.key)
                 }
             }
         }

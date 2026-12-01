@@ -52,7 +52,6 @@ foodie-panel-count = { $count ->
 foodie-panel-empty = Ningún agente trabajando. Cuando abras uno, aparece acá con su foodie.
 foodie-bar-button = Agentes
 foodie-bar-working = { $count ->
-    [0] Nadie trabajando
     [one] 1 trabajando
    *[other] { $count } trabajando
 }

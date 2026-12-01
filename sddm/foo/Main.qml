@@ -1,306 +1,843 @@
-// El inicio de sesión de foo (SDDM): la misma tarjeta, los mismos colores y el mismo Robotín (el foodie
-// principal) que la bienvenida de la shell (shell/welcome/Welcome.qml). Robotín reacciona: piensa
-// mientras se comprueba la contraseña, se asusta si falla y festeja al entrar. Ver docs/sddm.md.
+// El inicio de sesión de foo (SDDM), idéntico al artboard «Inicio de sesión — m3-greeter»
+// (Greeter.dc.html del canvas de diseño, ADR 0019): el fondo con un velo, el reloj grande, la tarjeta
+// con el usuario, la contraseña y la sesión, los menús de usuarios y de sesiones, y abajo la máquina y
+// los botones de energía (con un segundo clic para confirmar). Ver docs/sddm.md.
 //
-// SDDM carga esta carpeta sola, sin la shell: por eso trae su copia del motor de los foodies
-// (Foodie.qml y FoodieDraw.js, iguales a los de shell/foodies/; una prueba de foo-config lo comprueba).
+// SDDM carga esta carpeta sola, sin la shell: los colores salen de theme.conf (y theme.conf.user, que
+// escribe `foo greeter sync`), los textos de i18n/catalogs.js (el mismo módulo que usa la shell) y
+// Robotín, si se prende `foodie`, de la copia del motor de los foodies (Foodie.qml, FoodieDraw.js).
 //
-// SDDM le da a este archivo `userModel`, `sessionModel`, `sddm` y `config` (theme.conf).
+// SDDM le da a este archivo `sddm`, `userModel`, `sessionModel` y `config`. La hoja de pruebas
+// (sddm/greeter-sheet.qml) los imita para sacar capturas sin SDDM.
 import QtQuick
+import "i18n/catalogs.js" as Catalogs
 
 Rectangle {
     id: root
-    width: 1280
-    height: 720
+    width: 1440
+    height: 860
 
-    // --- Los colores y la tipografía (theme.conf, o theme.conf.user si hay) ------------------------
-    function conf(key, fallback) { return config[key] !== undefined && config[key] !== "" ? config[key] : fallback; }
-    readonly property color base: conf("base", "#090f10")
-    readonly property color surface: conf("surface", "#1b2122")
-    readonly property color accent: conf("accent", "#8de4f5")
-    readonly property color textColor: conf("text", "#dde3e4")
-    readonly property color dim: conf("dim", "#7d8b8e")
-    readonly property color danger: conf("danger", "#f38ba8")
-    readonly property string family: conf("font", "Adwaita Mono")
+    // --- Colores, tipografía y opciones (theme.conf) -----------------------------------------------
+    function conf(key, fallback) {
+        const v = config[key];
+        return v !== undefined && v !== null && String(v) !== "" ? v : fallback;
+    }
+    function confBool(key) { const v = config[key]; return v === true || String(v) === "true"; }
+    // Los roles de Material 3 («…Ink» es el «on…» de M3: en QML un nombre «onX» es un manejador de
+    // señal), con los valores del tema violeta de foo si theme.conf no los trae.
+    readonly property color surface: conf("surface", "#2b2930")              // surfaceContainerHigh
+    readonly property color surfaceLow: conf("surface_container_low", "#1d1b20")
+    readonly property color surfaceHighest: conf("surface_container_highest", "#36343b")
+    readonly property color primary: conf("accent", "#d0bcff")
+    readonly property color primaryInk: conf("on_primary", "#381e72")
+    readonly property color primaryContainer: conf("primary_container", "#4f378b")
+    readonly property color primaryContainerInk: conf("on_primary_container", "#eaddff")
+    readonly property color secondary: conf("secondary", "#ccc2dc")
+    readonly property color secondaryContainer: conf("secondary_container", "#4a4458")
+    readonly property color secondaryContainerInk: conf("on_secondary_container", "#e8def8")
+    readonly property color tertiaryContainer: conf("tertiary_container", "#633b48")
+    readonly property color surfaceInk: conf("text", "#e6e0e9")
+    readonly property color surfaceVariantInk: conf("dim", "#cac4d0")
+    readonly property color outline: conf("outline", "#938f99")
+    readonly property color error: conf("danger", "#f2b8b5")
+    readonly property color errorInk: conf("on_error", "#601410")
+    readonly property color wallpaperInk: conf("on_wallpaper", "#ffffff")
+    readonly property color glow: conf("glow", "#2e4b5c")
+    // Las iniciales de cada usuario, en rueda: [fondo, texto].
+    readonly property var tints: [
+        [primaryContainer, primaryContainerInk],
+        [conf("avatar_2", "#0f4c5c"), conf("on_avatar_2", "#b8eaff")],
+        [conf("avatar_3", "#5c3328"), conf("on_avatar_3", "#ffdbd0")]
+    ]
+    readonly property string family: conf("font", "Roboto Flex")
+    // Roboto Flex es variable y Qt elige su peso solo por el nombre del estilo (shell/Fonts.qml).
+    readonly property bool variableFont: family === "Roboto Flex"
+    function weight(w) { return variableFont ? Font.Normal : w; }
+    function style(w) {
+        if (!variableFont) return "";
+        return w <= 350 ? "Light" : w <= 450 ? "Regular" : w <= 550 ? "Medium" : w <= 650 ? "SemiBold" : "Bold";
+    }
+    readonly property string backgroundImage: conf("background", "")
+    readonly property bool showFoodie: confBool("foodie")
 
-    color: base
+    // --- Idioma (el del sistema, que SDDM hereda de locale.conf) -----------------------------------
+    readonly property string lang: Catalogs.resolve("auto", Qt.locale().uiLanguages || [Qt.locale().name])
+    readonly property var locale: Qt.locale(lang === Catalogs.PSEUDO ? "en_US" : lang.replace("-", "_"))
+    function tr(id, args) { return Catalogs.format(lang, id, args || {}); }
+    LayoutMirroring.enabled: Catalogs.isRtl(lang)
+    LayoutMirroring.childrenInherit: true
 
-    // --- El estado del inicio de sesión ------------------------------------------------------------
-    property int userIndex: Math.max(0, userModel.lastIndex)
-    property int sessionIndex: Math.max(0, sessionModel.lastIndex)
-    // El estado de Robotín (uno de los de los foodies): hello al llegar, idle, thinking mientras se
-    // comprueba la contraseña, error si falla y done al entrar.
-    property string mood: "hello"
+    // La curva de foo para lo que se mueve; los cambios de color del :hover del diseño son «ease».
+    readonly property int hoverMs: 150
+
+    color: surfaceLow
+
+    // --- Usuarios y sesiones -----------------------------------------------------------------------
+    // Los modelos de SDDM se leen por sus roles (name, realName / name, type) con un Instantiator: así
+    // la hoja de pruebas los imita con un ListModel.
+    Instantiator {
+        id: users
+        model: userModel
+        delegate: QtObject {
+            required property int index
+            required property var model
+            readonly property string login: model.name || ""
+            readonly property string full: model.realName || model.name || ""
+        }
+    }
+    Instantiator {
+        id: sessions
+        model: sessionModel
+        delegate: QtObject {
+            required property var model
+            readonly property string name: model.name || ""
+            readonly property int type: model.type || 0
+        }
+    }
+
+    property int userIndex: Math.max(0, userModel.lastIndex || 0)
+    property int sessionIndex: Math.max(0, sessionModel.lastIndex || 0)
+    readonly property var user: users.count > 0 ? users.objectAt(Math.min(userIndex, users.count - 1)) : null
+    readonly property var session: sessions.count > 0 ? sessions.objectAt(Math.min(sessionIndex, sessions.count - 1)) : null
+    readonly property string sessionName: session ? session.name : ""
+
+    function initials(name) {
+        return String(name).split(" ").filter(p => p.length > 0).map(p => p[0]).slice(0, 2).join("").toUpperCase();
+    }
+    function tintOf(i) { return tints[((i % tints.length) + tints.length) % tints.length]; }
+    function loginName() { return user ? user.login : typedUser.text; }
+
+    // --- Estado (el `state` del artboard) ----------------------------------------------------------
     property bool busy: false
-    property string message: ""
-
-    function userName() {
-        if (userModel.count <= 0) return typedUser.text;
-        return userModel.data(userModel.index(userIndex, 0), 257) /* NameRole */ || "";
-    }
-    function userLabel() {
-        if (userModel.count <= 0) return "";
-        return userModel.data(userModel.index(userIndex, 0), 258) /* RealNameRole */ || userName();
-    }
-    function sessionLabel() {
-        if (sessionModel.rowCount() <= 0) return "";
-        return sessionModel.data(sessionModel.index(sessionIndex, 0), 260) /* NameRole de sesiones */ || "";
-    }
-    function cycle(value, count, step) { return count <= 0 ? 0 : (value + step + count) % count; }
+    property string err: ""
+    property string ok: ""
+    property bool usersOpen: false
+    property bool sessionsOpen: false
+    // El botón de energía que espera el segundo clic ("suspend", "reboot", "poweroff" o "").
+    property string confirm: ""
+    // Robotín (opción `foodie`): hello al llegar, thinking al comprobar, error y done.
+    property string mood: "hello"
+    // Para la hoja de pruebas: la contraseña escrita, y la hora fija.
+    property alias passwordText: password.text
+    property alias clockDate: now.date
+    property alias clockRunning: clockTimer.running
 
     function submit() {
-        if (busy || userName() === "" || password.text === "") return;
+        if (busy) return;
+        if (loginName() === "") { typedUser.forceActiveFocus(); return; }
         busy = true;
+        err = "";
+        ok = "";
         mood = "thinking";
-        message = "";
-        sddm.login(userName(), password.text, sessionIndex);
+        sddm.login(loginName(), password.text, sessionIndex);
     }
 
     Connections {
         target: sddm
         function onLoginFailed() {
             root.busy = false;
+            root.err = tr("greeter-wrong-password");
             root.mood = "error";
-            root.message = "Contraseña incorrecta";
             password.text = "";
             password.forceActiveFocus();
+            shake.restart();
             calm.restart();
         }
         function onLoginSucceeded() {
+            root.busy = false;
+            root.ok = tr("greeter-starting", { session: root.sessionName });
             root.mood = "done";
-            root.message = "";
+            password.text = "";
         }
     }
-    // El susto dura un rato y vuelve a la calma.
-    Timer { id: calm; interval: 2600; onTriggered: if (!root.busy) root.mood = "idle" }
-    // El saludo del principio dura un rato y queda tranquilo.
-    Timer { interval: 3000; running: true; onTriggered: if (root.mood === "hello") root.mood = "idle" }
+    Timer { id: calm; interval: 2600; onTriggered: if (!root.busy && root.mood === "error") root.mood = "idle" }
+    Timer { interval: 3000; running: root.showFoodie; onTriggered: if (root.mood === "hello") root.mood = "idle" }
+    Timer { id: confirmTimer; interval: 3000; onTriggered: root.confirm = "" }
 
-    // --- El fondo: luces que flotan, como en la bienvenida -----------------------------------------
-    Item {
+    function power(id) {
+        if (confirm !== id) {
+            confirm = id;
+            confirmTimer.restart();
+            return;
+        }
+        confirm = "";
+        if (id === "suspend") sddm.suspend();
+        else if (id === "reboot") sddm.reboot();
+        else if (id === "poweroff") sddm.powerOff();
+    }
+
+    // --- Lo que se repite --------------------------------------------------------------------------
+    // filter: brightness(1.15) del :hover del diseño, sobre un color sólido.
+    function bright(c, on) {
+        if (!on) return c;
+        return Qt.rgba(Math.min(1, c.r * 1.15), Math.min(1, c.g * 1.15), Math.min(1, c.b * 1.15), c.a);
+    }
+
+    // Un ícono de trazo del diseño (viewBox 24 × 24, puntas y uniones redondeadas).
+    component StrokeIcon: Canvas {
+        id: icon
+        property string path: ""
+        property color stroke: "black"
+        property real strokeWidth: 2
+        property int size: 20
+        width: size
+        height: size
+        onPathChanged: requestPaint()
+        onStrokeChanged: requestPaint()
+        onPaint: {
+            const ctx = getContext("2d");
+            ctx.reset();
+            ctx.clearRect(0, 0, width, height);
+            ctx.scale(width / 24, height / 24);
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.lineWidth = strokeWidth;
+            ctx.strokeStyle = stroke;
+            ctx.path = path;
+            ctx.stroke();
+        }
+    }
+
+    // Un botón del diseño (`.hov`): brillo al pasar el mouse y anillo de foco con el teclado.
+    component HovButton: Rectangle {
+        id: btn
+        property color fill: "transparent"
+        property string label: ""
+        readonly property bool hovered: area.containsMouse
+        signal activated()
+        color: root.bright(fill, hovered)
+        Behavior on color { ColorAnimation { duration: root.hoverMs; easing.type: Easing.InOutQuad } }
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: label
+        Accessible.onPressAction: activated()
+        Keys.onReturnPressed: activated()
+        Keys.onEnterPressed: activated()
+        Keys.onSpacePressed: activated()
+        // outline: 2px solid secondary; outline-offset: 2px.
+        Rectangle {
+            visible: btn.activeFocus
+            anchors.fill: parent
+            anchors.margins: -4
+            radius: btn.radius + 4
+            color: "transparent"
+            border.width: 2
+            border.color: root.secondary
+        }
+        MouseArea {
+            id: area
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: btn.activated()
+        }
+    }
+
+    // Una sombra (box-shadow 0 offsetY blur color) para `target`, en un Canvas: su sombra borrosa
+    // anda en cualquier backend y sigue la cuenta del CSS (shadowBlur = el blur del diseño). Como en
+    // CSS, debajo de la caja no hay sombra: se borra con destination-out.
+    component SoftShadow: Canvas {
+        id: shadowCanvas
+        property Item target
+        property real cornerRadius: 0
+        property real blur: 0
+        property real offsetY: 0
+        property color shadowColor: "black"
+        readonly property real pad: blur * 1.5 + Math.abs(offsetY)
+        x: target.x - pad
+        y: target.y - pad
+        width: target.width + 2 * pad
+        height: target.height + 2 * pad
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+        onPaint: {
+            const ctx = getContext("2d");
+            ctx.reset();
+            ctx.clearRect(0, 0, width, height);
+            ctx.shadowColor = shadowColor;
+            ctx.shadowBlur = blur;
+            ctx.shadowOffsetY = offsetY;
+            ctx.fillStyle = "black";
+            ctx.beginPath();
+            ctx.roundedRect(pad, pad, target.width, target.height, cornerRadius, cornerRadius);
+            ctx.fill();
+            ctx.shadowColor = "transparent";
+            ctx.globalCompositeOperation = "destination-out";
+            ctx.beginPath();
+            ctx.roundedRect(pad, pad, target.width, target.height, cornerRadius, cornerRadius);
+            ctx.fill();
+        }
+    }
+
+    // Las iniciales de un usuario en un círculo.
+    component Initials: Rectangle {
+        property string name: ""
+        property int tintIndex: 0
+        property int fontSize: 36
+        radius: width / 2
+        color: root.tintOf(tintIndex)[0]
+        Text {
+            anchors.centerIn: parent
+            text: root.initials(parent.name)
+            color: root.tintOf(parent.tintIndex)[1]
+            font { family: root.family; pixelSize: parent.fontSize; weight: root.weight(Font.Medium); styleName: root.style(Font.Medium) }
+        }
+    }
+
+    // --- El fondo ----------------------------------------------------------------------------------
+    // El diseño pinta tres luces (degradados radiales) sobre surfaceContainerLow; con un fondo de
+    // pantalla (`background`, lo copia `foo greeter sync`) va la imagen. Encima, el velo negro al 38 %.
+    Canvas {
+        id: glows
         anchors.fill: parent
-        clip: true
-        Repeater {
-            model: 5
-            Rectangle {
-                id: orb
-                required property int index
-                readonly property real size: 220 + index * 70
-                width: size; height: size; radius: size / 2
-                color: root.accent
-                opacity: 0.07 + 0.015 * index
-                property real phase: index * 1.3
-                x: root.width * (0.15 + 0.17 * index) - size / 2 + Math.sin(phase) * 70
-                y: root.height * (0.25 + 0.12 * ((index * 3) % 5)) - size / 2 + Math.cos(phase) * 60
-                NumberAnimation on phase {
-                    loops: Animation.Infinite
-                    from: orb.index * 1.3; to: orb.index * 1.3 + Math.PI * 2
-                    duration: 14000 + orb.index * 3000
-                }
+        visible: wallpaper.status !== Image.Ready
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+        onPaint: {
+            const ctx = getContext("2d");
+            ctx.reset();
+            ctx.fillStyle = root.surfaceLow;
+            ctx.fillRect(0, 0, width, height);
+            // radial-gradient(circle at X% Y%, color 0, transparent R%): el círculo llega a la esquina
+            // más lejana; de abajo hacia arriba como en el CSS (la primera capa queda encima).
+            const layers = [[0.70, 0.18, root.glow, 0.40], [0.82, 0.78, root.tertiaryContainer, 0.48],
+                            [0.18, 0.28, root.primaryContainer, 0.52]];
+            for (const [px, py, c, stop] of layers) {
+                const x = px * width, y = py * height;
+                const far = Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
+                const g = ctx.createRadialGradient(x, y, 0, x, y, far * stop);
+                g.addColorStop(0, c);
+                g.addColorStop(1, Qt.rgba(c.r, c.g, c.b, 0));
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, width, height);
             }
         }
     }
-
-    // --- El reloj ----------------------------------------------------------------------------------
-    Column {
-        anchors { top: parent.top; right: parent.right; margins: 32 }
-        spacing: 2
-        Text {
-            id: clock
-            anchors.right: parent.right
-            color: root.textColor
-            font { family: root.family; pixelSize: 40; bold: true }
-            text: Qt.formatTime(now.date, "hh:mm")
-        }
-        Text {
-            anchors.right: parent.right
-            color: root.dim
-            font { family: root.family; pixelSize: 15 }
-            text: Qt.locale().toString(now.date, "dddd, d MMMM")
-        }
-        QtObject { id: now; property date date: new Date() }
-        Timer { interval: 1000; running: true; repeat: true; onTriggered: now.date = new Date() }
+    Image {
+        id: wallpaper
+        anchors.fill: parent
+        source: root.backgroundImage
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: false
+        visible: status === Image.Ready
     }
+    Rectangle { anchors.fill: parent; color: Qt.rgba(0, 0, 0, 0.38) }
 
-    // --- La tarjeta --------------------------------------------------------------------------------
-    Rectangle {
-        id: card
-        width: 400
-        height: column.implicitHeight + 64
-        anchors.centerIn: parent
-        radius: 22
-        color: root.surface
-        border { width: 1; color: Qt.alpha(root.accent, 0.35) }
+    // --- Lo de arriba (el artboard mide 860 de alto: en otra pantalla queda centrado) -------------
+    Item {
+        id: stage
+        width: parent.width
+        height: 860
+        y: Math.max(0, Math.round((root.height - height) / 2))
 
-        // Entra con un fundido, como todo lo de foo.
-        opacity: 0
-        scale: 0.96
-        Component.onCompleted: { opacity = 1; scale = 1; password.forceActiveFocus(); }
-        Behavior on opacity { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
-        Behavior on scale { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
-
+        // El reloj y la fecha.
         Column {
-            id: column
-            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 32 }
-            spacing: 14
-
-            // Robotín, con el estado de lo que pasa.
+            y: 70
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 4
+            // La hora: 120 px, liviana, letter-spacing −2 y text-shadow 0 2px 12px negro al 35 %. Va en un
+            // Canvas porque su sombra borrosa anda en cualquier backend (MultiEffect no dibuja sin GPU).
             Item {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: clockCanvas.textWidth
+                height: 124
+                FontMetrics { id: clockMetrics; font: clockCanvas.clockFont }
+                // Dónde cae la línea de base si el texto va centrado en su línea de 124 (como en CSS).
+                Text {
+                    id: clockLine
+                    visible: false
+                    height: 124
+                    verticalAlignment: Text.AlignVCenter
+                    text: clockCanvas.text
+                    font.family: root.family
+                    font.pixelSize: 120
+                    font.weight: root.weight(Font.Light)
+                    font.styleName: root.style(Font.Light)
+                    font.letterSpacing: -2
+                    onImplicitWidthChanged: clockCanvas.requestPaint()
+                }
+                Canvas {
+                    id: clockCanvas
+                    readonly property string text: Qt.formatTime(now.date, "HH:mm")
+                    readonly property font clockFont: Qt.font({ family: root.family, pixelSize: 120, weight: root.weight(Font.Light), styleName: root.style(Font.Light) })
+                    readonly property real spacing: -2
+                    // El ancho sale del Text de abajo (con el mismo espaciado): se recalcula solo cuando
+                    // carga la letra, cosa que una cuenta con FontMetrics no hace.
+                    readonly property real textWidth: Math.ceil(clockLine.implicitWidth)
+                    x: -24
+                    y: -24
+                    width: parent.width + 48
+                    height: parent.height + 48
+                    onTextChanged: requestPaint()
+                    onWidthChanged: requestPaint()
+                    onHeightChanged: requestPaint()
+                    onAvailableChanged: if (available) requestPaint()
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.reset();
+                        ctx.clearRect(0, 0, width, height);
+                        ctx.font = "300 120px \"" + root.family + "\", sans-serif";
+                        ctx.fillStyle = root.wallpaperInk;
+                        ctx.shadowColor = Qt.rgba(0, 0, 0, 0.35);
+                        ctx.shadowBlur = 12;
+                        ctx.shadowOffsetY = 2;
+                        const base = 24 + clockLine.baselineOffset;
+                        let x = 24;
+                        for (const ch of text) {
+                            ctx.fillText(ch, x, base);
+                            x += clockMetrics.advanceWidth(ch) + spacing;
+                        }
+                    }
+                }
+                Accessible.role: Accessible.StaticText
+                Accessible.name: clockCanvas.text
+            }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: {
+                    const d = now.date;
+                    const day = root.locale.standaloneDayName(d.getDay(), Locale.LongFormat);
+                    return tr("greeter-date", {
+                        weekday: day.charAt(0).toLocaleUpperCase() + day.slice(1),
+                        day: d.getDate(),
+                        month: root.locale.standaloneMonthName(d.getMonth(), Locale.LongFormat)
+                    });
+                }
+                color: Qt.alpha(root.wallpaperInk, 0.88)
+                font { family: root.family; pixelSize: 22 }
+            }
+            QtObject { id: now; property date date: new Date() }
+            Timer { id: clockTimer; interval: 1000; running: true; repeat: true; onTriggered: now.date = new Date() }
+        }
+
+        // La tarjeta: 420 de ancho, radio 32, relleno 28 · 28 · 22 y 12 entre las partes.
+        Item {
+            id: cardBox
+            y: 300
+            x: Math.round((parent.width - width) / 2) + shakeX
+            width: 420
+            height: card.height
+            property real shakeX: 0
+
+            SequentialAnimation {
+                id: shake
+                NumberAnimation { target: cardBox; property: "shakeX"; to: -6; duration: 80; easing.type: Easing.InOutQuad }
+                NumberAnimation { target: cardBox; property: "shakeX"; to: 6; duration: 160; easing.type: Easing.InOutQuad }
+                NumberAnimation { target: cardBox; property: "shakeX"; to: 0; duration: 80; easing.type: Easing.InOutQuad }
+            }
+
+            SoftShadow {
+                target: card
+                cornerRadius: card.radius
+                offsetY: 12
+                blur: 40
+                shadowColor: Qt.rgba(0, 0, 0, 0.45)
+            }
+            Rectangle {
+                id: card
                 width: parent.width
-                height: 120
-                Foodie {
-                    anchors.centerIn: parent
-                    width: 98
+                height: column.implicitHeight + 28 + 22
+                radius: 32
+                color: Qt.alpha(root.surface, 0.94)
+
+                Column {
+                    id: column
+                    x: 28
+                    y: 28
+                    width: parent.width - 56
+                    spacing: 12
+
+                    Initials {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        visible: root.user !== null
+                        width: 96
+                        height: 96
+                        name: root.user ? root.user.full : ""
+                        tintIndex: root.userIndex
+                    }
+
+                    Column {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        visible: root.user !== null
+                        spacing: 2
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: root.user ? root.user.full : ""
+                            color: root.surfaceInk
+                            font { family: root.family; pixelSize: 22; weight: root.weight(Font.Medium); styleName: root.style(Font.Medium) }
+                            // El alto de línea «normal» del diseño (25 y 15 px): así todo cae donde en el artboard.
+                            height: 25
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: root.user ? root.user.login : ""
+                            color: root.surfaceVariantInk
+                            font { family: root.family; pixelSize: 13 }
+                            height: 15
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+
+                    // Sin lista de usuarios (SDDM los puede esconder) se escribe el nombre: el artboard
+                    // no lo muestra, pero sin esto no se podría entrar.
+                    Rectangle {
+                        visible: root.user === null
+                        width: parent.width
+                        height: 56
+                        radius: 28
+                        color: root.surfaceHighest
+                        border { width: 2; color: root.primary }
+                        TextInput {
+                            id: typedUser
+                            anchors { fill: parent; leftMargin: 22; rightMargin: 22 }  // borde 2 + relleno 20
+                            verticalAlignment: TextInput.AlignVCenter
+                            color: root.surfaceInk
+                            font { family: root.family; pixelSize: 16 }
+                            onAccepted: password.forceActiveFocus()
+                            Accessible.name: tr("greeter-username")
+                            Text {
+                                visible: parent.text === ""
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: tr("greeter-username")
+                                color: Qt.alpha(root.surfaceInk, 0.54)
+                                font: parent.font
+                            }
+                        }
+                    }
+
+                    HovButton {
+                        id: switchUser
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        visible: root.user !== null
+                        height: 32
+                        width: switchLabel.implicitWidth + 24
+                        radius: 16
+                        label: tr("greeter-switch-user")
+                        Accessible.role: Accessible.ButtonMenu
+                        onActivated: { root.usersOpen = !root.usersOpen; root.sessionsOpen = false; }
+                        Text {
+                            id: switchLabel
+                            anchors.centerIn: parent
+                            text: switchUser.label
+                            color: root.bright(root.primary, switchUser.hovered)
+                            font { family: root.family; pixelSize: 13; weight: root.weight(Font.Medium); styleName: root.style(Font.Medium) }
+                        }
+                    }
+
+                    // La contraseña y el botón de entrar (4 px más abajo, el margin-top del diseño).
+                    Item {
+                        width: parent.width
+                        height: 60
+                        Rectangle {
+                            id: field
+                            y: 4
+                            width: parent.width - 56 - 10
+                            height: 56
+                            radius: 28
+                            color: root.surfaceHighest
+                            border { width: 2; color: root.err !== "" ? root.error : root.primary }
+                            TextInput {
+                                id: password
+                                anchors { fill: parent; leftMargin: 22; rightMargin: 22 }  // borde 2 + relleno 20
+                                verticalAlignment: TextInput.AlignVCenter
+                                echoMode: TextInput.Password
+                                passwordCharacter: "•"
+                                passwordMaskDelay: 0
+                                clip: true
+                                color: root.surfaceInk
+                                font { family: root.family; pixelSize: 16 }
+                                enabled: !root.busy
+                                focus: true
+                                Accessible.name: tr("greeter-password")
+                                onAccepted: root.submit()
+                                onTextChanged: if (text !== "" && root.err !== "") { root.err = ""; }
+                                Keys.onEscapePressed: { text = ""; root.err = ""; }
+                                Text {
+                                    visible: parent.text === ""
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: tr("greeter-password")
+                                    color: Qt.alpha(root.surfaceInk, 0.54)
+                                    font: parent.font
+                                }
+                            }
+                        }
+                        HovButton {
+                            id: go
+                            y: 4
+                            anchors.right: parent.right
+                            width: 56
+                            height: 56
+                            radius: 28
+                            fill: root.primary
+                            label: tr("greeter-login")
+                            onActivated: root.submit()
+                            StrokeIcon {
+                                anchors.centerIn: parent
+                                visible: !root.busy
+                                size: 22
+                                strokeWidth: 2.4
+                                stroke: root.primaryInk
+                                path: "M5 12h14M13 6l6 6-6 6"
+                            }
+                            StrokeIcon {
+                                anchors.centerIn: parent
+                                visible: root.busy
+                                size: 22
+                                strokeWidth: 2.6
+                                stroke: root.primaryInk
+                                path: "M12 3a9 9 0 1 1-9 9"
+                                RotationAnimation on rotation {
+                                    running: root.busy
+                                    loops: Animation.Infinite
+                                    from: 0; to: 360
+                                    duration: 900
+                                }
+                            }
+                        }
+                    }
+
+                    // El mensaje (error u «Iniciando…»): siempre ocupa su lugar (min-height 18).
+                    Text {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        height: Math.max(18, implicitHeight)
+                        text: root.err || root.ok
+                        color: root.err !== "" ? root.error : root.surfaceVariantInk
+                        font { family: root.family; pixelSize: 13 }
+                        Accessible.role: Accessible.StaticText
+                        Accessible.name: text
+                    }
+
+                    // La sesión: borde outline, radio 8, ícono de monitor y flecha.
+                    HovButton {
+                        id: sessionButton
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        visible: sessions.count > 0
+                        height: 32
+                        width: sessionRow.implicitWidth + 20
+                        radius: 8
+                        border { width: 1; color: root.outline }
+                        label: tr("greeter-sessions")
+                        Accessible.role: Accessible.ButtonMenu
+                        Accessible.description: root.sessionName
+                        onActivated: { root.sessionsOpen = !root.sessionsOpen; root.usersOpen = false; }
+                        Row {
+                            id: sessionRow
+                            anchors.centerIn: parent
+                            spacing: 6
+                            StrokeIcon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                size: 16
+                                stroke: root.bright(root.surfaceVariantInk, sessionButton.hovered)
+                                path: "M3 4h18v12H3zM8 20h8M12 16v4"
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: root.sessionName
+                                color: root.bright(root.surfaceInk, sessionButton.hovered)
+                                font { family: root.family; pixelSize: 13; weight: root.weight(Font.Medium); styleName: root.style(Font.Medium) }
+                            }
+                            StrokeIcon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                size: 14
+                                strokeWidth: 2.4
+                                stroke: root.bright(root.surfaceVariantInk, sessionButton.hovered)
+                                path: "M6 9l6 6 6-6"
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Robotín sobre la tarjeta (opción `foodie`, apagada: no está en el artboard).
+            Loader {
+                active: root.showFoodie
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: card.top
+                anchors.bottomMargin: -4
+                sourceComponent: Foodie {
+                    width: 64
                     species: "robot"
                     foodieState: root.mood
                 }
             }
+        }
 
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: root.conf("title", "foo")
-                color: root.accent
-                font { family: root.family; pixelSize: 30; bold: true }
+        // El menú de usuarios: 260 de ancho, arriba en y = 470.
+        Item {
+            visible: root.usersOpen
+            y: 470
+            x: Math.round((parent.width - width) / 2)
+            width: 260
+            height: usersMenu.height
+            SoftShadow {
+                target: usersMenu
+                cornerRadius: usersMenu.radius
+                offsetY: 6
+                blur: 18
+                shadowColor: Qt.rgba(0, 0, 0, 0.4)
             }
-
-            // El usuario: con un solo usuario es solo su nombre; con varios, ‹ › para pasar.
-            Row {
-                width: parent.width
-                height: 28
-                visible: userModel.count > 0
-                Text {
-                    width: 28; height: parent.height
-                    visible: userModel.count > 1
-                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                    text: "‹"; color: root.dim
-                    font { family: root.family; pixelSize: 20 }
-                    MouseArea { anchors.fill: parent; onClicked: root.userIndex = root.cycle(root.userIndex, userModel.count, -1) }
-                }
-                Text {
-                    width: parent.width - (userModel.count > 1 ? 56 : 0); height: parent.height
-                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                    text: root.userLabel()
-                    color: root.textColor
-                    font { family: root.family; pixelSize: 17 }
-                }
-                Text {
-                    width: 28; height: parent.height
-                    visible: userModel.count > 1
-                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                    text: "›"; color: root.dim
-                    font { family: root.family; pixelSize: 20 }
-                    MouseArea { anchors.fill: parent; onClicked: root.userIndex = root.cycle(root.userIndex, userModel.count, 1) }
-                }
-            }
-            // Sin lista de usuarios, se escribe el nombre.
             Rectangle {
-                id: typedBox
-                width: parent.width; height: 42; radius: 21
-                visible: userModel.count <= 0
-                color: Qt.alpha(root.base, 0.6)
-                border { width: 1; color: typedUser.activeFocus ? root.accent : Qt.alpha(root.dim, 0.5) }
-                TextInput {
-                    id: typedUser
-                    anchors { fill: parent; leftMargin: 18; rightMargin: 18 }
-                    verticalAlignment: TextInput.AlignVCenter
-                    color: root.textColor
-                    font { family: root.family; pixelSize: 15 }
-                    onAccepted: password.forceActiveFocus()
-                    Text { visible: parent.text === ""; text: "Usuario"; color: root.dim; font: parent.font; anchors.verticalCenter: parent.verticalCenter }
+                id: usersMenu
+                width: parent.width
+                height: usersColumn.implicitHeight + 12
+                radius: 16
+                color: root.surface
+                Accessible.role: Accessible.PopupMenu
+                Accessible.name: tr("greeter-users")
+                Column {
+                    id: usersColumn
+                    x: 6; y: 6
+                    width: parent.width - 12
+                    spacing: 2
+                    Repeater {
+                        model: users.count
+                        HovButton {
+                            id: userItem
+                            required property int index
+                            readonly property var entry: users.objectAt(index)
+                            width: usersColumn.width
+                            height: 52
+                            radius: 12
+                            fill: index === root.userIndex ? root.secondaryContainer : "transparent"
+                            label: entry ? entry.full : ""
+                            Accessible.role: Accessible.MenuItem
+                            onActivated: {
+                                root.userIndex = index;
+                                root.usersOpen = false;
+                                password.text = "";
+                                root.err = "";
+                                root.ok = "";
+                                password.forceActiveFocus();
+                            }
+                            Row {
+                                x: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 12
+                                Initials {
+                                    width: 36
+                                    height: 36
+                                    fontSize: 14
+                                    name: userItem.label
+                                    tintIndex: userItem.index
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: userItem.label
+                                    color: root.bright(root.surfaceInk, userItem.hovered)
+                                    font { family: root.family; pixelSize: 14 }
+                                }
+                            }
+                        }
+                    }
                 }
             }
+        }
 
-            // La contraseña.
+        // El menú de sesiones: 220 de ancho, arriba en y = 650.
+        Item {
+            visible: root.sessionsOpen
+            y: 650
+            x: Math.round((parent.width - width) / 2)
+            width: 220
+            height: sessionsMenu.height
+            SoftShadow {
+                target: sessionsMenu
+                cornerRadius: sessionsMenu.radius
+                offsetY: 6
+                blur: 18
+                shadowColor: Qt.rgba(0, 0, 0, 0.4)
+            }
             Rectangle {
-                width: parent.width; height: 46; radius: 23
-                color: Qt.alpha(root.base, 0.6)
-                border { width: 1; color: root.mood === "error" ? root.danger : (password.activeFocus ? root.accent : Qt.alpha(root.dim, 0.5)) }
-                Behavior on border.color { ColorAnimation { duration: 160 } }
-                TextInput {
-                    id: password
-                    anchors { fill: parent; leftMargin: 20; rightMargin: 52 }
-                    verticalAlignment: TextInput.AlignVCenter
-                    echoMode: TextInput.Password
-                    passwordCharacter: "•"
-                    color: root.textColor
-                    font { family: root.family; pixelSize: 16 }
-                    enabled: !root.busy
-                    focus: true
-                    onAccepted: root.submit()
-                    onTextChanged: if (root.mood === "error") { root.mood = "idle"; root.message = ""; }
-                    Text { visible: parent.text === ""; text: "Contraseña"; color: root.dim; font: parent.font; anchors.verticalCenter: parent.verticalCenter }
-                }
-                // El botón de entrar.
-                Rectangle {
-                    width: 34; height: 34; radius: 17
-                    anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
-                    color: root.accent
-                    opacity: go.containsMouse ? 0.85 : 1
-                    Text { anchors.centerIn: parent; text: "→"; color: root.base; font { family: root.family; pixelSize: 18; bold: true } }
-                    MouseArea { id: go; anchors.fill: parent; hoverEnabled: true; onClicked: root.submit() }
-                }
-            }
-
-            // El mensaje de error (o nada: no se corre todo hacia abajo).
-            Text {
+                id: sessionsMenu
                 width: parent.width
-                height: 18
-                horizontalAlignment: Text.AlignHCenter
-                text: root.message
-                color: root.danger
-                font { family: root.family; pixelSize: 13 }
-            }
-
-            // La sesión: ‹ nombre › (niri, Hyprland...).
-            Row {
-                width: parent.width
-                height: 24
-                visible: sessionModel.rowCount() > 0
-                Text {
-                    width: 24; height: parent.height
-                    visible: sessionModel.rowCount() > 1
-                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                    text: "‹"; color: root.dim; font { family: root.family; pixelSize: 16 }
-                    MouseArea { anchors.fill: parent; onClicked: root.sessionIndex = root.cycle(root.sessionIndex, sessionModel.rowCount(), -1) }
-                }
-                Text {
-                    width: parent.width - (sessionModel.rowCount() > 1 ? 48 : 0); height: parent.height
-                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                    text: root.sessionLabel()
-                    color: root.dim
-                    font { family: root.family; pixelSize: 13 }
-                    elide: Text.ElideRight
-                }
-                Text {
-                    width: 24; height: parent.height
-                    visible: sessionModel.rowCount() > 1
-                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                    text: "›"; color: root.dim; font { family: root.family; pixelSize: 16 }
-                    MouseArea { anchors.fill: parent; onClicked: root.sessionIndex = root.cycle(root.sessionIndex, sessionModel.rowCount(), 1) }
+                height: sessionsColumn.implicitHeight + 12
+                radius: 16
+                color: root.surface
+                Accessible.role: Accessible.PopupMenu
+                Accessible.name: tr("greeter-sessions")
+                Column {
+                    id: sessionsColumn
+                    x: 6; y: 6
+                    width: parent.width - 12
+                    spacing: 2
+                    Repeater {
+                        model: sessions.count
+                        HovButton {
+                            id: sessionItem
+                            required property int index
+                            readonly property var entry: sessions.objectAt(index)
+                            readonly property bool checked: index === root.sessionIndex
+                            width: sessionsColumn.width
+                            height: 44
+                            radius: 12
+                            fill: checked ? root.secondaryContainer : "transparent"
+                            label: entry ? entry.name : ""
+                            Accessible.role: Accessible.RadioButton
+                            Accessible.checked: checked
+                            onActivated: { root.sessionIndex = index; root.sessionsOpen = false; }
+                            Text {
+                                x: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: sessionItem.label
+                                color: root.bright(sessionItem.checked ? root.secondaryContainerInk : root.surfaceInk, sessionItem.hovered)
+                                font { family: root.family; pixelSize: 14 }
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 
-    // --- Apagar y reiniciar ------------------------------------------------------------------------
-    Row {
-        anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter; margins: 28 }
-        spacing: 12
-        Repeater {
-            model: [
-                { label: "Reiniciar", can: sddm.canReboot, run: function() { sddm.reboot(); } },
-                { label: "Apagar", can: sddm.canPowerOff, run: function() { sddm.powerOff(); } }
-            ]
-            Rectangle {
-                required property var modelData
-                visible: modelData.can
-                width: label.implicitWidth + 36; height: 34; radius: 17
-                color: area.containsMouse ? Qt.alpha(root.accent, 0.2) : "transparent"
-                border { width: 1; color: Qt.alpha(root.accent, 0.4) }
-                Text { id: label; anchors.centerIn: parent; text: modelData.label; color: root.textColor; font { family: root.family; pixelSize: 13 } }
-                MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; onClicked: modelData.run() }
+    // --- Abajo: la máquina y los botones de energía ------------------------------------------------
+    Item {
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 24; rightMargin: 24; bottomMargin: 20 }
+        height: 48
+        Text {
+            anchors { left: parent.left; right: powerRow.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+            elide: Text.ElideRight
+            // Sin nombre de máquina (el modo de prueba de SDDM no lo da) queda solo el tipo de sesión.
+            readonly property string kind: root.session && root.session.type === 1 ? "X11" : "Wayland"   // i18n: no (nombres propios)
+            text: sddm.hostName ? tr("greeter-host-session", { host: sddm.hostName, kind: kind }) : kind
+            color: Qt.alpha(root.wallpaperInk, 0.85)
+            font { family: root.family; pixelSize: 14 }
+        }
+        Row {
+            id: powerRow
+            anchors.right: parent.right
+            spacing: 10
+            Repeater {
+                model: [
+                    { id: "suspend", label: tr("greeter-suspend"), can: sddm.canSuspend,
+                      icon: "M20 15A8 8 0 1 1 9 4a6 6 0 0 0 11 11z" },
+                    { id: "reboot", label: tr("greeter-reboot"), can: sddm.canReboot,
+                      icon: "M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" },
+                    { id: "poweroff", label: tr("greeter-poweroff"), can: sddm.canPowerOff,
+                      icon: "M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0" }
+                ]
+                HovButton {
+                    id: powerButton
+                    required property var modelData
+                    readonly property bool armed: root.confirm === modelData.id
+                    visible: modelData.can
+                    width: 48
+                    height: 48
+                    radius: 24
+                    fill: armed ? root.error : Qt.alpha(root.surface, 0.85)
+                    label: armed ? tr("greeter-confirm", { action: modelData.label }) : modelData.label
+                    onActivated: root.power(modelData.id)
+                    StrokeIcon {
+                        anchors.centerIn: parent
+                        size: 20
+                        stroke: root.bright(powerButton.armed ? root.errorInk : root.surfaceInk, powerButton.hovered)
+                        path: powerButton.modelData.icon
+                    }
+                }
             }
         }
     }
+
+    Component.onCompleted: { password.forceActiveFocus() }
 }

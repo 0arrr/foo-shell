@@ -1,0 +1,39 @@
+// Una tarjeta de ajustes del diseño: radio 24, color surfaceContainer. Con `title` y filas (`rows`):
+// relleno 8 arriba y abajo, título 16/500 con relleno 12·20·6. Con `padded`: relleno 20 y separación
+// `spacing` (las tarjetas de Disposición, Colores, Fondo y las de la barra).
+import QtQuick
+
+Rectangle {
+    id: root
+    property var c: ({})
+    property string title: ""
+    property bool padded: false
+    property real spacing: 14
+    property real bottomPad: 8
+    default property alias content: column.data
+
+    width: parent ? parent.width : 0
+    radius: 24
+    color: c.card
+    implicitHeight: column.implicitHeight + (padded ? 40 : 8 + bottomPad)
+
+    Column {
+        id: column
+        x: root.padded ? 20 : 0
+        y: root.padded ? 20 : 8
+        width: root.width - (root.padded ? 40 : 0)
+        spacing: root.padded ? root.spacing : 0
+
+        Label {
+            visible: root.title !== "" && !root.padded
+            text: root.title
+            size: 16
+            weight: Font.Medium
+            color: root.c.onSurface
+            leftPadding: 20
+            topPadding: 12
+            bottomPadding: 6
+            width: parent.width
+        }
+    }
+}

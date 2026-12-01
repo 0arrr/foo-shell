@@ -1,8 +1,8 @@
 //! El servidor de notificaciones dentro de `food`.
 //!
 //! Reserva `org.freedesktop.Notifications` en el bus de la sesión ([`foo_notify::Service`]) y atiende
-//! los pedidos `notifications`, `notify`, `notify_dismiss`, `notify_clear`, `notify_dnd` y
-//! `notify_action`. Cuando algo cambia avisa con `{"event":"notifications_changed"}` (sin contenido:
+//! los pedidos `notifications`, `notify`, `notify_dismiss`, `notify_clear`, `notify_dnd`,
+//! `notify_action` y `notify_apps`. Cuando algo cambia avisa con `{"event":"notifications_changed"}` (sin contenido:
 //! la UI pide el estado con `{"request":"notifications"}`, igual que con `agent_changed`).
 //! Protocolo: docs/protocolo-food.md. Decisiones: docs/adr/0019-servidor-de-notifications.md.
 //!
@@ -83,6 +83,9 @@ fn settings() -> Settings {
         sound: n.sound,
         sound_volume: n.sound_volume.min(100) as u8,
         default_sound: foo_notify::sound::clean_name(&n.default_sound),
+        critical_in_dnd: n.critical_in_dnd,
+        muted_apps: n.muted_apps,
+        position: n.position.as_str().to_string(),
     }
 }
 
@@ -207,7 +210,8 @@ pub fn handle(name: &str, request: &Value) -> Value {
         return match backend().get() {
             Some(Backend::Running(service)) => json!({ "ok": service.snapshot() }),
             Some(Backend::Unavailable(reason)) => {
-                json!({ "ok": { "available": false, "reason": reason, "dnd": false, "items": [] } })
+                let position = settings().position;
+                json!({ "ok": { "available": false, "reason": reason, "dnd": false, "items": [], "position": position } })
             }
             None => json!({ "error": t!("food-notifications-not-started") }),
         };
@@ -233,6 +237,8 @@ pub fn handle(name: &str, request: &Value) -> Value {
             Err(e) => e,
         },
         "notify_clear" => json!({ "ok": { "cleared": service.clear() } }),
+        // Las aplicaciones que notificaron y las silenciadas (`foo notify apps`).
+        "notify_apps" => json!({ "ok": service.apps() }),
         "notify_dnd" => {
             let wanted = match request.get("enabled") {
                 None | Some(Value::Null) => None,

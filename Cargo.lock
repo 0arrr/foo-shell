@@ -537,6 +537,7 @@ name = "foo-system"
 version = "0.0.1"
 dependencies = [
  "foo-i18n",
+ "libc",
  "serde",
  "serde_json",
  "zbus",
@@ -553,6 +554,7 @@ dependencies = [
  "foo-i18n",
  "foo-notify",
  "foo-system",
+ "libc",
  "serde_json",
 ]
 

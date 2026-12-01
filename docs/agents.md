@@ -2,12 +2,24 @@
 
 foo muestra lo que hace cada agente de código (Claude Code, OpenCode, Codex...) con los **foodies**: un foodie (una mascota animada) por agente que corre, y las crías de sus subagentes al lado, al 72 %. El principal, el primero que llega, es **Robotín** (especie `robot`); cada agente nuevo trae otra especie. Decisión: [ADR 0017](adr/0017-estado-del-agente.md).
 
-Esta guía cubre el estado y los comandos. Los foodies se ven en dos lugares (claves `foodies.*` de [config.md](config.md)):
+Esta guía cubre el estado y los comandos. Los foodies son **idénticos al artboard «Mascotas de IA — m3-pets»** del canvas de diseño ([ADR 0020](adr/0020-foodies-from-design.md)) y se ven en dos lugares (claves `foodies.*` de [config.md](config.md)):
 
-- **Sobre el dock** (`foodies.dock`): parados en una esquina de la pantalla (`foodies.corner`, por defecto abajo a la derecha), encima de la barra si está en ese borde, del tamaño de `foodies.size` (48 a 160 px). Al cambiar de estado muestran un globo un rato; al pasar el puntero, una etiqueta con el agente, el proyecto y qué hace (un clic la deja fija). Es una sola ventana en el primer monitor, que no reserva lugar ni toma el foco y solo recibe el puntero sobre los foodies. Sin agentes no se muestra (`shell/foodies/FoodiesOverlay.qml`).
-- **En la barra** (`foodies.bar`, el módulo `foodies`): mini-foodies de hasta cuatro agentes y un resumen («2 trabajando», «1 te necesita»); un clic abre el **panel de agentes**, con un renglón por agente: su foodie, el nombre y el proyecto, hace cuánto está así y qué hace. Sin agentes queda Robotín durmiendo. Miden 32 px, así que en una barra de menos de 34 px de grosor (`bar.height`) no se muestran.
+- **Sobre el dock** (`foodies.dock`): en una esquina de la pantalla (`foodies.corner`, por defecto abajo a la derecha, la del diseño), a 24 px del borde y a 96 px de abajo si hay dock (encima de su franja de 74; sin dock, a 24), más la barra si está en ese borde. En el orden en que llegaron, de izquierda a derecha; cada uno ocupa 1,45 veces su tamaño (`foodies.size`, 96 por defecto) y las crías miden el 72 %. Al cambiar de estado (salvo a `idle`) muestran 2,6 s un globo (primaryContainer, 22 px, texto de 12 seminegrita); al pasar el puntero, una etiqueta (surfaceContainerHighest, radio 10) con el agente · proyecto y qué hace; un clic la deja fija. Quietos (`idle`) caminan de un lado a otro y miran para donde van. Es una sola ventana en el primer monitor, que no reserva lugar ni toma el foco y solo recibe el puntero sobre los foodies. Sin agentes no se muestra (`shell/foodies/FoodiesOverlay.qml`, `FoodieStage.qml`).
+- **En la barra** (`foodies.bar`, el módulo `foodies`): un botón de 32 px con hasta cuatro mini-foodies de 26 × 30 (primero los agentes, después las crías; sin zetas ni sombra), «+N» si hay más, y a 18 px el resumen («2 trabajando», «1 te necesita»; trabajando es todo lo que no está `idle` ni `sleeping`). Un clic abre el **panel de agentes** (400 px, surfaceContainerLowest, radio 0 · 0 · 28 · 28): «Agentes» y cuántos son, y un renglón por agente (surfaceContainer, radio 16) con su foodie en 40 × 46, el nombre y el proyecto, hace cuánto está así (segundos y minutos) y qué hace (en rojo si te necesita); las crías con sangría (`FoodiesMini.qml`, `AgentsPanel.qml`). Miden 32 px, así que en una barra de menos de 34 px de grosor (`bar.height`) no se muestran.
+
+Lo que foo tenía y el artboard no queda detrás de `foodies.extras` (apagado): Robotín durmiendo en la barra cuando no hay agentes, el aviso «Ningún agente trabajando» en el panel y las horas en «hace cuánto».
 
 `foo config set foodies.enabled false` los apaga a todos; `food` sigue guardando el estado de los agentes. Cómo se dibujan, las especies y los estados: skill `foodie-species` y [sus estados](../agents/skills/foodie-species/references/states.md).
+
+### Probarlos sin food ni niri
+
+```sh
+tools/foodie-capture.sh pets <carpeta>     # el artboard rehecho con los componentes, en los 13 estados,
+                                           # el panel abierto y una cría (pets-*.png)
+tools/foodie-capture.sh sheet <carpeta>    # las 8 especies × 13 estados
+```
+
+Las comparaciones hoja contra artboard están en [media/foodies/](media/foodies/) (a la izquierda el artboard renderizado, a la derecha foo).
 
 ## Comandos
 

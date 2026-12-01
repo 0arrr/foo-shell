@@ -40,6 +40,13 @@ pub struct Bluetooth {
     /// Hay un adaptador Bluetooth y BlueZ responde.
     pub available: bool,
     pub powered: bool,
+    /// Visible para otros dispositivos (se puede emparejar desde ellos). BlueZ lo apaga solo pasado
+    /// su `DiscoverableTimeout` (3 minutos por defecto).
+    #[serde(default)]
+    pub discoverable: bool,
+    /// Hay una búsqueda de dispositivos en curso (`foo bluetooth scan`, u otro programa).
+    #[serde(default)]
+    pub discovering: bool,
     /// Dispositivos conectados ahora.
     pub connected: Vec<Device>,
     /// Todos los dispositivos emparejados (los conectados también).
@@ -88,23 +95,43 @@ pub fn read() -> Bluetooth {
 
 /// Enciende o apaga el adaptador. Al apagarlo se cortan las conexiones.
 pub fn set_powered(on: bool) -> Result<()> {
+    set_adapter_flag("Powered", on)
+}
+
+/// Hace al equipo visible (o no) para otros dispositivos Bluetooth. BlueZ lo vuelve a esconder
+/// solo pasado su `DiscoverableTimeout` (3 minutos por defecto, en `/etc/bluetooth/main.conf`): no se
+/// cambia, así no queda visible para siempre por olvido.
+pub fn set_discoverable(on: bool) -> Result<()> {
     let objects = read_objects().ok_or_else(unavailable)?;
-    run_checked(
-        "busctl",
-        &[
-            bus(),
-            "set-property",
-            "org.bluez",
-            &objects.adapter,
-            "org.bluez.Adapter1",
-            "Powered",
-            "b",
-            if on { "true" } else { "false" },
-        ],
-        WRITE_TIMEOUT,
-    )
-    .map(|_| ())
-    .map_err(|e| e.into_error("busctl", "BlueZ"))
+    if on && !objects.bluetooth.powered {
+        return Err(Error::Invalid(t!("system-pairing-bluetooth-off")));
+    }
+    write_flag(&objects.adapter, "Discoverable", on)
+}
+
+fn set_adapter_flag(property: &str, on: bool) -> Result<()> {
+    let objects = read_objects().ok_or_else(unavailable)?;
+    write_flag(&objects.adapter, property, on)
+}
+
+fn write_flag(adapter: &str, property: &str, on: bool) -> Result<()> {
+    let args = adapter_flag_args(bus(), adapter, property, on);
+    run_checked("busctl", &args, WRITE_TIMEOUT).map(|_| ()).map_err(|e| e.into_error("busctl", "BlueZ"))
+}
+
+/// Los argumentos de `busctl` para cambiar una propiedad booleana del adaptador (`Powered`,
+/// `Discoverable`).
+pub fn adapter_flag_args<'a>(bus: &'a str, adapter: &'a str, property: &'a str, on: bool) -> Vec<&'a str> {
+    vec![
+        bus,
+        "set-property",
+        "org.bluez",
+        adapter,
+        "org.bluez.Adapter1",
+        property,
+        "b",
+        if on { "true" } else { "false" },
+    ]
 }
 
 /// Conecta un dispositivo emparejado, por nombre o por dirección.
@@ -174,11 +201,15 @@ fn parse_objects(json: &str) -> Option<Objects> {
 
     let mut adapter = None;
     let mut powered = false;
+    let mut discoverable = false;
+    let mut discovering = false;
     let mut devices = Vec::new();
     for (path, interfaces) in objects {
         if interfaces.get("org.bluez.Adapter1").is_some() {
             adapter.get_or_insert_with(|| path.clone());
             powered |= yes(prop(interfaces, "org.bluez.Adapter1", "Powered"));
+            discoverable |= yes(prop(interfaces, "org.bluez.Adapter1", "Discoverable"));
+            discovering |= yes(prop(interfaces, "org.bluez.Adapter1", "Discovering"));
         }
         if interfaces.get("org.bluez.Device1").is_none() {
             continue;
@@ -227,6 +258,8 @@ fn parse_objects(json: &str) -> Option<Objects> {
         bluetooth: Bluetooth {
             available: true,
             powered,
+            discoverable,
+            discovering,
             connected: devices.iter().filter(|(_, d)| d.connected).map(|(_, d)| d.clone()).collect(),
             paired: devices.iter().filter(|(_, d)| d.paired || d.connected).map(|(_, d)| d.clone()).collect(),
             discovered,
@@ -247,7 +280,9 @@ mod tests {
         "/org/bluez/hci0":{"org.bluez.Adapter1":{
             "Address":{"type":"s","data":"00:11:22:33:44:55"},
             "Alias":{"type":"s","data":"mi-pc"},
-            "Powered":{"type":"b","data":true}}},
+            "Powered":{"type":"b","data":true},
+            "Discoverable":{"type":"b","data":false},
+            "Discovering":{"type":"b","data":true}}},
         "/org/bluez/hci0/dev_AA_BB_CC_DD_EE_01":{
             "org.bluez.Device1":{
                 "Address":{"type":"s","data":"AA:BB:CC:DD:EE:01"},
@@ -318,6 +353,41 @@ mod tests {
         assert_eq!(near, [("Mouse cercano", Some(-45)), ("Desconocido", Some(-80))]);
         assert!(bt.discovered.iter().all(|d| !d.paired && !d.connected));
         assert_eq!(bt.discovered[0].icon.as_deref(), Some("input-mouse"));
+    }
+
+    #[test]
+    fn visible_and_searching() {
+        let bt = parse(REPLY).unwrap();
+        assert!(!bt.discoverable && bt.discovering);
+        let visible = REPLY.replace(
+            r#""Discoverable":{"type":"b","data":false}"#,
+            r#""Discoverable":{"type":"b","data":true}"#,
+        );
+        assert!(parse(&visible).unwrap().discoverable);
+        // Un `food` viejo no manda estos campos.
+        let old: Bluetooth = serde_json::from_str(
+            r#"{"available":true,"powered":true,"connected":[],"paired":[],"discovered":[]}"#,
+        )
+        .unwrap();
+        assert!(!old.discoverable && !old.discovering);
+    }
+
+    #[test]
+    fn busctl_arguments_for_adapter_flags() {
+        assert_eq!(
+            adapter_flag_args("--system", "/org/bluez/hci0", "Discoverable", true),
+            [
+                "--system",
+                "set-property",
+                "org.bluez",
+                "/org/bluez/hci0",
+                "org.bluez.Adapter1",
+                "Discoverable",
+                "b",
+                "true"
+            ]
+        );
+        assert_eq!(adapter_flag_args("--user", "/org/bluez/hci1", "Powered", false)[7], "false");
     }
 
     #[test]

@@ -9,15 +9,18 @@ use std::collections::HashMap;
 use std::env;
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
 
 use foo_i18n::t;
 use serde::de::DeserializeOwned;
 use serde::Deserialize;
 use serde_json::{json, Value};
 
+use crate::display::{self, DisplayOutput};
 use crate::model::non_empty;
-use crate::{Compositor, Error, Event, Output, Result, Window, Workspace, WorkspaceRef};
+use crate::screenshot;
+use crate::{Change, Compositor, Error, Event, Keyboard, Output, Result, Window, Workspace, WorkspaceRef};
 
 pub struct Niri {
     socket: PathBuf,
@@ -110,6 +113,60 @@ impl Compositor for Niri {
         Ok(())
     }
 
+    /// Las capturas de niri (`screenshot`, `screenshot-screen`, `screenshot-window`): niri escribe
+    /// `file` y copia la imagen al portapapeles por su cuenta, después de contestar.
+    fn screenshot(&self, target: screenshot::Target, file: &Path) -> Result<screenshot::Delivery> {
+        self.request(screenshot_request(target, file))?;
+        Ok(screenshot::Delivery::Pending)
+    }
+
+    fn power_outputs(&self, on: bool) -> Result<()> {
+        self.request(power_request(on))?;
+        Ok(())
+    }
+
+    fn keyboard(&self) -> Result<Keyboard> {
+        let layouts: NKeyboardLayouts = self.query("KeyboardLayouts")?;
+        Ok(layouts.into())
+    }
+
+    fn next_keyboard_layout(&self) -> Result<()> {
+        self.request(next_layout_request())?;
+        Ok(())
+    }
+
+    fn displays(&self) -> Result<Vec<DisplayOutput>> {
+        let outputs: HashMap<String, display::niri::NOutput> = self.query("Outputs")?;
+        let focused: Option<NOutput> = self.query("FocusedOutput")?;
+        Ok(display::niri::convert(outputs, focused.as_ref().map(|o| o.name.as_str())))
+    }
+
+    /// Con `niri msg output …`, la forma documentada de cambiar un monitor en caliente; le habla al
+    /// mismo socket que el resto del adaptador.
+    fn configure_output(&self, name: &str, change: &Change) -> Result<()> {
+        let args = display::niri::args(name, change);
+        let out = Command::new("niri")
+            .args(&args)
+            .env("NIRI_SOCKET", &self.socket)
+            .stdin(Stdio::null())
+            .output()
+            .map_err(|e| {
+                Error::Protocol(t!(
+                    "compositor-display-command-failed",
+                    command = "niri msg",
+                    reason = e.to_string()
+                ))
+            })?;
+        // niri contesta con un aviso (y sale bien) si el monitor no existe: también es un error.
+        let stderr = String::from_utf8_lossy(&out.stderr).trim().to_string();
+        if out.status.success() && stderr.is_empty() {
+            return Ok(());
+        }
+        let reason = if stderr.is_empty() { out.status.to_string() } else { stderr };
+        let command = format!("niri {}", args.join(" "));
+        Err(Error::Protocol(t!("compositor-display-command-failed", command = command, reason = reason)))
+    }
+
     fn subscribe(&self, on_event: &mut dyn FnMut(Event) -> bool) -> Result<()> {
         // El índice ventana → workspace permite mandar la cantidad de ventanas
         // en `workspaces_changed`, igual que Hyprland.
@@ -180,6 +237,51 @@ struct NWindow {
     is_focused: bool,
     #[serde(default)]
     is_floating: bool,
+}
+
+/// `{"names":["English (US)","Spanish"],"current_idx":0}`.
+#[derive(Debug, Deserialize)]
+struct NKeyboardLayouts {
+    #[serde(default)]
+    names: Vec<String>,
+    #[serde(default)]
+    current_idx: u32,
+}
+
+impl From<NKeyboardLayouts> for Keyboard {
+    fn from(k: NKeyboardLayouts) -> Keyboard {
+        Keyboard::new(k.names, k.current_idx)
+    }
+}
+
+/// El pedido de `niri msg action switch-layout next`.
+/// El pedido de una captura: la región con la interfaz de niri, el monitor o la ventana enfocados.
+/// Sin el puntero del mouse.
+fn screenshot_request(target: screenshot::Target, file: &Path) -> Value {
+    let path = file.display().to_string();
+    let action = match target {
+        screenshot::Target::Region => json!({ "Screenshot": { "show_pointer": false, "path": path } }),
+        screenshot::Target::Screen => {
+            json!({ "ScreenshotScreen": { "write_to_disk": true, "show_pointer": false, "path": path } })
+        }
+        screenshot::Target::Window => json!({
+            "ScreenshotWindow": { "id": null, "write_to_disk": true, "show_pointer": false, "path": path }
+        }),
+    };
+    json!({ "Action": action })
+}
+
+/// Apagar o prender los monitores (al mover el mouse niri los prende solo).
+fn power_request(on: bool) -> Value {
+    if on {
+        json!({ "Action": { "PowerOnMonitors": {} } })
+    } else {
+        json!({ "Action": { "PowerOffMonitors": {} } })
+    }
+}
+
+fn next_layout_request() -> Value {
+    json!({ "Action": { "SwitchLayout": { "layout": "Next" } } })
 }
 
 #[derive(Debug, Deserialize)]
@@ -283,6 +385,18 @@ fn map_event(mut raw: Value, index: &mut WindowIndex) -> Result<Option<Event>> {
             Event::WindowClosed { id }
         }
         "WindowFocusChanged" => Event::WindowFocused { id: body.get("id").and_then(Value::as_u64) },
+        // Llega al conectarse (con el estado completo) y cuando se recarga la configuración.
+        "KeyboardLayoutsChanged" => {
+            let layouts: NKeyboardLayouts =
+                serde_json::from_value(take_field(&mut body, "keyboard_layouts"))?;
+            Event::KeyboardLayoutsChanged { keyboard: layouts.into() }
+        }
+        "KeyboardLayoutSwitched" => {
+            let idx = body.get("idx").and_then(Value::as_u64).ok_or_else(|| {
+                Error::Protocol(t!("compositor-niri-event-without-id", event = "KeyboardLayoutSwitched"))
+            })?;
+            Event::KeyboardLayoutSwitched { current: u32::try_from(idx).unwrap_or(u32::MAX) }
+        }
         _ => return Ok(None),
     };
     Ok(Some(event))
@@ -351,6 +465,66 @@ mod tests {
             ev(&mut index, r#"{"WorkspaceActivated":{"id":8,"focused":true}}"#),
             Some(Event::WorkspaceActivated { id: 8, focused: true })
         );
-        assert_eq!(ev(&mut index, r#"{"KeyboardLayoutSwitched":{"idx":1}}"#), None);
+        assert_eq!(ev(&mut index, r#"{"OverviewOpenedOrClosed":{"is_open":false}}"#), None);
+    }
+
+    #[test]
+    fn maps_keyboard_layout_events() {
+        let mut index = WindowIndex::default();
+        // Lo que manda niri 26.04 al conectarse.
+        let changed = ev(
+            &mut index,
+            r#"{"KeyboardLayoutsChanged":{"keyboard_layouts":{"names":["English (US)","Spanish"],"current_idx":1}}}"#,
+        );
+        match changed {
+            Some(Event::KeyboardLayoutsChanged { keyboard }) => {
+                assert_eq!(keyboard.layouts, ["English (US)", "Spanish"]);
+                assert_eq!((keyboard.current, keyboard.short.as_str()), (1, "ES"));
+            }
+            other => panic!("evento inesperado: {other:?}"),
+        }
+        assert_eq!(
+            ev(&mut index, r#"{"KeyboardLayoutSwitched":{"idx":0}}"#),
+            Some(Event::KeyboardLayoutSwitched { current: 0 })
+        );
+        assert!(map_event(json!({"KeyboardLayoutSwitched":{}}), &mut index).is_err());
+    }
+
+    #[test]
+    fn screenshot_and_power_requests() {
+        let file = std::path::Path::new("/tmp/s.png");
+        assert_eq!(
+            serde_json::to_string(&screenshot_request(screenshot::Target::Region, file)).unwrap(),
+            r#"{"Action":{"Screenshot":{"path":"/tmp/s.png","show_pointer":false}}}"#
+        );
+        assert_eq!(
+            screenshot_request(screenshot::Target::Window, file)["Action"]["ScreenshotWindow"]["id"],
+            Value::Null
+        );
+        assert_eq!(
+            screenshot_request(screenshot::Target::Screen, file)["Action"]["ScreenshotScreen"]
+                ["write_to_disk"],
+            true
+        );
+        assert_eq!(
+            serde_json::to_string(&power_request(false)).unwrap(),
+            r#"{"Action":{"PowerOffMonitors":{}}}"#
+        );
+        assert_eq!(
+            serde_json::to_string(&power_request(true)).unwrap(),
+            r#"{"Action":{"PowerOnMonitors":{}}}"#
+        );
+    }
+
+    #[test]
+    fn keyboard_layouts_reply_and_switch_request() {
+        let reply: NKeyboardLayouts =
+            serde_json::from_value(json!({"names":["Spanish","English (US)"],"current_idx":0})).unwrap();
+        let keyboard = Keyboard::from(reply);
+        assert_eq!((keyboard.name.as_str(), keyboard.short.as_str()), ("Spanish", "ES"));
+        assert_eq!(
+            serde_json::to_string(&next_layout_request()).unwrap(),
+            r#"{"Action":{"SwitchLayout":{"layout":"Next"}}}"#
+        );
     }
 }

@@ -186,11 +186,11 @@ PanelWindow {
         radius: 13
         color: bar.foo.launcherOpen ? bar.accent : "transparent"
 
-        Text {
+        Icon {
             anchors.centerIn: parent
-            text: String.fromCodePoint(0xF0349)
+            name: "search"
             color: bar.foo.launcherOpen ? bar.base : bar.text
-            font { family: "Symbols Nerd Font"; pixelSize: 15 }
+            size: 15
         }
 
         MouseArea {

@@ -7,10 +7,14 @@
 //! systemd lo vuelve a levantar.
 
 mod agent;
+mod dock;
+mod lock;
 mod media;
+mod night;
 mod notify;
 mod reminders;
 mod slideshow;
+mod weather;
 
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
@@ -138,6 +142,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         let subscribers = Arc::clone(&subscribers);
         thread::spawn(move || watch_system(&system, &subscribers));
     }
+    // El clima de Open-Meteo (solo si `weather.enabled` y hay ciudad), dentro del estado del sistema.
+    weather::start(Arc::clone(&system), Arc::clone(&subscribers));
     thread::spawn(move || watch_apps(&apps, &sources));
     {
         let subscribers = Arc::clone(&subscribers);
@@ -145,8 +151,15 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
     // Cambiar el fondo solo, si `wallpaper.interval` lo pide.
     slideshow::start();
+    // La luz nocturna: mantiene corriendo wlsunset (o gammastep, o hyprsunset) si está encendida.
+    night::start(compositor.name());
     // Avisar de los eventos del calendario unos minutos antes.
     reminders::start();
+    {
+        // La pantalla de bloqueo: la señal `Lock` de logind y bloquear antes de suspender.
+        let subscribers = Arc::clone(&subscribers);
+        lock::start(Arc::new(move |line| broadcast_line(&subscribers, line)));
+    }
     {
         // Los reproductores de música (MPRIS): un hilo propio, aparte del del sistema.
         let subscribers = Arc::clone(&subscribers);
@@ -237,6 +250,11 @@ fn handle(
                 // Los eventos del calendario entre dos fechas (propios y de los `.ics`).
                 Some("calendar_events") => calendar_events(&request),
                 // `foo calendar add|remove` avisa que cambiaron los eventos: la UI los vuelve a pedir.
+                // `foo weather set-city`: pedir el clima ya, sin esperar la próxima vuelta.
+                Some("weather_refresh") => {
+                    weather::request_refresh();
+                    json!({ "ok": "sent" })
+                }
                 Some("calendar_refresh") => {
                     broadcast_line(subscribers, r#"{"event":"calendar_changed"}"#);
                     json!({ "ok": "sent" })
@@ -255,12 +273,19 @@ fn handle(
                 }
                 Some("system") => {
                     if request.get("fresh").and_then(Value::as_bool) == Some(true) {
-                        store_system(system, subscribers, System::read());
+                        // El clima no se relee acá (lo pide su propio hilo): se conserva.
+                        let mut next = System::read();
+                        if let Ok(current) = system.lock() {
+                            next.weather = current.weather.clone();
+                        }
+                        store_system(system, subscribers, next);
                     } else if request.get("levels").and_then(Value::as_bool) == Some(true) {
-                        // Solo el volumen y el brillo: rápido. Lo usan `foo volume` y `foo brightness`
-                        // al terminar, para que el OSD no espere al próximo ciclo.
+                        // Solo el volumen, el micrófono y el brillo: rápido. Lo usan `foo volume`,
+                        // `foo mic` y `foo brightness` al terminar, para que el OSD no espere al
+                        // próximo ciclo.
                         if let Ok(mut next) = system.lock().map(|s| s.clone()) {
                             read_levels(&mut next, false);
+                            next.audio.mic = audio::read_mic();
                             store_system(system, subscribers, next);
                         }
                     }
@@ -302,16 +327,22 @@ fn handle(
                     json!({ "ok": launcher_search(query, limit, tab, state, apps, files_cache, packages_cache) })
                 }
                 // Abrir, cerrar o alternar el lanzador: `food` solo lo reenvía a la UI.
-                Some("launcher") => match request.get("action").and_then(Value::as_str) {
-                    Some(action @ ("toggle" | "open" | "close")) => {
-                        broadcast_line(
-                            subscribers,
-                            &json!({ "event": "launcher", "action": action }).to_string(),
-                        );
-                        json!({ "ok": "sent" })
+                // Con `tab` (`emoji`, `clipboard`…) se abre en esa pestaña.
+                Some("launcher") => {
+                    let tab =
+                        request.get("tab").and_then(Value::as_str).filter(|t| Tab::from_name(t).is_some());
+                    match request.get("action").and_then(Value::as_str) {
+                        Some(action @ ("toggle" | "open" | "close")) => {
+                            let mut event = json!({ "event": "launcher", "action": action });
+                            if let Some(tab) = tab {
+                                event["tab"] = json!(tab);
+                            }
+                            broadcast_line(subscribers, &event.to_string());
+                            json!({ "ok": "sent" })
+                        }
+                        _ => json!({ "error": t!("food-launcher-action-invalid") }),
                     }
-                    _ => json!({ "error": t!("food-launcher-action-invalid") }),
-                },
+                }
                 // Abrir, cerrar o alternar el visor de fondos de pantalla: solo se reenvía a la UI.
                 Some("wallpaper_picker") => match request.get("action").and_then(Value::as_str) {
                     Some(action @ ("toggle" | "open" | "close")) => {
@@ -338,6 +369,32 @@ fn handle(
                         json!({ "error": t!("food-power-menu-action-invalid") })
                     }
                 },
+                // Abrir, cerrar o alternar el centro de notificaciones de la barra: solo se reenvía a la UI.
+                Some("notify_center") => match request.get("action").and_then(Value::as_str) {
+                    Some(action @ ("toggle" | "open" | "close")) => {
+                        broadcast_line(
+                            subscribers,
+                            &json!({ "event": "notification_center", "action": action }).to_string(),
+                        );
+                        json!({ "ok": "sent" })
+                    }
+                    _ => json!({ "error": t!("food-notify-center-action-invalid") }),
+                },
+                // Mostrar el OSD (`foo osd show`): solo se reenvía a la UI, no cambia nada del sistema.
+                Some("osd") => {
+                    let kind = request.get("kind").and_then(Value::as_str).unwrap_or("");
+                    let value = request.get("value").and_then(Value::as_u64).filter(|n| *n <= 150);
+                    let on = request.get("on").and_then(Value::as_bool);
+                    if matches!(kind, "volume" | "brightness" | "mic" | "layout" | "caps") {
+                        broadcast_line(
+                            subscribers,
+                            &json!({ "event": "osd", "kind": kind, "value": value, "on": on }).to_string(),
+                        );
+                        json!({ "ok": "sent" })
+                    } else {
+                        json!({ "error": t!("food-osd-kind-invalid") })
+                    }
+                }
                 // Abrir, cerrar o alternar la bienvenida: solo se reenvía a la UI.
                 Some("welcome") => match request.get("action").and_then(Value::as_str) {
                     Some(action @ ("toggle" | "open" | "close")) => {
@@ -368,6 +425,23 @@ fn handle(
                         json!({ "ok": "sent" })
                     }
                 }
+                // El dock: las aplicaciones fijadas y las abiertas, ya resueltas (ver dock.rs).
+                Some("dock") => dock::reply(state, apps),
+                // La barra de capturas (`foo screenshot`): solo se reenvía a la UI.
+                Some("screenshot_tool") => match request.get("action").and_then(Value::as_str) {
+                    Some(action @ ("toggle" | "open" | "close")) => {
+                        broadcast_line(
+                            subscribers,
+                            &json!({ "event": "screenshot_tool", "action": action }).to_string(),
+                        );
+                        json!({ "ok": "sent" })
+                    }
+                    _ => json!({ "error": t!("food-screenshot-tool-action-invalid") }),
+                },
+                // Bloquear (`foo lock`) y el estado del bloqueo que avisa la UI: ver lock.rs.
+                Some(name @ ("lock" | "lock_state")) => {
+                    lock::handle(name, &request, &|line| broadcast_line(subscribers, line))
+                }
                 // Estado de los agentes de código (los foodies): ver agent.rs.
                 Some(name @ ("agent" | "agent_set" | "agent_clear")) => {
                     agent::handle(name, &request, &|line| broadcast_line(subscribers, line))
@@ -377,7 +451,7 @@ fn handle(
                 // Notificaciones: ver notify.rs.
                 Some(
                     name @ ("notifications" | "notify" | "notify_dismiss" | "notify_hold" | "notify_clear"
-                    | "notify_dnd" | "notify_action"),
+                    | "notify_dnd" | "notify_action" | "notify_apps"),
                 ) => notify::handle(name, &request),
                 Some("snapshot") => match state.lock() {
                     Ok(snapshot) => json!({ "ok": &*snapshot }),
@@ -431,7 +505,8 @@ fn broadcast_line(subscribers: &Subscribers, line: &str) {
 /// `{"event":"system_changed"}` cuando cambia algo.
 ///
 /// Sondea: el volumen cada medio segundo (para que se note al instante cuando se cambia desde
-/// la UI o con las teclas) y el resto, que cuesta más y cambia menos, cada 3 segundos.
+/// la UI o con las teclas) y el resto (el micrófono incluido), que cuesta más y cambia menos, cada
+/// 3 segundos.
 fn watch_system(system: &SystemState, subscribers: &Subscribers) {
     let mut tick: u32 = 0;
     loop {
@@ -443,9 +518,14 @@ fn watch_system(system: &SystemState, subscribers: &Subscribers) {
         read_levels(&mut next, slow);
         // La batería se lee de `sysfs`: no lanza procesos, así que va en cada ciclo.
         next.battery = battery::read();
+        // Bloq Mayús también es `sysfs` (las luces del teclado): en cada ciclo, para el OSD.
+        next.caps_lock = foo_system::caps_lock::read();
         if slow {
             next.network = network::read();
             next.bluetooth = bluetooth::read();
+            // El micrófono cambia poco y casi siempre con `foo mic`, que avisa al terminar: no hace
+            // falta lanzar otro `wpctl` cada medio segundo.
+            next.audio.mic = audio::read_mic();
         }
 
         store_system(system, subscribers, next);
@@ -492,9 +572,13 @@ fn launcher_search(
         })
         .unwrap_or_default();
 
+    // Qué se va a buscar: lo dice el prefijo o, sin prefijo, la pestaña. Antes se miraba solo el
+    // prefijo, y como la UI lo saca y manda la pestaña, en la pestaña Archivos el índice no se
+    // armaba nunca y quedaba «Indexando archivos…» para siempre (ADR 0016).
+    let extras = config.launcher.extras;
+    let mode = launcher::mode_for(query, tab, extras);
     // El índice de archivos solo se toca si se buscan archivos.
-    let index =
-        if launcher::parse(query).mode == Mode::Files { files_index(files_cache, &config) } else { None };
+    let index = if mode == Mode::Files { files_index(files_cache, &config) } else { None };
     let files_state = match (&index, config.launcher.files.enabled) {
         (_, false) => FilesState::Disabled,
         (Some(index), true) => FilesState::Ready(index),
@@ -506,10 +590,25 @@ fn launcher_search(
     let Ok(apps) = apps.lock() else { return launcher::Output::default() };
     let path: Vec<PathBuf> =
         std::env::var_os("PATH").map(|p| std::env::split_paths(&p).collect()).unwrap_or_default();
-    let find_packages = |text: &str, limit: usize| search_packages(packages_cache, text, limit, &path);
+    // `launcher.packages.*`: dónde buscar paquetes y desde cuántas letras.
+    let package_options = packages::SearchOptions {
+        aur: config.launcher.packages.aur,
+        flatpak: config.launcher.packages.flatpak,
+        min_chars: config.launcher.packages.min_chars as usize,
+    };
+    let find_packages =
+        |text: &str, limit: usize| search_packages(packages_cache, text, limit, &path, &package_options);
+    // El historial del portapapeles (`cliphist`), solo si `launcher.clipboard` está prendido.
+    let clipboard_enabled = config.launcher.clipboard;
+    let find_clips = |text: &str, limit: usize| {
+        if !clipboard_enabled {
+            return None;
+        }
+        foo_apps::clipboard::list(&path).map(|clips| foo_apps::clipboard::filter(clips, text, limit))
+    };
     // Si hay una fuente de emojis solo se mira cuando se buscan emojis, y una sola vez.
     static EMOJI_FONT: OnceLock<bool> = OnceLock::new();
-    let wants_emoji = tab == Some(Tab::Emoji) || launcher::parse(query).mode == Mode::Emoji;
+    let wants_emoji = mode == Mode::Emoji;
     let emoji_font = !wants_emoji || *EMOJI_FONT.get_or_init(|| foo_apps::emoji::font_available(&path));
     let ctx = Context {
         apps: &apps,
@@ -520,14 +619,30 @@ fn launcher_search(
         home: home.as_deref(),
         emoji_font,
         packages: Some(&find_packages),
+        clipboard: Some(&find_clips),
+        extras,
+        emoji_types: config.launcher.emoji == "type",
     };
     launcher::search_in(&ctx, query, limit, tab)
 }
 
 /// Busca paquetes, guardando el resultado un rato: repetir la misma búsqueda no vuelve a gastar red.
-fn search_packages(cache: &PackageCache, query: &str, limit: usize, path: &[PathBuf]) -> packages::Found {
-    // La misma búsqueda con otras mayúsculas o espacios es la misma búsqueda.
-    let key = format!("{limit}:{}", query.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase());
+fn search_packages(
+    cache: &PackageCache,
+    query: &str,
+    limit: usize,
+    path: &[PathBuf],
+    options: &packages::SearchOptions,
+) -> packages::Found {
+    // La misma búsqueda con otras mayúsculas o espacios es la misma búsqueda (y con las mismas
+    // opciones: cambiar `launcher.packages.*` no tiene que devolver lo de antes).
+    let key = format!(
+        "{limit}:{}:{}:{}:{}",
+        options.aur,
+        options.flatpak,
+        options.min_chars,
+        query.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
+    );
     if let Ok(cache) = cache.lock() {
         if let Some((at, found)) = cache.get(&key) {
             let ttl = if found.notes.is_empty() { PACKAGES_TTL } else { PACKAGES_TTL_WITH_NOTES };
@@ -537,7 +652,7 @@ fn search_packages(cache: &PackageCache, query: &str, limit: usize, path: &[Path
         }
     }
     // La búsqueda va fuera del candado: tarda y no tiene que frenar a las demás.
-    let found = packages::search(query, limit, path);
+    let found = packages::search_with(query, limit, path, options);
     if let Ok(mut cache) = cache.lock() {
         if cache.len() >= PACKAGES_CACHE_MAX {
             // Se tira lo más viejo.
@@ -628,7 +743,8 @@ fn read_levels(next: &mut System, with_device: bool) {
             next.audio.volume = volume;
             next.audio.muted = muted;
         }
-        None => next.audio = audio::Audio::default(),
+        // Sin salida de audio el micrófono puede seguir andando: se conserva lo que había.
+        None => next.audio = audio::Audio { mic: next.audio.mic.clone(), ..audio::Audio::default() },
     }
     next.brightness = brightness::read();
 }

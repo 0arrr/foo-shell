@@ -28,8 +28,11 @@ Column {
         }
     }
 
-    // Las familias de letra monoespaciadas instaladas, de `fc-list` (para elegir sin escribir).
-    property var fonts: []
+    // Familias para elegir sin escribir: las sans-serif comunes que estén instaladas (Roboto Flex, la
+    // del diseño, primero) y después las monoespaciadas de `fc-list`.
+    readonly property var preferredFonts: ["Roboto Flex", "Roboto", "Inter", "Noto Sans", "Adwaita Sans", "Cantarell", "Ubuntu", "Fira Sans"]   // i18n: no (familias)
+    property var monoFonts: []
+    readonly property var fonts: preferredFonts.filter(f => Fonts.installed.indexOf(f) !== -1).concat(monoFonts).slice(0, 18)
     Process {
         command: ["fc-list", ":spacing=mono", "family"]
         running: true
@@ -40,7 +43,7 @@ Column {
                     const family = line.split(",")[0].trim();
                     if (family !== "" && !family.endsWith("Propo") && !family.endsWith("Mono Propo")) seen[family] = true;
                 }
-                root.fonts = Object.keys(seen).sort((a, b) => a.localeCompare(b)).slice(0, 18);
+                root.monoFonts = Object.keys(seen).sort((a, b) => a.localeCompare(b)).slice(0, 10);
             }
         }
     }
@@ -134,7 +137,7 @@ Column {
         palette_: root.palette_; writer: root.writer; key: "theme.font"
         title: Tr.t("settings-theme-font")
         hint: Tr.t("settings-theme-font-hint")
-        placeholder: "Adwaita Mono"
+        placeholder: "Roboto Flex"
     }
     Flow {
         width: parent.width
@@ -145,7 +148,7 @@ Column {
             delegate: Rectangle {
                 id: fontChip
                 required property string modelData
-                readonly property bool selected: String(root.writer.read("theme.font", "Adwaita Mono")) === modelData
+                readonly property bool selected: String(root.writer.read("theme.font", "Roboto Flex")) === modelData
                 width: fontLabel.implicitWidth + 22
                 height: 28
                 radius: 14

@@ -10,15 +10,15 @@ pkgrel=1
 pkgdesc='Shell para Wayland (niri y Hyprland), pensada para personas y agentes de IA'
 arch=('x86_64' 'aarch64')
 license=('MIT')
-# Hace falta Quickshell (la UI), polkit (pedir contraseñas) y la fuente de íconos de la barra. El
+# Hace falta Quickshell (la UI), polkit (pedir contraseñas), Roboto (la letra si no está Roboto Flex)
+# y la fuente de íconos que todavía usan algunas pantallas. El
 # resto de los módulos (red, audio, Bluetooth...) se apaga solo si falta su herramienta.
-depends=('quickshell' 'polkit' 'xdg-utils' 'fontconfig' 'ttf-nerd-fonts-symbols')
+depends=('quickshell' 'polkit' 'xdg-utils' 'fontconfig' 'ttf-roboto' 'ttf-nerd-fonts-symbols')
 makedepends=('cargo')
 checkdepends=('dbus' 'qt6-declarative')
 optdepends=(
   'qt6-multimedia-ffmpeg: fondos de pantalla en video'
   'ffmpeg: colores y miniaturas de los fondos en video'
-  'adwaita-fonts: la tipografía (Adwaita Mono) de la barra y los menús'
   'matugen: colores del tema sacados del fondo de pantalla (foo theme auto)'
   'niri: uno de los dos compositores soportados'
   'hyprland: uno de los dos compositores soportados'
@@ -27,7 +27,10 @@ optdepends=(
   'pipewire-audio: los plugins de ALSA y Bluetooth de PipeWire (sin ellos no hay sonido)'
   'pipewire-pulse: pactl, que usa foo volume'
   'bluez: Bluetooth'
-  'wl-clipboard: copiar emojis'
+  'cliphist: historial del portapapeles (pestaña Portapapeles del launcher; lo guarda foo-clipboard.service)'
+  'wl-clipboard: copiar emojis, y las capturas fuera de niri (foo screenshot)'
+  'grim: capturas de pantalla fuera de niri (Hyprland y otros; en niri se usan las de niri)'
+  'slurp: elegir la región de una captura fuera de niri'
   'wtype: pegar emojis directo en la ventana'
   'noto-fonts-emoji: ver los emojis a color'
   'yay: paquetes del AUR en el lanzador'
@@ -37,6 +40,8 @@ optdepends=(
   'sddm: el inicio de sesión con el tema de foo (foo-sddm enable)'
 )
 install=foo-shell.install
+# La persona puede cambiar cómo se comprueba la contraseña del bloqueo.
+backup=('etc/pam.d/foo-lock')
 
 _root="$(realpath "$startdir/../..")"
 
@@ -98,9 +103,13 @@ package() {
   install -Dm644 packaging/xdg/gtk-4.0/settings.ini "$pkgdir/etc/xdg/gtk-4.0/settings.ini"
   install -Dm644 packaging/xdg/kitty/kitty.conf     "$pkgdir/etc/xdg/kitty/kitty.conf"
 
+  # La pantalla de bloqueo comprueba la contraseña con PAM (servicio foo-lock, ver docs/lock.md).
+  install -Dm644 packaging/pam/foo-lock "$pkgdir/etc/pam.d/foo-lock"
+
   # Las unidades de systemd del usuario.
   install -Dm644 packaging/systemd/food.service      "$pkgdir/usr/lib/systemd/user/food.service"
   install -Dm644 packaging/systemd/foo-shell.service "$pkgdir/usr/lib/systemd/user/foo-shell.service"
+  install -Dm644 packaging/systemd/foo-clipboard.service "$pkgdir/usr/lib/systemd/user/foo-clipboard.service"
 
   # Documentación y licencia.
   install -d "$pkgdir/usr/share/doc/$pkgname"

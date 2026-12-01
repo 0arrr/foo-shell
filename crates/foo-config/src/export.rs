@@ -11,11 +11,22 @@
 //!   preferencia que deja a Firefox leer `userChrome.css`. Solo si Zen tiene un perfil (si no está
 //!   instalado, no se toca nada). Zen lee `userChrome.css` al arrancar: se ve al reiniciarlo.
 //!
+//! * **GTK, Qt, kitty y foot** (`theme.targets`, ADR 0010): un archivo de foo por app (`gtk-3.0/foo.css`,
+//!   `gtk-4.0/foo.css`, `qt5ct/colors/foo.conf`, `qt6ct/colors/foo.conf`, `kitty/foo-theme.conf`,
+//!   `foot/foo-theme.ini`) que la configuración de cada app incluye. El contenido sale de [`apps`].
+//!
 //! Todo es idempotente: si el contenido no cambió, no se escribe. Un error en una app no impide las otras.
+
+mod apps;
 
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use serde::{Deserialize, Serialize};
+
+pub use apps::{ansi, foot_ini, gtk_css, kitty_conf, kitty_pids, qt_conf};
 
 use crate::theme::Colors;
 
@@ -46,28 +57,82 @@ impl Env {
     pub fn niri_file(&self) -> PathBuf {
         self.export_dir().join("niri.kdl")
     }
+
+    /// Los colores de GTK 3 y de GTK 4 (libadwaita), que `gtk.css` importa.
+    pub fn gtk_files(&self) -> [PathBuf; 2] {
+        [self.config_home.join("gtk-3.0/foo.css"), self.config_home.join("gtk-4.0/foo.css")]
+    }
+
+    /// Los esquemas de colores de qt5ct y qt6ct.
+    pub fn qt_files(&self) -> [PathBuf; 2] {
+        [self.config_home.join("qt5ct/colors/foo.conf"), self.config_home.join("qt6ct/colors/foo.conf")]
+    }
+
+    /// Los colores de kitty, que `kitty.conf` incluye.
+    pub fn kitty_file(&self) -> PathBuf {
+        self.config_home.join("kitty/foo-theme.conf")
+    }
+
+    /// Los colores de foot, que `foot.ini` incluye.
+    pub fn foot_file(&self) -> PathBuf {
+        self.config_home.join("foot/foo-theme.ini")
+    }
+}
+
+/// A qué apps (además de los prompts y Zen) se les escriben los colores: `theme.targets`. Son los
+/// interruptores de Ajustes › Temas › Otras apps. Con `theme.apps` en `false` no se escribe ninguno.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Targets {
+    /// GTK 3 y 4 (libadwaita): `~/.config/gtk-{3,4}.0/foo.css`.
+    pub gtk: bool,
+    /// Qt 5 y 6, con qt5ct/qt6ct: `~/.config/qt{5,6}ct/colors/foo.conf`.
+    pub qt: bool,
+    /// Kitty: `~/.config/kitty/foo-theme.conf` (y se recarga sola).
+    pub kitty: bool,
+    /// Foot: `~/.config/foot/foo-theme.ini`.
+    pub foot: bool,
+    /// El borde de la ventana activa en niri, con el color primario. Apagado, `niri.kdl` deja los
+    /// bordes como los tenga la configuración de niri (la separación y las esquinas siguen).
+    pub borders: bool,
+}
+
+impl Default for Targets {
+    fn default() -> Self {
+        Self { gtk: true, qt: true, kitty: true, foot: false, borders: true }
+    }
 }
 
 /// Qué pasó.
-#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct Report {
     /// Los archivos que cambiaron.
     pub written: Vec<String>,
     /// Lo que no se pudo hacer, con la causa.
     pub errors: Vec<String>,
+    /// Las apps que se recargaron para que tomen los colores nuevos (hoy, solo `kitty`).
+    pub reloaded: Vec<String>,
 }
 
-/// El aspecto de las ventanas en niri: separación de 4 px, sin borde fijo, un anillo de 1 px solo en
-/// la ventana activa, del color de acento (el de la ventana inactiva es transparente), y las esquinas
-/// redondeadas `radius` px (el contenido de la ventana se recorta a esa forma).
-pub fn niri_kdl(colors: &Colors, radius: u32) -> String {
+/// El aspecto de las ventanas en niri: separación de 4 px, las esquinas redondeadas `radius` px (el
+/// contenido de la ventana se recorta a esa forma) y, con `ring`, sin borde fijo y un anillo de 1 px
+/// solo en la ventana activa, del color de acento (el de la ventana inactiva es transparente). Sin
+/// `ring` no se dice nada de bordes: quedan los de la configuración de niri.
+pub fn niri_kdl(colors: &Colors, radius: u32, ring: bool) -> String {
+    let borders = if ring {
+        format!(
+            "    border {{\n        off\n    }}\n    focus-ring {{\n        on\n        width 1\n        \
+             active-color \"{accent}\"\n        inactive-color \"#00000000\"\n    }}\n",
+            accent = colors.accent
+        )
+    } else {
+        String::new()
+    };
     format!(
         "// foo: generado por `foo` cada vez que cambian los colores. No lo edites: se reescribe.\n\
          // Para usarlo, la configuración de niri tiene que incluirlo (ver compositors/README.md).\n\
-         layout {{\n    gaps 4\n    border {{\n        off\n    }}\n    focus-ring {{\n        on\n        width 1\n        \
-         active-color \"{accent}\"\n        inactive-color \"#00000000\"\n    }}\n}}\n\n\
-         window-rule {{\n    geometry-corner-radius {radius}\n    clip-to-geometry true\n}}\n",
-        accent = colors.accent
+         layout {{\n    gaps 4\n{borders}}}\n\n\
+         window-rule {{\n    geometry-corner-radius {radius}\n    clip-to-geometry true\n}}\n"
     )
 }
 
@@ -323,16 +388,73 @@ fn ensure_prefs(user_js: &Path, dark: bool) -> io::Result<bool> {
 }
 
 /// Escribe los archivos de las apps con los colores ya resueltos, si la configuración lo permite
-/// (`theme.apps`). Es lo que se llama cada vez que los colores pueden haber cambiado.
+/// (`theme.apps`), y recarga kitty si su archivo cambió. Es lo que se llama cada vez que los colores
+/// pueden haber cambiado.
 pub fn apply(config: &crate::Config, resolved: &crate::theme::Resolved) -> Report {
     if !config.theme.apps {
         return Report::default();
     }
-    sync(&Env::system(), &resolved.colors, config.theme.radius)
+    export_now(&config.theme, &resolved.colors)
 }
 
-/// Escribe los archivos de cada app con los colores `colors`.
-pub fn sync(env: &Env, colors: &Colors, radius: u32) -> Report {
+/// Escribe **en la casa de verdad** (`Env::system`) los archivos de las apps que `theme.targets` deja,
+/// y recarga las kitty que leen el archivo nuevo. `foo theme export` lo usa aunque `theme.apps` esté
+/// apagado (se pidió a mano). Las pruebas usan [`sync`], que no recarga nada.
+pub fn export_now(theme: &crate::ThemeSettings, colors: &Colors) -> Report {
+    let env = Env::system();
+    let mut report = sync(&env, colors, theme);
+    if report.written.contains(&env.kitty_file().display().to_string()) {
+        let pids = kitty_pids(Path::new("/proc"), &env.config_home.join("kitty"));
+        match reload_kitty(&pids) {
+            Ok(true) => report.reloaded.push("kitty".into()),
+            Ok(false) => {}
+            Err(e) => report.errors.push(format!("kitty: {e}")),
+        }
+    }
+    report
+}
+
+/// Le pide a esas kitty que relean su configuración (`SIGUSR1`). `true` si había alguna.
+fn reload_kitty(pids: &[u32]) -> io::Result<bool> {
+    if pids.is_empty() {
+        return Ok(false);
+    }
+    let status = Command::new("kill").args(["-s", "USR1"]).args(pids.iter().map(u32::to_string)).status()?;
+    if status.success() {
+        Ok(true)
+    } else {
+        Err(io::Error::other(format!("kill: {status}")))
+    }
+}
+
+/// El esquema de colores de GNOME (`org.gnome.desktop.interface color-scheme`) que va con estos
+/// colores: con él, libadwaita y los portales eligen su variante oscura o clara.
+pub fn color_scheme(colors: &Colors) -> &'static str {
+    if is_dark(&colors.base) {
+        "prefer-dark"
+    } else {
+        "prefer-light"
+    }
+}
+
+/// Pone ese esquema con `gsettings`. Cambia una preferencia del escritorio, así que solo lo hace un
+/// comando que la persona corre (`foo theme color-scheme`), nunca un cambio de colores ni una prueba.
+pub fn set_color_scheme(colors: &Colors) -> io::Result<&'static str> {
+    let scheme = color_scheme(colors);
+    let status = Command::new("gsettings")
+        .args(["set", "org.gnome.desktop.interface", "color-scheme", scheme])
+        .status()?;
+    if status.success() {
+        Ok(scheme)
+    } else {
+        Err(io::Error::other(format!("gsettings: {status}")))
+    }
+}
+
+/// Escribe los archivos de cada app con los colores `colors`, según `theme` (el redondeo y
+/// `theme.targets`). No mira `theme.apps` ni recarga nada: eso es de [`apply`] y [`export_now`].
+pub fn sync(env: &Env, colors: &Colors, theme: &crate::ThemeSettings) -> Report {
+    let targets = theme.targets;
     let mut report = Report::default();
     let mut note = |what: &Path, result: io::Result<bool>| match result {
         Ok(true) => report.written.push(what.display().to_string()),
@@ -350,7 +472,28 @@ pub fn sync(env: &Env, colors: &Colors, radius: u32) -> Report {
         note(&path, write_if_changed(&path, &content));
     }
     let niri = env.niri_file();
-    note(&niri, write_if_changed(&niri, &niri_kdl(colors, radius)));
+    note(&niri, write_if_changed(&niri, &niri_kdl(colors, theme.radius, targets.borders)));
+    // GTK, Qt, kitty y foot: un archivo de foo por app, que la configuración de la app incluye.
+    let mut files: Vec<(PathBuf, String)> = Vec::new();
+    if targets.gtk {
+        let [gtk3, gtk4] = env.gtk_files();
+        files.push((gtk3, gtk_css(colors, true)));
+        files.push((gtk4, gtk_css(colors, false)));
+    }
+    if targets.qt {
+        let [qt5, qt6] = env.qt_files();
+        files.push((qt5, qt_conf(colors, false)));
+        files.push((qt6, qt_conf(colors, true)));
+    }
+    if targets.kitty {
+        files.push((env.kitty_file(), kitty_conf(colors)));
+    }
+    if targets.foot {
+        files.push((env.foot_file(), foot_ini(colors)));
+    }
+    for (path, content) in files {
+        note(&path, write_if_changed(&path, &content));
+    }
     for profile in zen_profiles(env) {
         let chrome = profile.join("chrome");
         let css = chrome.join("foo.css");
@@ -375,6 +518,7 @@ mod tests {
             text: "#e0e2e8".into(),
             dim: "#c0c7cd".into(),
             danger: "#ffb4ab".into(),
+            roles: Default::default(),
         }
     }
 
@@ -383,6 +527,12 @@ mod tests {
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).unwrap();
         Env { home: root.clone(), config_home: root.join(".config") }
+    }
+
+    /// La configuración de antes de `theme.targets`: solo niri (con el anillo), los prompts y Zen.
+    fn plain(radius: u32) -> crate::ThemeSettings {
+        let targets = Targets { gtk: false, qt: false, kitty: false, foot: false, borders: true };
+        crate::ThemeSettings { radius, targets, ..Default::default() }
     }
 
     fn zen_profile(env: &Env) -> PathBuf {
@@ -394,7 +544,7 @@ mod tests {
 
     #[test]
     fn niri_gets_a_one_pixel_ring_only_on_the_active_window_in_the_accent_color() {
-        let text = niri_kdl(&colors(), 12);
+        let text = niri_kdl(&colors(), 12, true);
         assert!(text.contains("gaps 4") && text.contains("border {\n        off\n    }"), "{text}");
         assert!(text.contains("width 1") && text.contains("active-color \"#8ecdf6\""), "{text}");
         assert!(text.contains("inactive-color \"#00000000\""), "la inactiva es transparente: {text}");
@@ -404,25 +554,25 @@ mod tests {
             "{text}"
         );
         assert!(
-            niri_kdl(&colors(), 0).contains("geometry-corner-radius 0"),
+            niri_kdl(&colors(), 0, true).contains("geometry-corner-radius 0"),
             "0 también se escribe: se pisa lo de antes"
         );
-        assert!(niri_kdl(&colors(), 20).contains("geometry-corner-radius 20"));
+        assert!(niri_kdl(&colors(), 20, true).contains("geometry-corner-radius 20"));
     }
 
     #[test]
     fn without_zen_only_the_niri_file_is_written_and_a_second_run_changes_nothing() {
         let env = env("nozen");
-        let first = sync(&env, &colors(), 12);
+        let first = sync(&env, &colors(), &plain(12));
         assert!(first.written.contains(&env.niri_file().display().to_string()), "{first:?}");
         assert_eq!(first.written.len(), 5, "niri y los cuatro prompts: {first:?}");
         assert!(first.errors.is_empty());
         assert!(!env.home.join(".zen").exists(), "no se crea nada de Zen si no está");
-        assert_eq!(sync(&env, &colors(), 12), Report::default(), "idempotente");
+        assert_eq!(sync(&env, &colors(), &plain(12)), Report::default(), "idempotente");
         // Con otros colores se reescribe.
         let mut other = colors();
         other.accent = "#ff0000".into();
-        assert_eq!(sync(&env, &other, 12).written.len(), 5, "el acento está en todos");
+        assert_eq!(sync(&env, &other, &plain(12)).written.len(), 5, "el acento está en todos");
         assert!(fs::read_to_string(env.niri_file()).unwrap().contains("#ff0000"));
     }
 
@@ -455,7 +605,7 @@ mod tests {
         fs::create_dir_all(profile.join("chrome")).unwrap();
         fs::write(profile.join("chrome/userChrome.css"), "/* mío */\n#nav-bar { color: red; }\n").unwrap();
         fs::write(profile.join("user.js"), "user_pref(\"a.b\", 1);\nuser_pref(\"toolkit.legacyUserProfileCustomizations.stylesheets\", false);\n").unwrap();
-        let report = sync(&env, &colors(), 12);
+        let report = sync(&env, &colors(), &plain(12));
         assert!(report.errors.is_empty(), "{report:?}");
         let css = fs::read_to_string(profile.join("chrome/foo.css")).unwrap();
         assert!(
@@ -469,7 +619,7 @@ mod tests {
         assert!(js.contains("user_pref(\"a.b\", 1);"), "{js}");
         assert!(js.contains("stylesheets\", true);") && !js.contains("false"), "{js}");
         // Una segunda vez no cambia nada (ni agrega la importación otra vez).
-        assert_eq!(sync(&env, &colors(), 12), Report::default());
+        assert_eq!(sync(&env, &colors(), &plain(12)), Report::default());
         assert_eq!(fs::read_to_string(profile.join("chrome/userChrome.css")).unwrap(), chrome);
     }
 
@@ -510,7 +660,7 @@ mod tests {
     fn a_new_profile_without_files_gets_them_created() {
         let env = env("zen-new");
         let profile = zen_profile(&env);
-        sync(&env, &colors(), 12);
+        sync(&env, &colors(), &plain(12));
         assert_eq!(
             fs::read_to_string(profile.join("chrome/userChrome.css")).unwrap(),
             "@import url(\"foo.css\");\n"
@@ -534,14 +684,14 @@ mod tests {
             "user_pref(\"browser.theme.toolbar-theme\", 1);\nuser_pref(\"mío\", 5);\n",
         )
         .unwrap();
-        sync(&env, &colors(), 12);
+        sync(&env, &colors(), &plain(12));
         let js = fs::read_to_string(profile.join("user.js")).unwrap();
         assert!(
             js.contains("\"browser.theme.toolbar-theme\", 0);") && js.contains("user_pref(\"mío\", 5);"),
             "{js}"
         );
         let light = Colors { base: "#f5f5f5".into(), ..colors() };
-        sync(&env, &light, 12);
+        sync(&env, &light, &plain(12));
         let js = fs::read_to_string(profile.join("user.js")).unwrap();
         assert!(js.contains("\"browser.theme.content-theme\", 1);"), "{js}");
     }
@@ -556,5 +706,280 @@ mod tests {
         }
         fs::create_dir_all(env.home.join(".zen/sin-prefs")).unwrap();
         assert_eq!(zen_profiles(&env).len(), 3);
+    }
+
+    // --- theme.targets: GTK, Qt, kitty, foot y el borde de niri (ADR 0012) ---
+
+    /// La configuración por defecto, con foot prendido: todas las apps.
+    fn every_target() -> crate::ThemeSettings {
+        let mut theme = crate::ThemeSettings::default();
+        theme.targets.foot = true;
+        theme
+    }
+
+    fn foo_dark() -> Colors {
+        crate::theme::load_in(Path::new("/nonexistent"), "foo").unwrap().colors
+    }
+
+    fn written(report: &Report, path: &Path) -> bool {
+        report.written.contains(&path.display().to_string())
+    }
+
+    #[test]
+    fn targets_default_to_everything_but_foot_and_are_config_keys() {
+        let targets = crate::Config::default().theme.targets;
+        assert_eq!(targets, Targets { gtk: true, qt: true, kitty: true, foot: false, borders: true });
+        let dir = env("config-keys");
+        let file = dir.home.join("config.json");
+        let config = crate::set_in(&file, "theme.targets.foot", "true").unwrap();
+        assert!(config.theme.targets.foot && config.theme.targets.gtk, "el resto queda como estaba");
+        assert_eq!(config.get("theme.targets.foot"), Some(serde_json::json!(true)));
+        let config = crate::set_in(&file, "theme.targets.borders", "false").unwrap();
+        assert!(!config.theme.targets.borders && config.theme.targets.foot);
+        assert!(crate::set_in(&file, "theme.targets.nope", "true").is_err());
+        assert!(crate::set_in(&file, "theme.targets.gtk", "tal vez").is_err());
+        // Un archivo viejo, sin `targets`, toma los de por defecto; uno a medias completa el resto.
+        fs::write(&file, r#"{"theme": {"apps": true}}"#).unwrap();
+        assert_eq!(crate::load_from(&file).unwrap().theme.targets, Targets::default());
+        fs::write(&file, r#"{"theme": {"targets": {"qt": false}}}"#).unwrap();
+        let targets = crate::load_from(&file).unwrap().theme.targets;
+        assert!(!targets.qt && targets.gtk && targets.kitty && !targets.foot && targets.borders);
+    }
+
+    #[test]
+    fn apps_off_writes_nothing_and_touches_nothing() {
+        let mut config = crate::Config::default();
+        config.theme.apps = false;
+        let resolved = crate::theme::Resolved {
+            name: "foo".into(),
+            source: "theme".into(),
+            image: None,
+            colors: foo_dark(),
+            overridden: Vec::new(),
+            error: None,
+        };
+        // Con `theme.apps` apagado ni siquiera se mira la casa: devuelve sin hacer nada.
+        assert_eq!(apply(&config, &resolved), Report::default());
+    }
+
+    #[test]
+    fn every_target_writes_its_own_file_and_a_second_run_changes_nothing() {
+        let env = env("targets");
+        let first = sync(&env, &foo_dark(), &every_target());
+        assert!(first.errors.is_empty(), "{first:?}");
+        let [gtk3, gtk4] = env.gtk_files();
+        let [qt5, qt6] = env.qt_files();
+        for file in [&gtk3, &gtk4, &qt5, &qt6, &env.kitty_file(), &env.foot_file(), &env.niri_file()] {
+            assert!(written(&first, file), "{} en {first:?}", file.display());
+        }
+        assert_eq!(first.written.len(), 11, "niri, los 4 prompts y las 6 de las apps: {first:?}");
+        assert!(first.reloaded.is_empty(), "sync nunca recarga nada");
+        // Solo archivos de foo: ninguno de la configuración de la persona.
+        for theirs in
+            ["gtk-3.0/gtk.css", "gtk-4.0/gtk.css", "kitty/kitty.conf", "foot/foot.ini", "qt5ct/qt5ct.conf"]
+        {
+            assert!(!env.config_home.join(theirs).exists(), "{theirs}");
+        }
+        assert_eq!(sync(&env, &foo_dark(), &every_target()), Report::default(), "idempotente");
+        // Con otro acento se reescriben todos.
+        let other = Colors { accent: "#ff8800".into(), ..foo_dark() };
+        assert_eq!(sync(&env, &other, &every_target()).written.len(), 11);
+        assert!(fs::read_to_string(env.kitty_file()).unwrap().contains("#ff8800"));
+    }
+
+    #[test]
+    fn the_users_own_files_are_never_touched() {
+        let env = env("theirs");
+        let mine = [
+            ("gtk-3.0/gtk.css", "@import 'foo.css';\nwindow { color: red; }\n"),
+            ("gtk-4.0/gtk.css", "/* mío */\n"),
+            ("kitty/kitty.conf", "font_size 12\ninclude foo-theme.conf\n"),
+            ("foot/foot.ini", "[main]\ninclude=~/.config/foot/foo-theme.ini\n"),
+            ("qt6ct/qt6ct.conf", "[Appearance]\ncustom_palette=true\n"),
+        ];
+        for (path, text) in mine {
+            let path = env.config_home.join(path);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        }
+        sync(&env, &foo_dark(), &every_target());
+        for (path, text) in mine {
+            assert_eq!(fs::read_to_string(env.config_home.join(path)).unwrap(), text, "{path}");
+        }
+    }
+
+    #[test]
+    fn a_target_turned_off_is_not_written() {
+        let some = env("targets-off");
+        let report = sync(&some, &foo_dark(), &crate::ThemeSettings::default());
+        assert!(!some.foot_file().exists(), "foot viene apagado: {report:?}");
+        assert!(some.kitty_file().exists() && some.gtk_files()[1].exists() && some.qt_files()[0].exists());
+        let targets = Targets { gtk: false, qt: false, kitty: false, foot: false, borders: true };
+        let theme = crate::ThemeSettings { targets, ..Default::default() };
+        let none = env("targets-none");
+        let report = sync(&none, &foo_dark(), &theme);
+        assert_eq!(report.written.len(), 5, "niri y los prompts: {report:?}");
+        for dir in ["gtk-3.0", "gtk-4.0", "qt5ct", "qt6ct", "kitty", "foot"] {
+            assert!(!none.config_home.join(dir).exists(), "{dir}");
+        }
+    }
+
+    #[test]
+    fn borders_off_keeps_the_gaps_and_corners_but_not_the_ring() {
+        let text = niri_kdl(&colors(), 12, false);
+        assert!(text.contains("gaps 4") && text.contains("geometry-corner-radius 12"), "{text}");
+        assert!(
+            !text.contains("focus-ring") && !text.contains("border") && !text.contains("#8ecdf6"),
+            "{text}"
+        );
+        assert!(text.contains("layout {\n    gaps 4\n}\n"), "{text}");
+        // Apagarlo reescribe niri.kdl sin el anillo.
+        let env = env("borders");
+        sync(&env, &colors(), &plain(12));
+        let mut theme = plain(12);
+        theme.targets.borders = false;
+        assert!(written(&sync(&env, &colors(), &theme), &env.niri_file()));
+        assert!(!fs::read_to_string(env.niri_file()).unwrap().contains("focus-ring"));
+    }
+
+    #[test]
+    fn gtk_gets_the_libadwaita_names_and_gtk3_also_the_old_ones() {
+        let c = foo_dark();
+        let gtk4 = gtk_css(&c, false);
+        for line in [
+            "@define-color window_bg_color #141218;",
+            "@define-color window_fg_color #e6e0e9;",
+            "@define-color view_bg_color #0f0d13;",
+            "@define-color headerbar_bg_color #211f26;",
+            "@define-color card_bg_color #211f26;",
+            "@define-color popover_bg_color #2b2930;",
+            "@define-color dialog_bg_color #2b2930;",
+            "@define-color accent_bg_color #d0bcff;",
+            "@define-color accent_color #d0bcff;",
+            "@define-color accent_fg_color #381e72;",
+            "@define-color destructive_bg_color #f2b8b5;",
+            "@define-color destructive_fg_color #601410;",
+            "@define-color sidebar_bg_color #1d1b20;",
+        ] {
+            assert!(gtk4.contains(line), "{line}\n{gtk4}");
+        }
+        assert!(gtk4.contains("@import 'foo.css';"), "dice cómo se incluye");
+        assert!(!gtk4.contains("theme_bg_color"), "los nombres viejos son solo de GTK 3");
+        // libadwaita 1.6 en adelante lee variables de CSS: van también, con los mismos colores.
+        for var in
+            ["  --window-bg-color: #141218;", "  --accent-bg-color: #d0bcff;", "  --view-bg-color: #0f0d13;"]
+        {
+            assert!(gtk4.contains(var), "{var}\n{gtk4}");
+        }
+        assert!(gtk4.contains(":root {\n") && gtk4.ends_with("}\n"));
+        let gtk3 = gtk_css(&c, true);
+        assert!(gtk3.contains("@define-color theme_bg_color #141218;") && gtk3.contains("window_bg_color"));
+        assert!(!gtk3.contains(":root"), "GTK 3 no tiene variables de CSS");
+        // Cada línea es un `@define-color` con un color o un rgba.
+        for line in gtk3.lines().filter(|l| !l.starts_with("/*") && !l.starts_with(" *")) {
+            assert!(line.starts_with("@define-color ") && line.ends_with(';'), "{line}");
+        }
+        // El tema claro deja el fondo claro y el texto oscuro.
+        let light = crate::theme::load_in(Path::new("/nonexistent"), "foo-light").unwrap().colors;
+        let css = gtk_css(&light, false);
+        assert!(css.contains("window_bg_color #fef7ff;") && css.contains("view_bg_color #ffffff;"), "{css}");
+    }
+
+    #[test]
+    fn qt_gets_one_color_per_palette_role() {
+        let c = foo_dark();
+        for (qt6, count) in [(false, 21), (true, 22)] {
+            let conf = qt_conf(&c, qt6);
+            assert!(conf.contains("[ColorScheme]\n"), "{conf}");
+            for key in ["active_colors=", "disabled_colors=", "inactive_colors="] {
+                let line = conf.lines().find(|l| l.starts_with(key)).unwrap();
+                let list: Vec<&str> = line[key.len()..].split(", ").collect();
+                assert_eq!(list.len(), count, "{key} qt6={qt6}");
+                assert!(list.iter().all(|x| x.len() == 9 && x.starts_with("#ff")), "{line}");
+            }
+            let active = conf.lines().find(|l| l.starts_with("active_colors=")).unwrap();
+            // WindowText es el texto, Window el fondo y Highlight el acento.
+            let list: Vec<&str> = active["active_colors=".len()..].split(", ").collect();
+            assert_eq!((list[0], list[10], list[12]), ("#ffe6e0e9", "#ff141218", "#ffd0bcff"));
+        }
+    }
+
+    #[test]
+    fn kitty_and_foot_get_the_terminal_colors() {
+        let c = foo_dark();
+        let kitty = kitty_conf(&c);
+        for line in
+            ["foreground #e6e0e9\n", "background #141218\n", "cursor #d0bcff\n", "url_color #d0bcff\n"]
+        {
+            assert!(kitty.contains(line), "{line}{kitty}");
+        }
+        assert!(kitty.contains("selection_background #4f378b\n") && kitty.contains("active_tab_background"));
+        let palette = ansi(&c);
+        for (i, color) in palette.iter().enumerate() {
+            assert!(kitty.contains(&format!("\ncolor{i} {color}\n")), "color{i}");
+        }
+        assert!(kitty.contains("include foo-theme.conf"), "dice cómo se incluye");
+        let foot = foot_ini(&c);
+        assert!(foot.contains("[colors]\nforeground=e6e0e9\nbackground=141218\n"), "{foot}");
+        assert!(foot.contains("regular0=") && foot.contains("bright7=") && foot.contains("urls=d0bcff"));
+        let values = foot.lines().filter(|l| !l.starts_with('#') && l.contains('='));
+        for line in values {
+            let value = line.split_once('=').unwrap().1;
+            assert!(value.len() == 6 && !value.contains('#'), "foot quiere rrggbb: {line}");
+        }
+    }
+
+    #[test]
+    fn the_ansi_colors_read_well_on_every_builtin_theme() {
+        for info in crate::theme::list_in(Path::new("/nonexistent")) {
+            let mut c = info.colors.clone();
+            c.complete();
+            let palette = ansi(&c);
+            assert!(
+                palette.iter().all(|x| crate::theme::parse_color(x).is_some()),
+                "{}: {palette:?}",
+                info.name
+            );
+            for i in (1..7).chain(9..15) {
+                let ratio = crate::theme::contrast(&palette[i], &c.base).unwrap();
+                assert!(ratio >= 4.5, "{} color{i} {} sobre {}: {ratio:.2}", info.name, palette[i], c.base);
+            }
+            assert_eq!(
+                palette[15],
+                if is_dark(&c.base) { c.text.clone() } else { c.roles.surface_container_lowest.clone() }
+            );
+        }
+        // El rojo es el `danger` del tema cuando ya se lee bien.
+        assert_eq!(ansi(&foo_dark())[1], "#f2b8b5");
+    }
+
+    #[test]
+    fn only_the_kitty_instances_that_read_this_config_are_reloaded() {
+        let env = env("proc");
+        let proc = env.home.join("proc");
+        let fake = |pid: &str, comm: &str, environ: &str| {
+            let dir = proc.join(pid);
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join("comm"), format!("{comm}\n")).unwrap();
+            fs::write(dir.join("environ"), environ.replace(';', "\0")).unwrap();
+        };
+        let home = env.home.display().to_string();
+        fake("10", "kitty", &format!("HOME={home};PATH=/usr/bin;"));
+        fake("11", "kitty", &format!("HOME={home};XDG_CONFIG_HOME={home}/.config;"));
+        fake("12", "kitty", "HOME=/home/otra;");
+        fake("13", "bash", &format!("HOME={home};"));
+        fake("14", "kitty", &format!("HOME={home};KITTY_CONFIG_DIRECTORY=/etc/kitty;"));
+        fake("self", "kitty", &format!("HOME={home};"));
+        fs::create_dir_all(proc.join("15")).unwrap(); // sin comm (un proceso que ya terminó)
+        assert_eq!(kitty_pids(&proc, &env.config_home.join("kitty")), vec![10, 11]);
+        assert_eq!(kitty_pids(&proc, Path::new("/etc/kitty")), vec![14]);
+        assert!(kitty_pids(&env.home.join("no-hay"), Path::new("/x")).is_empty());
+    }
+
+    #[test]
+    fn the_gnome_color_scheme_follows_the_base_color() {
+        assert_eq!(color_scheme(&foo_dark()), "prefer-dark");
+        let light = crate::theme::load_in(Path::new("/nonexistent"), "foo-light").unwrap().colors;
+        assert_eq!(color_scheme(&light), "prefer-light");
     }
 }

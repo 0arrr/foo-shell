@@ -12,9 +12,9 @@ MenuPopup {
     // Red elegida que pide contraseña.
     property string asking: ""
 
-    function icon(codePoint) { return String.fromCodePoint(codePoint); }
+    function icon(name) { return name; }   // el nombre de un ícono (IconPaths.js)
     function signalGlyph(signal) {
-        return icon(signal >= 75 ? 0xF0928 : (signal >= 50 ? 0xF0925 : (signal >= 25 ? 0xF0922 : 0xF091F)));
+        return icon(signal >= 75 ? "wifi" : (signal >= 50 ? "wifi-3" : (signal >= 25 ? "wifi-2" : "wifi-1")));
     }
 
     // Al abrir se muestra lo que ya está en memoria y se pide un escaneo nuevo.
@@ -151,7 +151,7 @@ MenuPopup {
     MenuRow {
         visible: menu.foo.system.network.wifi_enabled
         palette_: menu.palette_
-        glyph: menu.icon(0xF0450)
+        glyph: menu.icon("refresh")
         label: menu.foo.wifiScanning ? Tr.t("bar-scan-busy") : Tr.t("bar-wifi-scan")
         busy: menu.foo.wifiScanning
         onClicked: menu.foo.requestWifiList(true)

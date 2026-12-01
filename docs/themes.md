@@ -1,6 +1,6 @@
 # Temas
 
-foo pinta toda su UI (barra, lanzador, menús, notificaciones, OSD, agente de polkit) con **seis colores**. Un tema es un conjunto de esos seis. Decisiones: [ADR 0025](adr/0025-themes.md).
+foo pinta toda su UI (barra, lanzador, menús, notificaciones, OSD, agente de polkit) con los **roles de color de Material 3**. Un tema trae seis colores obligatorios y, si quiere, el resto de los roles; los que falten se calculan a partir de los seis. Decisiones: [ADR 0025](adr/0025-themes.md) y [ADR 0007](adr/0007-material-3-base.md).
 
 | Color | Para qué |
 |---|---|
@@ -10,6 +10,12 @@ foo pinta toda su UI (barra, lanzador, menús, notificaciones, OSD, agente de po
 | `text` | El texto normal. |
 | `dim` | El texto secundario y lo apagado. |
 | `danger` | Errores, batería baja, sin red. |
+
+Los seis son roles de Material 3 con otro nombre: `base` es `surface`, `surface` es `surface_container_high`, `accent` es `primary`, `text` es `on_surface`, `dim` es `on_surface_variant` y `danger` es `error`.
+
+### Los demás roles de Material 3
+
+Opcionales en un tema, con los nombres de `matugen`: `surface_container_lowest`, `surface_container_low`, `surface_container`, `surface_container_highest`, `outline`, `outline_variant`, `on_primary`, `primary_container`, `on_primary_container`, `secondary_container`, `on_secondary_container`, `on_error`, `error_container` y `on_error_container`. Si un tema no los trae, foo los calcula mezclando los seis (aproximado). Los colores del fondo de pantalla (`foo theme auto`) los traen exactos de `matugen`. Pisar un color suelto (`foo theme color`) vuelve a calcular todos los roles. `foo theme --json` los da junto a los seis, y la UI los usa con su nombre de M3 en camelCase (`Theme.primaryContainer`...).
 
 ## Desde la terminal
 
@@ -23,7 +29,11 @@ foo theme reset                 vuelve al tema de foo sin colores pisados
 
 La UI cambia sola, sin reiniciar. Un tema inexistente o un color mal escrito dan un error y no cambian nada.
 
-Vienen: `foo` (por defecto), `foo-light`, `catppuccin-mocha`, `nord`, `gruvbox`, `tokyo-night` y `rose-pine`.
+Vienen:
+
+- `foo` (por defecto): Material 3 oscuro violeta, la paleta exacta del diseño (el esquema base de Material 3), con todos los roles. `foo-light` es lo mismo en claro.
+- `foo-green` y `foo-green-light`: Material 3 verde, de la semilla `#4caf50` con el esquema tonal-spot de `matugen`.
+- `catppuccin-mocha`, `nord`, `gruvbox`, `tokyo-night` y `rose-pine`.
 
 ## Colores desde el fondo de pantalla
 
@@ -39,16 +49,38 @@ Esquemas (`theme.scheme`): `tonal-spot` (por defecto), `content`, `expressive`, 
 
 Cómo se arman los seis colores a partir de la paleta Material de `matugen`: `base` = `surface`, `surface` = `surface_container_high`, `accent` = `primary`, `text` = `on_surface`, `dim` = `on_surface_variant`, `danger` = `error`. Los colores sueltos (`foo theme color`) siguen pisando por encima. Si `matugen` falta o falla, o no hay fondo, se usa el tema con nombre y `foo theme` dice por qué. Las paletas ya generadas se guardan en `~/.cache/foo/palettes/`, así que volver a un fondo conocido es instantáneo.
 
-## Otras apps: niri y Zen Browser
+## Otras apps
 
-Cada vez que cambian los colores (un fondo nuevo, `foo theme set`, `foo theme color`...), foo escribe archivos para otras apps. Solo escribe lo que cambió. `foo theme export` lo hace ahora (`--json` para scripts). Con `theme.apps` en `false` no escribe nada. Decisiones: [ADR 0046](adr/0046-colores-para-otras-apps.md).
+Cada vez que cambian los colores (un fondo nuevo, `foo theme set`, `foo theme color`...), foo escribe archivos para otras apps. Solo escribe lo que cambió. `foo theme export` lo hace ahora (`--json` para scripts; lo hace aunque `theme.apps` esté apagado, porque se pidió a mano, pero respeta `theme.targets`). Con `theme.apps` en `false` no escribe nada. Decisiones: [ADR 0046](adr/0046-colores-para-otras-apps.md) (niri y Zen) y [ADR 0010](adr/0010-colors-for-gtk-qt-and-terminals.md) (GTK, Qt y terminales).
 
-| App | Qué se escribe | Cómo se ve |
-|---|---|---|
-| **niri** | `~/.config/foo/export/niri.kdl`: separación de 4 px entre ventanas, sin borde fijo, un **borde de 1 px en la ventana activa** con el color `accent` (la inactiva no tiene) y las **esquinas redondeadas** (`theme.radius`, 12 px por defecto; `foo theme radius <px>` o Ajustes › Tema › Ventanas) | Hay que **incluirlo** en la configuración de niri: `include "/home/<vos>/.config/foo/export/niri.kdl"` al final (con la ruta completa; `fooos install` ya lo hace). Niri recarga solo. |
-| **Zen Browser** | `chrome/foo.css` en cada perfil de Zen (`~/.zen/*`, `~/.config/zen/*` o el de Flatpak), que `userChrome.css` importa; y en `user.js` la preferencia `toolkit.legacyUserProfileCustomizations.stylesheets` y el esquema (claro u oscuro, según el color base) de la interfaz y las páginas: sin eso, con el sistema en claro Zen pone el texto negro sobre el fondo oscuro de foo | Se ve al **reiniciar Zen**. Si Zen no está instalado o todavía no abriste el navegador (no hay perfil), no se toca nada: pasa solo la próxima vez que cambien los colores o arranque la UI. |
+En Ajustes › Temas, la tarjeta «Otras apps» tiene el interruptor general «Aplicar a GTK, Qt y terminal» (`theme.apps`) y uno por app (`theme.targets.*`, ver [config.md](config.md#tema)):
 
-Lo que ya tenías en `userChrome.css` y en `user.js` se conserva (foo solo agrega su línea `@import` al principio y deja esa preferencia en `true`).
+```sh
+foo config set theme.targets.foot true      # prender foot (viene apagado)
+foo config set theme.targets.borders false  # sin el borde de la ventana activa
+foo config get theme.targets                # cómo están los cinco
+```
+
+**foo solo escribe archivos suyos.** Nunca toca `gtk.css`, `qt5ct.conf`, `kitty.conf`, `foot.ini` ni la configuración de niri: vos los incluís **una vez** (abajo) y desde ahí cada cambio de colores llega solo.
+
+| App | Clave | Qué se escribe | Cómo lo incluís | Cuándo se ve |
+|---|---|---|---|---|
+| **niri** | `theme.targets.borders` (el borde) | `~/.config/foo/export/niri.kdl`: separación de 4 px entre ventanas, las **esquinas redondeadas** (`theme.radius`, 12 px por defecto; `foo theme radius <px>` o Ajustes › Tema › Ventanas) y, con `borders` prendido, sin borde fijo y un **borde de 1 px en la ventana activa** con el color `accent` (la inactiva no tiene). Con `borders` apagado no dice nada de bordes: quedan los de tu configuración | `include "/home/<vos>/.config/foo/export/niri.kdl"` al final de la configuración de niri (con la ruta completa; `fooos install` ya lo hace) | Niri recarga solo. |
+| **GTK 3 y 4** (Archivos, Configuración de GNOME, apps GTK y libadwaita) | `theme.targets.gtk` | `~/.config/gtk-3.0/foo.css` y `~/.config/gtk-4.0/foo.css`: los colores con nombre de libadwaita (`window_bg_color`, `view_bg_color`, `headerbar_bg_color`, `card_bg_color`, `popover_bg_color`, `accent_bg_color`, `destructive_bg_color`…) con `@define-color`; el de GTK 4 también como variables de CSS (`--window-bg-color`…), que es lo que lee libadwaita desde la 1.6; el de GTK 3 suma los nombres viejos de Adwaita (`theme_bg_color`…) | Una línea `@import 'foo.css';` al principio de `~/.config/gtk-3.0/gtk.css` y de `~/.config/gtk-4.0/gtk.css` (si no existen, crealos con esa sola línea) | Al abrir la app de nuevo. En GTK 3, el tema `adw-gtk3` es el que usa esos nombres en todos los controles. |
+| **Qt 5 y 6** | `theme.targets.qt` | El esquema de colores `foo` de qt5ct y qt6ct: `~/.config/qt5ct/colors/foo.conf` y `~/.config/qt6ct/colors/foo.conf` (un color por rol de la paleta de Qt) | Necesita `qt5ct` / `qt6ct` y `QT_QPA_PLATFORMTHEME=qt5ct` (o `qt6ct`) en el entorno. En qt5ct y qt6ct: Apariencia › Paleta › Personalizada › `foo` | Al abrir la app de nuevo. |
+| **Kitty** | `theme.targets.kitty` | `~/.config/kitty/foo-theme.conf`: fondo, texto, selección, cursor, enlaces, pestañas, bordes y los 16 colores (`color0`–`color15`) | `include foo-theme.conf` en `~/.config/kitty/kitty.conf` (al final, para que mande sobre otro tema) | **Al instante**: foo le manda `SIGUSR1` a las kitty abiertas que leen esa configuración, y kitty la relee. |
+| **Foot** | `theme.targets.foot` (apagado por defecto) | `~/.config/foot/foo-theme.ini`: la sección `[colors]` (fondo, texto, selección, enlaces y `regular0`–`7`, `bright0`–`7`) | `include=~/.config/foot/foo-theme.ini` en la sección `[main]` de `~/.config/foot/foot.ini` | En la próxima ventana de foot. |
+| **Zen Browser** | (siempre, con `theme.apps`) | `chrome/foo.css` en cada perfil de Zen (`~/.zen/*`, `~/.config/zen/*` o el de Flatpak), que `userChrome.css` importa; y en `user.js` la preferencia `toolkit.legacyUserProfileCustomizations.stylesheets` y el esquema (claro u oscuro, según el color base) de la interfaz y las páginas: sin eso, con el sistema en claro Zen pone el texto negro sobre el fondo oscuro de foo | Lo hace foo: agrega su línea `@import` al principio de `userChrome.css` y conserva lo que tenías ahí y en `user.js` | Al **reiniciar Zen**. Si Zen no está instalado o todavía no abriste el navegador (no hay perfil), no se toca nada. |
+
+Los 16 colores de las terminales salen del tema: los grises de las superficies y el texto, el rojo es `danger` y los demás (verde, amarillo, azul, magenta, cian) son los tonos de siempre, para que `ls` o `git` signifiquen lo mismo, con la saturación del acento y un poco de su color; todos se leen con contraste 4.5 sobre el fondo. Los brillantes, un paso más claros (u oscuros en un tema claro).
+
+### Claro u oscuro en GNOME
+
+libadwaita y los portales eligen su variante clara u oscura por `org.gnome.desktop.interface color-scheme`. Como es una preferencia del escritorio, foo no la cambia sola: la cambiás vos, una vez o cuando pases de un tema oscuro a uno claro:
+
+```sh
+foo theme color-scheme          # prefer-dark o prefer-light, según el color base del tema (usa gsettings)
+```
 
 ## Temas propios
 
@@ -74,12 +106,12 @@ Los foodies y la carátula de la música tienen sus propios colores. Nada cambia
 
 ## Tipografía
 
-Toda la UI usa una sola familia de letra: por defecto **Adwaita Mono** (la que usa Taurus, del paquete `adwaita-fonts`). Se cambia al instante:
+Toda la UI usa una sola familia de letra: por defecto **Roboto Flex**, la del diseño. Roboto Flex no está en los repositorios oficiales de Arch: si no está instalada se usa **Roboto** (`ttf-roboto`, que instala foo) y, si tampoco, la sans-serif del sistema. Se cambia al instante:
 
 ```sh
 foo theme font                  # la actual
 foo theme font JetBrains Mono   # otra (el nombre de una familia instalada; sin comillas vale)
-foo theme font reset            # vuelve a Adwaita Mono
+foo theme font reset            # vuelve a Roboto Flex
 ```
 
-En Ajustes › Tema hay un campo y las familias monoespaciadas que tengas instaladas (las ve `fc-list`) para elegir con un clic. Si la familia no está instalada, Qt usa la de por defecto del sistema y todo se ve menos prolijo. Los íconos usan su propia fuente de símbolos (Symbols Nerd Font) y no cambian.
+En Ajustes › Tema hay un campo y, para elegir con un clic, las sans-serif comunes que tengas instaladas (Roboto Flex, Roboto, Inter, Noto Sans…) y algunas monoespaciadas (las ve `fc-list`). Los íconos no son letras: son dibujos de trazo (`shell/Icon.qml`) y no cambian con la tipografía.

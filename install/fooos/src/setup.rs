@@ -19,7 +19,7 @@ use crate::runner::{Cmd, Runner};
 /// le falta su herramienta, y esto es lo que hace que ninguno falte (red, audio, Bluetooth,
 /// emojis, colores del fondo, videos de fondo y las notificaciones de prueba). Lo que no esté en
 /// los repositorios se saltea y se avisa.
-pub const RECOMMENDED: [&str; 15] = [
+pub const RECOMMENDED: [&str; 16] = [
     "networkmanager",
     // `wireplumber` solo no alcanza: sin `pipewire-audio` faltan los plugins de ALSA y Bluetooth, y
     // sin `pipewire-pulse` no responde `pactl` (lo que usa `foo volume`).
@@ -30,9 +30,11 @@ pub const RECOMMENDED: [&str; 15] = [
     "wireplumber",
     "bluez",
     "wl-clipboard",
+    // El historial del portapapeles (pestaña Portapapeles del launcher, foo-clipboard.service).
+    "cliphist",
     "wtype",
     "noto-fonts-emoji",
-    "adwaita-fonts",
+    "ttf-roboto",
     "matugen",
     "ffmpeg",
     "qt6-multimedia-ffmpeg",
@@ -332,7 +334,7 @@ impl Plan {
 }
 
 fn enable_cmd() -> Cmd {
-    Cmd::new("systemctl", &["--user", "enable", "food.service", "foo-shell.service"])
+    Cmd::new("systemctl", &["--user", "enable", "food.service", "foo-shell.service", "foo-clipboard.service"])
 }
 
 fn sddm_unit_cmd() -> Cmd {
@@ -793,7 +795,10 @@ mod tests {
             "{:?}",
             fake.calls
         );
-        assert_eq!(commands[1], "systemctl --user enable food.service foo-shell.service");
+        assert_eq!(
+            commands[1],
+            "systemctl --user enable food.service foo-shell.service foo-clipboard.service"
+        );
         // Sin --installed, el plan dice de dónde sale el código y suma base-devel.
         let from_source = self::env("not-installed");
         let mut o = opts();
@@ -824,7 +829,10 @@ mod tests {
             "{}",
             commands[2]
         );
-        assert_eq!(commands[3], "systemctl --user enable food.service foo-shell.service");
+        assert_eq!(
+            commands[3],
+            "systemctl --user enable food.service foo-shell.service foo-clipboard.service"
+        );
         assert_eq!(commands[4], "foo theme export");
         assert!(
             out.contains("foo está instalado") && out.contains("niri: ~/.config/niri/config.kdl"),

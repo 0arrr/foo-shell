@@ -27,7 +27,10 @@ Rectangle {
 
     readonly property var colors: ({
         base: "#14101C", panel: "#0F0D13", row: "#211F26", surface: "#36343B", text: "#E6E0E9",
-        dim: "#CAC4D0", danger: "#F2B8B5", hover: "#2B2930", bubble: "#4F378B", bubbleText: "#EADDFF"
+        dim: "#CAC4D0", danger: "#F2B8B5", hover: "#2B2930", bubble: "#4F378B", bubbleText: "#EADDFF",
+        // Los roles de Material 3 con los que dibujan los componentes (Theme.colors).
+        surfaceContainerHighest: "#36343B", surfaceContainerHigh: "#2B2930", onSurface: "#E6E0E9",
+        onSurfaceVariant: "#CAC4D0", primaryContainer: "#4F378B", onPrimaryContainer: "#EADDFF"
     })
 
     function env(name) {
@@ -113,7 +116,7 @@ Rectangle {
                 text: Tr.locale.toString(new Date(2026, 10, 30, 10, 42), "HH:mm")
                 color: root.colors.text
                 font.pixelSize: 14
-                font.weight: Font.Medium
+                font.weight: Fonts.weight(Font.Medium); font.styleName: Fonts.style(Font.Medium)
             }
             FoodiesMini {
                 anchors.verticalCenter: parent.verticalCenter

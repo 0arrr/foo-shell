@@ -427,10 +427,12 @@ fn used_ids() -> Vec<(PathBuf, usize, String, bool)> {
     collect(&root.join("crates"), &mut files);
     collect(&root.join("install"), &mut files);
     collect(&root.join("shell"), &mut files);
+    // El tema de SDDM (sddm/foo) usa los mismos catálogos con `tr("…")` (ADR 0019).
+    collect(&root.join("sddm"), &mut files);
     for file in files {
         let ext = file.extension().and_then(|e| e.to_str()).unwrap_or("");
         if !matches!(ext, "rs" | "qml" | "js")
-            || file.ends_with("shell/i18n/catalogs.js")
+            || file.ends_with("i18n/catalogs.js")
             || file.starts_with(root.join("crates/foo-i18n"))
         {
             continue;
@@ -525,6 +527,7 @@ fn the_qml_has_no_loose_text() {
     let root = root();
     let mut files = vec![];
     collect(&root.join("shell"), &mut files);
+    collect(&root.join("sddm"), &mut files);
     let props = ["text", "title", "label", "placeholderText", "hint", "subtitle", "tooltip", "description"];
     let mut bad = vec![];
     for file in files.iter().filter(|f| f.extension().is_some_and(|e| e == "qml")) {

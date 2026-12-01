@@ -1,6 +1,8 @@
-// El panel de agentes que se despliega desde la barra: un renglón por agente con su foodie, el nombre
-// y el proyecto, hace cuánto está en ese estado y qué hace (en rojo si te necesita). Las crías van
-// debajo de su agente, con sangría.
+// El panel de agentes que se despliega desde los mini-foodies de la barra (artboard «Mascotas de IA —
+// m3-pets», ADR 0020): 400 de ancho, relleno 16, radio 0 · 0 · 28 · 28 y 8 entre renglones. Arriba
+// «Agentes» y cuántos son; después un renglón por agente (relleno 8 · 12, radio 16) con su foodie en
+// una caja de 40 × 46, el nombre y el proyecto, hace cuánto está en ese estado y qué hace (en el color
+// de error si te necesita). Las crías van con 24 px de sangría, en el orden en que llegaron.
 import QtQuick
 import "FoodieModel.js" as Model
 import "../"
@@ -9,12 +11,23 @@ Rectangle {
     id: root
 
     property var agents: []
-    property var colors: ({ panel: "#0F0D13", row: "#211F26", text: "#E6E0E9", dim: "#CAC4D0", danger: "#F2B8B5" })
+    // Los colores del tema (Theme.colors, con los nombres de Material 3): el panel es
+    // surfaceContainerLowest (el de la barra) y cada renglón surfaceContainer. También acepta los
+    // nombres viejos (`panel`, `row`, `text`, `dim`, `danger`) mientras el menú de la barra los pase.
+    property var colors: ({})
+    readonly property color panelColor: colors.panel || colors.surfaceContainerLowest || "#0f0d13"   // i18n: no (color)
+    readonly property color rowColor: colors.row || colors.surfaceContainer || "#211f26"   // i18n: no (color)
+    readonly property color textColor: colors.onSurface || colors.text || "#e6e0e9"   // i18n: no (color)
+    readonly property color dimColor: colors.onSurfaceVariant || colors.dim || "#cac4d0"   // i18n: no (color)
+    readonly property color errorColor: colors.error || colors.danger || "#f2b8b5"   // i18n: no (color)
     property bool running: true
+    // Lo que foo tiene y el artboard no (foodies.extras): el texto de «ningún agente» y las horas.
+    property bool extras: false
     // Reloj de afuera en segundos (capturas cuadro por cuadro); con −1, el de cada foodie.
     property real clock: -1
     // La hora de referencia para «hace cuánto» (la hoja de pruebas la fija).
     property real now: Date.now()
+    property bool liveNow: true
     readonly property var shown: Model.ordered(Model.withSpecies(agents))
 
     width: 400
@@ -23,14 +36,14 @@ Rectangle {
     radius: 28
     topLeftRadius: 0
     topRightRadius: 0
-    color: root.colors.panel
+    color: root.panelColor
     Accessible.role: Accessible.Dialog
     Accessible.name: Tr.t("foodie-panel-title")
 
     Timer {
         interval: 1000
         repeat: true
-        running: root.running && root.visible
+        running: root.running && root.visible && root.liveNow
         onTriggered: root.now = Date.now()
     }
 
@@ -40,30 +53,34 @@ Rectangle {
         width: parent.width - 32
         spacing: 8
 
-        Row {
+        Item {
             width: parent.width
+            height: title.implicitHeight
             Text {
-                width: parent.width - count.implicitWidth
+                id: title
+                anchors.left: parent.left
+                anchors.right: count.left
                 text: Tr.t("foodie-panel-title")
-                color: root.colors.text
+                color: root.textColor
                 font.pixelSize: 18
-                font.weight: Font.Medium
+                font.weight: Fonts.weight(Font.Medium); font.styleName: Fonts.style(Font.Medium)
             }
             Text {
                 id: count
+                anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 text: Tr.t("foodie-panel-count", { count: root.agents.length })
-                color: root.colors.dim
+                color: root.dimColor
                 font.pixelSize: 12
             }
         }
 
         Text {
-            visible: root.agents.length === 0
+            visible: root.extras && root.agents.length === 0
             width: parent.width
             wrapMode: Text.WordWrap
             text: Tr.t("foodie-panel-empty")
-            color: root.colors.dim
+            color: root.dimColor
             font.pixelSize: 13
         }
 
@@ -75,19 +92,22 @@ Rectangle {
                 required property int index
                 x: modelData.parent ? 24 : 0
                 width: column.width - x
-                height: 62
+                height: 46 + 16
                 radius: 16
-                color: root.colors.row
+                color: root.rowColor
 
                 Foodie {
                     id: face
                     x: 12
                     anchors.verticalCenter: parent.verticalCenter
                     width: 40
+                    height: 46
                     species: row.modelData.species
                     foodieState: row.modelData.state
                     shadow: false
-                    seed: row.index
+                    texts: false
+                    seed: 0
+                    phase: row.index * 0.7
                     running: root.running
                     clock: root.clock
                 }
@@ -98,21 +118,26 @@ Rectangle {
                     anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 2
-                    Row {
+                    Item {
                         width: parent.width
-                        spacing: 8
+                        height: nameText.implicitHeight
                         Text {
-                            width: parent.width - sinceText.implicitWidth - 8
+                            id: nameText
+                            anchors.left: parent.left
+                            anchors.right: sinceText.left
+                            anchors.rightMargin: 8
                             elide: Text.ElideRight
                             text: Model.title(Tr.t, row.modelData)
-                            color: root.colors.text
+                            color: root.textColor
                             font.pixelSize: 14
-                            font.weight: Font.Medium
+                            font.weight: Fonts.weight(Font.Medium); font.styleName: Fonts.style(Font.Medium)
                         }
                         Text {
                             id: sinceText
-                            text: row.modelData.since ? Model.since(Tr.t, row.modelData.since, root.now) : ""
-                            color: root.colors.dim
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            text: row.modelData.since ? Model.since(Tr.t, row.modelData.since, root.now, root.extras) : ""
+                            color: root.dimColor
                             font.pixelSize: 12
                         }
                     }
@@ -120,7 +145,7 @@ Rectangle {
                         width: parent.width
                         elide: Text.ElideRight
                         text: Model.detail(Tr.t, row.modelData)
-                        color: row.modelData.state === "waiting" ? root.colors.danger : root.colors.dim
+                        color: row.modelData.state === "waiting" ? root.errorColor : root.dimColor
                         font.pixelSize: 12
                     }
                 }

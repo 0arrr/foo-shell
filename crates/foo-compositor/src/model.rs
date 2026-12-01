@@ -7,7 +7,7 @@ use std::str::FromStr;
 use foo_i18n::t;
 use serde::{Deserialize, Serialize};
 
-use crate::{Error, Event};
+use crate::{Error, Event, Keyboard};
 
 /// Un monitor.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -61,6 +61,9 @@ pub struct Snapshot {
     pub outputs: Vec<Output>,
     pub workspaces: Vec<Workspace>,
     pub windows: Vec<Window>,
+    /// La distribución del teclado. Un `food` viejo no la manda: por eso tiene valor por defecto.
+    #[serde(default)]
+    pub keyboard: Keyboard,
 }
 
 impl Snapshot {
@@ -129,6 +132,12 @@ impl Snapshot {
             }
             Event::OutputsChanged { outputs } => {
                 self.outputs = outputs.clone();
+            }
+            Event::KeyboardLayoutsChanged { keyboard } => {
+                self.keyboard = keyboard.clone();
+            }
+            Event::KeyboardLayoutSwitched { current } => {
+                self.keyboard.switch_to(*current);
             }
         }
     }
@@ -220,6 +229,7 @@ mod tests {
                 ws(3, "HDMI-A-1", true, false),
             ],
             windows: vec![win(10, 1, true), win(11, 1, false), win(12, 3, false)],
+            keyboard: Keyboard::default(),
         }
     }
 
@@ -273,5 +283,22 @@ mod tests {
 
         s.apply(&Event::WindowFocused { id: Some(12) });
         assert_eq!(s.focused_window().unwrap().id, 12);
+    }
+
+    #[test]
+    fn keyboard_events() {
+        let mut s = sample();
+        let keyboard = Keyboard::new(vec!["English (US)".into(), "Spanish".into()], 0);
+        s.apply(&Event::KeyboardLayoutsChanged { keyboard });
+        assert_eq!(s.keyboard.short, "US");
+        s.apply(&Event::KeyboardLayoutSwitched { current: 1 });
+        assert_eq!((s.keyboard.current, s.keyboard.short.as_str()), (1, "ES"));
+    }
+
+    #[test]
+    fn an_old_snapshot_without_keyboard_still_reads() {
+        let old = r#"{"compositor":"niri","outputs":[],"workspaces":[],"windows":[]}"#;
+        let s: Snapshot = serde_json::from_str(old).unwrap();
+        assert_eq!(s.keyboard, Keyboard::default());
     }
 }

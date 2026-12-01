@@ -57,10 +57,29 @@ apps-launcher-window-app-workspace = { $app_id } · workspace { $workspace }
 apps-launcher-window-workspace = workspace { $workspace }
 apps-launcher-tag-installed = instalado
 apps-launcher-tag-repo = Repo
+apps-launcher-clipboard-unavailable = Para ver el historial del portapapeles instalá cliphist (y que guarde lo que copiás con wl-paste --watch cliphist store).
+apps-launcher-clipboard-empty = El historial del portapapeles está vacío.
+apps-launcher-clipboard-none = Nada del portapapeles coincide.
+apps-launcher-clip-text = Texto
+# $dimensions son las medidas de la imagen (1920×1080).
+apps-launcher-clip-image = Imagen · { $dimensions }
+apps-launcher-clip-image-plain = Imagen
+# $format es el formato (PNG) y $size el tamaño (241 KiB): cliphist no guarda el nombre del archivo.
+apps-launcher-clip-image-title = Imagen { $format } de { $size }
+
+## Portapapeles
+
+apps-clipboard-invalid-id = { $id } no es una entrada del portapapeles
+apps-clipboard-no-cliphist = no encontré cliphist: instalalo para tener historial del portapapeles
+apps-clipboard-failed = no pude usar el historial del portapapeles: { $error }
+apps-clipboard-not-found = no hay una entrada { $id } en el historial del portapapeles
 
 ## Paquetes: búsqueda
 
-apps-packages-query-too-short = Escribí el nombre de un paquete (al menos dos letras).
+apps-packages-query-too-short = { $count ->
+    [one] Escribí el nombre de un paquete.
+   *[other] Escribí el nombre de un paquete (al menos { $count } letras).
+}
 apps-packages-no-manager-or-flatpak = No encontré un gestor de paquetes que foo soporte (pacman, apt, dnf, zypper o flatpak).
 apps-packages-query-failed = No se pudo consultar { $manager }.
 apps-packages-query-manager-failed = No se pudo consultar el gestor.
@@ -89,3 +108,10 @@ apps-install-authorization-timeout = Se agotó el tiempo de la autorización.
 apps-install-aur-needs-helper = Instalar del AUR necesita yay o paru.
 apps-install-done-press-enter = Listo. Enter para cerrar.
 apps-install-press-enter = Enter para cerrar.
+
+## Quitar paquetes en segundo plano
+
+apps-remove-removing-title = Quitando { $name }…
+apps-remove-removed-title = { $name } quitado
+apps-remove-done = Se quitó del sistema.
+apps-remove-failed-title = No se pudo quitar { $name }

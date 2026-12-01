@@ -4,6 +4,7 @@
 // (`wallpaper.monitors`) o, si no tiene, el de todos. Puede ser una imagen (al cambiar se funden una
 // en la otra), un GIF (animado) o un video (se repite, sin sonido; necesita qt6-multimedia).
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import "../"
@@ -128,9 +129,39 @@ PanelWindow {
         anchors.fill: parent
         visible: root.kind === "image"
 
-        // Dos imágenes que se turnan: la nueva carga detrás y, cuando está lista, se funde.
+        // Dos imágenes que se turnan: la nueva carga detrás y, cuando está lista, aparece según
+        // `wallpaper.transition`: `grow` (un círculo que crece hasta taparlo todo; el compositor no le
+        // dice al fondo dónde está el puntero, así que crece desde el centro), `fade` o `none`.
         property bool showingA: true
         readonly property Image incoming: showingA ? imageB : imageA
+        readonly property string transition: root.settings.transition || "grow"
+        readonly property int fadeMs: transition === "fade" && Motion.enabled ? 450 : 0
+        property bool revealing: false
+        property real radius: 0
+        NumberAnimation {
+            id: grow
+            target: stage
+            property: "radius"
+            from: 0
+            to: Math.hypot(stage.width, stage.height) / 2
+            duration: 650
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Motion.emphasized
+            onFinished: stage.revealing = false
+        }
+        // La forma del círculo (solo se usa como máscara).
+        Item {
+            id: revealMask
+            anchors.fill: parent
+            visible: false
+            layer.enabled: true
+            Rectangle {
+                anchors.centerIn: parent
+                width: stage.radius * 2
+                height: width
+                radius: width / 2
+            }
+        }
 
         function load() {
             incoming.source = root.wanted;
@@ -143,7 +174,17 @@ PanelWindow {
             load();
         }
         function show(image) {
-            if (image.source.toString() === root.wanted) showingA = (image === imageA);
+            if (image.source.toString() !== root.wanted) return;
+            const next = (image === imageA);
+            if (next === showingA) return;
+            if (transition === "grow" && Motion.enabled) {
+                radius = 0;
+                revealing = true;
+                showingA = next;
+                grow.restart();
+            } else {
+                showingA = next;
+            }
         }
 
         Connections {
@@ -158,8 +199,12 @@ PanelWindow {
             asynchronous: true
             cache: false
             fillMode: root.fillMode
-            opacity: stage.showingA ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 450; easing.type: Easing.InOutQuad } }
+            // La que se va queda debajo, entera, mientras crece el círculo de la nueva.
+            opacity: stage.showingA || stage.revealing ? 1 : 0
+            z: stage.showingA ? 1 : 0
+            layer.enabled: stage.revealing && stage.showingA
+            layer.effect: MultiEffect { maskEnabled: true; maskSource: revealMask }
+            Behavior on opacity { NumberAnimation { duration: stage.fadeMs; easing.type: Easing.InOutQuad } }
             onStatusChanged: if (status === Image.Ready) stage.show(imageA)
         }
         Image {
@@ -168,8 +213,12 @@ PanelWindow {
             asynchronous: true
             cache: false
             fillMode: root.fillMode
-            opacity: stage.showingA ? 0 : 1
-            Behavior on opacity { NumberAnimation { duration: 450; easing.type: Easing.InOutQuad } }
+            // La que se va queda debajo, entera, mientras crece el círculo de la nueva.
+            opacity: !stage.showingA || stage.revealing ? 1 : 0
+            z: !stage.showingA ? 1 : 0
+            layer.enabled: stage.revealing && !stage.showingA
+            layer.effect: MultiEffect { maskEnabled: true; maskSource: revealMask }
+            Behavior on opacity { NumberAnimation { duration: stage.fadeMs; easing.type: Easing.InOutQuad } }
             onStatusChanged: if (status === Image.Ready) stage.show(imageB)
         }
     }

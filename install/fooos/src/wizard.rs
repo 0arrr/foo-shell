@@ -276,7 +276,7 @@ fn extras(loc: &Localizer) -> Vec<(Choice, bool)> {
         (choice("bluez", "Bluetooth", &service), true),
         (
             choice(
-                "wl-clipboard,wtype",
+                "wl-clipboard,wtype,cliphist",
                 &t!("installer-extra-clipboard" in loc),
                 &t!("installer-extra-clipboard-note" in loc),
             ),
@@ -284,7 +284,7 @@ fn extras(loc: &Localizer) -> Vec<(Choice, bool)> {
         ),
         (
             choice(
-                "noto-fonts-emoji,adwaita-fonts",
+                "noto-fonts-emoji,ttf-roboto",
                 &t!("installer-extra-fonts" in loc),
                 &t!("installer-extra-fonts-note" in loc),
             ),

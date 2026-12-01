@@ -1,0 +1,90 @@
+// El dock del artboard «Dock, capturas y bloqueo»: abajo y al centro de cada monitor, a 20 px del
+// borde, encima de las ventanas (capa `top`). Lee `dock.*` de la configuración:
+//
+// - `dock.enabled`: si se muestra.
+// - `dock.autohide`: se esconde hacia abajo cuando el mouse no está encima y vuelve al llevar el mouse
+//   al borde de abajo (una franja de 4 px).
+// - `dock.exclusive`: reserva su lugar (las ventanas no lo tapan). Con `autohide` no reserva nada.
+// - `dock.size`: el lado de los íconos (32 a 72; 48 en el diseño).
+// - `dock.pinned` y `dock.running` los resuelve food (`foo dock`, ver DockClient.qml).
+//
+// El dibujo es DockContent.qml; acá solo están la ventana, la máscara de entrada y el ocultarse.
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import "../"
+
+PanelWindow {
+    id: win
+
+    required property var foo
+    required property var palette_
+    required property var dock      // DockClient
+
+    readonly property var cfg: foo.config.dock || ({})
+    readonly property bool autohide: cfg.autohide === true
+    readonly property bool exclusive: cfg.exclusive === true && !autohide
+    // A 20 px del borde (el diseño) y lugar arriba para que el ícono crezca y para el nombre.
+    readonly property int gap: 20
+    readonly property int headroom: 56
+
+    visible: cfg.enabled !== false && dock.items.length > 0
+    anchors { bottom: true; left: true; right: true }
+    implicitHeight: content.implicitHeight + gap + headroom
+    color: "transparent"
+    exclusionMode: exclusive ? ExclusionMode.Normal : ExclusionMode.Ignore
+    exclusiveZone: exclusive ? content.implicitHeight + gap : 0
+    WlrLayershell.namespace: "foo-dock"
+    WlrLayershell.layer: WlrLayer.Top
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+    // Se ve si no se esconde solo, o si el mouse está encima (o en el borde).
+    property bool hovering: false
+    readonly property bool shown: !autohide || hovering
+    onAutohideChanged: hovering = false
+    Timer { id: leave; interval: 400; onTriggered: win.hovering = false }
+
+    // Solo la barra recibe el mouse; escondida, la franja del borde.
+    mask: Region { item: win.shown ? content.bar : edge }
+
+    Item {
+        id: edge
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 4
+        HoverHandler {
+            enabled: win.autohide && !win.shown
+            onHoveredChanged: if (hovered) { leave.stop(); win.hovering = true; }
+        }
+    }
+
+    DockContent {
+        id: content
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: win.gap - win.hide
+        palette_: win.palette_
+        items: win.dock.items
+        size: Math.max(32, Math.min(72, win.cfg.size || 48))
+        iconSource: name => win.dock.iconSource(name)
+        onActivated: item => win.dock.activate(item)
+
+        HoverHandler {
+            onHoveredChanged: {
+                if (hovered) { leave.stop(); win.hovering = true; }
+                else if (win.autohide) leave.restart();
+            }
+        }
+    }
+
+    // Cuánto bajó (escondido: todo el alto, el margen y la sombra), con la curva del diseño.
+    property real hide: shown ? 0 : content.implicitHeight + gap + 40
+    Behavior on hide {
+        NumberAnimation {
+            duration: Motion.on("dock") ? Motion.slow : 0
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Motion.emphasized
+        }
+    }
+}

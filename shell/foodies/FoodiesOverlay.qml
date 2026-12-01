@@ -24,12 +24,12 @@ PanelWindow {
     readonly property bool onLeft: corner.endsWith("left")
     readonly property real size: settings.size || 96
     readonly property var agents: agent ? agent.agents : []
-    // Separación con el borde de la pantalla y, a los costados, lugar para que la etiqueta de un
-    // foodie de la punta no se corte.
-    readonly property int gap: 12
-    readonly property int side: 40
+    // Como en el artboard: la fila de foodies a 24 px del borde de la pantalla y, abajo, a 96 px (encima
+    // del dock, que ocupa una franja de 74). Sin dock, a 24 también abajo.
+    readonly property int edge: 24
+    readonly property bool dockOn: !!(foo.config.dock && foo.config.dock.enabled !== false)
     // La barra tapa el borde donde está: los foodies se paran encima, como sobre el dock.
-    readonly property string barEdge: (foo.config.bar && foo.config.bar.position) || "bottom"
+    readonly property string barEdge: (foo.config.bar && foo.config.bar.position) || "top"
     readonly property int barSpace: foo.config.bar ? foo.config.bar.height : 0
     function barOn(edge) { return barEdge === edge ? barSpace : 0; }
 
@@ -47,8 +47,8 @@ PanelWindow {
         right: !win.onLeft
     }
     margins {
-        top: win.gap + win.barOn("top")
-        bottom: win.gap + win.barOn("bottom")
+        top: win.edge + win.barOn("top")
+        bottom: (win.dockOn ? 96 : win.edge) + win.barOn("bottom")
         left: win.barOn("left")
         right: win.barOn("right")
     }
@@ -58,25 +58,23 @@ PanelWindow {
     // los clics (la máscara de abajo).
     readonly property int slots: 6
     readonly property real stageWidth: Math.round(size * 1.45) * slots
-    implicitWidth: stageWidth + 2 * side
-    implicitHeight: Math.round(size * 2.2)
+    implicitWidth: stageWidth + 2 * edge
+    implicitHeight: Math.round(size * 210 / 96)
     // Solo la franja de los cuerpos recibe el puntero (para la etiqueta y el clic que la deja fija).
     mask: Region { item: bodies }
 
     FoodieStage {
         id: stage
-        // Contra la esquina: el Row ocupa lo que necesita y el resto queda vacío del otro lado.
-        x: win.onLeft ? win.side : win.width - win.side - implicitWidth
+        // Contra la esquina, a 24 px del borde: el Row ocupa lo que necesita y el resto queda vacío.
+        x: win.onLeft ? win.edge : win.width - win.edge - implicitWidth
         height: win.implicitHeight
         agents: win.agents
         size: win.size
         running: Motion.enabled
-        // El agente principal (Robotín, el primero) queda contra la esquina.
-        layoutDirection: win.onLeft ? Qt.LeftToRight : Qt.RightToLeft
-        colors: ({
-            surface: win.palette_.surface, text: win.palette_.text, dim: win.palette_.dim,
-            bubble: win.palette_.accent, bubbleText: win.palette_.base
-        })
+        // En el orden en que llegaron, de izquierda a derecha (el artboard); en una esquina izquierda,
+        // espejado.
+        layoutDirection: win.onLeft ? Qt.RightToLeft : Qt.LeftToRight
+        colors: win.palette_
     }
 
     // Dónde están los cuerpos dentro del escenario: arriba de la etiqueta (34 px + 2 de separación),

@@ -10,14 +10,17 @@ Column {
     required property var palette_
     width: parent ? parent.width : 0
 
-    readonly property bool notch: writer.read("bar.style", "notch") === "notch"
+    readonly property bool notch: writer.read("bar.style", "modular") === "notch"
 
     SectionTitle { palette_: root.palette_; text: Tr.t("settings-bar-section-shape") }
     SettingChoice {
         palette_: root.palette_; writer: root.writer; key: "bar.style"
         title: Tr.t("settings-bar-style")
         hint: Tr.t("settings-bar-style-hint")
-        options: [{ value: "notch", label: Tr.t("settings-bar-style-notch") }, { value: "fill", label: Tr.t("settings-bar-style-fill") }]
+        options: [
+            { value: "modular", label: Tr.t("settings-bar-style-modular") }, { value: "solid", label: Tr.t("settings-bar-style-solid") },
+            { value: "notch", label: Tr.t("settings-bar-style-notch") }, { value: "fill", label: Tr.t("settings-bar-style-fill") }
+        ]
     }
     SettingChoice {
         palette_: root.palette_; writer: root.writer; key: "bar.position"

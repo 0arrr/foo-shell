@@ -13,12 +13,13 @@ binds {
     Mod+R hotkey-overlay-title="foo: file manager" { spawn "foo" "files"; }
     Mod+W hotkey-overlay-title="foo: wallpapers" { spawn "foo" "wallpaper" "picker"; }
     Mod+Escape hotkey-overlay-title="foo: power menu" { spawn "foo" "power" "menu"; }
+    Mod+Alt+L hotkey-overlay-title="foo: lock" { spawn "foo" "lock"; }
 
     // ---- foo: volumen, brillo y música (andan con la pantalla bloqueada y se repiten al mantener)
     XF86AudioRaiseVolume  allow-when-locked=true { spawn "foo" "volume" "up" "5"; }
     XF86AudioLowerVolume  allow-when-locked=true { spawn "foo" "volume" "down" "5"; }
     XF86AudioMute         allow-when-locked=true { spawn "foo" "volume" "toggle-mute"; }
-    XF86AudioMicMute      allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+    XF86AudioMicMute      allow-when-locked=true { spawn "foo" "mic" "toggle-mute"; }
     XF86MonBrightnessUp   allow-when-locked=true { spawn "foo" "brightness" "up" "5"; }
     XF86MonBrightnessDown allow-when-locked=true { spawn "foo" "brightness" "down" "5"; }
     XF86AudioPlay  allow-when-locked=true { spawn "foo" "media" "play-pause"; }
@@ -139,10 +140,11 @@ binds {
     Mod+Shift+Minus { set-window-height "-10%"; }
     Mod+Shift+Equal { set-window-height "+10%"; }
 
-    // ---- Capturas (de niri; foo todavía no tiene las suyas)
-    Print { screenshot; }
-    Ctrl+Print { screenshot-screen; }
-    Alt+Print { screenshot-window; }
+    // ---- Capturas (`foo screenshot`: en niri usa las de niri, y guarda en ~/Imágenes/Capturas)
+    Print hotkey-overlay-title="foo: screenshot region" { spawn "foo" "screenshot" "region"; }
+    Ctrl+Print hotkey-overlay-title="foo: screenshot screen" { spawn "foo" "screenshot" "screen"; }
+    Alt+Print hotkey-overlay-title="foo: screenshot window" { spawn "foo" "screenshot" "window"; }
+    Mod+Shift+S hotkey-overlay-title="foo: screenshot bar" { spawn "foo" "screenshot"; }
 
     // ---- Sesión y accesibilidad
     Mod+Shift+Slash { show-hotkey-overlay; }

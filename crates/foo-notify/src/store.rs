@@ -35,6 +35,21 @@ pub struct Settings {
     pub sound_volume: u8,
     /// El sonido de las notificaciones que no piden uno (las de urgencia baja no suenan).
     pub default_sound: Option<Sound>,
+    /// Con «no molestar», las críticas se muestran igual.
+    pub critical_in_dnd: bool,
+    /// Aplicaciones silenciadas (nombre o `.desktop`, sin distinguir mayúsculas): lo suyo va directo
+    /// al historial, sin tarjeta ni sonido.
+    pub muted_apps: Vec<String>,
+    /// Dónde dibuja la UI las tarjetas (`top-right`, `top-center`...): solo se pasa al estado.
+    pub position: String,
+}
+
+impl Settings {
+    /// La aplicación está silenciada.
+    pub fn is_muted(&self, app: &str, desktop_entry: &str) -> bool {
+        let same = |a: &str, b: &str| !b.trim().is_empty() && a.trim().eq_ignore_ascii_case(b.trim());
+        self.muted_apps.iter().any(|m| same(m, app) || same(m, desktop_entry))
+    }
 }
 
 impl Default for Settings {
@@ -47,9 +62,15 @@ impl Default for Settings {
             sound: true,
             sound_volume: 100,
             default_sound: None,
+            critical_in_dnd: true,
+            muted_apps: Vec::new(),
+            position: DEFAULT_POSITION.to_string(),
         }
     }
 }
+
+/// Dónde van las tarjetas si la configuración no dice otra cosa.
+pub const DEFAULT_POSITION: &str = "top-right";
 
 /// Lo que manda una aplicación en `Notify`, ya interpretado.
 #[derive(Debug, Clone, Default)]
@@ -107,6 +128,25 @@ pub struct Snapshot {
     pub dnd: bool,
     /// Las más nuevas primero.
     pub items: Vec<Notification>,
+    /// Dónde se dibujan las tarjetas: `top-left`, `top-center`, `top-right`, `bottom-left` o
+    /// `bottom-right` (la clave `notifications.position`).
+    pub position: String,
+}
+
+/// Una aplicación que mandó notificaciones: `foo notify apps --json`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct AppSummary {
+    /// El nombre con que se presenta (`Telegram`); es lo que se le pasa a `foo notify mute`.
+    pub app: String,
+    /// El ícono de su notificación más nueva que tenga uno (vacío si ninguna).
+    pub icon: String,
+    /// Cuántas notificaciones suyas hay en el historial.
+    pub count: usize,
+    /// Cuándo llegó la más nueva, en milisegundos desde 1970. `null` si no hay ninguna (una
+    /// aplicación silenciada de antes).
+    pub last: Option<u64>,
+    /// Está silenciada.
+    pub muted: bool,
 }
 
 /// Las notificaciones.
@@ -148,7 +188,44 @@ impl Store {
 
     /// El estado para la UI: las más nuevas primero.
     pub fn snapshot(&self) -> Snapshot {
-        Snapshot { available: true, dnd: self.dnd, items: self.items.iter().rev().cloned().collect() }
+        Snapshot {
+            available: true,
+            dnd: self.dnd,
+            items: self.items.iter().rev().cloned().collect(),
+            position: DEFAULT_POSITION.to_string(),
+        }
+    }
+
+    /// Las aplicaciones del historial, la que notificó último primero, con las silenciadas que no
+    /// tienen nada en el historial al final (para poder quitarles el silencio).
+    pub fn apps(&self, settings: &Settings) -> Vec<AppSummary> {
+        let mut apps: Vec<AppSummary> = Vec::new();
+        // De la más nueva a la más vieja: el ícono es el de la más nueva que tenga uno.
+        for n in self.items.iter().rev() {
+            match apps.iter_mut().find(|a| a.app.eq_ignore_ascii_case(&n.app)) {
+                Some(a) => {
+                    a.count += 1;
+                    a.muted |= settings.is_muted(&n.app, &n.desktop_entry);
+                    if a.icon.is_empty() {
+                        a.icon = n.icon.clone();
+                    }
+                }
+                None => apps.push(AppSummary {
+                    app: n.app.clone(),
+                    icon: n.icon.clone(),
+                    count: 1,
+                    last: Some(n.time_ms),
+                    muted: settings.is_muted(&n.app, &n.desktop_entry),
+                }),
+            }
+        }
+        for name in &settings.muted_apps {
+            if !apps.iter().any(|a| a.app.eq_ignore_ascii_case(name.trim())) {
+                let app = name.trim().to_string();
+                apps.push(AppSummary { app, icon: String::new(), count: 0, last: None, muted: true });
+            }
+        }
+        apps
     }
 
     fn allocate_id(&mut self) -> u32 {
@@ -192,8 +269,11 @@ impl Store {
             None => self.allocate_id(),
         };
 
-        // Con «no molestar» solo se muestran las críticas.
-        let popup = !(self.dnd && new.urgency != Urgency::Critical);
+        // Una aplicación silenciada nunca muestra tarjeta. Con «no molestar» solo se muestran las
+        // críticas, y solo si la configuración lo deja (`notifications.critical_in_dnd`).
+        let muted = settings.is_muted(&new.app, &new.desktop_entry);
+        let shows_in_dnd = new.urgency == Urgency::Critical && settings.critical_in_dnd;
+        let popup = !muted && !(self.dnd && !shows_in_dnd);
         if !popup && new.transient {
             // Una transitoria que no se puede mostrar no tiene dónde quedar.
             self.remove_image(&new.image);
@@ -365,6 +445,9 @@ mod tests {
             sound: true,
             sound_volume: 100,
             default_sound: None,
+            critical_in_dnd: true,
+            muted_apps: Vec::new(),
+            position: DEFAULT_POSITION.to_string(),
         }
     }
 
@@ -410,6 +493,79 @@ mod tests {
         assert_eq!(store.notify(with(chime.clone(), false, None), &s, 1).sound, None);
         let critical = NewNotification { urgency: Urgency::Critical, ..with(chime.clone(), false, None) };
         assert_eq!(store.notify(critical, &s, 1).sound, chime);
+    }
+
+    #[test]
+    fn critical_ones_in_dnd_follow_the_setting() {
+        let chime = Some(Sound::Name("message".into()));
+        let critical = || NewNotification { urgency: Urgency::Critical, ..with(chime.clone(), false, None) };
+        let mut store = Store::default();
+        store.set_dnd(true);
+        let shown = store.notify(critical(), &settings(), 1);
+        assert!(store.get(shown.id).unwrap().popup && shown.sound.is_some(), "por defecto se muestran");
+        let quiet = Settings { critical_in_dnd: false, ..settings() };
+        let hidden = store.notify(critical(), &quiet, 2);
+        assert!(!store.get(hidden.id).unwrap().popup, "va directo al historial");
+        assert_eq!(hidden.sound, None);
+        // Sin «no molestar» la opción no cambia nada.
+        store.set_dnd(false);
+        let normal = store.notify(critical(), &quiet, 3);
+        assert!(store.get(normal.id).unwrap().popup);
+    }
+
+    #[test]
+    fn muted_apps_go_straight_to_history_without_sound() {
+        let chime = Some(Sound::Name("message".into()));
+        let s = Settings { muted_apps: vec!["telegram".into(), "org.gnome.Evolution".into()], ..settings() };
+        let mut store = Store::default();
+        let from = |app: &str, desktop: &str, urgency: Urgency| NewNotification {
+            app: app.into(),
+            desktop_entry: desktop.into(),
+            urgency,
+            ..with(chime.clone(), false, None)
+        };
+        let muted = store.notify(from("Telegram", "", Urgency::Normal), &s, 1);
+        assert!(!store.get(muted.id).unwrap().popup, "sin distinguir mayúsculas");
+        assert_eq!(muted.sound, None);
+        // Por el `.desktop`, y aunque sea crítica.
+        let by_desktop = store.notify(from("Evolution", "org.gnome.Evolution", Urgency::Critical), &s, 2);
+        assert!(!store.get(by_desktop.id).unwrap().popup);
+        // Las demás, normal.
+        let other = store.notify(from("Firefox", "firefox", Urgency::Normal), &s, 3);
+        assert!(store.get(other.id).unwrap().popup && other.sound.is_some());
+        // Una transitoria silenciada no tiene dónde quedar.
+        let transient = NewNotification { transient: true, ..from("Telegram", "", Urgency::Normal) };
+        let gone = store.notify(transient, &s, 4);
+        assert!(store.get(gone.id).is_none());
+    }
+
+    #[test]
+    fn apps_that_notified_newest_first_with_counts_and_muted_ones() {
+        let s = Settings { muted_apps: vec!["Discord".into(), "telegram".into()], ..settings() };
+        let mut store = Store::default();
+        let from = |app: &str, icon: &str| NewNotification { app: app.into(), icon: icon.into(), ..new("x") };
+        store.notify(from("Telegram", "telegram"), &s, 1000);
+        store.notify(from("Firefox", ""), &s, 2000);
+        store.notify(from("Telegram", ""), &s, 3000);
+        store.notify(from("firefox", "firefox"), &s, 4000);
+        let apps = store.apps(&s);
+        let rows: Vec<_> =
+            apps.iter().map(|a| (a.app.as_str(), a.icon.as_str(), a.count, a.last, a.muted)).collect();
+        assert_eq!(
+            rows,
+            [
+                // Se agrupan sin distinguir mayúsculas; el nombre y el ícono son los de la más nueva.
+                ("firefox", "firefox", 2, Some(4000), false),
+                ("Telegram", "telegram", 2, Some(3000), true),
+                // Silenciada y sin nada en el historial: igual aparece, para poder quitarle el silencio.
+                ("Discord", "", 0, None, true),
+            ]
+        );
+        assert_eq!(
+            serde_json::to_string(&apps[2]).unwrap(),
+            r#"{"app":"Discord","icon":"","count":0,"last":null,"muted":true}"#
+        );
+        assert!(Store::default().apps(&settings()).is_empty());
     }
 
     #[test]

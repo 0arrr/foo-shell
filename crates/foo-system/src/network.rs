@@ -1,4 +1,5 @@
-//! Red vía NetworkManager (`nmcli`): estado, radio Wi-Fi y redes cercanas.
+//! Red vía NetworkManager (`nmcli`): estado, radio Wi-Fi, redes cercanas, el cable (velocidad e
+//! IPv4) y el modo avión (ver [`crate::airplane`]).
 
 use foo_i18n::t;
 use serde::{Deserialize, Serialize};
@@ -37,6 +38,34 @@ pub struct Network {
     pub wifi_enabled: bool,
     /// Conexión en uso: la Ethernet si hay una, y si no la Wi-Fi.
     pub active: Option<Link>,
+    /// Los adaptadores de red cableada (Ethernet), los conectados primero. Vacío si no hay.
+    #[serde(default)]
+    pub wired: Vec<Wired>,
+    /// Modo avión: todas las radios que hay (Wi-Fi, módem y Bluetooth) están apagadas, y hay al
+    /// menos una. Ver [`crate::airplane`].
+    #[serde(default)]
+    pub airplane: bool,
+    /// Está instalado `nm-connection-editor` (el botón «Detalles» de la configuración lo abre).
+    #[serde(default)]
+    pub connection_editor: bool,
+}
+
+/// Un adaptador de red cableada.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Wired {
+    /// Nombre del dispositivo (`enp5s0`).
+    pub device: String,
+    /// Estado según NetworkManager: `connected`, `disconnected`, `unavailable` (sin cable),
+    /// `connecting (getting IP configuration)`...
+    pub state: String,
+    pub connected: bool,
+    /// Nombre del perfil en uso (`Wired connection 1`), si hay uno.
+    pub connection: Option<String>,
+    /// Velocidad del enlace en Mb/s (`1000` es 1 Gb/s), de `/sys/class/net/<device>/speed`. `null`
+    /// sin enlace o si el controlador no la informa.
+    pub speed: Option<u32>,
+    /// Dirección IPv4, sin el prefijo (`192.168.1.20`). Solo si está conectado.
+    pub ipv4: Option<String>,
 }
 
 pub fn read() -> Network {
@@ -67,8 +96,98 @@ pub fn read() -> Network {
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())
         .unwrap_or_else(|| "unknown".into());
-    let wifi_enabled = run("nmcli", &["radio", "wifi"]).is_some_and(|s| s.trim() == "enabled");
-    Network { available: true, connectivity, wifi_present, wifi_enabled, active }
+    let radios = run("nmcli", &["-t", "radio", "all"]).map(|s| parse_radios(&s)).unwrap_or_default();
+    let wifi_enabled = radios.wifi;
+    let wired = parse_wired(&devices)
+        .into_iter()
+        .map(|mut w| {
+            w.speed = std::fs::read_to_string(format!("/sys/class/net/{}/speed", w.device))
+                .ok()
+                .and_then(|t| parse_speed(&t));
+            if w.connected {
+                w.ipv4 = run("nmcli", &["-t", "-g", "IP4.ADDRESS", "device", "show", &w.device])
+                    .as_deref()
+                    .and_then(parse_ipv4);
+            }
+            w
+        })
+        .collect();
+    // El Bluetooth solo se consulta si hace falta: con el Wi-Fi o el módem prendidos no hay modo avión.
+    let wifi = wifi_present.then_some(wifi_enabled);
+    let airplane = if wifi == Some(true) || radios.wwan == Some(true) {
+        false
+    } else {
+        crate::airplane::is_on(wifi, radios.wwan, crate::airplane::bluetooth_powered())
+    };
+    Network {
+        available: true,
+        connectivity,
+        wifi_present,
+        wifi_enabled,
+        active,
+        wired,
+        airplane,
+        connection_editor: in_path("nm-connection-editor"),
+    }
+}
+
+/// Hay un programa con ese nombre en el `PATH`.
+pub fn in_path(program: &str) -> bool {
+    std::env::var_os("PATH")
+        .is_some_and(|paths| std::env::split_paths(&paths).any(|dir| dir.join(program).is_file()))
+}
+
+/// Las radios según NetworkManager.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Radios {
+    /// La radio Wi-Fi está habilitada (haya o no adaptador).
+    pub wifi: bool,
+    /// El módem (WWAN): `None` si no hay, si no si está prendido.
+    pub wwan: Option<bool>,
+}
+
+/// `nmcli -t radio all` → `WIFI-HW:WIFI:WWAN-HW:WWAN` (`enabled:enabled:missing:enabled`).
+pub fn parse_radios(text: &str) -> Radios {
+    let f = split_terse(text.lines().next().unwrap_or("").trim());
+    let field = |i: usize| f.get(i).map(String::as_str).unwrap_or("");
+    let wwan_present = !matches!(field(2), "" | "missing");
+    Radios { wifi: field(1) == "enabled", wwan: wwan_present.then(|| field(3) == "enabled") }
+}
+
+/// Los adaptadores Ethernet de las filas `TYPE:STATE:CONNECTION:DEVICE`, los conectados primero.
+/// La velocidad y la IPv4 se completan aparte.
+pub fn parse_wired(devices: &str) -> Vec<Wired> {
+    let mut wired: Vec<Wired> = devices
+        .lines()
+        .filter_map(|line| {
+            let f = split_terse(line);
+            let [kind, state, name, device] = f.as_slice() else { return None };
+            (kind == "ethernet").then(|| Wired {
+                device: device.clone(),
+                state: state.clone(),
+                connected: state == "connected",
+                connection: (!name.is_empty()).then(|| name.clone()),
+                speed: None,
+                ipv4: None,
+            })
+        })
+        .collect();
+    wired.sort_by(|a, b| b.connected.cmp(&a.connected).then(a.device.cmp(&b.device)));
+    wired
+}
+
+/// El contenido de `/sys/class/net/<device>/speed`: Mb/s. Sin enlace el núcleo da `-1` (o un error
+/// al leer), y algunos controladores `0` o `4294967295`: todo eso es «no se sabe».
+pub fn parse_speed(text: &str) -> Option<u32> {
+    text.trim().parse::<i64>().ok().filter(|s| *s > 0 && *s < i64::from(u32::MAX)).map(|s| s as u32)
+}
+
+/// La primera dirección de `nmcli -t -g IP4.ADDRESS device show <dev>` (`192.168.1.20/24`, o varias
+/// separadas por ` | `), sin el prefijo.
+pub fn parse_ipv4(text: &str) -> Option<String> {
+    let first = text.trim().split('|').next()?.trim();
+    let address = first.split('/').next()?.trim();
+    (!address.is_empty()).then(|| address.to_string())
 }
 
 /// Una red Wi-Fi a la vista.
@@ -326,6 +445,70 @@ mod tests {
         let known: Vec<_> = list.iter().filter(|a| a.known).map(|a| a.ssid.as_str()).collect();
         // `Oficina 2` es el perfil de `Oficina`; `Oficinista` no tiene nada que ver.
         assert_eq!(known, ["Casa", "Oficina"]);
+    }
+
+    #[test]
+    fn reads_the_wired_adapters() {
+        let text = "ethernet:unavailable::enp6s0\nethernet:connected:Wired connection 1:enp9s0\nwifi:disconnected::wlp8s0\n";
+        let wired = parse_wired(text);
+        assert_eq!(wired.len(), 2);
+        // El conectado primero.
+        assert_eq!((wired[0].device.as_str(), wired[0].connected), ("enp9s0", true));
+        assert_eq!(wired[0].connection.as_deref(), Some("Wired connection 1"));
+        assert_eq!(
+            (wired[1].state.as_str(), wired[1].connected, wired[1].connection.as_deref()),
+            ("unavailable", false, None)
+        );
+        assert!(parse_wired("wifi:connected:Casa:wlan0\n").is_empty());
+    }
+
+    #[test]
+    fn link_speed_and_address() {
+        assert_eq!(parse_speed("1000\n"), Some(1000));
+        assert_eq!(parse_speed("2500"), Some(2500));
+        assert_eq!(parse_speed("-1\n"), None, "sin cable");
+        assert_eq!(parse_speed("0"), None);
+        assert_eq!(parse_speed("4294967295"), None);
+        assert_eq!(parse_speed(""), None);
+        // Salida real de `nmcli -t -g IP4.ADDRESS device show enp9s0` (dirección cambiada).
+        assert_eq!(parse_ipv4("192.168.1.20/24\n").as_deref(), Some("192.168.1.20"));
+        assert_eq!(parse_ipv4("10.0.0.5/8 | 192.168.1.20/24\n").as_deref(), Some("10.0.0.5"));
+        assert_eq!(parse_ipv4("\n"), None);
+    }
+
+    #[test]
+    fn reads_the_radios() {
+        // Salida real de `nmcli -t radio all` (sin módem).
+        assert_eq!(parse_radios("enabled:enabled:missing:enabled\n"), Radios { wifi: true, wwan: None });
+        assert_eq!(parse_radios("enabled:disabled:missing:disabled\n"), Radios { wifi: false, wwan: None });
+        // Con módem.
+        assert_eq!(
+            parse_radios("enabled:enabled:enabled:disabled\n"),
+            Radios { wifi: true, wwan: Some(false) }
+        );
+        assert_eq!(parse_radios(""), Radios::default());
+    }
+
+    #[test]
+    fn json_adds_wired_airplane_and_editor_and_reads_old_food() {
+        let old: Network = serde_json::from_str(
+            r#"{"available":true,"connectivity":"full","wifi_present":true,"wifi_enabled":true,"active":null}"#,
+        )
+        .unwrap();
+        assert!(old.wired.is_empty() && !old.airplane && !old.connection_editor);
+        let text = serde_json::to_string(&Wired {
+            device: "enp5s0".into(),
+            state: "connected".into(),
+            connected: true,
+            connection: Some("Cable".into()),
+            speed: Some(1000),
+            ipv4: Some("192.168.1.20".into()),
+        })
+        .unwrap();
+        assert_eq!(
+            text,
+            r#"{"device":"enp5s0","state":"connected","connected":true,"connection":"Cable","speed":1000,"ipv4":"192.168.1.20"}"#
+        );
     }
 
     #[test]

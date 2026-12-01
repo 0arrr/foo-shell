@@ -37,14 +37,12 @@ Item {
         return Math.round(minValue + r * (maxValue - minValue));
     }
 
-    Text {
+    Icon {
         id: icon
         anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-        width: 26
-        horizontalAlignment: Text.AlignHCenter
-        text: root.glyph
+        name: root.glyph
         color: root.dimmed ? root.palette_.dim : root.palette_.accent
-        font { family: "Symbols Nerd Font"; pixelSize: 20 }
+        size: 20
         MouseArea {
             anchors { fill: parent; margins: -6 }
             cursorShape: Qt.PointingHandCursor

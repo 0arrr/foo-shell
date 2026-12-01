@@ -20,7 +20,7 @@ use zbus::SignalContext;
 
 use crate::model::{Action, CloseReason, Urgency};
 use crate::sound::{self, Sound};
-use crate::store::{Closed, NewNotification, Settings, Snapshot, Store};
+use crate::store::{AppSummary, Closed, NewNotification, Settings, Snapshot, Store};
 use crate::{now_ms, png, Error, Result};
 
 /// El nombre de D-Bus que se reserva.
@@ -52,6 +52,9 @@ fn truncate(text: &str, max: usize) -> String {
 struct Hints {
     urgency: Urgency,
     image: String,
+    /// `image-path` con un nombre de ícono del tema (`notify-send -i firefox` lo manda así), no una
+    /// ruta: va al ícono, no a la imagen (que es siempre la ruta de un archivo).
+    image_icon: String,
     category: String,
     desktop_entry: String,
     transient: bool,
@@ -90,6 +93,11 @@ fn bool_hint(hints: &HashMap<String, OwnedValue>, key: &str) -> bool {
 /// Un nombre de ícono, una ruta o una dirección `file://`: se deja como ruta o nombre.
 fn plain_icon(icon: &str) -> String {
     truncate(icon.strip_prefix("file://").unwrap_or(icon), 1000)
+}
+
+/// ¿Es la ruta de un archivo (o un `file://`) y no el nombre de un ícono del tema?
+fn is_path(icon: &str) -> bool {
+    icon.starts_with('/') || icon.starts_with("file://")
 }
 
 /// Escribe los PNG de las imágenes que mandan las aplicaciones.
@@ -146,17 +154,19 @@ fn parse_hints(hints: &HashMap<String, OwnedValue>, images: &Images) -> Hints {
         let structure: &Structure = hints.get(key)?.downcast_ref().ok()?;
         images.write(structure)
     });
-    let image = from_data
-        .or_else(|| {
-            ["image-path", "image_path"]
-                .into_iter()
-                .find_map(|key| text_hint(hints, key))
-                .map(|p| plain_icon(&p))
-        })
-        .unwrap_or_default();
+    // `image-path` puede ser una ruta o el nombre de un ícono del tema (la especificación acepta los
+    // dos). Un nombre no es una imagen: tratarlo como ruta dejaba la tarjeta sin ícono.
+    let image_path = ["image-path", "image_path"].into_iter().find_map(|key| text_hint(hints, key));
+    let image_icon = match (&from_data, &image_path) {
+        (None, Some(p)) if !p.is_empty() && !is_path(p) => truncate(p, 1000),
+        _ => String::new(),
+    };
+    let image =
+        from_data.or_else(|| image_path.filter(|p| is_path(p)).map(|p| plain_icon(&p))).unwrap_or_default();
     Hints {
         urgency,
         image,
+        image_icon,
         category: truncate(&text_hint(hints, "category").unwrap_or_default(), MAX_APP),
         desktop_entry: truncate(&text_hint(hints, "desktop-entry").unwrap_or_default(), MAX_APP),
         transient: bool_hint(hints, "transient"),
@@ -225,7 +235,9 @@ impl Server {
         let new = NewNotification {
             app: truncate(&app_name, MAX_APP),
             replaces_id,
-            icon: plain_icon(&app_icon),
+            // El ícono de la imagen (`image-path` con un nombre) gana sobre el de la aplicación, como
+            // la imagen gana sobre el ícono.
+            icon: if hints.image_icon.is_empty() { plain_icon(&app_icon) } else { hints.image_icon },
             image: hints.image,
             summary: truncate(&summary, MAX_SUMMARY),
             body: truncate(&body, MAX_BODY),
@@ -321,9 +333,16 @@ impl Service {
         Ok(Service { connection, store, settings, on_change })
     }
 
-    /// El estado, para la UI.
+    /// El estado, para la UI, con dónde van las tarjetas según la configuración.
     pub fn snapshot(&self) -> Snapshot {
-        lock(&self.store).snapshot()
+        let position = (self.settings)().position;
+        Snapshot { position, ..lock(&self.store).snapshot() }
+    }
+
+    /// Las aplicaciones que notificaron (y las silenciadas), para la configuración.
+    pub fn apps(&self) -> Vec<AppSummary> {
+        let settings = (self.settings)();
+        lock(&self.store).apps(&settings)
     }
 
     pub fn dnd(&self) -> bool {
@@ -524,6 +543,11 @@ mod tests {
         );
         // Sin hints, todo por defecto; una urgencia rara es normal; un hint del tipo equivocado no rompe.
         assert_eq!(parse_hints(&HashMap::new(), &img), Hints::default());
+        // `image-path` con un nombre de ícono (lo que manda `notify-send -i firefox`) no es una imagen.
+        let mut named = HashMap::new();
+        named.insert("image-path".to_string(), value("firefox"));
+        let parsed = parse_hints(&named, &img);
+        assert_eq!((parsed.image.as_str(), parsed.image_icon.as_str()), ("", "firefox"));
         let mut odd = HashMap::new();
         odd.insert("urgency".to_string(), value(9u8));
         odd.insert("transient".to_string(), value("sí"));
@@ -724,6 +748,13 @@ mod tests {
         // Reemplazar conserva el identificador.
         assert_eq!(notify(&conn, "uno, otra vez", first, vec![], HashMap::new()), first);
         assert_eq!(service.snapshot().items.len(), 2);
+        // `notify-send -i firefox` manda el nombre en `image-path`: queda como ícono, no como imagen
+        // (antes la UI lo abría como el archivo `file://firefox` y la tarjeta quedaba sin ícono).
+        let mut hints = HashMap::new();
+        hints.insert("image-path", Value::from("firefox"));
+        let named = notify(&conn, "con ícono", 0, vec![], hints);
+        let item = service.snapshot().items.into_iter().find(|i| i.id == named).unwrap();
+        assert_eq!((item.icon.as_str(), item.image.as_str()), ("firefox", ""));
     }
 
     #[test]

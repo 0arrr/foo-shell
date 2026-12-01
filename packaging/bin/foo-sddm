@@ -35,10 +35,12 @@ current() {
   done | tail -n 1
 }
 
-# Los seis colores de `foo theme`, como líneas «clave=#rrggbb» (se leen como la persona, antes de pedir root).
+# Los colores de `foo theme` (los seis y los roles de Material 3 que pinta el inicio de sesión), como
+# líneas «clave=#rrggbb» (se leen como la persona, antes de pedir root). `foo greeter sync` hace lo mismo y
+# además copia la tipografía y el fondo.
 colors() {
   command -v foo >/dev/null 2>&1 || return 0
-  foo theme 2>/dev/null | awk '$1 ~ /^(base|surface|accent|text|dim|danger)$/ && $2 ~ /^#[0-9a-fA-F]{6}$/ { print $1 "=" $2 }'
+  foo theme --json 2>/dev/null | sed -n 's/^ *"\([a-z_]*\)": "\(#[0-9a-fA-F]\{6\}\)",\{0,1\}$/\1=\2/p'
 }
 
 as_root() {
@@ -74,7 +76,7 @@ case "${1:-status}" in
     printf '[Theme]\nCurrent=foo\n' | as_root tee "$DROPIN" >/dev/null
     # El archivo principal (/etc/sddm.conf) gana sobre /etc/sddm.conf.d: si fija otro tema, se cambia ahí.
     if [ -f "$MAIN_CONF" ] && grep -q '^[[:space:]]*Current[[:space:]]*=' "$MAIN_CONF"; then
-      as_root sed -i 's/^\([[:space:]]*Current[[:space:]]*=\).*/\1fu/' "$MAIN_CONF"
+      as_root sed -i 's/^\([[:space:]]*Current[[:space:]]*=\).*/\1foo/' "$MAIN_CONF"
     fi
     echo "listo: SDDM usa el tema «foo» (antes: ${prev:-ninguno}). Se ve en el próximo inicio de sesión."
     ;;

@@ -1,6 +1,6 @@
 [SddmGreeterTheme]
 Name=foo
-Description=El tema de foo para SDDM: los colores de foo y Robotín, el foodie principal
+Description=El inicio de sesión de foo (Material 3, artboard m3-greeter) con los colores y el fondo de foo
 Author=foo
 License=MIT
 Type=sddm-theme

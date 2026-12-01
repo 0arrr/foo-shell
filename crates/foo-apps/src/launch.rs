@@ -138,6 +138,38 @@ pub fn terminal_command(preferred: Option<&str>, path: &[PathBuf]) -> Option<Vec
     None
 }
 
+/// Un terminal de los que conoce foo, para elegirlo en Ajustes (`foo launcher terminals`).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct Terminal {
+    /// El programa (`foot`): es lo que se guarda en `launcher.terminal`.
+    pub id: String,
+    /// El nombre del programa como lo escribe su autor (`WezTerm`). Es una marca: no se traduce.
+    pub name: String,
+    /// Está en el `PATH`.
+    pub installed: bool,
+}
+
+/// Los terminales de [`TERMINALS`], en el mismo orden, y si están instalados.
+pub fn terminals(path: &[PathBuf]) -> Vec<Terminal> {
+    TERMINALS
+        .iter()
+        .map(|id| {
+            let name = match *id {
+                "foot" => "Foot",
+                "kitty" => "kitty",
+                "alacritty" => "Alacritty",
+                "wezterm" => "WezTerm",
+                "ghostty" => "Ghostty",
+                "gnome-terminal" => "GNOME Terminal",
+                "konsole" => "Konsole",
+                "xterm" => "XTerm",
+                other => other,
+            };
+            Terminal { id: id.to_string(), name: name.to_string(), installed: in_path(id, path) }
+        })
+        .collect()
+}
+
 fn in_path(program: &str, path: &[PathBuf]) -> bool {
     use std::os::unix::fs::PermissionsExt;
     let ok = |p: &std::path::Path| {
@@ -214,6 +246,22 @@ mod tests {
     #[test]
     fn open_needs_something_that_exists() {
         assert!(matches!(open("/no/existe/de/verdad.txt"), Err(Error::NotFound(_))));
+    }
+
+    #[test]
+    fn the_known_terminals_are_listed_with_whether_they_are_installed() {
+        let dir = std::env::temp_dir().join(format!("foo-terminals-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let kitty = dir.join("kitty");
+        std::fs::write(&kitty, "#!/bin/sh\n").unwrap();
+        std::fs::set_permissions(&kitty, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+        let list = terminals(std::slice::from_ref(&dir));
+        assert_eq!(list.len(), TERMINALS.len());
+        assert_eq!(list[0], Terminal { id: "foot".into(), name: "Foot".into(), installed: false });
+        assert!(list.iter().any(|t| t.id == "kitty" && t.installed));
+        assert!(list.iter().filter(|t| t.id != "kitty").all(|t| !t.installed));
+        assert!(list.iter().all(|t| !t.name.is_empty()));
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]
