@@ -30,12 +30,12 @@ foo es un **repo nuevo** que continúa a **Fu** ([github.com/0x0ar/fu](https://g
 | Fase | Estado | Qué falta |
 |---|---|---|
 | 0 · Idiomas y portar Fu | **Hecha** | Revisar las traducciones al inglés (las hizo un modelo, ADR 0004); fuentes de respaldo CJK/árabe; probar un idioma de derecha a izquierda de verdad |
-| 1 · One-liner sin compilar | **Armada, sin publicar** | Push del repo; la clave de firma (`tools/make-signing-key.sh`, la corre la persona) y sus secretos en GitHub; activar Pages; etiquetar `v0.1.0`; comprobar que pacman sigue la redirección de `latest/download` |
+| 1 · One-liner sin compilar | **Publicada** (`v0.1.0`, 2026-11-30) | Probar el one-liner de punta a punta en una máquina limpia (fase 4): que pacman sincronice `[foo]` con la base firmada siguiendo la redirección de `latest/download` |
 | 2 · Atajos y reglas de niri | **Hecha** | Probar cada atajo en una sesión real |
 | 3 · Los foodies | **Hecha** | Hooks de Codex y Gemini CLI (`foo-add-agent`); probar con un Claude Code de verdad y con OpenCode |
-| 4 · Prueba en VM | **Preparada** (`tools/vm-test.sh`) | Necesita la fase 1 publicada y bajar la imagen cloud de Arch (~550 MB) |
+| 4 · Prueba en VM | **Preparada** (`tools/vm-test.sh`) | Bajar la imagen cloud de Arch (~550 MB) y correrla |
 
-Pruebas: 553 en `cargo test --workspace` (catálogos, paridad Rust = QML, modelo de agentes, hooks, instalador, config de niri), más `tools/check-skills.sh` y `tools/check-niri.py`. Capturas y videos en `docs/media/` (offscreen con `tools/foodie-capture.sh`; de verdad, en un niri anidado, con `tools/nested-session.sh`).
+Pruebas: 721 en `cargo test --workspace` (catálogos, paridad Rust = QML, modelo de agentes, hooks, instalador, config de niri), más `tools/check-skills.sh` y `tools/check-niri.py`. Capturas y videos en `docs/media/` (offscreen con `tools/foodie-capture.sh`; de verdad, en un niri anidado, con `tools/nested-session.sh`).
 
 ## Fases
 

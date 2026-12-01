@@ -36,6 +36,5 @@ Server = https://github.com/0x0ar/foo/releases/latest/download
 
 ## Lo que todavía no se probó
 
-- El workflow de Release de punta a punta (falta la clave y un push).
-- Que pacman siga bien la redirección de `latest/download` con la base firmada.
+- Que pacman sincronice `[foo]` siguiendo la redirección de `latest/download` con la base firmada. El Release `v0.1.0` se publicó (2026-11-30) y se comprobó con `curl -L` por `latest/download`: la base y el paquete bajan, sus firmas son válidas con `packaging/keys/foo.asc` y el `SHA256SUMS` coincide; pacman en sí no se probó.
 - El one-liner en una VM limpia midiendo el tiempo (objetivo: menos de un minuto sin los agentes).
