@@ -42,7 +42,7 @@ El nombre viene de los leones de foo, los guardianes de la cultura oriental. Est
 <p>Barra, ajustes, lanzador, notificaciones, bandeja y emojis.</p>
 </a></div>
 
-<div class="tarjeta"><a class="todo" href="fondos-y-themes.md">
+<div class="tarjeta"><a class="todo" href="wallpapers-and-themes.md">
 <h3>Fondos y temas</h3>
 <p>Un fondo por monitor, GIF y video, colores automáticos y tipografía.</p>
 </a></div>
@@ -52,12 +52,12 @@ El nombre viene de los leones de foo, los guardianes de la cultura oriental. Est
 <p>Eventos con avisos, archivos <code>.ics</code>, CPU, memoria y temperatura.</p>
 </a></div>
 
-<div class="tarjeta"><a class="todo" href="sonido-red-music.md">
+<div class="tarjeta"><a class="todo" href="sound-network-music.md">
 <h3>Sonido, red y música</h3>
 <p>Volumen, brillo, Wi-Fi, Bluetooth y el control de música.</p>
 </a></div>
 
-<div class="tarjeta"><a class="todo" href="cli-y-agents.md">
+<div class="tarjeta"><a class="todo" href="cli-and-agents.md">
 <h3>La terminal y los agentes</h3>
 <p>Todo lo que hace la UI se hace con <code>foo</code>, y siempre con salida JSON.</p>
 </a></div>
