@@ -21,7 +21,7 @@ set -eu
 
 # La huella de la clave que firma los paquetes de foo. La publica packaging/keys/foo.asc y
 # docs/release.md; cambiarla es una rotación de clave (con aviso).
-KEY_FPR="${FOO_KEY_FPR_OVERRIDE:-PENDING}"
+KEY_FPR="${FOO_KEY_FPR_OVERRIDE:-2F6E5570EFB5D6CF41093CCAAC706EB84BE8E16F}"
 KEYSERVER="hkps://keyserver.ubuntu.com"
 REF="${FOO_REF:-latest}"
 if [ "$REF" = latest ]; then
