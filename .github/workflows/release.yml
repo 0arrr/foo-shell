@@ -78,7 +78,8 @@ jobs:
           # GitHub Releases no guarda enlaces: foo.db y foo.files van como archivos.
           for f in foo.db foo.files; do
             cp --remove-destination "$(readlink -f "$f")" "$f"
-            [ -e "$f.tar.zst.sig" ] && cp "$f.tar.zst.sig" "$f.sig"
+            # repo-add deja `foo.db.sig` como enlace a `foo.db.tar.zst.sig`: se reemplaza por el archivo.
+            [ -e "$f.tar.zst.sig" ] && cp --remove-destination "$(readlink -f "$f.tar.zst.sig")" "$f.sig"
           done
           gpg --armor --export "$fpr" > foo.asc
           sha256sum * > SHA256SUMS
