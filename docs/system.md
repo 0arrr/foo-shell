@@ -1,6 +1,6 @@
 # Audio, red, Bluetooth, batería y brillo
 
-Decisión: [ADR 0007](adr/0007-modulos-del-system.md). Los comandos no necesitan `food` ni un compositor.
+Decisión: [ADR 0007 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0007-modulos-del-sistema.md). Los comandos no necesitan `food` ni un compositor.
 
 ```sh
 foo volume                  # 45% JBL Flip 6   (--json para scripts)
@@ -156,7 +156,7 @@ Un panel con lo que más se toca, pegado a la pastilla como los menús:
 - **Wi-Fi, Bluetooth y No molestar:** baldosas que se encienden y apagan con un clic y dicen su estado (la red conectada, el dispositivo conectado...).
 - Solo se muestra lo que el equipo tiene. Mientras está abierto, el OSD se calla.
 
-Todo pasa por `foo` (`foo volume set`, `foo brightness set`, `foo network wifi`, `foo bluetooth`, `foo notify dnd`). Decisiones: [ADR 0021](adr/0021-ajustes-rapidos.md).
+Todo pasa por `foo` (`foo volume set`, `foo brightness set`, `foo network wifi`, `foo bluetooth`, `foo notify dnd`). Decisiones: [ADR 0021 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0021-ajustes-rapidos.md).
 
 ### Seguridad de la contraseña
 
@@ -166,7 +166,7 @@ Todo pasa por `foo` (`foo volume set`, `foo brightness set`, `foo network wifi`,
 
 Se lee de `/sys/class/backlight`: es la pantalla interna. Los monitores externos se manejan aparte, por DDC/CI (ver abajo). Si el equipo no tiene una pantalla con brillo regulable (un escritorio con monitor externo, una VM), `available` es `false` y `foo brightness up` sale con un error claro. Con varios dispositivos se elige el de tipo `raw`, después `platform` y al final `firmware`.
 
-Cambiarlo no pide ser root: se le pide a `logind` (`busctl`, `SetBrightness`), y si no puede se escribe directo en `sysfs` (con una regla de `udev`). **Nunca baja de 1 %**: con 0 muchos paneles quedan negros. Con `FOO_BACKLIGHT_DIR` se usa un árbol simulado, que es lo que usan los tests. Decisiones: [ADR 0020](adr/0020-osd.md).
+Cambiarlo no pide ser root: se le pide a `logind` (`busctl`, `SetBrightness`), y si no puede se escribe directo en `sysfs` (con una regla de `udev`). **Nunca baja de 1 %**: con 0 muchos paneles quedan negros. Con `FOO_BACKLIGHT_DIR` se usa un árbol simulado, que es lo que usan los tests. Decisiones: [ADR 0020 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0020-osd.md).
 
 Verificación: **no se probó contra una pantalla real** (ni el host ni la VM tienen). Los parsers, los comandos y el OSD se probaron con árboles de `sysfs` simulados. La llamada a `logind` tampoco se probó con un dispositivo real.
 

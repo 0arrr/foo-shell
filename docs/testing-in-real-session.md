@@ -20,7 +20,7 @@ tools/try-foo.sh stop               # para foo y vuelve a arrancar la otra shell
 
 Se van con la otra shell: su barra, sus notificaciones, su bloqueo por inactividad y su fondo de pantalla. Para el fondo: `foo wallpaper set ~/Pictures/Wallpapers` (y, si querés los colores del fondo, `foo theme auto on`).
 
-Si el compositor no es niri ni Hyprland (Umbriel, por ejemplo), foo corre en **modo sin compositor** ([ADR 0029](adr/0029-modo-sin-compositor.md)): no hay espacios de trabajo ni ventanas, pero sí todo lo demás. El lanzador se abre con `foo launcher toggle`: asignalo a una tecla en la configuración de tu compositor (foo no la toca).
+Si el compositor no es niri ni Hyprland (Umbriel, por ejemplo), foo corre en **modo sin compositor** ([ADR 0029 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0029-modo-sin-compositor.md)): no hay espacios de trabajo ni ventanas, pero sí todo lo demás. El lanzador se abre con `foo launcher toggle`: asignalo a una tecla en la configuración de tu compositor (foo no la toca).
 
 ## Qué conviene probar
 

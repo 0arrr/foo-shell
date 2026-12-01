@@ -1,6 +1,6 @@
 # Música (MPRIS)
 
-foo maneja los reproductores de música y video por **MPRIS** (`org.mpris.MediaPlayer2`): Spotify, el navegador con una pestaña que suena, `mpv`, VLC, `mpd` con `mpDris2`... Cualquiera que aparezca en el bus de la sesión. Decisiones: [ADR 0024](adr/0024-control-de-music.md).
+foo maneja los reproductores de música y video por **MPRIS** (`org.mpris.MediaPlayer2`): Spotify, el navegador con una pestaña que suena, `mpv`, VLC, `mpd` con `mpDris2`... Cualquiera que aparezca en el bus de la sesión. Decisiones: [ADR 0024 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0024-control-de-musica.md).
 
 ## Desde la terminal
 

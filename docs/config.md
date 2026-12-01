@@ -1,6 +1,6 @@
 # Configuración
 
-Archivo: `~/.config/foo/config.json` (o `$XDG_CONFIG_HOME/foo/config.json`; `FOO_CONFIG` usa otra ruta). Si no existe, rigen los valores por defecto. El archivo puede tener solo las claves que querés cambiar. Decisión: [ADR 0006](adr/0006-configuracion-de-foo.md).
+Archivo: `~/.config/foo/config.json` (o `$XDG_CONFIG_HOME/foo/config.json`; `FOO_CONFIG` usa otra ruta). Si no existe, rigen los valores por defecto. El archivo puede tener solo las claves que querés cambiar. Decisión: [ADR 0006 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0006-configuracion-de-fu.md).
 
 ```sh
 foo config                      # muestra todo (--json para scripts)
@@ -85,7 +85,7 @@ Ver [notifications.md](notifications.md). Los cambios valen desde la notificaci�
 
 ### Animaciones
 
-Las transiciones de la interfaz (se cambian en Ajustes › Animaciones, [ADR 0041](adr/0041-animaciones.md)).
+Las transiciones de la interfaz (se cambian en Ajustes › Animaciones, [ADR 0041 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0041-animaciones.md)).
 
 | Clave | Tipo | Por defecto | Significado |
 |---|---|---|---|

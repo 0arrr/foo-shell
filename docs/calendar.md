@@ -1,6 +1,6 @@
 # Calendario, CPU y memoria
 
-Tres cosas para la barra. Decisiones: [ADR 0028](adr/0028-calendario-cpu-y-memoria.md).
+Tres cosas para la barra. Decisiones: [ADR 0028 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0028-calendario-cpu-y-memoria.md).
 
 ## Calendario
 

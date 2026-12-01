@@ -84,7 +84,7 @@ JSON con un campo `event`:
 - **Los workspaces vacíos desaparecen en Hyprland** (verificado en Hyprland 0.57.2, 2026-11-28). Un workspace sin ventanas que deja de ser el visible se destruye: sale de `Workspaces`, y foo lo ve como un `workspaces_changed` con la lista sin él. Ejemplo: se abre `foot` en el workspace 2, se cierra, y el 2 deja de estar en el snapshot en cuanto se cambia a otro. Niri también borra los workspaces vacíos que no están enfocados, pero siempre deja uno vacío al final de cada monitor, y sus ids van creciendo (ver abajo). Consecuencias:
   - La lista de workspaces de Hyprland solo contiene los que tienen ventanas más el visible de cada monitor. Una barra que quiera mostrar "1 2 3 4 5" fijo no puede sacarlo de `Workspaces`: tiene que generar los números ella.
   - Un workspace puede desaparecer sin que se cierre ninguna ventana (basta con cambiar de workspace estando vacío), y `workspace_activated` puede apuntar a un `id` que todavía no estaba en el snapshot. Los consumidores deben tolerarlo.
-  - **Decisión:** el modelo sigue reflejando lo que dice cada compositor; ver [ADR 0005](adr/0005-workspaces-vacios.md) (aceptada).
+  - **Decisión:** el modelo sigue reflejando lo que dice cada compositor; ver [ADR 0005 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0005-workspaces-vacios.md) (aceptada).
 
 ## Verificado en máquina real
 
@@ -122,7 +122,7 @@ Probado con niri corriendo como ventana dentro de la sesión Wayland del host (b
 
 ## Umbriel
 
-Se detecta con `UMBRIEL_SOCKET` (o `FOO_COMPOSITOR=umbriel`). El adaptador (`umbriel.rs`) usa el comando de Umbriel, no su socket: `umbriel workspaces|windows|outputs --json` para listar, `umbriel subscribe workspaces,windows,outputs` para los eventos (una línea `{"event","data"}` con la lista completa cada vez) y `umbriel msg workspace-switch <nombre|número> [--output <monitor>]` o `window-focus <id>` para actuar. Decisiones: [ADR 0042](adr/0042-adaptador-de-umbriel.md).
+Se detecta con `UMBRIEL_SOCKET` (o `FOO_COMPOSITOR=umbriel`). El adaptador (`umbriel.rs`) usa el comando de Umbriel, no su socket: `umbriel workspaces|windows|outputs --json` para listar, `umbriel subscribe workspaces,windows,outputs` para los eventos (una línea `{"event","data"}` con la lista completa cada vez) y `umbriel msg workspace-switch <nombre|número> [--output <monitor>]` o `window-focus <id>` para actuar. Decisiones: [ADR 0042 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0042-adaptador-de-umbriel.md).
 
 - Los ids de Umbriel son texto (`DP-4:1`, 32 dígitos hexadecimales); el modelo usa números: el `id` del workspace es un hash estable (FNV-1a de 64 bits, positivo) de su texto y el de la ventana, sus primeros 16 dígitos. `idx` es el número que ve el usuario (`index`, dentro de su monitor).
 - `name` solo viene si el usuario le puso uno (`named`); los demás se llaman «1», «2»... y salen sin nombre, como en Niri.
@@ -130,4 +130,4 @@ Se detecta con `UMBRIEL_SOCKET` (o `FOO_COMPOSITOR=umbriel`). El adaptador (`umb
 
 ## Sin compositor soportado
 
-Si la sesión no es de niri, de Hyprland ni de Umbriel (ni `FOO_COMPOSITOR` dice uno), `food` no se cae: arranca en **modo sin compositor** (`Detached` en `foo-compositor`). El `Snapshot` queda vacío con `compositor: "none"` y no hay eventos, así que no hay espacios de trabajo ni ventanas en la barra ni en el lanzador; todo lo que no depende del compositor anda igual. Los comandos que sí necesitan uno (`foo workspaces`, `foo windows`, `foo workspace focus`...) siguen diciendo que no hay un compositor soportado. Ver [ADR 0029](adr/0029-modo-sin-compositor.md).
+Si la sesión no es de niri, de Hyprland ni de Umbriel (ni `FOO_COMPOSITOR` dice uno), `food` no se cae: arranca en **modo sin compositor** (`Detached` en `foo-compositor`). El `Snapshot` queda vacío con `compositor: "none"` y no hay eventos, así que no hay espacios de trabajo ni ventanas en la barra ni en el lanzador; todo lo que no depende del compositor anda igual. Los comandos que sí necesitan uno (`foo workspaces`, `foo windows`, `foo workspace focus`...) siguen diciendo que no hay un compositor soportado. Ver [ADR 0029 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0029-modo-sin-compositor.md).

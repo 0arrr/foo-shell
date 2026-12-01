@@ -27,7 +27,7 @@ Eso necesita que tu compositor le pase su entorno a `systemd` (`niri-session` y 
 
 **Hyprland** — `fooos` no toca su configuración: pegá las líneas de `/usr/share/foo/compositors/hyprland/foo.conf` en tu configuración. (Hyprland 0.57 lee su configuración en Lua; el archivo trae también la sintaxis clásica para versiones anteriores, que no se probó.)
 
-**Otro compositor, o ninguno:** foo corre en *modo sin compositor*: no hay espacios de trabajo ni ventanas en la barra, pero sí todo lo demás. Para Umbriel hay un adaptador propio (ver [su decisión](../../docs/adr/0042-adaptador-de-umbriel.md)).
+**Otro compositor, o ninguno:** foo corre en *modo sin compositor*: no hay espacios de trabajo ni ventanas en la barra, pero sí todo lo demás. Para Umbriel hay un adaptador propio (ver [su decisión](https://github.com/0x0ar/fu/blob/main/docs/adr/0042-adaptador-de-umbriel.md)).
 
 ## 3. Los atajos
 

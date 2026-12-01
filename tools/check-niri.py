@@ -96,6 +96,11 @@ def main():
         print(f"{'bien' if good else 'mal'}: niri validate de los archivos solos" + ("" if good else f"\n{msg}"))
         ok &= good
 
+        # La imagen de Arch de la CI no trae /usr/share/doc (NoExtract): sin la config de ejemplo de
+        # niri esta prueba se saltea, avisando.
+        if not os.path.exists(base):
+            print(f"salteado: no está {base} (la config de ejemplo de niri)")
+            return 0 if ok else 1
         stripped, removed = strip_binds(open(base).read(), set(seen))
         merged = os.path.join(tmp, "config.kdl")
         open(merged, "w").write(stripped + "\n// foo\n" + includes)

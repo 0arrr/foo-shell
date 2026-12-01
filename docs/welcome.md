@@ -1,6 +1,6 @@
 # Bienvenida
 
-La primera vez que arranca la shell después de instalar foo (es decir, en el primer inicio de sesión) aparece una guía animada de siete páginas: qué es foo, la barra, el lanzador (`Mod+Space`), los ajustes (`Mod+H`), fondos y colores (`Mod+W`), los foodies y los agentes, y un cierre. Decisiones: [ADR 0050](adr/0050-bienvenida-del-primer-inicio.md).
+La primera vez que arranca la shell después de instalar foo (es decir, en el primer inicio de sesión) aparece una guía animada de siete páginas: qué es foo, la barra, el lanzador (`Mod+Space`), los ajustes (`Mod+H`), fondos y colores (`Mod+W`), los foodies y los agentes, y un cierre. Decisiones: [ADR 0050 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0050-bienvenida-del-primer-inicio.md).
 
 ## Cómo se usa
 
@@ -26,5 +26,5 @@ Quien ya tenía foo instalado antes de que existiera la bienvenida la ve una vez
 ## Código
 
 - UI: `shell/welcome/Welcome.qml` (una ventana por monitor; solo se muestra en el enfocado). El estado vive en `FooClient.welcomeOpen`.
-- `food` solo reenvía el pedido `welcome` como evento ([protocolo-food.md](protocolo-food.md)).
+- `food` solo reenvía el pedido `welcome` como evento ([protocolo-food.md](food-protocol.md)).
 - CLI: `crates/foo-cli/src/welcome.rs`.

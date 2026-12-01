@@ -1,6 +1,6 @@
 # Ventana de ajustes
 
-La ventana de ajustes es el artboard «Configuración» del canvas de diseño, copiado medida por medida (1280×800, navegación de 272 px, tarjetas de radio 24). Decisiones: [ADR 0014](adr/0014-settings-window-from-design.md); antes, [ADR 0030](adr/0030-ajustes-y-orden-de-la-barra.md).
+La ventana de ajustes es el artboard «Configuración» del canvas de diseño, copiado medida por medida (1280×800, navegación de 272 px, tarjetas de radio 24). Decisiones: [ADR 0014](adr/0014-settings-window-from-design.md); antes, [ADR 0030 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0030-ajustes-y-orden-de-la-barra.md).
 
 ```sh
 foo settings                  # la abre

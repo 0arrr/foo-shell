@@ -29,7 +29,7 @@ foo focus window 42           # enfoca una ventana (el id sale de `foo windows`)
 
 Lo que necesita al daemon (`food`) lo dice la ayuda: `launcher toggle`, `notify`, `settings` y `wallpaper picker` hablan con la interfaz; `volume`, `brightness`, `media`, `calendar` o `config` andan solos.
 
-El protocolo de `food` (un socket Unix con mensajes JSON) está descrito en la [referencia del protocolo](../../docs/protocolo-food.md).
+El protocolo de `food` (un socket Unix con mensajes JSON) está descrito en la [referencia del protocolo](../../docs/food-protocol.md).
 
 ## Los foodies y los agentes de código
 
