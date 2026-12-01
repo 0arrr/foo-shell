@@ -154,6 +154,20 @@ Scope {
                 onEdited: root.error = false
                 Component.onCompleted: focusField()
 
+                // Solo para las pruebas en un niri anidado (`FOO_TEST_SHOTS=<carpeta>`): niri no deja
+                // capturar la pantalla bloqueada, así que la shell guarda lo que dibuja cada 3 s.
+                Timer {
+                    readonly property string dir: Quickshell.env("FOO_TEST_SHOTS") || ""
+                    property int shots: 0
+                    interval: 3000
+                    repeat: true
+                    running: dir !== "" && root.locked && shots < 40
+                    onTriggered: {
+                        const n = ++shots;
+                        content.grabToImage(r => r.saveToFile(dir + "/lock-" + String(n).padStart(2, "0") + ".png"));
+                    }
+                }
+
                 Connections {
                     target: root
                     function onShakesChanged() { content.shake(); }

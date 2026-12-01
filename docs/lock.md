@@ -45,3 +45,5 @@ Un compositor con `ext-session-lock-v1` y `ext-idle-notify-v1` (niri y Hyprland)
 ## Para probar
 
 **Nunca** en tu sesión real. La pantalla se prueba con la hoja offscreen (`tools/dock-lock-sheet.sh`, comparada con el artboard en `docs/media/dock-lock/cmp-lock-*.png`) y en un niri anidado y aislado, con `FOO_NO_LOGIND=1` en `food` (así no escucha ni inhibe nada de logind de la máquina).
+
+`tools/lock-screens.sh <carpeta>` lo hace solo: arma el niri anidado, abre y cierra la barra de capturas y el menú de energía, bloquea con `foo lock`, manda Enter con el campo vacío (el error, sin llamar a PAM) y escribe cuatro letras sin Enter. Como niri no deja capturar una pantalla bloqueada, la shell guarda lo que dibuja cada 3 s si tiene `FOO_TEST_SHOTS=<carpeta>` (Lock.qml). Nunca prueba una contraseña.
