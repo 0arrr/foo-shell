@@ -18,8 +18,8 @@ use crate::{Config, Error, Result};
 /// Los seis colores, en el orden en que se muestran.
 pub const KEYS: [&str; 6] = ["base", "surface", "accent", "text", "dim", "danger"];
 
-/// El tema que se usa si no se elige otro (o si el elegido no existe).
-pub const DEFAULT: &str = "foo";
+/// El tema que se usa si no se elige otro (o si el elegido no existe): el verde (ADR 0024).
+pub const DEFAULT: &str = "foo-green";
 
 const BUILTIN: [(&str, &str); 17] = [
     ("foo", include_str!("../../../themes/foo.json")),
@@ -578,8 +578,10 @@ pub fn resolve_with(env: &Env, config: &Config) -> Resolved {
                 Ok(theme) => (config.theme.name.clone(), theme),
                 Err(e) => {
                     error.get_or_insert_with(|| e.to_string());
-                    let fallback = load_in(dir, DEFAULT)
-                        .unwrap_or_else(|_| parse(BUILTIN[0].1, DEFAULT).expect(BUILTIN_IS_VALID));
+                    let fallback = load_in(dir, DEFAULT).unwrap_or_else(|_| {
+                        let (_, text) = BUILTIN.iter().find(|(n, _)| *n == DEFAULT).expect(BUILTIN_IS_VALID);
+                        parse(text, DEFAULT).expect(BUILTIN_IS_VALID)
+                    });
                     (DEFAULT.to_string(), fallback)
                 }
             };
@@ -910,7 +912,7 @@ mod tests {
         let dir = temp_dir("resolve");
         let mut config = Config::default();
         let plain = resolve_with(&test_env(&dir), &config);
-        assert_eq!((plain.name.as_str(), plain.colors.accent.as_str()), ("foo", "#d0bcff"));
+        assert_eq!((plain.name.as_str(), plain.colors.accent.as_str()), ("foo-green", "#9cd67d"));
         assert!(plain.overridden.is_empty() && plain.error.is_none());
 
         config.theme.name = "nord".into();
@@ -923,7 +925,7 @@ mod tests {
 
         config.theme.name = "no-existe".into();
         let missing = resolve_with(&test_env(&dir), &config);
-        assert_eq!(missing.name, "foo", "cae al de foo");
+        assert_eq!(missing.name, "foo-green", "cae al tema por defecto");
         assert!(missing.error.unwrap().contains("no-existe"));
         assert_eq!(missing.colors.accent, "#ffaa00", "los colores sueltos siguen valiendo");
     }
@@ -1250,7 +1252,7 @@ mod tests {
             all_roles_are_colors(&parse(text, name).unwrap().colors, name);
         }
         // El de foo y los de los ajustes de color del diseño traen sus roles exactos (no calculados).
-        let foo = load_in(Path::new("/nonexistent"), DEFAULT).unwrap().colors;
+        let foo = load_in(Path::new("/nonexistent"), "foo").unwrap().colors;
         assert_eq!(foo.roles.primary_container, "#4f378b");
         assert_eq!(foo.roles.surface_container, "#211f26");
         assert_eq!(foo.roles.tertiary_container, "#633b48");

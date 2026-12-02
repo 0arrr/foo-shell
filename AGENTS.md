@@ -48,4 +48,4 @@ La referencia visual es el canvas «Menú de energía Material 3»: **https://cl
 | `Greeter.dc.html` | Inicio de sesión `m3-greeter` |
 | `Pets.dc.html` | **Los foodies**: un foodie por agente, subagentes como crías, 13 estados disparados por hooks |
 
-Lenguaje visual: Material 3 con base violeta, oscuro por defecto (surface `#1D1B20`, primary `#D0BCFF`/`#381E72`, secondaryContainer `#4A4458`, error `#F2B8B5`), **Roboto Flex**, radios grandes, easing `cubic-bezier(0.2, 0, 0, 1)`, iconos de trazo y nunca emoji como icono. Accesible: foco visible, todo navegable con teclado y contraste ≥ 4.5:1.
+Lenguaje visual: Material 3 con base violeta en los artboards, oscuro por defecto (surface `#1D1B20`, primary `#D0BCFF`/`#381E72`, secondaryContainer `#4A4458`, error `#F2B8B5`). **El tema por defecto de foo es el verde** (`foo-green`: primary `#9CD67D`/`#0D3900`, secondaryContainer `#3B4B33`; [ADR 0024](docs/adr/0024-green-by-default.md)): los artboards se comparan con el tema `foo`, **Roboto Flex**, radios grandes, easing `cubic-bezier(0.2, 0, 0, 1)`, iconos de trazo y nunca emoji como icono. Accesible: foco visible, todo navegable con teclado y contraste ≥ 4.5:1.

@@ -11,11 +11,11 @@ Column {
     width: parent ? parent.width : 0
 
     readonly property string image: String(writer.read("wallpaper.image", ""))
-    readonly property bool enabled: writer.read("wallpaper.enabled", false) === true
+    readonly property bool enabled: writer.read("wallpaper.enabled", true) === true
 
     SectionTitle { palette_: root.palette_; text: Tr.t("settings-wallpaper-section-wallpaper") }
     SettingToggle {
-        palette_: root.palette_; writer: root.writer; key: "wallpaper.enabled"
+        palette_: root.palette_; writer: root.writer; key: "wallpaper.enabled"; fallback: true
         title: Tr.t("settings-wallpaper-enabled")
         hint: Tr.t("settings-wallpaper-enabled-hint")
     }

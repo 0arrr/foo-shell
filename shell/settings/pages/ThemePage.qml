@@ -16,7 +16,7 @@ Column {
 
     readonly property bool auto: s.writer.read("theme.auto", false) === true
     readonly property string mode: s.writer.read("theme.mode", "dark")
-    readonly property string name: String(s.writer.read("theme.name", "foo")).replace(/-light$/, "")
+    readonly property string name: String(s.writer.read("theme.name", "foo-green")).replace(/-light$/, "")
     // Los colores del diseño, en su orden, con el tema de foo de cada uno.
     readonly property var presets: [
         { id: "foo", label: Tr.t("settings-theme-violet") },

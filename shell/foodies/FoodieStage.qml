@@ -18,7 +18,7 @@ Row {
     // surfaceContainerHighest.
     property var colors: ({
         surfaceContainerHighest: "#36343b", onSurface: "#e6e0e9", onSurfaceVariant: "#cac4d0",   // i18n: no (colores)
-        primaryContainer: "#4f378b", onPrimaryContainer: "#eaddff"
+        primaryContainer: "#235107", onPrimaryContainer: "#b7f397"
     })
     property real size: 96
     property bool running: true

@@ -17,7 +17,7 @@ PanelWindow {
     // El color de las luces del fondo sin imagen (el acento del tema).
     required property color accent
 
-    readonly property var settings: foo.config.wallpaper || ({ enabled: false, image: "", fit: "fill" })
+    readonly property var settings: foo.config.wallpaper || ({ enabled: true, image: "", fit: "fill" })
     // El fondo de este monitor: el propio, o el de todos.
     readonly property string path: (settings.monitors && settings.monitors[screen.name]) || settings.image
     readonly property bool active: settings.enabled === true && path !== ""

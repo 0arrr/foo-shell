@@ -31,8 +31,8 @@ La UI cambia sola, sin reiniciar. Un tema inexistente o un color mal escrito dan
 
 Vienen:
 
-- `foo` (por defecto): Material 3 oscuro violeta, la paleta exacta del diseño (el esquema base de Material 3), con todos los roles. `foo-light` es lo mismo en claro.
-- `foo-green` y `foo-green-light`: Material 3 verde, de la semilla `#4caf50` con el esquema tonal-spot de `matugen`.
+- `foo`: Material 3 oscuro violeta, la paleta exacta del diseño (el esquema base de Material 3), con todos los roles. `foo-light` es lo mismo en claro.
+- `foo-green` (**por defecto**, [ADR 0024](adr/0024-green-by-default.md)) y `foo-green-light`: Material 3 verde, de la semilla `#4caf50` con el esquema tonal-spot de `matugen`.
 - `catppuccin-mocha`, `nord`, `gruvbox`, `tokyo-night` y `rose-pine`.
 
 ## Colores desde el fondo de pantalla

@@ -24,17 +24,17 @@ Rectangle {
     }
     function confBool(key) { const v = config[key]; return v === true || String(v) === "true"; }
     // Los roles de Material 3 («…Ink» es el «on…» de M3: en QML un nombre «onX» es un manejador de
-    // señal), con los valores del tema violeta de foo si theme.conf no los trae.
+    // señal), con los valores del tema por defecto de foo (el verde) si theme.conf no los trae.
     readonly property color surface: conf("surface", "#2b2930")              // surfaceContainerHigh
     readonly property color surfaceLow: conf("surface_container_low", "#1d1b20")
     readonly property color surfaceHighest: conf("surface_container_highest", "#36343b")
-    readonly property color primary: conf("accent", "#d0bcff")
-    readonly property color primaryInk: conf("on_primary", "#381e72")
-    readonly property color primaryContainer: conf("primary_container", "#4f378b")
-    readonly property color primaryContainerInk: conf("on_primary_container", "#eaddff")
-    readonly property color secondary: conf("secondary", "#ccc2dc")
-    readonly property color secondaryContainer: conf("secondary_container", "#4a4458")
-    readonly property color secondaryContainerInk: conf("on_secondary_container", "#e8def8")
+    readonly property color primary: conf("accent", "#9cd67d")
+    readonly property color primaryInk: conf("on_primary", "#0d3900")
+    readonly property color primaryContainer: conf("primary_container", "#235107")
+    readonly property color primaryContainerInk: conf("on_primary_container", "#b7f397")
+    readonly property color secondary: conf("secondary", "#bdcbb0")
+    readonly property color secondaryContainer: conf("secondary_container", "#3b4b33")
+    readonly property color secondaryContainerInk: conf("on_secondary_container", "#d7e8cc")
     readonly property color tertiaryContainer: conf("tertiary_container", "#633b48")
     readonly property color surfaceInk: conf("text", "#e6e0e9")
     readonly property color surfaceVariantInk: conf("dim", "#cac4d0")

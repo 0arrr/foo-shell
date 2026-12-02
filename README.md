@@ -14,7 +14,7 @@ Instala los paquetes ya compilados y firmados del repositorio `[foo]`; en tu má
 
 ## Qué trae
 
-La interfaz es la de un diseño Material 3 (violeta, oscuro por defecto, Roboto Flex) copiado medida por medida ([ADR 0009](docs/adr/0009-identical-to-design.md)):
+La interfaz es la de un diseño Material 3 (oscuro y verde por defecto; el violeta del diseño sigue como tema `foo`; Roboto Flex) copiado medida por medida ([ADR 0009](docs/adr/0009-identical-to-design.md)):
 
 - **Barra** con notch: módulos y estilos configurables, calendario con el clima, música, red, Bluetooth, sonido y sistema ([docs/bar.md](docs/bar.md)).
 - **Ajustes** con 14 páginas: barra, pantalla y luz nocturna, temas, fondo, dock, red, Bluetooth, sonido, notificaciones, launcher, energía, bloqueo, atajos y el equipo ([docs/settings.md](docs/settings.md)).

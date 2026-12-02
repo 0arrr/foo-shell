@@ -21,7 +21,7 @@ Desde el repositorio, sin el paquete, `sudo sh packaging/bin/foo-sddm enable` us
 
 ## Los colores, el fondo y el idioma
 
-SDDM corre como otro usuario y no puede leer `~/.config/foo`. Por eso el tema trae en `theme.conf` los colores del tema de foo (los seis de `foo theme` y los roles de Material 3 con sus nombres de matugen: `surface_container_low`, `primary_container`, `on_primary`...; los del violeta del diseño), y `foo greeter sync` copia **tu** tema (también el que sale del fondo de pantalla), la tipografía y el fondo a `theme.conf.user`, que SDDM lee encima. `foo-sddm sync` copia solo los colores. No se actualiza solo: después de `foo theme set …` o de cambiar el fondo, corré `foo greeter sync`.
+SDDM corre como otro usuario y no puede leer `~/.config/foo`. Por eso el tema trae en `theme.conf` los colores del tema de foo (los seis de `foo theme` y los roles de Material 3 con sus nombres de matugen: `surface_container_low`, `primary_container`, `on_primary`...; los del verde, el tema por defecto), y `foo greeter sync` copia **tu** tema (también el que sale del fondo de pantalla), la tipografía y el fondo a `theme.conf.user`, que SDDM lee encima. `foo-sddm sync` copia solo los colores. No se actualiza solo: después de `foo theme set …` o de cambiar el fondo, corré `foo greeter sync`.
 
 En `theme.conf` también están los colores que el artboard trae fijos y no son roles de M3: el texto sobre el fondo (`on_wallpaper`), la tercera luz (`glow`) y los de las iniciales del tercer usuario (`avatar_3`, `on_avatar_3`; el primero usa `primary_container` y el segundo, el rol `cyan_container` del tema). Las demás claves: `font`, `background` (la imagen, relativa a la carpeta del tema; vacía, las luces) y `foodie`.
 
