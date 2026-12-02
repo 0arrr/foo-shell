@@ -125,6 +125,18 @@ cli-help-apps =
 cli-help-launch =
     launch <aplicación>
     Lanza una aplicación por identificador o nombre
+cli-help-launch-beside =
+    launch <aplicación> --beside
+    La lanza al lado de la ventana con foco, las dos con la mitad del ancho
+cli-help-browser =
+    browser
+    Abre el navegador por defecto
+cli-help-window-cycle =
+    window cycle
+    Pasa la ventana con foco a flotante, a pantalla completa y de vuelta al mosaico
+cli-help-edit =
+    edit copy|paste|cut
+    Copia, pega o corta en la ventana con foco (en los terminales, con Ctrl+Shift)
 cli-help-settings =
     settings [pestaña]
     Abre la ventana de ajustes (bar, theme, wallpaper, launcher, notifications,
@@ -132,6 +144,9 @@ cli-help-settings =
 cli-help-launcher =
     launcher toggle|open|close [pestaña]
     Abre o cierra el lanzador, en una pestaña si se dice cuál (emoji, clipboard…; necesita food y la UI)
+cli-help-launcher-beside =
+    launcher toggle|open --beside
+    Abre el lanzador para elegir una aplicación que se abre al lado de la ventana con foco
 cli-help-launcher-search =
     launcher search <texto> [--limit N] [--tab apps|emoji|packages|clipboard|windows|files]
     Busca como el lanzador: aplicaciones y ventanas (o la pestaña dada); con el
@@ -463,6 +478,10 @@ cli-config-usage = uso: foo config [get <clave> | set <clave> <valor> | path]
 ## Aplicaciones, lanzador, emojis y paquetes
 
 cli-launch-usage = uso: foo launch <aplicación>
+cli-window-usage = uso: foo window cycle
+cli-browser-usage = uso: foo browser
+cli-browser-none = no hay un navegador por defecto: elegí uno con xdg-settings set default-web-browser <aplicación>.desktop
+cli-edit-usage = uso: foo edit copy|paste|cut
 cli-settings-usage = uso: foo settings [open|close|toggle] [pestaña]
 cli-settings-unknown-tab = no hay una pestaña «{ $tab }» en los ajustes (las hay: { $tabs })
 cli-launcher-tab-invalid = la pestaña tiene que ser apps, emoji, packages, clipboard, windows o files

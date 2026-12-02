@@ -125,6 +125,18 @@ cli-help-apps =
 cli-help-launch =
     launch <application>
     Launches an application by identifier or name
+cli-help-launch-beside =
+    launch <application> --beside
+    Launches it next to the focused window, both at half the width
+cli-help-browser =
+    browser
+    Opens the default web browser
+cli-help-window-cycle =
+    window cycle
+    Moves the focused window to floating, to fullscreen and back to tiling
+cli-help-edit =
+    edit copy|paste|cut
+    Copies, pastes or cuts in the focused window (in terminals, with Ctrl+Shift)
 cli-help-settings =
     settings [tab]
     Opens the settings window (bar, theme, wallpaper, launcher, notifications,
@@ -132,6 +144,9 @@ cli-help-settings =
 cli-help-launcher =
     launcher toggle|open|close [tab]
     Opens or closes the launcher, on a tab if given (emoji, clipboard…; needs food and the UI)
+cli-help-launcher-beside =
+    launcher toggle|open --beside
+    Opens the launcher to pick an app that opens next to the focused window
 cli-help-launcher-search =
     launcher search <text> [--limit N] [--tab apps|emoji|packages|clipboard|windows|files]
     Searches like the launcher: applications and windows (or the given tab); with the
@@ -463,6 +478,10 @@ cli-config-usage = usage: foo config [get <key> | set <key> <value> | path]
 ## Applications, launcher, emojis and packages
 
 cli-launch-usage = usage: foo launch <application>
+cli-window-usage = usage: foo window cycle
+cli-browser-usage = usage: foo browser
+cli-browser-none = there is no default web browser: pick one with xdg-settings set default-web-browser <application>.desktop
+cli-edit-usage = usage: foo edit copy|paste|cut
 cli-settings-usage = usage: foo settings [open|close|toggle] [tab]
 cli-settings-unknown-tab = there's no «{ $tab }» tab in the settings (there are: { $tabs })
 cli-launcher-tab-invalid = the tab has to be apps, emoji, packages, clipboard, windows or files

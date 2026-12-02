@@ -18,7 +18,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NIRI = os.path.join(ROOT, "compositors", "niri")
 FILES = ["foo-layout.kdl", "foo-rules.kdl", "foo-binds.kdl"]
-BIND = re.compile(r"^\s*([A-Za-z0-9_+]+)(\s+[a-z-]+=\S+)*\s*\{")
+BIND = re.compile(r'^\s*([A-Za-z0-9_+]+)(\s+[a-z-]+=("[^"]*"|\S+))*\s*\{')
 
 
 def keys_of(text):

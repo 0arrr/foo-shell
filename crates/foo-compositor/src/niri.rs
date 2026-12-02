@@ -20,7 +20,9 @@ use serde_json::{json, Value};
 use crate::display::{self, DisplayOutput};
 use crate::model::non_empty;
 use crate::screenshot;
-use crate::{Change, Compositor, Error, Event, Keyboard, Output, Result, Window, Workspace, WorkspaceRef};
+use crate::{
+    Change, Compositor, Error, Event, Keyboard, Output, Result, Window, WindowMode, Workspace, WorkspaceRef,
+};
 
 pub struct Niri {
     socket: PathBuf,
@@ -122,6 +124,25 @@ impl Compositor for Niri {
 
     fn power_outputs(&self, on: bool) -> Result<()> {
         self.request(power_request(on))?;
+        Ok(())
+    }
+
+    fn cycle_window_mode(&self) -> Result<WindowMode> {
+        let window: Option<NWindowState> = self.query("FocusedWindow")?;
+        let window = window.ok_or_else(|| Error::InvalidArgument(t!("compositor-no-focused-window")))?;
+        let output: Option<NOutputSize> = self.query("FocusedOutput")?;
+        let screen = output.and_then(|o| o.logical).map(|l| (l.width, l.height));
+        let (requests, next) = cycle_requests(window.id, window_mode(&window, screen));
+        for request in requests {
+            self.request(request)?;
+        }
+        Ok(next)
+    }
+
+    fn place_beside(&self, beside: u64, new: u64) -> Result<()> {
+        for request in beside_requests(beside, new) {
+            self.request(request)?;
+        }
         Ok(())
     }
 
@@ -237,6 +258,79 @@ struct NWindow {
     is_focused: bool,
     #[serde(default)]
     is_floating: bool,
+}
+
+/// La ventana con foco (`"FocusedWindow"`), con lo que hace falta para saber en qué modo está.
+#[derive(Debug, Deserialize)]
+struct NWindowState {
+    id: u64,
+    #[serde(default)]
+    is_floating: bool,
+    #[serde(default)]
+    layout: Option<NWindowLayout>,
+}
+
+#[derive(Debug, Deserialize)]
+struct NWindowLayout {
+    /// Ancho y alto lógicos del mosaico de la ventana (con sus bordes).
+    #[serde(default)]
+    tile_size: Option<(f64, f64)>,
+}
+
+/// El monitor con foco (`"FocusedOutput"`): solo su tamaño lógico.
+#[derive(Debug, Deserialize)]
+struct NOutputSize {
+    #[serde(default)]
+    logical: Option<NLogical>,
+}
+
+#[derive(Debug, Deserialize)]
+struct NLogical {
+    width: u32,
+    height: u32,
+}
+
+/// En qué modo está una ventana. niri no dice si está en pantalla completa: se deduce de que su
+/// mosaico ocupa el monitor entero (`screen`, el tamaño lógico). Una ventana maximizada hasta los
+/// bordes en un monitor sin barra también lo ocupa y cuenta como pantalla completa.
+fn window_mode(window: &NWindowState, screen: Option<(u32, u32)>) -> WindowMode {
+    if window.is_floating {
+        return WindowMode::Floating;
+    }
+    let tile = window.layout.as_ref().and_then(|l| l.tile_size);
+    match (tile, screen) {
+        (Some((w, h)), Some((sw, sh)))
+            if (w - f64::from(sw)).abs() < 1.0 && (h - f64::from(sh)).abs() < 1.0 =>
+        {
+            WindowMode::Fullscreen
+        }
+        _ => WindowMode::Tiled,
+    }
+}
+
+/// Los pedidos para pasar la ventana `id` del modo `current` al siguiente, y el modo en que queda.
+/// De flotante a pantalla completa vuelve primero al mosaico: niri pone en pantalla completa las
+/// ventanas del mosaico.
+fn cycle_requests(id: u64, current: WindowMode) -> (Vec<Value>, WindowMode) {
+    let action = |name: &str| json!({ "Action": { name: { "id": id } } });
+    match current {
+        WindowMode::Tiled => (vec![action("MoveWindowToFloating")], WindowMode::Floating),
+        WindowMode::Floating => {
+            (vec![action("MoveWindowToTiling"), action("FullscreenWindow")], WindowMode::Fullscreen)
+        }
+        WindowMode::Fullscreen => (vec![action("FullscreenWindow")], WindowMode::Tiled),
+    }
+}
+
+/// Los pedidos para dejar a `beside` y a `new` con la mitad del ancho cada una. niri abre las
+/// ventanas nuevas en una columna a la derecha de la que tiene foco, así que ya quedan al lado.
+fn beside_requests(beside: u64, new: u64) -> Vec<Value> {
+    [new, beside]
+        .iter()
+        .map(
+            |id| json!({ "Action": { "SetWindowWidth": { "id": id, "change": { "SetProportion": 50.0 } } } }),
+        )
+        .collect()
 }
 
 /// `{"names":["English (US)","Spanish"],"current_idx":0}`.
@@ -408,6 +502,55 @@ mod tests {
 
     fn ev(index: &mut WindowIndex, line: &str) -> Option<Event> {
         map_event(serde_json::from_str(line).unwrap(), index).unwrap()
+    }
+
+    fn state(line: &str) -> NWindowState {
+        serde_json::from_str(line).unwrap()
+    }
+
+    #[test]
+    fn knows_the_window_mode() {
+        // Como contesta niri 26.04 a "FocusedWindow" (recortado).
+        let tiled = state(r#"{"id":2,"is_floating":false,"layout":{"tile_size":[1896.0,2084.0]}}"#);
+        let full = state(r#"{"id":2,"is_floating":false,"layout":{"tile_size":[3840.0,2160.0]}}"#);
+        let floating = state(r#"{"id":2,"is_floating":true,"layout":{"tile_size":[3840.0,2160.0]}}"#);
+        let screen = Some((3840, 2160));
+        assert_eq!(window_mode(&tiled, screen), WindowMode::Tiled);
+        assert_eq!(window_mode(&full, screen), WindowMode::Fullscreen);
+        assert_eq!(window_mode(&floating, screen), WindowMode::Floating);
+        // Sin el tamaño del monitor no se puede saber: cuenta como en mosaico.
+        assert_eq!(window_mode(&full, None), WindowMode::Tiled);
+        assert_eq!(window_mode(&state(r#"{"id":2}"#), screen), WindowMode::Tiled);
+    }
+
+    #[test]
+    fn the_cycle_goes_tiled_floating_fullscreen() {
+        let (requests, next) = cycle_requests(7, WindowMode::Tiled);
+        assert_eq!(next, WindowMode::Floating);
+        assert_eq!(requests, [json!({"Action": {"MoveWindowToFloating": {"id": 7}}})]);
+        let (requests, next) = cycle_requests(7, WindowMode::Floating);
+        assert_eq!(next, WindowMode::Fullscreen);
+        assert_eq!(
+            requests,
+            [
+                json!({"Action": {"MoveWindowToTiling": {"id": 7}}}),
+                json!({"Action": {"FullscreenWindow": {"id": 7}}})
+            ]
+        );
+        let (requests, next) = cycle_requests(7, WindowMode::Fullscreen);
+        assert_eq!(next, WindowMode::Tiled);
+        assert_eq!(requests, [json!({"Action": {"FullscreenWindow": {"id": 7}}})]);
+    }
+
+    #[test]
+    fn beside_leaves_both_at_half_the_width() {
+        assert_eq!(
+            beside_requests(1, 9),
+            [
+                json!({"Action": {"SetWindowWidth": {"id": 9, "change": {"SetProportion": 50.0}}}}),
+                json!({"Action": {"SetWindowWidth": {"id": 1, "change": {"SetProportion": 50.0}}}})
+            ]
+        );
     }
 
     #[test]

@@ -1634,8 +1634,8 @@ binds {
         let kept = niri::keys(&merged.text);
         let repeated: Vec<&String> = ours.iter().filter(|k| kept.contains(*k)).collect();
         assert!(repeated.is_empty(), "teclas repetidas: {repeated:?}");
-        // Las de foo que niri trae por defecto se comentaron (Mod+Q, Mod+T, Mod+Escape...).
-        for key in ["Mod+Q", "Mod+T", "Mod+F", "Mod+R", "Mod+Escape"] {
+        // Las de foo que niri trae por defecto se comentaron (Mod+Q, Mod+T, Mod+C...).
+        for key in ["Mod+Q", "Mod+T", "Mod+F", "Mod+R", "Mod+C", "Mod+V"] {
             assert!(
                 merged.dropped.iter().any(|d| d == key) || !default.contains(&format!("    {key} ")),
                 "{key} {:?}",

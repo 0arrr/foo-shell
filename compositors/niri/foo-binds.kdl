@@ -8,11 +8,19 @@
 binds {
     // ---- foo: aplicaciones y ventanas de la shell
     Mod+Space hotkey-overlay-title="foo: launcher" { spawn "foo" "launcher" "toggle"; }
+    // La aplicación que se elija se abre al lado de la ventana con foco, las dos a la mitad.
+    Mod+Ctrl+Space hotkey-overlay-title="foo: open an app beside" { spawn "foo" "launcher" "toggle" "--beside"; }
     Mod+Return hotkey-overlay-title="foo: terminal" { spawn "foo" "terminal"; }
-    Mod+H hotkey-overlay-title="foo: settings" { spawn "foo" "settings"; }
+    Mod+F hotkey-overlay-title="foo: web browser" { spawn "foo" "browser"; }
+    Mod+S hotkey-overlay-title="foo: settings" { spawn "foo" "settings"; }
     Mod+R hotkey-overlay-title="foo: file manager" { spawn "foo" "files"; }
     Mod+W hotkey-overlay-title="foo: wallpapers" { spawn "foo" "wallpaper" "picker"; }
-    Mod+Escape hotkey-overlay-title="foo: power menu" { spawn "foo" "power" "menu"; }
+    Mod+Delete hotkey-overlay-title="foo: power menu" { spawn "foo" "power" "menu"; }
+
+    // ---- foo: copiar, pegar y cortar en la ventana con foco (en los terminales, con Ctrl+Shift)
+    Mod+C hotkey-overlay-title="foo: copy" { spawn "foo" "edit" "copy"; }
+    Mod+V hotkey-overlay-title="foo: paste" { spawn "foo" "edit" "paste"; }
+    Mod+X hotkey-overlay-title="foo: cut" { spawn "foo" "edit" "cut"; }
     Mod+Alt+L hotkey-overlay-title="foo: lock" { spawn "foo" "lock"; }
 
     // ---- foo: volumen, brillo y música (andan con la pantalla bloqueada y se repiten al mantener)
@@ -30,25 +38,24 @@ binds {
 
     // ---- Ventanas
     Mod+Q repeat=false { close-window; }
-    Mod+F { fullscreen-window; }
+    // En mosaico → flotante → pantalla completa → en mosaico.
+    Mod+T hotkey-overlay-title="foo: window mode" { spawn "foo" "window" "cycle"; }
     Mod+Shift+F { fullscreen-window; }
     Mod+M { maximize-window-to-edges; }
-    Mod+T { toggle-window-floating; }
-    Mod+V { toggle-window-floating; }
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
-    Mod+S { consume-or-expel-window-left; }
     Mod+BracketLeft  { consume-or-expel-window-left; }
     Mod+BracketRight { consume-or-expel-window-right; }
     Mod+Comma  { consume-window-into-column; }
     Mod+Period { expel-window-from-column; }
 
-    // ---- Moverse: flechas y rueda (en los extremos no da la vuelta), y también J/K/L
+    // ---- Moverse: flechas y rueda (en los extremos no da la vuelta), y también H/J/K/L
     Mod+Left  { focus-column-left; }
     Mod+Right { focus-column-right; }
     Mod+Up    { focus-window-or-workspace-up; }
     Mod+Down  { focus-window-or-workspace-down; }
     Mod+J     { focus-window-down; }
     Mod+K     { focus-window-up; }
+    Mod+H     { focus-column-left; }
     Mod+L     { focus-column-right; }
     Mod+Home  { focus-column-first; }
     Mod+End   { focus-column-last; }
@@ -133,7 +140,7 @@ binds {
     Mod+Ctrl+Shift+R { switch-preset-window-height; }
     Mod+Ctrl+R { reset-window-height; }
     Mod+Ctrl+F { expand-column-to-available-width; }
-    Mod+C { center-column; }
+    Mod+Shift+C { center-column; }
     Mod+Ctrl+C { center-visible-columns; }
     Mod+Minus { set-column-width "-10%"; }
     Mod+Equal { set-column-width "+10%"; }
