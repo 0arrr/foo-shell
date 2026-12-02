@@ -93,12 +93,12 @@ Item {
         osd: { enabled: true, position: "bottom", timeout: 1500 },
         power: { countdown: 10 },
         tray: { enabled: true },
-        wallpaper: { enabled: false, image: "", dir: "", fit: "fill" }
+        wallpaper: { enabled: true, image: "", dir: "", fit: "fill" }
     })
-    // El tema de colores ya resuelto (docs/themes.md). Los de foo hasta que food responda.
+    // El tema de colores ya resuelto (docs/themes.md). El de por defecto (`foo-green`) hasta que food responda.
     property var theme: ({
-        name: "foo",
-        colors: { base: "#141218", surface: "#2b2930", accent: "#d0bcff", text: "#e6e0e9", dim: "#cac4d0", danger: "#f2b8b5" }
+        name: "foo-green",
+        colors: { base: "#141218", surface: "#2b2930", accent: "#9cd67d", text: "#e6e0e9", dim: "#cac4d0", danger: "#f2b8b5" }
     })
     readonly property var focusedWindow: {
         for (const w of snapshot.windows)

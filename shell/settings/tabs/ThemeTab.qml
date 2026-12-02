@@ -12,7 +12,7 @@ Column {
     width: parent ? parent.width : 0
 
     readonly property bool auto: writer.read("theme.auto", false) === true
-    readonly property string current: String(writer.read("theme.name", "foo"))
+    readonly property string current: String(writer.read("theme.name", "foo-green"))
     // Los temas disponibles, de `foo theme list --json`.
     property var themes: []
     readonly property var resolved: writer.foo.theme && writer.foo.theme.colors ? writer.foo.theme.colors : ({})

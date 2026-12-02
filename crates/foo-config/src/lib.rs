@@ -1016,10 +1016,12 @@ pub enum WallpaperOrder {
 }
 
 /// El fondo de pantalla, que dibuja foo.
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Wallpaper {
-    /// foo dibuja el fondo. Apagado (por defecto), no dibuja nada: sirve si ya usás otro programa.
+    /// foo dibuja el fondo. Encendido (por defecto) y sin imagen, son las luces que flotan de la
+    /// bienvenida y del inicio de sesión (ADR 0023). Apagado, no dibuja nada: sirve si ya usás otro
+    /// programa.
     pub enabled: bool,
     /// La imagen actual (ruta completa).
     pub image: String,
@@ -1042,6 +1044,24 @@ pub struct Wallpaper {
     /// Cómo aparece un fondo nuevo: `grow` (un círculo que crece; también vacío, lo de siempre),
     /// `fade` (fundido) o `none`.
     pub transition: String,
+}
+
+impl Default for Wallpaper {
+    fn default() -> Self {
+        Self {
+            // Una instalación nueva ve el mismo fondo que la bienvenida (ADR 0023).
+            enabled: true,
+            image: String::new(),
+            dir: String::new(),
+            fit: WallpaperFit::default(),
+            monitors: BTreeMap::new(),
+            interval: 0,
+            order: WallpaperOrder::default(),
+            favorites: Vec::new(),
+            video_on_battery: false,
+            transition: String::new(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -1512,7 +1532,9 @@ mod tests {
     #[test]
     fn wallpaper_and_auto_theme_settings_have_defaults_and_validate() {
         let defaults = load_from(&temp("wall-defaults")).unwrap();
-        assert!(!defaults.wallpaper.enabled && defaults.wallpaper.image.is_empty());
+        // Sin imagen y encendido: las luces de la bienvenida (ADR 0023).
+        assert!(defaults.wallpaper.enabled && defaults.wallpaper.image.is_empty());
+        assert!(!set_in(&temp("wall-off"), "wallpaper.enabled", "false").unwrap().wallpaper.enabled);
         assert_eq!(defaults.wallpaper.fit, WallpaperFit::Fill);
         assert_eq!(defaults.language, Language::default());
         assert_eq!(defaults.language.as_str(), "auto");
@@ -1591,7 +1613,7 @@ mod tests {
     #[test]
     fn theme_settings_have_defaults_and_validate() {
         let defaults = load_from(&temp("theme-defaults")).unwrap().theme;
-        assert_eq!(defaults.name, "foo");
+        assert_eq!(defaults.name, "foo-green", "el verde por defecto (ADR 0024)");
         assert!(defaults.overrides().is_empty());
         let file = temp("theme-set");
         assert_eq!(set_in(&file, "theme.name", "nord").unwrap().theme.name, "nord");

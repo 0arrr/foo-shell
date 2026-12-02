@@ -766,8 +766,9 @@ fn plan(s: &Settings, env: &Env) -> Vec<Step> {
             warn_only: true,
         });
     }
-    // El fondo de foo (las luces del inicio de sesión, hasta que se elija una imagen): en una instalación
-    // nueva no hay otro programa de fondos. Es un aviso si falla; se enciende a mano con `foo wallpaper on`.
+    // El fondo de foo (las luces de la bienvenida y del inicio de sesión, hasta que se elija una imagen).
+    // Ya viene encendido por defecto (ADR 0023); se deja escrito en la config del usuario nuevo para que no
+    // dependa del valor por defecto. Es un aviso si falla.
     steps.push(Step::Run {
         title: t!("installer-step-wallpaper"),
         cmd: as_user_cmd(&m, user, &home, &["/usr/bin/foo", "wallpaper", "on"]),

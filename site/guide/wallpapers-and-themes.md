@@ -7,7 +7,7 @@ resumen: Un fondo distinto por monitor, que cambie solo, GIF y video, favoritos 
 
 # Fondos, temas y tipografía
 
-foo **dibuja el fondo de pantalla** (así puede sacarle los colores al tema). Si preferís otro programa de fondos, dejalo apagado: `foo wallpaper off` (es lo que viene por defecto).
+foo **dibuja el fondo de pantalla** (así puede sacarle los colores al tema). Viene encendido: sin una imagen elegida, el fondo son las luces que flotan de la bienvenida. Si preferís otro programa de fondos, apagalo: `foo wallpaper off`.
 
 ## El fondo
 

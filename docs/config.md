@@ -173,7 +173,7 @@ Los colores de toda la UI (ver [themes.md](themes.md)). Se manejan con `foo them
 
 | Clave | Tipo | Por defecto | Significado |
 |---|---|---|---|
-| `theme.name` | texto | `"foo"` | El tema: uno de los que vienen con foo o un archivo propio de `~/.config/foo/themes/`. Si no existe se usa `foo`. |
+| `theme.name` | texto | `"foo-green"` | El tema: uno de los que vienen con foo o un archivo propio de `~/.config/foo/themes/`. Si no existe se usa `foo-green` (el verde, [ADR 0024](adr/0024-green-by-default.md)). |
 | `theme.auto` | `true` \| `false` | `false` | Sacar los colores del fondo de pantalla (con `matugen`) en vez de usar `theme.name`. |
 | `theme.mode` | `"dark"` \| `"light"` \| `"auto"` | `"dark"` | Claro u oscuro para los colores del fondo. `auto`: según qué tan clara es la imagen. |
 | `theme.font` | texto | `"Roboto Flex"` | La tipografía de la UI: el nombre de una familia instalada (si no está: Roboto Flex, Roboto o la sans-serif del sistema). |
@@ -193,7 +193,7 @@ El fondo que dibuja foo (ver [wallpaper.md](wallpaper.md)). Se maneja con `foo w
 
 | Clave | Tipo | Por defecto | Significado |
 |---|---|---|---|
-| `wallpaper.enabled` | `true` \| `false` | `false` | foo dibuja el fondo. Apagado, no dibuja nada (sirve si ya usás `swww`, `swaybg`...). |
+| `wallpaper.enabled` | `true` \| `false` | `true` | foo dibuja el fondo; sin imagen, las luces de la bienvenida ([ADR 0023](adr/0023-welcome-wallpaper-by-default.md)). Apagado, no dibuja nada (sirve si ya usás `swww`, `swaybg`...). |
 | `wallpaper.image` | ruta | `""` | La imagen actual. |
 | `wallpaper.dir` | ruta | `""` | La carpeta de donde salen `next`, `previous` y `random`. |
 | `wallpaper.fit` | `"fill"` \| `"fit"` \| `"stretch"` \| `"center"` | `"fill"` | Cómo se acomoda: llena recortando, entra entera con franjas, deforma, o tamaño original centrada. |

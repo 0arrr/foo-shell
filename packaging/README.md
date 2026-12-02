@@ -65,4 +65,6 @@ foo no tiene nada específico de una distro en el núcleo. Falta empaquetarlo pa
 
 ## Sin la barra de título de las aplicaciones
 
-`packaging/xdg/` se instala en `/etc/xdg/`: `gtk-3.0` y `gtk-4.0` (`gtk-decoration-layout=` vacío, sin botones de ventana) y `kitty/kitty.conf` (`hide_window_decorations yes`). Lo que la persona tenga en su carpeta (`~/.config`) manda sobre esto. Zen lo recibe en `foo.css` (lo escribe `foo`), y niri con `prefer-no-csd` en `compositors/niri/foo-rules.kdl`.
+`packaging/xdg/` se instala en `/etc/xdg/`: `gtk-3.0` y `gtk-4.0` (`gtk-decoration-layout=` vacío, sin botones de ventana; `gtk-dialogs-use-header=false`, los diálogos sin barra de encabezado arriba) y `kitty/kitty.conf` (`hide_window_decorations yes`). Lo que la persona tenga en su carpeta (`~/.config`) manda sobre esto. Zen lo recibe en `foo.css` (lo escribe `foo`), y niri con `prefer-no-csd` en `compositors/niri/foo-rules.kdl`.
+
+Lo que **no** se saca: la barra de las apps de **libadwaita** (Archivos, Texto, Ajustes de GNOME...) es parte de su contenido (el menú, las pestañas, buscar): sin ella la app pierde esos botones, así que queda, sin botones de ventana. Lo mismo la barra de pestañas de Firefox y de Chromium. En **Hyprland** no hace falta nada: no dibuja barras de título y le pide a las apps que no las dibujen (sin probar desde acá).

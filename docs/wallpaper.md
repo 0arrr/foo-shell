@@ -14,7 +14,7 @@ foo config set wallpaper.fit fit      fill (por defecto), fit, stretch o center
 
 `set`, `next`, `previous` y `random` activan el fondo.
 
-**Sin imagen**: con el fondo encendido (`foo wallpaper on`) y sin ninguna imagen elegida (o después de `foo wallpaper unset`), foo dibuja las luces que flotan sobre el color base del tema, el mismo fondo que el inicio de sesión de SDDM ([sddm.md](sddm.md)). Siguen los colores del tema y se quietan con las animaciones apagadas.
+**Sin imagen** (lo que se ve después de instalar): con el fondo encendido (el valor por defecto, [ADR 0023](adr/0023-welcome-wallpaper-by-default.md)) y sin ninguna imagen elegida (o después de `foo wallpaper unset`), foo dibuja las luces que flotan sobre el color base del tema, el mismo fondo que la bienvenida ([welcome.md](welcome.md)) y el inicio de sesión de SDDM ([sddm.md](sddm.md)). Siguen los colores del tema y se quietan con las animaciones apagadas.
 
 ## El visor de fondos
 
@@ -73,7 +73,7 @@ Con la computadora a batería (no enchufada), un video de fondo se **pausa** y c
 
 ## Si ya usás otro programa de fondo
 
-Dejá `wallpaper.enabled` en `false` (el valor por defecto): foo no dibuja nada. Los colores automáticos igual salen de la imagen que figura en `wallpaper.image`, que tendrías que mantener a mano (`foo config set wallpaper.image /ruta`).
+Apagalo con `foo wallpaper off` (`wallpaper.enabled` en `false`; viene encendido): foo no dibuja nada. Los colores automáticos igual salen de la imagen que figura en `wallpaper.image`, que tendrías que mantener a mano (`foo config set wallpaper.image /ruta`).
 
 ## Qué no hace
 

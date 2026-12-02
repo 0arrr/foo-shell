@@ -1,5 +1,11 @@
 # Cambios
 
+## Sin publicar
+
+- **Fondo**: foo dibuja el fondo por defecto (`wallpaper.enabled` en `true`). Sin imagen elegida es el de la bienvenida: las luces que flotan sobre el color base del tema. Si ya guardaste la configuración alguna vez, no cambia nada; si nunca lo hiciste y **usás otro programa de fondos** (`swww`, `swaybg`...), apagá el de foo con `foo wallpaper off`. [ADR 0023](docs/adr/0023-welcome-wallpaper-by-default.md).
+- **Verde por defecto**: el tema por defecto pasa a ser `foo-green` (antes `foo`, violeta), también en el inicio de sesión, el anillo de foco de niri y las luces del fondo. Si ya guardaste la configuración, sigue el tema que tenías; el violeta queda en Ajustes › Tema o con `foo theme set foo`. [ADR 0024](docs/adr/0024-green-by-default.md).
+- **Sin barras de título**: los diálogos de GTK 3 y 4 ya no tienen barra de encabezado arriba (`gtk-dialogs-use-header=false` en `/etc/xdg`).
+
 ## 0.1.0 — 2026-11-30
 
 La primera versión publicada de foo Shell: la continuación de Fu, con la UI de los artboards del diseño Material 3.

@@ -13,19 +13,19 @@ QtObject {
     // `{ colors: { base, surface, …, surface_container, primary_container, … } }`, como lo da `food`.
     property var palette: null
 
-    // i18n: no (colores, no textos). El tema `foo` (themes/foo.json).
+    // i18n: no (colores, no textos). El tema por defecto, `foo-green` (themes/foo-green.json; ADR 0024).
     readonly property var fallback: ({
-        base: "#141218", surface: "#2b2930", accent: "#d0bcff",
+        base: "#141218", surface: "#2b2930", accent: "#9cd67d",
         text: "#e6e0e9", dim: "#cac4d0", danger: "#f2b8b5",   // i18n: no (colores)
         surface_container_lowest: "#0f0d13", surface_container_low: "#1d1b20",
         surface_container: "#211f26", surface_container_highest: "#36343b",
         outline: "#938f99", outline_variant: "#49454f",
-        on_primary: "#381e72", primary_container: "#4f378b", on_primary_container: "#eaddff",
-        secondary_container: "#4a4458", on_secondary_container: "#e8def8",
+        on_primary: "#0d3900", primary_container: "#235107", on_primary_container: "#b7f397",
+        secondary_container: "#3b4b33", on_secondary_container: "#d7e8cc",
         on_error: "#601410", error_container: "#8c1d18", on_error_container: "#f9dedc",
         tertiary_container: "#633b48", on_tertiary_container: "#ffd8e4",
-        secondary: "#ccc2dc", inverse_surface: "#e6e0e9", inverse_on_surface: "#322f35",
-        inverse_primary: "#6750a4",
+        secondary: "#bdcbb0", inverse_surface: "#e6e0e9", inverse_on_surface: "#322f35",
+        inverse_primary: "#386a20",
         cyan_container: "#0f4c5c", on_cyan_container: "#b8eaff",
         olive_container: "#4c4c1f", on_olive_container: "#e6e6a8", success: "#b7f397"
     })

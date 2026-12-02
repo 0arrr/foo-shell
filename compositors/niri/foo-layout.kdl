@@ -13,7 +13,7 @@ layout {
     // El borde de la ventana activa es el anillo de foco: se dibuja afuera y no le quita tamaño.
     focus-ring {
         width 1
-        active-color "#D0BCFF"
+        active-color "#9CD67D"
         inactive-color "#00000000"
     }
     border {
