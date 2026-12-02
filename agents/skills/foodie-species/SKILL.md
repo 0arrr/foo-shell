@@ -48,4 +48,4 @@ Decisión: [ADR 0006](../../../docs/adr/0006-foodies.md).
 ## Trampas (encontradas en la prueba de verdad)
 
 - El `Canvas` va con `renderStrategy: Canvas.Immediate`: con `Cooperative`, en la ventana de los foodies (una capa transparente de Quickshell) quedaba vacío.
-- La ventana de los foodies tiene **tamaño fijo** (sale de la config): una capa que cambia de tamaño después de aparecer quedaba dibujada con el tamaño del principio.
+- La ventana de los foodies tiene **tamaño fijo** (sale de la config): una capa que cambia de tamaño después de aparecer quedaba dibujada con el tamaño del principio. Por eso, cuando cambian `foodies.size` o `foodies.corner`, `shell.qml` la crea de nuevo (un `Variants` con el modelo `"<tamaño>:<esquina>"`, [ADR 0027](../../../docs/adr/0027-foodies-placement-and-live-size.md)). Algo nuevo que cambie el tamaño de la ventana va en ese modelo.

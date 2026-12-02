@@ -114,7 +114,12 @@ pub struct Report {
     pub reloaded: Vec<String>,
 }
 
-/// El aspecto de las ventanas en niri: separación de 4 px, las esquinas redondeadas `radius` px (el
+/// La separación entre ventanas en niri, en píxeles lógicos. Va acá y en
+/// `compositors/niri/foo-layout.kdl` (una prueba exige que coincidan): este archivo se incluye después y
+/// es el que manda.
+pub const NIRI_GAPS: u32 = 8;
+
+/// El aspecto de las ventanas en niri: separación de [`NIRI_GAPS`] px, las esquinas redondeadas `radius` px (el
 /// contenido de la ventana se recorta a esa forma) y, con `ring`, sin borde fijo y un anillo de 1 px
 /// solo en la ventana activa, del color de acento (el de la ventana inactiva es transparente). Sin
 /// `ring` no se dice nada de bordes: quedan los de la configuración de niri.
@@ -131,7 +136,7 @@ pub fn niri_kdl(colors: &Colors, radius: u32, ring: bool) -> String {
     format!(
         "// foo: generado por `foo` cada vez que cambian los colores. No lo edites: se reescribe.\n\
          // Para usarlo, la configuración de niri tiene que incluirlo (ver compositors/README.md).\n\
-         layout {{\n    gaps 4\n{borders}}}\n\n\
+         layout {{\n    gaps {NIRI_GAPS}\n{borders}}}\n\n\
          window-rule {{\n    geometry-corner-radius {radius}\n    clip-to-geometry true\n}}\n"
     )
 }
@@ -607,7 +612,7 @@ mod tests {
     #[test]
     fn niri_gets_a_one_pixel_ring_only_on_the_active_window_in_the_accent_color() {
         let text = niri_kdl(&colors(), 12, true);
-        assert!(text.contains("gaps 4") && text.contains("border {\n        off\n    }"), "{text}");
+        assert!(text.contains("gaps 8") && text.contains("border {\n        off\n    }"), "{text}");
         assert!(text.contains("width 1") && text.contains("active-color \"#8ecdf6\""), "{text}");
         assert!(text.contains("inactive-color \"#00000000\""), "la inactiva es transparente: {text}");
         // Las esquinas: el redondeo pedido, con el contenido recortado a la forma.
@@ -941,14 +946,24 @@ mod tests {
     }
 
     #[test]
+    fn the_layout_file_has_the_same_gaps_as_the_export() {
+        let layout = std::fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../compositors/niri/foo-layout.kdl"),
+        )
+        .unwrap();
+        let gaps: Vec<&str> = layout.lines().map(str::trim).filter(|l| l.starts_with("gaps ")).collect();
+        assert_eq!(gaps, [format!("gaps {NIRI_GAPS}")], "foo-layout.kdl y NIRI_GAPS no coinciden");
+    }
+
+    #[test]
     fn borders_off_keeps_the_gaps_and_corners_but_not_the_ring() {
         let text = niri_kdl(&colors(), 12, false);
-        assert!(text.contains("gaps 4") && text.contains("geometry-corner-radius 12"), "{text}");
+        assert!(text.contains("gaps 8") && text.contains("geometry-corner-radius 12"), "{text}");
         assert!(
             !text.contains("focus-ring") && !text.contains("border") && !text.contains("#8ecdf6"),
             "{text}"
         );
-        assert!(text.contains("layout {\n    gaps 4\n}\n"), "{text}");
+        assert!(text.contains("layout {\n    gaps 8\n}\n"), "{text}");
         // Apagarlo reescribe niri.kdl sin el anillo.
         let env = env("borders");
         sync(&env, &colors(), &plain(12));

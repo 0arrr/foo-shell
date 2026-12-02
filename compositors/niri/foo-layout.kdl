@@ -2,7 +2,8 @@
 // anillo de foco los pisa ~/.config/foo/export/niri.kdl (`foo theme export`), que va después.
 
 layout {
-    gaps 4
+    // La misma que escribe `foo theme export` (NIRI_GAPS en crates/foo-config/src/export.rs).
+    gaps 8
     center-focused-column "never"
     preset-column-widths {
         proportion 0.33333

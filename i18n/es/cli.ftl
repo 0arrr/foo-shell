@@ -546,9 +546,10 @@ cli-bluetooth-no-devices = bluetooth encendido, sin dispositivos conectados
 
 ## Agentes (`foo agent`)
 
-cli-agent-usage = uso: foo agent set <estado> [--agent NOMBRE] [--session ID] [--activity TIPO --target QUÉ] [--parent ID] [--project NOMBRE] | clear [--agent NOMBRE] [--session ID] | status | hook claude | install-hooks [--settings RUTA] [--dry-run]
+cli-agent-usage = uso: foo agent set <estado> [--agent NOMBRE] [--session ID] [--activity TIPO --target QUÉ] [--parent ID] [--project NOMBRE] | clear [--agent NOMBRE] [--session ID] | status | focus [--agent NOMBRE] [--session ID] | hook claude | install-hooks [--settings RUTA] [--dry-run]
 cli-agent-activity-needs-target = `--activity` y `--target` van juntos (por ejemplo `--activity editing --target main.rs`)
 cli-agent-hook-unknown = hook desconocido: { $hook } (el único es `claude`)
+cli-agent-focus-not-found = no encontré la ventana del agente: no hay ninguno corriendo, o su terminal no está entre las ventanas (por ejemplo, si corre adentro de tmux)
 cli-agent-not-on-path = aviso: `foo` no está en el PATH, así que los hooks no van a poder avisarles a los foodies. Ponelo en un directorio del PATH (por ejemplo `ln -s "$(command -v foo || echo RUTA/AL/foo)" ~/.local/bin/foo`).
 cli-agent-hooks-already-installed = Los hooks de los foodies ya estaban instalados en { $path }.
 cli-agent-hooks-dry-run = Se agregarían hooks a { $events } en { $path } (no se escribió nada).

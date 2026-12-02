@@ -192,9 +192,12 @@ settings-foodies-enabled = Mostrar los foodies
 settings-foodies-enabled-hint = Un foodie por agente de IA que corre; sus subagentes son las crías.
 settings-foodies-connect-agents = Conectar los agentes solos
 settings-foodies-connect-agents-hint = Al arrancar, food suma los hooks de Claude Code y el plugin de OpenCode.
-settings-foodies-section-dock = Sobre el dock
-settings-foodies-dock = En una esquina de la pantalla
-settings-foodies-dock-hint = Parados sobre el dock, con un globo cuando cambian de estado.
+settings-foodies-placement = Dónde se ven
+settings-foodies-placement-hint = Flotantes en una esquina, sobre el dock, o chiquitos en la barra (un clic abre la lista de agentes).
+settings-foodies-placement-floating = Flotantes
+settings-foodies-placement-bar = En la barra
+settings-foodies-placement-both = Los dos
+settings-foodies-section-floating = Flotantes
 settings-foodies-corner = Esquina
 settings-foodies-corner-top-left = Arriba izq.
 settings-foodies-corner-top-right = Arriba der.
@@ -202,9 +205,6 @@ settings-foodies-corner-bottom-left = Abajo izq.
 settings-foodies-corner-bottom-right = Abajo der.
 settings-foodies-size = Tamaño
 settings-foodies-size-hint = Las crías miden un poco menos.
-settings-foodies-section-bar = En la barra
-settings-foodies-bar = Mini-foodies y panel de agentes
-settings-foodies-bar-hint = El módulo «Foodies» de la barra; un clic abre la lista de agentes.
 
 ## Sistema
 

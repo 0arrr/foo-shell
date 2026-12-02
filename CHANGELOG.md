@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- **Más aire entre ventanas**: la separación de niri pasa de 4 a 8 px. Llega sola al actualizar (el archivo de colores de foo, que va último, la trae). [ADR 0029](docs/adr/0029-wider-niri-gaps.md).
+- **Ir al agente**: un clic en un foodie flotante o en un renglón del panel de agentes enfoca la terminal donde corre ese agente; `Mod+A` va a la del que más te necesita (`foo agent focus`). El clic derecho en un foodie deja fija su etiqueta (antes era el clic). No anda si el agente corre adentro de tmux o por SSH. [ADR 0028](docs/adr/0028-go-to-the-agent.md).
+- **Foodies: flotantes o en la barra, y el tamaño en vivo**: en Ajustes › Foodies, una sola opción «Dónde se ven» (Flotantes, En la barra o Los dos) reemplaza los dos interruptores. El tamaño de los flotantes ahora cambia al momento (antes quedaban cortados hasta reiniciar la shell). [ADR 0027](docs/adr/0027-foodies-placement-and-live-size.md).
 - **El borde sigue al fondo sin `fooos setup`**: si no tenés config de niri propia, `food` crea `~/.config/niri/config.kdl` con la de foo y los colores del tema, así el borde de la ventana activa toma el color del fondo (antes quedaba verde fijo). Nunca toca una config que ya tenés. `fooos setup` reconoce la que creó `food` y la rehace con la de niri por defecto. [ADR 0026](docs/adr/0026-food-creates-the-niri-config.md).
 
 ## 0.1.1 — 2026-12-01

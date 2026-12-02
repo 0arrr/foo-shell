@@ -250,6 +250,8 @@ struct HClient {
     focus_history_id: i64,
     #[serde(default = "default_true")]
     mapped: bool,
+    #[serde(default)]
+    pid: i64,
 }
 
 /// `j/activewindow`: dónde está la ventana enfocada (en píxeles lógicos globales).
@@ -361,6 +363,7 @@ fn convert_windows(clients: Vec<HClient>) -> Vec<Window> {
                 workspace_id: Some(c.workspace.id()),
                 focused: c.focus_history_id == 0,
                 floating: c.floating,
+                pid: u32::try_from(c.pid).ok().filter(|p| *p > 0),
             })
         })
         .collect()
@@ -523,7 +526,7 @@ mod tests {
             r#"[
               {"address":"0x55d1a2b3c4","mapped":true,"hidden":false,"at":[0,0],"size":[800,600],
                "workspace":{"id":2,"name":"2"},"floating":false,"class":"foot","title":"~",
-               "focusHistoryID":0},
+               "focusHistoryID":0,"pid":4242},
               {"address":"0xabc","mapped":false,"workspace":{"id":-1,"name":""},"floating":false,
                "class":"","title":"","focusHistoryID":3}
             ]"#,
@@ -534,6 +537,7 @@ mod tests {
         assert_eq!(windows[0].id, 0x55d1a2b3c4);
         assert_eq!(windows[0].app_id.as_deref(), Some("foot"));
         assert!(windows[0].focused);
+        assert_eq!(windows[0].pid, Some(4242));
     }
     #[test]
     fn focus_window_commands_use_the_hex_address() {

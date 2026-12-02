@@ -425,6 +425,10 @@ PanelWindow {
                 agents: bar.agents
                 open: bar.agentsOpen && foodiesRoot.visible
                 onDismissed: bar.agentsOpen = false
+                onActivated: a => {
+                    bar.agentsOpen = false;
+                    bar.foo.act(["agent", "focus", "--agent", a.agent, "--session", a.session]);
+                }
             }
         }
     }

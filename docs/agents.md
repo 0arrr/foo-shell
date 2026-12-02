@@ -4,8 +4,8 @@ foo muestra lo que hace cada agente de código (Claude Code, OpenCode, Codex...)
 
 Esta guía cubre el estado y los comandos. Los foodies son **idénticos al artboard «Mascotas de IA — m3-pets»** del canvas de diseño ([ADR 0020](adr/0020-foodies-from-design.md)) y se ven en dos lugares (claves `foodies.*` de [config.md](config.md)):
 
-- **Sobre el dock** (`foodies.dock`): en una esquina de la pantalla (`foodies.corner`, por defecto abajo a la derecha, la del diseño), a 24 px del borde y a 96 px de abajo si hay dock (encima de su franja de 74; sin dock, a 24), más la barra si está en ese borde. En el orden en que llegaron, de izquierda a derecha; cada uno ocupa 1,45 veces su tamaño (`foodies.size`, 96 por defecto) y las crías miden el 72 %. Al cambiar de estado (salvo a `idle`) muestran 2,6 s un globo (primaryContainer, 22 px, texto de 12 seminegrita); al pasar el puntero, una etiqueta (surfaceContainerHighest, radio 10) con el agente · proyecto y qué hace; un clic la deja fija. Quietos (`idle`) caminan de un lado a otro y miran para donde van. Es una sola ventana en el primer monitor, que no reserva lugar ni toma el foco y solo recibe el puntero sobre los foodies. Sin agentes no se muestra (`shell/foodies/FoodiesOverlay.qml`, `FoodieStage.qml`).
-- **En la barra** (`foodies.bar`, el módulo `foodies`): un botón de 32 px con hasta cuatro mini-foodies de 26 × 30 (primero los agentes, después las crías; sin zetas ni sombra), «+N» si hay más, y a 18 px el resumen («2 trabajando», «1 te necesita»; trabajando es todo lo que no está `idle` ni `sleeping`). Un clic abre el **panel de agentes** (400 px, surfaceContainerLowest, radio 0 · 0 · 28 · 28): «Agentes» y cuántos son, y un renglón por agente (surfaceContainer, radio 16) con su foodie en 40 × 46, el nombre y el proyecto, hace cuánto está así (segundos y minutos) y qué hace (en rojo si te necesita); las crías con sangría (`FoodiesMini.qml`, `AgentsPanel.qml`). Miden 32 px, así que en una barra de menos de 34 px de grosor (`bar.height`) no se muestran.
+- **Sobre el dock** (`foodies.dock`): en una esquina de la pantalla (`foodies.corner`, por defecto abajo a la derecha, la del diseño), a 24 px del borde y a 96 px de abajo si hay dock (encima de su franja de 74; sin dock, a 24), más la barra si está en ese borde. En el orden en que llegaron, de izquierda a derecha; cada uno ocupa 1,45 veces su tamaño (`foodies.size`, 96 por defecto) y las crías miden el 72 %. Al cambiar de estado (salvo a `idle`) muestran 2,6 s un globo (primaryContainer, 22 px, texto de 12 seminegrita); al pasar el puntero, una etiqueta (surfaceContainerHighest, radio 10) con el agente · proyecto y qué hace. Un clic lleva a la terminal del agente y un clic derecho deja fija la etiqueta (ver «Ir al agente»). Quietos (`idle`) caminan de un lado a otro y miran para donde van. Es una sola ventana en el primer monitor, que no reserva lugar ni toma el foco y solo recibe el puntero sobre los foodies. Sin agentes no se muestra (`shell/foodies/FoodiesOverlay.qml`, `FoodieStage.qml`). Si cambian `foodies.size` o `foodies.corner`, la ventana se crea de nuevo (una ventana de capa no cambia de tamaño después de aparecer; [ADR 0027](adr/0027-foodies-placement-and-live-size.md)). En Ajustes › Foodies, «Dónde se ven» elige entre flotantes, en la barra o los dos (`foodies.dock` y `foodies.bar`).
+- **En la barra** (`foodies.bar`, el módulo `foodies`): un botón de 32 px con hasta cuatro mini-foodies de 26 × 30 (primero los agentes, después las crías; sin zetas ni sombra), «+N» si hay más, y a 18 px el resumen («2 trabajando», «1 te necesita»; trabajando es todo lo que no está `idle` ni `sleeping`). Un clic abre el **panel de agentes** (400 px, surfaceContainerLowest, radio 0 · 0 · 28 · 28): «Agentes» y cuántos son, y un renglón por agente (surfaceContainer, radio 16) con su foodie en 40 × 46, el nombre y el proyecto, hace cuánto está así (segundos y minutos) y qué hace (en rojo si te necesita); las crías con sangría. Un clic (o Enter) en un renglón lleva a la terminal de ese agente (`FoodiesMini.qml`, `AgentsPanel.qml`). Miden 32 px, así que en una barra de menos de 34 px de grosor (`bar.height`) no se muestran.
 
 Lo que foo tenía y el artboard no queda detrás de `foodies.extras` (apagado): Robotín durmiendo en la barra cuando no hay agentes, el aviso «Ningún agente trabajando» en el panel y las horas en «hace cuánto».
 
@@ -26,12 +26,20 @@ Las comparaciones hoja contra artboard están en [media/foodies/](media/foodies/
 ```sh
 foo agent set building --agent claude --session abc --task "Edit main.rs"
 foo agent status            # estado global y sesiones (--json para scripts)
+foo agent focus             # enfoca la terminal del agente que más te necesita (Mod+A en niri)
+foo agent focus --agent claude --session abc   # la de esa sesión (una cría va a la de su padre)
 foo agent clear --agent claude --session abc   # sin opciones borra todo
 foo agent hook claude       # lee un hook de Claude Code por la entrada estándar
 foo agent install-hooks     # agrega los hooks de los foodies a la configuración de Claude Code
 ```
 
 Todos necesitan `food` corriendo. `--agent` vale `cli` por defecto y `--session`, `default`.
+
+### Ir al agente
+
+`foo agent set` y `foo agent hook` mandan con cada aviso de dónde vienen: su proceso padre y los de arriba, leídos de `/proc` (el hook, el agente, la shell, la terminal…; hasta 16). `food` los guarda en la sesión (`pids` en `foo agent status --json`). `foo agent focus` busca entre las ventanas del compositor la que tiene alguno de esos procesos, empezando por el más cercano, y la enfoca. Si una terminal muestra varias ventanas desde un solo proceso (`foot --server`, kitty con una sola instancia), gana la que tiene el nombre del proyecto en el título. Sin `--session` va a la sesión que más te necesita y tiene ventana: el mismo orden que el estado global (primero la que espera un permiso, después la que falló…).
+
+Un clic en un foodie flotante o en un renglón del panel de agentes hace lo mismo; el clic derecho en un foodie deja fija su etiqueta. **No encuentra la ventana** si el agente corre adentro de tmux, screen o por SSH (el proceso que llega es el del servidor, no el de la terminal), ni si el agente no manda estos datos (un `food` o un `foo` viejo). [ADR 0028](adr/0028-go-to-the-agent.md).
 
 ## Estados
 

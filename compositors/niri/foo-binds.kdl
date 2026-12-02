@@ -14,6 +14,8 @@ binds {
     Mod+W hotkey-overlay-title="foo: wallpapers" { spawn "foo" "wallpaper" "picker"; }
     Mod+Escape hotkey-overlay-title="foo: power menu" { spawn "foo" "power" "menu"; }
     Mod+Alt+L hotkey-overlay-title="foo: lock" { spawn "foo" "lock"; }
+    // Ir a la terminal del agente que más te necesita (el que espera un permiso, el que falló…).
+    Mod+A hotkey-overlay-title="foo: go to agent" { spawn "foo" "agent" "focus"; }
 
     // ---- foo: volumen, brillo y música (andan con la pantalla bloqueada y se repiten al mantener)
     XF86AudioRaiseVolume  allow-when-locked=true { spawn "foo" "volume" "up" "5"; }

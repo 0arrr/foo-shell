@@ -57,6 +57,7 @@ Los deja `fooos setup` en niri (`compositors/niri/foo-binds.kdl`, [ADR 0005](adr
 | `Impr` · `Ctrl+Impr` · `Alt+Impr` | Captura (`foo screenshot`): región, pantalla, ventana. Se copia y se guarda en `~/Imágenes/Capturas` ([screenshots.md](screenshots.md)) |
 | `Mod+Shift+S` | La barra de capturas del diseño (`foo screenshot`) |
 | `Mod+Alt+L` | Bloquear la pantalla (`foo lock`, [lock.md](lock.md)) |
+| `Mod+A` | Ir a la terminal del agente que más te necesita (`foo agent focus`, [agents.md](agents.md)) |
 | `Super+Alt+S` | Lector de pantalla (Orca) |
 | `Mod+Shift+P` | Apagar los monitores |
 | `Mod+Shift+E` · `Ctrl+Alt+Supr` | Salir de niri |

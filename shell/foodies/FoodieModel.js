@@ -96,6 +96,7 @@ function fromStatus(status) {
     return sessions.map(s => ({
         id: s.agent + "/" + s.session,
         agent: s.agent,
+        session: s.session,
         name: s.parent ? "" : (AGENT_NAMES[s.agent] || s.agent),
         project: s.project || "",
         species: s.species,

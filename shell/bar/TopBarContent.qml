@@ -1195,6 +1195,10 @@ Item {
                 colors: Object.assign({}, bar.c, { panel: "transparent" })
                 extras: bar.foodiesConfig.extras === true
                 running: Motion.enabled
+                onActivated: a => {
+                    bar.panel = "";
+                    bar.foo.act(["agent", "focus", "--agent", a.agent, "--session", a.session]);
+                }
             }
         }
 

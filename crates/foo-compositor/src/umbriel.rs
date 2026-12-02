@@ -233,6 +233,8 @@ fn convert_window(w: UWindow) -> Window {
         workspace_id: non_empty(w.workspace).map(|ws| workspace_id(&ws)),
         focused: w.focused,
         floating: w.floating,
+        // Umbriel no informa el proceso de cada ventana.
+        pid: None,
     }
 }
 

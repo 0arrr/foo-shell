@@ -8,6 +8,8 @@ MenuPopup {
 
     // La lista de agentes de los foodies (AgentClient.agents).
     property var agents: []
+    // Un renglón elegido: el que abre el menú decide qué hacer (ir a la terminal del agente).
+    signal activated(var agent)
     cardWidth: 380
 
     AgentsPanel {
@@ -15,6 +17,7 @@ MenuPopup {
         width: parent.width
         agents: menu.agents
         running: menu.open
+        onActivated: a => menu.activated(a)
         colors: ({
             panel: "transparent", row: menu.palette_.surface, text: menu.palette_.text,
             dim: menu.palette_.dim, danger: menu.palette_.danger

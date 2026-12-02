@@ -52,6 +52,10 @@ pub struct Window {
     pub workspace_id: Option<i64>,
     pub focused: bool,
     pub floating: bool,
+    /// El proceso dueño de la ventana, si el compositor lo dice (niri e Hyprland sí). Sirve para
+    /// encontrar la terminal de un agente (`foo agent focus`).
+    #[serde(default)]
+    pub pid: Option<u32>,
 }
 
 /// Estado completo del compositor en un momento dado.
@@ -213,7 +217,15 @@ mod tests {
     }
 
     fn win(id: u64, workspace_id: i64, focused: bool) -> Window {
-        Window { id, title: None, app_id: None, workspace_id: Some(workspace_id), focused, floating: false }
+        Window {
+            id,
+            title: None,
+            app_id: None,
+            workspace_id: Some(workspace_id),
+            focused,
+            floating: false,
+            pid: None,
+        }
     }
 
     fn sample() -> Snapshot {

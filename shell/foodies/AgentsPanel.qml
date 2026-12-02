@@ -30,6 +30,9 @@ Rectangle {
     property bool liveNow: true
     readonly property var shown: Model.ordered(Model.withSpecies(agents))
 
+    // Un clic (o Enter) en un renglón: el agente, para ir a su terminal (ADR 0028).
+    signal activated(var agent)
+
     width: 400
     implicitHeight: column.implicitHeight + 32
     height: implicitHeight
@@ -95,6 +98,32 @@ Rectangle {
                 height: 46 + 16
                 radius: 16
                 color: root.rowColor
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: Model.title(Tr.t, modelData)
+                Accessible.description: Model.detail(Tr.t, modelData)
+                Accessible.onPressAction: root.activated(modelData)
+                Keys.onReturnPressed: root.activated(modelData)
+                Keys.onEnterPressed: root.activated(modelData)
+                Keys.onSpacePressed: root.activated(modelData)
+
+                // Al pasar el mouse o con el foco, una capa del color del texto (el «hover» de M3), y
+                // un borde para el foco del teclado.
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: root.textColor
+                    opacity: rowArea.containsMouse ? 0.08 : (row.activeFocus ? 0.1 : 0)
+                    border.width: row.activeFocus ? 2 : 0
+                    border.color: root.textColor
+                }
+                MouseArea {
+                    id: rowArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.activated(row.modelData)
+                }
 
                 Foodie {
                     id: face

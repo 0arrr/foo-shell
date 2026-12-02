@@ -166,6 +166,7 @@ compositor-keys-wallpaper = Wallpapers
 compositor-keys-settings = Settings
 compositor-keys-power-menu = Power menu
 compositor-keys-lock = Lock the session
+compositor-keys-agent-focus = Go to the agent that needs you
 compositor-keys-bar-layout = Switch the bar style
 compositor-keys-notification-center = Notification center
 compositor-keys-screenshot-region = Screenshot of a region

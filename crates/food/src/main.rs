@@ -918,6 +918,7 @@ mod tests {
             workspace_id: Some(1),
             focused: true,
             floating: false,
+            pid: None,
         }
     }
 

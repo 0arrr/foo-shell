@@ -166,6 +166,7 @@ compositor-keys-wallpaper = Fondos de pantalla
 compositor-keys-settings = Configuración
 compositor-keys-power-menu = Menú de energía
 compositor-keys-lock = Bloquear la sesión
+compositor-keys-agent-focus = Ir al agente que te necesita
 compositor-keys-bar-layout = Cambiar el estilo de la barra
 compositor-keys-notification-center = Centro de notificaciones
 compositor-keys-screenshot-region = Captura de una región
