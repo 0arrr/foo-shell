@@ -8,7 +8,7 @@ curl -fsSL https://0x0ar.github.io/foo/install.sh | sh
 
 Instala los paquetes ya compilados y firmados del repositorio `[foo]`; en tu máquina no se compila nada. Otras formas (sobre un Arch que ya tenés, un pendrive, el sistema completo): [Instalar foo](site/guide/install.md).
 
-> **Estado: v0.1.0, la primera versión.** Todo está probado con pruebas automáticas, hojas sin sesión y Quickshell de verdad en un niri aislado, pero **todavía no en una instalación real de punta a punta**: el comando de una línea en una máquina limpia, una contraseña real al desbloquear o al iniciar sesión, varios monitores y Hyprland. Lo que falta probar está en cada [ADR](docs/adr/) y en [docs/todo.md](docs/todo.md).
+> **Estado: v0.1.1.** Todo está probado con pruebas automáticas, hojas sin sesión y Quickshell de verdad en un niri aislado, pero **todavía no en una instalación real de punta a punta**: el comando de una línea en una máquina limpia, una contraseña real al desbloquear o al iniciar sesión, varios monitores y Hyprland. Lo que falta probar está en cada [ADR](docs/adr/) y en [docs/todo.md](docs/todo.md).
 
 ![Ajustes de foo: la página Barra](docs/media/settings/settings-bar.png)
 

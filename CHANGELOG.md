@@ -1,7 +1,10 @@
 # Cambios
 
-## Sin publicar
+## 0.1.1 — 2026-12-01
 
+Lo que entró a `main` después de la 0.1.0. Ninguna migración: si ya guardaste la configuración, tu fondo y tu tema no cambian. Sin probar: el fondo, el verde y los diálogos de GTK en una sesión real, y la actualización desde la 0.1.0 con `foo update` en una VM.
+
+- **Config de niri para quien no tiene una**: el paquete instala `/etc/niri/config.kdl` con los archivos de foo (layout, reglas y atajos). niri la usa cuando no hay `~/.config/niri/config.kdl`, así el primer inicio ya tiene los atajos de foo y no muestra la lista de atajos de niri. **Si niri ya creó su config de fábrica** (por ejemplo, con la 0.1.0), esa sigue mandando: corré `fooos setup` para que incluya los archivos de foo. [ADR 0022](docs/adr/0022-niri-system-config.md).
 - **Fondo**: foo dibuja el fondo por defecto (`wallpaper.enabled` en `true`). Sin imagen elegida es el de la bienvenida: las luces que flotan sobre el color base del tema. Si ya guardaste la configuración alguna vez, no cambia nada; si nunca lo hiciste y **usás otro programa de fondos** (`swww`, `swaybg`...), apagá el de foo con `foo wallpaper off`. [ADR 0023](docs/adr/0023-welcome-wallpaper-by-default.md).
 - **Verde por defecto**: el tema por defecto pasa a ser `foo-green` (antes `foo`, violeta), también en el inicio de sesión, el anillo de foco de niri y las luces del fondo. Si ya guardaste la configuración, sigue el tema que tenías; el violeta queda en Ajustes › Tema o con `foo theme set foo`. [ADR 0024](docs/adr/0024-green-by-default.md).
 - **Sin barras de título**: los diálogos de GTK 3 y 4 ya no tienen barra de encabezado arriba (`gtk-dialogs-use-header=false` en `/etc/xdg`).
