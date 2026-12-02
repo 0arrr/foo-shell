@@ -506,6 +506,68 @@ pub fn sync(env: &Env, colors: &Colors, theme: &crate::ThemeSettings) -> Report 
     report
 }
 
+/// La primera línea de la `~/.config/niri/config.kdl` que crea `food` ([`ensure_niri_config`]).
+/// `fooos setup` la reconoce y rehace el archivo desde la config de niri por defecto
+/// (`install/fooos/src/niri.rs` repite este texto; una prueba lo compara).
+pub const NIRI_CONFIG_MARK: &str = "// foo: created by food";
+
+/// Los archivos de niri de foo, en el orden en que se incluyen (los mismos que `fooos`).
+const NIRI_FILES: [&str; 3] = ["foo-layout.kdl", "foo-rules.kdl", "foo-binds.kdl"];
+
+/// La config de niri que crea `food` cuando la persona no tiene una: la de sistema de foo
+/// (`/etc/niri/config.kdl`, ADR 0022) más los colores del tema, que la de sistema no puede incluir
+/// porque niri no expande `~`. `niri_dir` es `<share>/compositors/niri`. Va en inglés como todo lo
+/// que se escribe en los archivos de la persona.
+pub fn niri_config(niri_dir: &Path, export_file: &Path) -> String {
+    let mut text = format!(
+        "{NIRI_CONFIG_MARK} because there was no niri config (ADR 0026).\n\
+         // It is foo's system config plus the theme colors, so the focus ring follows the wallpaper.\n\
+         // food never touches it again. To keep niri's own defaults too, run `fooos setup`: it rebuilds\n\
+         // this file from niri's default config (with a copy in config.kdl.foo-backup).\n\n"
+    );
+    for file in NIRI_FILES {
+        text.push_str(&format!("include \"{}\"\n", niri_dir.join(file).display()));
+    }
+    text.push_str(&format!("include \"{}\"\n", export_file.display()));
+    text
+}
+
+/// Crea `~/.config/niri/config.kdl` con [`niri_config`] **solo si no existe** y si ya están los
+/// archivos que incluye (los de foo en `niri_dir` y los colores del tema): niri no carga una config
+/// con un `include` que falta. Nunca cambia una config que ya está. Devuelve si la creó.
+///
+/// niri usa `/etc/niri/config.kdl` mientras no hay config propia y pasa a la nueva en cuanto aparece,
+/// sin reiniciar (probado con niri 26.04).
+pub fn ensure_niri_config(env: &Env, niri_dir: &Path) -> io::Result<bool> {
+    // Con `NIRI_CONFIG` niri lee otro archivo: el de `~/.config/niri` no lo usaría.
+    if std::env::var_os("NIRI_CONFIG").is_some_and(|v| !v.is_empty()) {
+        return Ok(false);
+    }
+    let config = env.config_home.join("niri/config.kdl");
+    // `symlink_metadata` y no `exists`: un enlace roto (dotfiles con stow o chezmoi) también es de la
+    // persona y no se reemplaza.
+    if fs::symlink_metadata(&config).is_ok() {
+        return Ok(false);
+    }
+    let export = env.niri_file();
+    if !export.exists() || !NIRI_FILES.iter().all(|f| niri_dir.join(f).exists()) {
+        return Ok(false);
+    }
+    let dir = env.config_home.join("niri");
+    fs::create_dir_all(&dir)?;
+    // Se escribe aparte y se enlaza con `hard_link`, que falla si `config.kdl` apareció en el medio
+    // (otro programa, `fooos setup`): niri nunca ve un archivo a medias y nada se pisa.
+    let tmp = dir.join(format!(".config.kdl.food-{}", std::process::id()));
+    fs::write(&tmp, niri_config(niri_dir, &export))?;
+    let linked = fs::hard_link(&tmp, &config);
+    let _ = fs::remove_file(&tmp);
+    match linked {
+        Ok(()) => Ok(true),
+        Err(e) if e.kind() == io::ErrorKind::AlreadyExists => Ok(false),
+        Err(e) => Err(e),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -558,6 +620,60 @@ mod tests {
             "0 también se escribe: se pisa lo de antes"
         );
         assert!(niri_kdl(&colors(), 20, true).contains("geometry-corner-radius 20"));
+    }
+
+    #[test]
+    fn food_creates_the_niri_config_only_when_there_is_none() {
+        let env = env("niriconfig");
+        let share = env.home.join("share/compositors/niri");
+        let config = env.config_home.join("niri/config.kdl");
+        // Sin los colores del tema todavía no: niri no carga un `include` que falta.
+        fs::create_dir_all(&share).unwrap();
+        for file in NIRI_FILES {
+            fs::write(share.join(file), "// foo\n").unwrap();
+        }
+        assert!(!ensure_niri_config(&env, &share).unwrap());
+        assert!(!config.exists());
+        // Con los colores, se crea con los tres archivos de foo y los colores al final.
+        sync(&env, &colors(), &plain(12));
+        assert!(ensure_niri_config(&env, &share).unwrap());
+        let text = fs::read_to_string(&config).unwrap();
+        assert!(text.starts_with(NIRI_CONFIG_MARK), "{text}");
+        let includes: Vec<&str> = text.lines().filter(|l| l.starts_with("include")).collect();
+        assert_eq!(includes.len(), 4, "{text}");
+        assert!(includes[0].ends_with("compositors/niri/foo-layout.kdl\""), "{text}");
+        assert!(includes[3].ends_with("foo/export/niri.kdl\""), "los colores van al final: {text}");
+        // Una config que ya está no se toca nunca, aunque sea la que creó food.
+        fs::write(&config, "// mía\n").unwrap();
+        assert!(!ensure_niri_config(&env, &share).unwrap());
+        assert_eq!(fs::read_to_string(&config).unwrap(), "// mía\n");
+        // Un enlace roto (dotfiles que todavía no se aplicaron) también es de la persona.
+        fs::remove_file(&config).unwrap();
+        std::os::unix::fs::symlink(env.home.join("dotfiles/niri.kdl"), &config).unwrap();
+        assert!(!ensure_niri_config(&env, &share).unwrap());
+        assert!(fs::symlink_metadata(&config).unwrap().file_type().is_symlink(), "el enlace sigue");
+        // Sin los archivos de foo (una compilación sin instalar), tampoco.
+        let env = env_without_config(&env);
+        assert!(!ensure_niri_config(&env, &env.home.join("nothing")).unwrap());
+        // No quedan temporales.
+        let left: Vec<_> = fs::read_dir(env.config_home.join("niri")).unwrap().flatten().collect();
+        assert!(left.is_empty(), "{left:?}");
+    }
+
+    fn env_without_config(env: &Env) -> Env {
+        let _ = fs::remove_file(env.config_home.join("niri/config.kdl"));
+        env.clone()
+    }
+
+    #[test]
+    fn fooos_knows_the_mark_of_the_config_food_creates() {
+        let fooos =
+            fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../install/fooos/src/niri.rs"))
+                .unwrap();
+        assert!(
+            fooos.contains(&format!("\"{NIRI_CONFIG_MARK}\"")),
+            "fooos tiene que reconocer {NIRI_CONFIG_MARK:?}"
+        );
     }
 
     #[test]

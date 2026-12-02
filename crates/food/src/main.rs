@@ -103,6 +103,22 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         }
     });
 
+    // En niri sin config propia (la de sistema de foo, ADR 0022), se crea una que también incluye los
+    // colores del tema, así el borde de la ventana activa sigue al fondo (ADR 0026). Antes se escriben
+    // los colores: niri no carga un `include` que falta. Una config que ya está no se toca nunca.
+    if compositor.name() == "niri" {
+        std::thread::spawn(|| {
+            let Ok(config) = foo_config::load() else { return };
+            let _ = foo_config::export::apply(&config, &foo_config::theme::resolve(&config));
+            let env = foo_config::export::Env::system();
+            let niri_dir = std::path::Path::new("/usr/share/foo/compositors/niri");
+            if let Ok(true) = foo_config::export::ensure_niri_config(&env, niri_dir) {
+                let path = env.config_home.join("niri/config.kdl").display().to_string();
+                eprintln!("food: {}", t!("food-niri-config-created", path = path));
+            }
+        });
+    }
+
     let path = socket_path();
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;

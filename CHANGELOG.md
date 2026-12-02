@@ -1,5 +1,9 @@
 # Cambios
 
+## Sin publicar
+
+- **El borde sigue al fondo sin `fooos setup`**: si no tenés config de niri propia, `food` crea `~/.config/niri/config.kdl` con la de foo y los colores del tema, así el borde de la ventana activa toma el color del fondo (antes quedaba verde fijo). Nunca toca una config que ya tenés. `fooos setup` reconoce la que creó `food` y la rehace con la de niri por defecto. [ADR 0026](docs/adr/0026-food-creates-the-niri-config.md).
+
 ## 0.1.1 — 2026-12-01
 
 Lo que entró a `main` después de la 0.1.0. Ninguna migración: si ya guardaste la configuración, tu fondo y tu tema no cambian. Sin probar: el fondo, el verde y los diálogos de GTK en una sesión real, y la actualización desde la 0.1.0 con `foo update` en una VM.

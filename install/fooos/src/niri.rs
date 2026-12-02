@@ -24,6 +24,11 @@ const REPLACED_INCLUDES: [&str; 4] = ["foo.kdl", "foo-windows.kdl", "foo-power.k
 
 const MARK: &str = "// foo: ";
 
+/// La primera línea de la config que crea `food` cuando no hay una (ADR 0026; el mismo texto que
+/// `foo_config::export::NIRI_CONFIG_MARK`, una prueba de `foo-config` los compara). Esa config no es de la
+/// persona: se rehace desde la de niri por defecto, como si no hubiera ninguna.
+const CREATED_BY_FOOD: &str = "// foo: created by food";
+
 /// Una tecla normalizada: los modificadores en minúsculas y ordenados (`Ctrl+Mod+X` = `Mod+Ctrl+X`).
 fn normalize(key: &str) -> String {
     let parts: Vec<&str> = key.split('+').collect();
@@ -190,7 +195,15 @@ pub fn apply(
     }
     let config = niri_dir.join("config.kdl");
     let (base, existed) = match fs::read_to_string(&config) {
-        Ok(text) => (text, true),
+        Ok(text) if !text.starts_with(CREATED_BY_FOOD) => (text, true),
+        // La creó `food`: se guarda la copia igual y se arma desde la de niri por defecto.
+        Ok(_) => {
+            let backup = niri_dir.join("config.kdl.foo-backup");
+            if !backup.exists() {
+                fs::copy(&config, &backup)?;
+            }
+            (fs::read_to_string(default_config).unwrap_or_default(), false)
+        }
         Err(_) => (fs::read_to_string(default_config).unwrap_or_default(), false),
     };
     let binds = fs::read_to_string(niri_dir.join("foo-binds.kdl"))?;
@@ -300,6 +313,18 @@ mod tests {
         assert!(fs::read_to_string(niri.join("config.kdl"))
             .unwrap()
             .contains("// foo: Mod+T { spawn \"alacritty\"; }"));
+        // La que creó food (ADR 0026) no es de la persona: se rehace desde la de niri por defecto.
+        let by_food = format!(
+            "{CREATED_BY_FOOD} because there was no niri config.\ninclude \"/usr/share/foo/compositors/niri/foo-layout.kdl\"\n"
+        );
+        fs::write(niri.join("config.kdl"), &by_food).unwrap();
+        fs::remove_file(niri.join("config.kdl.foo-backup")).unwrap();
+        apply(&niri, &share, &root.join("default.kdl"), &export, &mut out).unwrap();
+        let text = fs::read_to_string(niri.join("config.kdl")).unwrap();
+        assert!(text.contains("// foo: Mod+T { spawn \"alacritty\"; }"), "{text}");
+        assert!(!text.contains("/usr/share/foo/compositors") && !text.contains(CREATED_BY_FOOD), "{text}");
+        assert!(text.contains("include \"foo-binds.kdl\""), "{text}");
+        assert_eq!(fs::read_to_string(niri.join("config.kdl.foo-backup")).unwrap(), by_food);
         let _ = fs::remove_dir_all(&root);
     }
 }
