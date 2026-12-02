@@ -35,7 +35,9 @@ fn foo_action(args: &[&str]) -> Option<(&'static str, &'static str)> {
             ("modules", "emoji")
         }
         ["launcher", "toggle" | "open", "clipboard"] | ["clipboard", ..] => ("modules", "clipboard"),
+        ["launcher", "toggle" | "open", "--beside"] => ("modules", "launcher-beside"),
         ["launcher", "toggle" | "open"] | ["launcher"] => ("modules", "launcher"),
+        ["browser"] => ("modules", "browser"),
         ["terminal", ..] => ("modules", "terminal"),
         ["files", ..] => ("modules", "files"),
         ["wallpaper", "picker", ..] => ("modules", "wallpaper"),
@@ -76,6 +78,8 @@ fn command_action(argv: &[&str]) -> Option<(&'static str, &'static str)> {
 pub fn label(action: &str) -> Option<String> {
     Some(match action {
         "launcher" => t!("compositor-keys-launcher"),
+        "launcher-beside" => t!("compositor-keys-launcher-beside"),
+        "browser" => t!("compositor-keys-browser"),
         "emoji" => t!("compositor-keys-emoji"),
         "clipboard" => t!("compositor-keys-clipboard"),
         "terminal" => t!("compositor-keys-terminal"),
@@ -373,8 +377,10 @@ mod tests {
         for expected in [
             triple("modules", "launcher", "Super + Espacio"),
             triple("modules", "terminal", "Super + Enter"),
-            triple("modules", "settings", "Super + H"),
-            triple("modules", "power-menu", "Super + Esc"),
+            triple("modules", "launcher-beside", "Super + Ctrl + Espacio"),
+            triple("modules", "browser", "Super + F"),
+            triple("modules", "settings", "Super + S"),
+            triple("modules", "power-menu", "Super + Supr"),
             triple("media", "volume-up", "Tecla de volumen +"),
             triple("media", "volume-mute", "Tecla de silencio"),
             triple("media", "brightness-down", "Tecla de brillo −"),

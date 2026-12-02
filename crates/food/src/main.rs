@@ -353,6 +353,11 @@ fn handle(
                             if let Some(tab) = tab {
                                 event["tab"] = json!(tab);
                             }
+                            // `foo launcher open --beside`: la aplicación elegida se abre al lado de la
+                            // ventana con foco.
+                            if request.get("beside").and_then(Value::as_bool) == Some(true) {
+                                event["beside"] = json!(true);
+                            }
                             broadcast_line(subscribers, &event.to_string());
                             json!({ "ok": "sent" })
                         }

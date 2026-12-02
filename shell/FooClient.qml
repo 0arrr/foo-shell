@@ -31,6 +31,9 @@ Item {
     // El panel de ajustes rápidos está abierto: el OSD se calla mientras tanto.
     property bool quickSettingsOpen: false
     property bool launcherOpen: false
+    // El lanzador se abrió con `foo launcher open --beside`: la aplicación que se elija se abre al lado
+    // de la ventana con foco, las dos con la mitad del ancho.
+    property bool launcherBeside: false
     // El visor de fondos de pantalla (wallpaper/WallpaperPicker.qml).
     property bool wallpaperPickerOpen: false
     // La bienvenida del primer inicio (`foo welcome`, ver welcome/Welcome.qml).
@@ -164,8 +167,11 @@ Item {
     }
 
     function openLauncher() { launcherOpen = true; }
-    function closeLauncher() { launcherOpen = false; }
-    function toggleLauncher() { launcherOpen = !launcherOpen; }
+    function closeLauncher() { launcherOpen = false; launcherBeside = false; }
+    function toggleLauncher() {
+        launcherOpen = !launcherOpen;
+        if (!launcherOpen) launcherBeside = false;
+    }
     function openWallpaperPicker() { wallpaperPickerOpen = true; }
     function closeWallpaperPicker() { wallpaperPickerOpen = false; }
     function openPowerMenu() { powerMenuOpen = true; }
@@ -191,7 +197,11 @@ Item {
     // Activa un resultado ejecutando su acción con `foo` (lanzar, enfocar, abrir o correr) y cierra
     // el lanzador. La UI no necesita saber qué hace cada tipo.
     function runItem(item) {
-        act(item.action);
+        // Abierto con `Ctrl+Mod+Space`: la aplicación va al lado de la ventana con foco.
+        if (launcherBeside && item.action && item.action[0] === "launch" && item.action.length === 2)
+            act(["launch", item.action[1], "--beside"]);
+        else
+            act(item.action);
         closeLauncher();
     }
 
@@ -437,6 +447,8 @@ Item {
                             root.launcherTab = event.tab;
                             if (other) return;
                         }
+                        // `foo launcher open --beside` (`Ctrl+Mod+Space`); cualquier otra apertura, no.
+                        if (action !== "close") root.launcherBeside = event.beside === true;
                         if (action === "toggle") root.toggleLauncher();
                         else if (action === "open") root.openLauncher();
                         else if (action === "close") root.closeLauncher();

@@ -4,6 +4,7 @@
 //! - [`search`]: busca por coincidencia aproximada y sube lo que más se usa.
 //! - [`files`]: índice de archivos y carpetas para buscar por nombre.
 //! - [`launcher`]: junta aplicaciones, ventanas, archivos, comandos y paquetes.
+//! - [`edit`]: copiar, pegar y cortar en la ventana con foco (`Mod+C/V/X`).
 //! - [`emoji`]: la tabla de emojis, su búsqueda y copiarlos al portapapeles.
 //! - [`packages`]: búsqueda e instalación de paquetes de Arch (repositorios y AUR).
 //! - [`clipboard`]: el historial del portapapeles (`cliphist`).
@@ -23,6 +24,7 @@ pub mod clipboard;
 pub mod desktop;
 pub mod distros;
 pub mod dock;
+pub mod edit;
 pub mod emoji;
 pub mod exec;
 pub mod files;

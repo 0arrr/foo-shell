@@ -6,6 +6,13 @@
 - **Ir al agente**: un clic en un foodie flotante o en un renglón del panel de agentes enfoca la terminal donde corre ese agente; `Mod+A` va a la del que más te necesita (`foo agent focus`). El clic derecho en un foodie deja fija su etiqueta (antes era el clic). No anda si el agente corre adentro de tmux o por SSH. [ADR 0028](docs/adr/0028-go-to-the-agent.md).
 - **Foodies: flotantes o en la barra, y el tamaño en vivo**: en Ajustes › Foodies, una sola opción «Dónde se ven» (Flotantes, En la barra o Los dos) reemplaza los dos interruptores. El tamaño de los flotantes ahora cambia al momento (antes quedaban cortados hasta reiniciar la shell). [ADR 0027](docs/adr/0027-foodies-placement-and-live-size.md).
 - **El borde sigue al fondo sin `fooos setup`**: si no tenés config de niri propia, `food` crea `~/.config/niri/config.kdl` con la de foo y los colores del tema, así el borde de la ventana activa toma el color del fondo (antes quedaba verde fijo). Nunca toca una config que ya tenés. `fooos setup` reconoce la que creó `food` y la rehace con la de niri por defecto. [ADR 0026](docs/adr/0026-food-creates-the-niri-config.md).
+- **Atajos nuevos** ([docs/keybindings.md](docs/keybindings.md), [ADR 0025](docs/adr/0025-personal-keybindings.md)):
+  - `Ctrl+Mod+Space` abre el lanzador y la aplicación elegida va al lado de la ventana con foco, las dos con la mitad del ancho.
+  - `Mod+T` cambia el modo de la ventana: en mosaico → flotante → pantalla completa.
+  - `Mod+F` abre el navegador por defecto.
+  - `Mod+C`, `Mod+V` y `Mod+X` copian, pegan y cortan (en los terminales, con `Ctrl+Shift`).
+- **Atajos que cambian de tecla**: los ajustes pasan de `Mod+H` a `Mod+S`, el menú de energía de `Mod+Esc` a `Mod+Supr`, centrar la columna de `Mod+C` a `Mod+Shift+C`, y `Mod+H` ahora va a la columna de la izquierda (como `Mod+L` a la derecha). Dejan de existir `Mod+F` para pantalla completa (queda `Mod+Shift+F`), `Mod+V` para flotante (lo hace `Mod+T`) y `Mod+S` para apilar (quedan `Mod+[` y `Mod+]`). Si instalaste con `fooos setup`, tus atajos son una copia en `~/.config/niri/`: volvé a correr `fooos setup` para tener los nuevos.
+- **Comandos nuevos**: `foo window cycle`, `foo browser`, `foo edit copy|paste|cut`, `foo launch <aplicación> --beside` y `foo launcher toggle|open --beside`.
 
 ## 0.1.1 — 2026-12-01
 

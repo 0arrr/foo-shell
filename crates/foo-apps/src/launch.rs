@@ -51,6 +51,19 @@ pub fn run_shell(command: &str, in_terminal: bool, terminal: Option<&str>, path:
     spawn_argv(&argv, None)
 }
 
+/// El navegador por defecto: el id de su `.desktop` según `xdg-settings get default-web-browser` o,
+/// si eso no dice nada, la aplicación que abre los enlaces `https` (`xdg-mime`). `None` si no hay.
+pub fn default_browser() -> Option<String> {
+    let ask = |program: &str, args: &[&str]| -> Option<String> {
+        let out =
+            Command::new(program).args(args).stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
+        let id = String::from_utf8_lossy(&out.stdout).trim().to_string();
+        (out.status.success() && id.ends_with(".desktop")).then_some(id)
+    };
+    ask("xdg-settings", &["get", "default-web-browser"])
+        .or_else(|| ask("xdg-mime", &["query", "default", "x-scheme-handler/https"]))
+}
+
 /// Abre un archivo o una carpeta con la aplicación que corresponda (`xdg-open`).
 pub fn open(target: &str) -> Result<u32> {
     if !std::path::Path::new(target).exists() {

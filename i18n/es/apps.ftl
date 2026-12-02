@@ -19,6 +19,8 @@ apps-launch-no-terminal = no encontré ningún terminal (instalá uno: kitty, fo
 
 apps-emoji-unknown = { $emoji } no es un emoji conocido
 apps-emoji-no-wl-copy = no encontré wl-copy: instalá wl-clipboard
+apps-edit-no-wtype = no encontré wtype: instalalo para copiar, pegar y cortar con los atajos de foo
+apps-edit-wtype-failed = wtype no pudo mandar las teclas a la ventana
 apps-emoji-run-failed = no pude ejecutar { $program }: { $error }
 apps-emoji-clipboard-write-failed = no pude escribir en el portapapeles
 apps-emoji-clipboard-write-error = no pude escribir en el portapapeles: { $error }

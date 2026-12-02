@@ -42,6 +42,18 @@ pub struct Workspace {
     pub urgent: bool,
 }
 
+/// Cómo está puesta una ventana: lo que va cambiando `foo window cycle`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum WindowMode {
+    /// En el mosaico (una columna de niri).
+    Tiled,
+    /// Flotando sobre las demás.
+    Floating,
+    /// En pantalla completa.
+    Fullscreen,
+}
+
 /// Una ventana.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Window {
