@@ -20,7 +20,7 @@ La lógica ya estaba: `BarSection::from_name` acepta `start|left|top`, `center`,
 
 - Ningún cambio de comportamiento nuevo: las posiciones ya se mapeaban; ahora se exponen y se documentan como la opción de colocación.
 - `foo bar layout` sigue mostrando start/center/end/hidden.
-- **Alcance: solo la barra de antes.** `foo bar move` escribe en `bar.layout`, que solo leen `bar.style fill` y `notch`. La barra del diseño (`modular` y `solid`) lee `bar.modules`, así que ahí `foo bar move` cambia el JSON pero no mueve nada. Esto ya era así antes de este ADR; acá se documenta. Que `foo bar move` también edite `bar.modules` en el estilo del diseño queda como decisión abierta (toca el núcleo en Rust).
+- **Alcance: solo la barra de antes.** `foo bar move` escribe en `bar.layout`, que solo leen `bar.style fill` y `notch`. La barra del diseño (`modular` y `solid`) lee `bar.modules`, así que ahí `foo bar move` cambia el JSON pero no mueve nada. Esto ya era así antes de este ADR; acá se documenta. Lo resuelve el [ADR 0033](0033-bar-move-follows-the-drawn-bar.md): `foo bar move` pasa a seguir a la barra que se dibuja.
 
 ## Cómo se probó
 

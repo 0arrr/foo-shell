@@ -23,7 +23,7 @@ Un valor inválido o una clave desconocida no escribe nada y sale con código 2.
 
 ### Módulos de la barra
 
-Solo en los estilos de antes (`fill` y `notch`). `bar.layout` dice qué módulos van en cada parte de la barra y en qué orden. Se cambia arrastrando en la ventana de ajustes ([settings.md](settings.md)) o con `foo bar`.
+Solo en los estilos de antes (`fill` y `notch`). `bar.layout` dice qué módulos van en cada parte de la barra y en qué orden. Se cambia arrastrando en la ventana de ajustes ([settings.md](settings.md)) o con `foo bar` (que con la barra del diseño edita `bar.modules`: [bar.md](bar.md)).
 
 | Clave | Tipo | Por defecto | Significado |
 |---|---|---|---|

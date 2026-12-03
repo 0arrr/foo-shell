@@ -15,7 +15,7 @@ Todo lo de la UI existe como comando de `foo`, con `--json` para leerlo. `foo he
 foo theme | theme list | theme set <nombre> | theme auto on
 foo theme radius 12            # esquinas de las ventanas de niri
 foo wallpaper set <imagen> | next | picker
-foo bar | bar move <módulo> <start|center|end|hidden>
+foo bar | bar move <módulo> <start|left|top|center|end|right|bottom|hidden> [posición]   # sigue a la barra que se dibuja
 foo settings [pestaña]
 foo launcher toggle
 foo config get <clave> | config set <clave> <valor>

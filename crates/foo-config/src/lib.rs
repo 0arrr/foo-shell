@@ -102,6 +102,15 @@ pub struct Bar {
     pub styles: BarStyles,
 }
 
+impl Bar {
+    /// Si la barra que se dibuja es la del diseño (`modular` o `solid`, arriba): esa lee `bar.modules`.
+    /// Con `fill` o `notch`, o en otro borde, es la de antes y lee `bar.layout`. Es la misma cuenta
+    /// que hace `shell/shell.qml` (`designBar`).
+    pub fn uses_design(&self) -> bool {
+        matches!(self.style, BarStyle::Modular | BarStyle::Solid) && self.position == BarPosition::Top
+    }
+}
+
 impl Default for Bar {
     fn default() -> Self {
         Self {
@@ -190,6 +199,55 @@ impl Default for BarModules {
 }
 
 impl BarModules {
+    /// Dónde está un módulo ahora: izquierda (`Start`), notch (`Center`), derecha (`End`) o ninguna
+    /// (`Hidden`).
+    pub fn section_of(&self, id: &str) -> BarSection {
+        let has = |groups: &Vec<Vec<String>>| groups.iter().any(|g| g.iter().any(|m| m == id));
+        if has(&self.left) {
+            BarSection::Start
+        } else if has(&self.center) {
+            BarSection::Center
+        } else if has(&self.right) {
+            BarSection::End
+        } else {
+            BarSection::Hidden
+        }
+    }
+
+    /// Los módulos que no están en ninguna parte, en el orden de [`DESIGN_MODULES`].
+    pub fn hidden(&self) -> Vec<String> {
+        DESIGN_MODULES
+            .iter()
+            .filter(|id| self.section_of(id) == BarSection::Hidden)
+            .map(|id| id.to_string())
+            .collect()
+    }
+
+    /// Mueve un módulo a una parte, como un grupo propio en la posición `index` (desde 0, contando
+    /// grupos; al final si no se dice o se pasa). `Hidden` lo saca de la barra. Si venía de un grupo
+    /// con otros módulos, los demás se quedan juntos. Falla si el módulo no existe.
+    pub fn move_module(&mut self, id: &str, to: BarSection, index: Option<usize>) -> Result<()> {
+        if !DESIGN_MODULES.contains(&id) {
+            let modules = DESIGN_MODULES.join(", ");
+            return Err(Error::Invalid(t!("config-bar-module-unknown", id = id, modules = modules)));
+        }
+        for groups in [&mut self.left, &mut self.center, &mut self.right] {
+            for group in groups.iter_mut() {
+                group.retain(|m| m != id);
+            }
+            groups.retain(|group| !group.is_empty());
+        }
+        let target = match to {
+            BarSection::Start => &mut self.left,
+            BarSection::Center => &mut self.center,
+            BarSection::End => &mut self.right,
+            BarSection::Hidden => return Ok(()),
+        };
+        let at = index.map_or(target.len(), |i| i.min(target.len()));
+        target.insert(at, vec![id.to_string()]);
+        Ok(())
+    }
+
     fn validate(&self) -> Result<()> {
         let mut seen: Vec<&str> = Vec::new();
         for (part, groups) in [("left", &self.left), ("center", &self.center), ("right", &self.right)] {
@@ -1301,6 +1359,56 @@ fn save_to(file: &Path, config: &Config) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_design_bar_reads_bar_modules_only_when_it_is_drawn() {
+        let mut bar = Bar::default();
+        assert!(bar.uses_design());
+        bar.style = BarStyle::Solid;
+        assert!(bar.uses_design());
+        bar.style = BarStyle::Fill;
+        assert!(!bar.uses_design());
+        bar.style = BarStyle::Modular;
+        bar.position = BarPosition::Left;
+        assert!(!bar.uses_design());
+    }
+
+    #[test]
+    fn moving_a_design_module_makes_it_a_group_of_its_own() {
+        let mut modules = BarModules::default();
+        assert_eq!(modules.section_of("clock"), BarSection::Center);
+        modules.move_module("clock", BarSection::End, None).unwrap();
+        assert_eq!(modules.section_of("clock"), BarSection::End);
+        // `clock` venía con `weather` en un grupo: `weather` se queda sola en el notch.
+        assert_eq!(modules.center, vec![vec!["weather".to_string()]]);
+        assert_eq!(modules.right.last(), Some(&vec!["clock".to_string()]));
+        modules.validate().unwrap();
+
+        // La posición cuenta grupos, desde 0, y se pasa al final si es muy grande.
+        modules.move_module("power", BarSection::Start, Some(0)).unwrap();
+        assert_eq!(modules.left.first(), Some(&vec!["power".to_string()]));
+        modules.move_module("battery", BarSection::Start, Some(99)).unwrap();
+        assert_eq!(modules.left.last(), Some(&vec!["battery".to_string()]));
+        modules.validate().unwrap();
+    }
+
+    #[test]
+    fn hiding_a_design_module_takes_it_out_and_drops_empty_groups() {
+        let mut modules = BarModules::default();
+        modules.move_module("launcher", BarSection::Hidden, None).unwrap();
+        assert_eq!(modules.section_of("launcher"), BarSection::Hidden);
+        assert_eq!(modules.hidden(), vec!["launcher".to_string()]);
+        assert!(modules.left.iter().all(|g| !g.is_empty() && !g.contains(&"launcher".to_string())));
+        modules.validate().unwrap();
+    }
+
+    #[test]
+    fn a_module_of_the_old_bar_is_not_a_design_module() {
+        let mut modules = BarModules::default();
+        let before = modules.clone();
+        assert!(modules.move_module("title", BarSection::Start, None).is_err());
+        assert_eq!(modules, before);
+    }
+
     use super::*;
 
     fn temp(name: &str) -> PathBuf {

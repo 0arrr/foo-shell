@@ -15,18 +15,21 @@ La barra por defecto es la del diseño: el artboard «Topbar» del canvas, copia
 
 Tres listas, `left`, `center` y `right`, de **grupos**: los módulos de un grupo comparten cápsula. Los del centro van en el notch. Un módulo que no está en ninguna lista no se muestra.
 
-## Colocar un módulo (barra de antes)
+## Colocar un módulo (`foo bar move`)
 
-**Solo con la barra de antes** (`bar.style fill` o `notch`, o `bar.position` en otro borde). En la barra del diseño (`modular` y `solid`) `foo bar move` **no mueve nada**: escribe en `bar.layout`, que esa barra no lee; para ella se usa `bar.modules` (arriba) o la página **Barra** de Ajustes.
+`foo bar move <módulo> <start|left|top|center|end|right|bottom|hidden> [posición]` coloca un módulo en una de las partes de la barra, y `foo bar reset` vuelve al orden por defecto. Trabaja sobre la lista que lee la barra que se está dibujando ([ADR 0033](adr/0033-bar-move-follows-the-drawn-bar.md)):
 
-`foo bar move <módulo> <start|left|top|center|end|right|bottom|hidden> [posición]` coloca un módulo en una de las partes de la barra de antes:
+- **Barra del diseño** (`modular` o `solid`, arriba): edita `bar.modules`. El módulo queda como un **grupo propio** (si venía en una cápsula con otros, los demás se quedan juntos), y la posición cuenta grupos desde 1. Los módulos son los de esta barra: `launcher`, `workspaces`, `media`, `clock`, `weather`, `tray`, `sysmon`, `keyboard`, `network`, `bluetooth`, `volume`, `battery`, `layout` y `power`.
+- **Barra de antes** (`fill`, `notch` u otro borde): edita `bar.layout`, con los módulos de [config.md](config.md).
 
-- `start`, `left` o `top`: se pone a la izquierda (o arriba, en una barra vertical).
-- `center`: lo deja en el centro.
-- `end`, `right` o `bottom`: se pone a la derecha (o abajo, en una barra vertical).
+Las partes:
+
+- `start`, `left` o `top`: a la izquierda (o arriba, en una barra vertical).
+- `center`: al centro (el notch, en la barra del diseño).
+- `end`, `right` o `bottom`: a la derecha (o abajo, en una barra vertical).
 - `hidden`: lo saca de la barra.
 
-La posición es un número desde 1 y mueve el módulo dentro de la lista de `bar.layout` ([config.md](config.md)).
+`foo bar layout` y `foo bar modules` muestran las listas de la barra que se dibuja; con `--json`, `layout` suma el campo `design` (`true` si son las de la barra del diseño, con los grupos aplanados).
 
 ```sh
 foo config set bar.modules '{"left":[["launcher"],["workspaces"],["media"]],"center":[["clock","weather"]],"right":[["tray"],["sysmon"],["keyboard","network","bluetooth","volume","battery"],["layout","power"]]}'
