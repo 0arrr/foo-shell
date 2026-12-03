@@ -28,27 +28,16 @@ settings-unit-minutes = { $value } min
 
 ## Bar
 
-settings-bar-section-shape = Shape
 settings-bar-style = Style
-settings-bar-style-hint = Modular and solid are the designed bar (at the top, with the clock notch). Tab and strip are the previous ones, with modules of your choice.
 settings-bar-style-modular = Modular
 settings-bar-style-solid = Solid
-settings-bar-style-notch = Tab
-settings-bar-style-fill = Strip
 settings-bar-position = Position
 settings-bar-position-bottom = Bottom
 settings-bar-position-top = Top
 settings-bar-position-left = Left
 settings-bar-position-right = Right
-settings-bar-height = Thickness
-settings-bar-height-hint = Height of the bar (or width, if it sits on a side).
-settings-bar-width = Length
-settings-bar-width-hint = How much of the edge it takes. Only matters with the “tab” style.
-settings-bar-section-modules = Modules
 # @dynamic Only in the search (SearchIndex.js): the order editor has no title.
 settings-bar-layout = Module order
-settings-bar-layout-help = Drag each module wherever you want: start, center or end (on a vertical bar: top, middle and bottom). Hidden ones are not shown. With the keyboard: pick a module with a click; ← → move it between parts, ↑ ↓ move it within its part and Del hides it.
-settings-bar-layout-reset = Reset the order
 settings-bar-layout-start = Start
 settings-bar-layout-start-hint = left / top
 settings-bar-layout-center = Center
@@ -77,113 +66,26 @@ settings-bar-module-status = food status
 
 ## Theme
 
-settings-theme-section-theme = Theme
 # @dynamic Only in the search (SearchIndex.js): the theme grid has no title.
 settings-theme-name = Theme
-settings-theme-auto-on-hint = The colors come from the wallpaper: turn that option off to use one of these themes.
-settings-theme-section-wallpaper-colors = Colors from the wallpaper
-settings-theme-auto = Take the colors from the wallpaper
-settings-theme-auto-hint = Needs matugen. They change on their own when the wallpaper changes (Wallpaper tab).
-settings-theme-mode = Light or dark
 settings-theme-mode-dark = Dark
 settings-theme-mode-light = Light
-settings-theme-mode-auto = Based on the image
-settings-theme-scheme = Scheme
 # @dynamic
 settings-theme-scheme-hint = How vivid the colors are (tonal-spot is the softest; vibrant, the strongest).
-settings-theme-section-windows = Windows
-settings-theme-radius = Rounded corners
-settings-theme-radius-hint = How round the window corners are (0 keeps them square). Applied by niri: its config has to include { -brand }'s file.
-settings-theme-section-typography = Typography
-settings-theme-font = Font family
-settings-theme-font-hint = The name of an installed family. Default is Roboto Flex, the design's (Roboto if it isn't installed). It applies instantly.
-settings-theme-section-colors = Individual colors
-settings-theme-colors-help = They override a color of the theme (or of the wallpaper). Written as #rrggbb; empty uses the theme's.
-settings-theme-color-base = Background
-settings-theme-color-surface = Surface
-settings-theme-color-accent = Accent
-settings-theme-color-text = Text
-settings-theme-color-dim = Dim text
-settings-theme-color-danger = Danger
-settings-theme-reset = Back to the { -brand } theme
 
 ## Wallpaper
 
-settings-wallpaper-section-wallpaper = Wallpaper
-settings-wallpaper-enabled = Let { -brand } draw the wallpaper
-settings-wallpaper-enabled-hint = When off, it draws nothing (in case you use another wallpaper program).
-settings-wallpaper-video-on-battery = Video wallpaper on battery
-settings-wallpaper-video-on-battery-hint = When off, a video wallpaper pauses while the computer is unplugged (uses less battery).
-settings-wallpaper-no-image = No image
-settings-wallpaper-previous = Previous
-settings-wallpaper-next = Next
-settings-wallpaper-random = Random
 # @dynamic Only in the search (SearchIndex.js): it leads to the button below.
 settings-wallpaper-pick = Pick from the folder
-settings-wallpaper-pick-button = Pick from the folder…
-settings-wallpaper-dir = Wallpaper folder
-settings-wallpaper-dir-hint = Previous, next and random pick from here.
-settings-wallpaper-dir-placeholder = ~/Pictures/Wallpapers
-settings-wallpaper-dir-use = Use this folder
-settings-wallpaper-section-auto = Change automatically
-settings-wallpaper-interval = Change the wallpaper every
-settings-wallpaper-interval-hint = Minutes. At 0 it does not change on its own. food does it, even if the shell restarts.
-settings-wallpaper-order = In what order
-settings-wallpaper-order-sequential = One after another
-settings-wallpaper-order-random = Random
-settings-wallpaper-section-monitors = Wallpaper per monitor
 # @dynamic Only in the search (SearchIndex.js): the rows carry each monitor's name.
 settings-wallpaper-monitors = Wallpaper per monitor
-settings-wallpaper-monitors-help = Each monitor can have its own wallpaper; the ones that don't use the shared one (the theme colors come from that one).
-settings-wallpaper-monitor-shared = uses the shared wallpaper
-settings-wallpaper-monitor-unset = Use the shared one
-settings-wallpaper-fit = Fit
-settings-wallpaper-fit-fill = Fill
-settings-wallpaper-fit-fit = Whole
-settings-wallpaper-fit-stretch = Stretch
-settings-wallpaper-fit-center = Centered
 
 ## Launcher
 
-settings-launcher-section-launcher = Launcher
 settings-launcher-terminal = Terminal
-settings-launcher-terminal-hint = For applications that ask for one. Empty: the one in $TERMINAL or the first installed.
-settings-launcher-results = Results
-settings-launcher-results-hint = How many are shown at once.
-settings-launcher-section-files = File search
-settings-launcher-files = Search files
-settings-launcher-files-hint = With the “f ” prefix in the launcher. When off, no folder is scanned.
-settings-launcher-files-roots = Folders
-settings-launcher-files-roots-hint = Separated by commas. Empty: your home folder.
-settings-launcher-files-roots-placeholder = ~/Documents, /mnt/data
 
 ## Notifications
 
-settings-notifications-section-cards = Cards
-settings-notifications-position = Corner
-settings-notifications-position-top-left = Top left
-settings-notifications-position-top-right = Top right
-settings-notifications-position-bottom-left = Bottom left
-settings-notifications-position-bottom-right = Bottom right
-settings-notifications-monitors = Monitors
-settings-notifications-monitors-hint = On which ones the cards are shown.
-settings-notifications-monitors-focused = The focused one
-settings-notifications-monitors-all = All
-settings-notifications-group = Group by application
-settings-notifications-group-hint = The newest card of each application is shown, plus “N more” to open the rest.
-settings-notifications-timeout = Duration
-settings-notifications-timeout-hint = Seconds a normal card stays visible.
-settings-notifications-max-visible = At once
-settings-notifications-max-visible-hint = How many cards are shown together.
-settings-notifications-section-history = History and sound
-settings-notifications-history = History
-settings-notifications-history-hint = How many notifications are kept.
-settings-notifications-sound = Sound
-settings-notifications-sound-hint = The one the application asks for. Needs pw-play, paplay or canberra-gtk-play.
-settings-notifications-sound-volume = Sound volume
-settings-notifications-sound-volume-hint = Specific to notifications: it does not change the system volume.
-settings-notifications-default-sound = Default sound
-settings-notifications-default-sound-hint = A theme sound (for example message-new-instant) for those that ask for none. Empty: none.
 
 ## Foodies
 

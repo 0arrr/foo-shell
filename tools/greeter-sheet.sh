@@ -5,7 +5,8 @@
 #
 #   tools/greeter-sheet.sh <carpeta> [idioma] [estados…]
 #   estados: chosen typing error ok busy users sessions confirm (todos si no se dice)
-#   GREETER_BG=<imagen> usa esa imagen de fondo; GREETER_FOODIE=true prende a Robotín.
+#   GREETER_BG=<imagen, GIF o video> usa ese fondo (GREETER_BG_KIND=image|animated|video, GREETER_BG_FIT=fill|fit|
+#   stretch|center); GREETER_ANIMATIONS=false deja quietas las luces; GREETER_FOODIE=true prende a Robotín.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -24,6 +25,7 @@ for state in "${states[@]}"; do
     LANGUAGE="$lang" LANG="${lang/-/_}.UTF-8" QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
         timeout 60 "$qml" "$root/sddm/greeter-sheet.qml" -- \
         "--GREETER_OUT=$out/greeter-$state$suffix.png" "--GREETER_STATE=$state" \
-        "--GREETER_BG=${GREETER_BG:-}" "--GREETER_FOODIE=${GREETER_FOODIE:-false}" 2>&1 \
+        "--GREETER_BG=${GREETER_BG:-}" "--GREETER_BG_KIND=${GREETER_BG_KIND:-image}" "--GREETER_BG_FIT=${GREETER_BG_FIT:-fill}" \
+        "--GREETER_ANIMATIONS=${GREETER_ANIMATIONS:-true}" "--GREETER_FOODIE=${GREETER_FOODIE:-false}" 2>&1 \
         | grep -E 'GREETER_|rror|arning' || true
 done

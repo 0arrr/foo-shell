@@ -224,7 +224,14 @@ fn the_qml_module_is_up_to_date() {
     let path = root().join("shell/i18n/catalogs.js");
     let want = qml::export().unwrap();
     let have = fs::read_to_string(&path).unwrap_or_default();
-    assert!(have == want, "{} está viejo: corré tools/i18n-export.sh", path.display());
+    // Si está viejo, dice dónde: la primera línea que no coincide.
+    let first = want.lines().zip(have.lines()).enumerate().find(|(_, (w, h))| w != h);
+    let (nh, nw) = (have.lines().count(), want.lines().count());
+    let hint = match first {
+        Some((n, (w, h))) => format!("línea {}:\n  esperado: {w}\n  en el archivo: {h}", n + 1),
+        None => format!("{nh} líneas en el archivo y {nw} esperadas"),
+    };
+    assert!(have == want, "{} está viejo: corré tools/i18n-export.sh\n{hint}", path.display());
 }
 
 fn vars_in_pattern(p: &Pattern<&str>, out: &mut BTreeSet<String>) {

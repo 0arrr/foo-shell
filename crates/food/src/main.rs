@@ -20,7 +20,7 @@ use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::PathBuf;
-use std::process::ExitCode;
+use std::process::{Command, ExitCode, Stdio};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime};
@@ -835,6 +835,9 @@ fn watch_config(subscribers: &Subscribers) {
     let stamp = || std::fs::metadata(&path).and_then(|m| m.modified()).ok();
     let mut last = stamp();
     let mut language = foo_config::load().unwrap_or_default().language;
+    // Al arrancar, y cada vez que cambia lo que copia, el inicio de sesión (SDDM) se pone al día.
+    let mut greeter = greeter_inputs(&foo_config::load().unwrap_or_default());
+    request_greeter_sync();
     let mut files: HashMap<PathBuf, SystemTime> = HashMap::new();
     let mut tick = 0u32;
     loop {
@@ -842,9 +845,15 @@ fn watch_config(subscribers: &Subscribers) {
         let now = stamp();
         if now != last {
             last = now;
-            // Un cambio de idioma vale también para lo que dice `food` (los avisos del calendario, los
-            // errores que contesta). Se fija solo si cambió: armar el traductor lee los catálogos.
             if let Ok(config) = foo_config::load() {
+                // Lo que copia el inicio de sesión (SDDM): si cambió, se vuelve a copiar.
+                let inputs = greeter_inputs(&config);
+                if inputs != greeter {
+                    greeter = inputs;
+                    request_greeter_sync();
+                }
+                // Un cambio de idioma vale también para lo que dice `food` (los avisos del calendario, los
+                // errores que contesta). Se fija solo si cambió: armar el traductor lee los catálogos.
                 if config.language != language {
                     foo_i18n::set_language(config.language.as_str());
                     language = config.language;
@@ -865,9 +874,54 @@ fn watch_config(subscribers: &Subscribers) {
                     .collect();
                 if wallpaper_files_changed(&mut files, stamps) {
                     broadcast_line(subscribers, r#"{"event":"wallpaper_reload"}"#);
+                    request_greeter_sync();
                 }
             }
         }
+    }
+}
+
+/// Lo de la configuración que copia `foo greeter sync` al inicio de sesión (el fondo y cómo se acomoda, el
+/// tema, la tipografía y las animaciones), como texto para ver si cambió.
+fn greeter_inputs(config: &foo_config::Config) -> String {
+    let wall = &config.wallpaper;
+    format!("{:?}", (wall.enabled, &wall.image, wall.fit, &config.theme, config.animations.enabled))
+}
+
+/// (corriendo, pendiente): hay una copia en curso y llegó otro pedido mientras tanto.
+static GREETER_SYNC: Mutex<(bool, bool)> = Mutex::new((false, false));
+
+/// Pide que SDDM copie el fondo y el tema de ahora (`foo greeter sync --auto`: sin ventanas ni
+/// contraseñas; si hace falta root, no hace nada). Corre de a una y apartada de lo que vigila la
+/// configuración, porque copiar un video puede tardar; varios pedidos juntos hacen una sola copia más.
+fn request_greeter_sync() {
+    {
+        let mut state = GREETER_SYNC.lock().unwrap_or_else(|e| e.into_inner());
+        state.1 = true;
+        if state.0 {
+            return;
+        }
+        state.0 = true;
+    }
+    thread::spawn(greeter_sync_worker);
+}
+
+fn greeter_sync_worker() {
+    loop {
+        {
+            let mut state = GREETER_SYNC.lock().unwrap_or_else(|e| e.into_inner());
+            if !state.1 {
+                state.0 = false;
+                return;
+            }
+            state.1 = false;
+        }
+        let _ = Command::new("foo")
+            .args(["greeter", "sync", "--auto"])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
     }
 }
 

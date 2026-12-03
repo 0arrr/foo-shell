@@ -1,0 +1,1 @@
+../../shell/wallpaper/WallpaperVideo.qml

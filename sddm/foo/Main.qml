@@ -42,7 +42,6 @@ Rectangle {
     readonly property color error: conf("danger", "#f2b8b5")
     readonly property color errorInk: conf("on_error", "#601410")
     readonly property color wallpaperInk: conf("on_wallpaper", "#ffffff")
-    readonly property color glow: conf("glow", "#2e4b5c")
     // Las iniciales de cada usuario, en rueda: [fondo, texto].
     readonly property var tints: [
         [primaryContainer, primaryContainerInk],
@@ -58,6 +57,12 @@ Rectangle {
         return w <= 350 ? "Light" : w <= 450 ? "Regular" : w <= 550 ? "Medium" : w <= 650 ? "SemiBold" : "Bold";
     }
     readonly property string backgroundImage: conf("background", "")
+    // Qué es el fondo (`image`, `animated` para un GIF o `video`), cómo se acomoda (`wallpaper.fit`) y si
+    // las luces se mueven (`animations.enabled`): los copia `foo greeter sync`, igual que el fondo.
+    readonly property string backgroundKind: conf("background_kind", "image")
+    readonly property string backgroundFit: conf("background_fit", "fill")
+    readonly property bool animate: !(config["animations"] === false || String(config["animations"]) === "false")
+    readonly property color base: conf("base", "#141218")
     readonly property bool showFoodie: confBool("foodie")
 
     // --- Idioma (el del sistema, que SDDM hereda de locale.conf) -----------------------------------
@@ -285,41 +290,78 @@ Rectangle {
     }
 
     // --- El fondo ----------------------------------------------------------------------------------
-    // El diseño pinta tres luces (degradados radiales) sobre surfaceContainerLow; con un fondo de
-    // pantalla (`background`, lo copia `foo greeter sync`) va la imagen. Encima, el velo negro al 38 %.
-    Canvas {
-        id: glows
+    // El mismo que el del escritorio (shell/wallpaper/Wallpaper.qml). Sin fondo, las cinco luces del
+    // color de acento que flotan despacio sobre el color base; con uno (`background`, lo copia
+    // `foo greeter sync` cada vez que cambia el del escritorio), la imagen, el GIF (animado) o el video
+    // (se repite, sin sonido). Si el fondo no carga, se ven las luces. Encima, el velo negro al 38 %.
+    readonly property int fillMode: {
+        switch (backgroundFit) {
+        case "fit": return Image.PreserveAspectFit;
+        case "stretch": return Image.Stretch;
+        case "center": return Image.Pad;
+        default: return Image.PreserveAspectCrop;
+        }
+    }
+    readonly property bool mediaReady: {
+        if (backgroundImage === "") return false;
+        if (backgroundKind === "animated") return gif.item !== null && gif.item.status === Image.Ready;
+        if (backgroundKind === "video") return video.status === Loader.Ready;
+        return wallpaper.status === Image.Ready;
+    }
+
+    Rectangle { anchors.fill: parent; color: root.base }
+    Item {
+        id: lights
         anchors.fill: parent
-        visible: wallpaper.status !== Image.Ready
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onPaint: {
-            const ctx = getContext("2d");
-            ctx.reset();
-            ctx.fillStyle = root.surfaceLow;
-            ctx.fillRect(0, 0, width, height);
-            // radial-gradient(circle at X% Y%, color 0, transparent R%): el círculo llega a la esquina
-            // más lejana; de abajo hacia arriba como en el CSS (la primera capa queda encima).
-            const layers = [[0.70, 0.18, root.glow, 0.40], [0.82, 0.78, root.tertiaryContainer, 0.48],
-                            [0.18, 0.28, root.primaryContainer, 0.52]];
-            for (const [px, py, c, stop] of layers) {
-                const x = px * width, y = py * height;
-                const far = Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
-                const g = ctx.createRadialGradient(x, y, 0, x, y, far * stop);
-                g.addColorStop(0, c);
-                g.addColorStop(1, Qt.rgba(c.r, c.g, c.b, 0));
-                ctx.fillStyle = g;
-                ctx.fillRect(0, 0, width, height);
+        clip: true
+        visible: !root.mediaReady
+        Repeater {
+            model: lights.visible ? 5 : 0
+            Rectangle {
+                id: orb
+                required property int index
+                readonly property real size: 220 + index * 70
+                width: size; height: size; radius: size / 2
+                color: root.primary
+                opacity: 0.07 + 0.015 * index
+                property real phase: index * 1.3
+                x: root.width * (0.15 + 0.17 * index) - size / 2 + Math.sin(phase) * 70
+                y: root.height * (0.25 + 0.12 * ((index * 3) % 5)) - size / 2 + Math.cos(phase) * 60
+                NumberAnimation on phase {
+                    running: lights.visible && root.animate
+                    loops: Animation.Infinite
+                    from: orb.index * 1.3; to: orb.index * 1.3 + Math.PI * 2
+                    duration: 14000 + orb.index * 3000
+                }
             }
         }
     }
     Image {
         id: wallpaper
         anchors.fill: parent
-        source: root.backgroundImage
-        fillMode: Image.PreserveAspectCrop
+        source: root.backgroundKind === "image" ? root.backgroundImage : ""
+        fillMode: root.fillMode
         asynchronous: false
         visible: status === Image.Ready
+    }
+    // Un GIF: se anima solo.
+    Loader {
+        id: gif
+        anchors.fill: parent
+        active: root.backgroundKind === "animated" && root.backgroundImage !== ""
+        sourceComponent: AnimatedImage {
+            source: root.backgroundImage
+            fillMode: root.fillMode
+            playing: true
+        }
+    }
+    // Un video: necesita QtMultimedia (qt6-multimedia). Si falta, solo falla este fondo y quedan las luces.
+    Loader {
+        id: video
+        anchors.fill: parent
+        active: root.backgroundKind === "video" && root.backgroundImage !== ""
+        source: "WallpaperVideo.qml"
+        onLoaded: { item.source = Qt.resolvedUrl(root.backgroundImage); item.fit = root.backgroundFit; }
     }
     Rectangle { anchors.fill: parent; color: Qt.rgba(0, 0, 0, 0.38) }
 

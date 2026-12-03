@@ -4,7 +4,8 @@
 // mentira. `tools/greeter-sheet.sh <carpeta>` la corre con qml6 offscreen.
 //
 //   --GREETER_OUT=<png>  --GREETER_STATE=chosen|typing|error|ok|busy|users|sessions|confirm
-//   --GREETER_BG=<imagen> (opcional)  --GREETER_FOODIE=true (opcional)
+//   --GREETER_BG=<imagen, GIF o video> (opcional)  --GREETER_BG_KIND=image|animated|video  --GREETER_BG_FIT=fill|fit|stretch|center
+//   --GREETER_ANIMATIONS=false (luces quietas)  --GREETER_FOODIE=true (opcional)
 import QtQuick
 
 Item {
@@ -54,6 +55,9 @@ Item {
     QtObject {
         id: config
         property string background: sheet.arg("GREETER_BG")
+        property string background_kind: sheet.arg("GREETER_BG_KIND") || "image"
+        property string background_fit: sheet.arg("GREETER_BG_FIT") || "fill"
+        property string animations: sheet.arg("GREETER_ANIMATIONS") || "true"
         property string foodie: sheet.arg("GREETER_FOODIE") || "false"
     }
 

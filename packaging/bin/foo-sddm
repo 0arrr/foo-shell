@@ -9,7 +9,8 @@
 # SDDM corre como otro usuario y no lee ~/.config/foo: por eso los colores se copian a
 # /usr/share/sddm/themes/foo/theme.conf.user (docs/sddm.md). Variables: FOO_SDDM_SOURCE (la carpeta del
 # tema; por defecto /usr/share/foo/sddm o, desde el repositorio, sddm/foo), FOO_SDDM_ROOT (otra raíz,
-# para ensayar sin tocar el sistema: ver las pruebas en docs/sddm.md).
+# para ensayar sin tocar el sistema: ver las pruebas en docs/sddm.md) y FOO_SDDM_OWNER (a nombre de quién
+# queda lo que escribe `foo greeter sync`; ver `enable`).
 
 set -eu
 
@@ -70,6 +71,18 @@ case "${1:-status}" in
     as_root rm -rf "$DEST"
     as_root cp -rL "$SOURCE" "$DEST"
     as_root chmod -R a+rX "$DEST"
+    # Lo que escribe `foo greeter sync` (theme.conf.user y la carpeta user/ de los fondos) queda a nombre de
+    # la persona: así el fondo y los colores se copian solos cuando cambian, sin pedir contraseña. La
+    # persona es quien corrió sudo/pkexec, o la que diga FOO_SDDM_OWNER (un nombre o un uid: para cuando
+    # esto corre como root de verdad, por ejemplo en el instalador). Sin ninguna, queda de root y
+    # `foo greeter sync` la primera vez pide la contraseña y los deja a su nombre.
+    as_root install -d -m 755 "$DEST/user"
+    [ -e "$DEST/theme.conf.user" ] || printf '[General]\n' | as_root tee "$DEST/theme.conf.user" >/dev/null
+    as_root chmod 644 "$DEST/theme.conf.user"
+    owner="${FOO_SDDM_OWNER:-${SUDO_UID:-${PKEXEC_UID:-}}}"
+    if [ -n "$owner" ] && [ "$owner" != 0 ] && [ "$owner" != root ]; then
+      as_root chown -R "$owner" "$DEST/user" "$DEST/theme.conf.user"
+    fi
     [ -s "$tmp" ] && write_user_conf "$tmp"
     # Se guarda cuál había (una sola vez) para `disable`.
     if [ -n "$prev" ] && [ "$prev" != "foo" ] && [ ! -f "$BACKUP" ]; then echo "$prev" | as_root tee "$BACKUP" >/dev/null; fi

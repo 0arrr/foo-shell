@@ -28,27 +28,16 @@ settings-unit-minutes = { $value } min
 
 ## Barra
 
-settings-bar-section-shape = Forma
 settings-bar-style = Estilo
-settings-bar-style-hint = Modular y sólida son la barra del diseño (arriba, con el notch de la hora). Pestaña y franja son las de antes, con módulos a elección.
 settings-bar-style-modular = Modular
 settings-bar-style-solid = Sólida
-settings-bar-style-notch = Pestaña
-settings-bar-style-fill = Franja
 settings-bar-position = Posición
 settings-bar-position-bottom = Abajo
 settings-bar-position-top = Arriba
 settings-bar-position-left = Izquierda
 settings-bar-position-right = Derecha
-settings-bar-height = Grosor
-settings-bar-height-hint = Alto de la barra (o ancho, si va a un costado).
-settings-bar-width = Largo
-settings-bar-width-hint = Cuánto del borde ocupa. Solo cuenta con el estilo «pestaña».
-settings-bar-section-modules = Módulos
 # @dynamic Solo en la búsqueda (SearchIndex.js): el editor del orden no tiene título.
 settings-bar-layout = Orden de los módulos
-settings-bar-layout-help = Arrastrá cada módulo a donde quieras: inicio, centro o fin (en una barra vertical, arriba, medio y abajo). Los ocultos no se muestran. Con el teclado: elegí un módulo con un clic; ← → lo pasan de una parte a otra, ↑ ↓ lo mueven dentro de la suya y Supr lo oculta.
-settings-bar-layout-reset = Restablecer el orden
 settings-bar-layout-start = Inicio
 settings-bar-layout-start-hint = izquierda / arriba
 settings-bar-layout-center = Centro
@@ -77,113 +66,26 @@ settings-bar-module-status = Estado de food
 
 ## Tema
 
-settings-theme-section-theme = Tema
 # @dynamic Solo en la búsqueda (SearchIndex.js): la grilla de temas no tiene título.
 settings-theme-name = Tema
-settings-theme-auto-on-hint = Los colores salen del fondo de pantalla: apagá esa opción para usar uno de estos temas.
-settings-theme-section-wallpaper-colors = Colores del fondo de pantalla
-settings-theme-auto = Sacar los colores del fondo
-settings-theme-auto-hint = Necesita matugen. Cambian solos al cambiar de fondo (pestaña Fondo).
-settings-theme-mode = Claro u oscuro
 settings-theme-mode-dark = Oscuro
 settings-theme-mode-light = Claro
-settings-theme-mode-auto = Según la imagen
-settings-theme-scheme = Esquema
 # @dynamic
 settings-theme-scheme-hint = Qué tan vivos salen los colores (tonal-spot es el más suave; vibrant, el más fuerte).
-settings-theme-section-windows = Ventanas
-settings-theme-radius = Esquinas redondeadas
-settings-theme-radius-hint = Cuánto se redondean las esquinas de las ventanas (0 las deja rectas). Lo aplica niri: hace falta que su configuración incluya el archivo de { -brand }.
-settings-theme-section-typography = Tipografía
-settings-theme-font = Familia de letra
-settings-theme-font-hint = El nombre de una familia instalada. Por defecto Roboto Flex, la del diseño (si no está, Roboto). Se ve al instante.
-settings-theme-section-colors = Colores sueltos
-settings-theme-colors-help = Pisan un color del tema (o del fondo). Se escriben como #rrggbb; vacío usa el del tema.
-settings-theme-color-base = Fondo
-settings-theme-color-surface = Superficie
-settings-theme-color-accent = Acento
-settings-theme-color-text = Texto
-settings-theme-color-dim = Texto apagado
-settings-theme-color-danger = Peligro
-settings-theme-reset = Volver al tema de { -brand }
 
 ## Fondo
 
-settings-wallpaper-section-wallpaper = Fondo de pantalla
-settings-wallpaper-enabled = Que { -brand } dibuje el fondo
-settings-wallpaper-enabled-hint = Apagado, no dibuja nada (por si usás otro programa de fondos).
-settings-wallpaper-video-on-battery = Video de fondo con batería
-settings-wallpaper-video-on-battery-hint = Apagado, un video de fondo se pausa mientras la computadora no esté enchufada (gasta menos batería).
-settings-wallpaper-no-image = Sin imagen
-settings-wallpaper-previous = Anterior
-settings-wallpaper-next = Siguiente
-settings-wallpaper-random = Al azar
 # @dynamic Solo en la búsqueda (SearchIndex.js): lleva al botón de abajo.
 settings-wallpaper-pick = Elegir de la carpeta
-settings-wallpaper-pick-button = Elegir de la carpeta…
-settings-wallpaper-dir = Carpeta de fondos
-settings-wallpaper-dir-hint = De acá salen anterior, siguiente y al azar.
-settings-wallpaper-dir-placeholder = ~/Imágenes/Fondos
-settings-wallpaper-dir-use = Usar esta carpeta
-settings-wallpaper-section-auto = Cambiar solo
-settings-wallpaper-interval = Cambiar el fondo cada
-settings-wallpaper-interval-hint = Minutos. En 0 no cambia solo. Lo hace food, aunque la shell se reinicie.
-settings-wallpaper-order = En qué orden
-settings-wallpaper-order-sequential = Uno tras otro
-settings-wallpaper-order-random = Al azar
-settings-wallpaper-section-monitors = Fondo por monitor
 # @dynamic Solo en la búsqueda (SearchIndex.js): las filas llevan el nombre de cada monitor.
 settings-wallpaper-monitors = Fondo por monitor
-settings-wallpaper-monitors-help = Cada monitor puede tener su propio fondo; los que no, usan el de todos (y de ese salen los colores del tema).
-settings-wallpaper-monitor-shared = usa el fondo de todos
-settings-wallpaper-monitor-unset = Usar el de todos
-settings-wallpaper-fit = Ajuste
-settings-wallpaper-fit-fill = Llenar
-settings-wallpaper-fit-fit = Entera
-settings-wallpaper-fit-stretch = Estirar
-settings-wallpaper-fit-center = Centrada
 
 ## Lanzador
 
-settings-launcher-section-launcher = Lanzador
 settings-launcher-terminal = Terminal
-settings-launcher-terminal-hint = Para las aplicaciones que la piden. Vacío: la de $TERMINAL o la primera instalada.
-settings-launcher-results = Resultados
-settings-launcher-results-hint = Cuántos se muestran a la vez.
-settings-launcher-section-files = Búsqueda de archivos
-settings-launcher-files = Buscar archivos
-settings-launcher-files-hint = Con el prefijo «f » en el lanzador. Apagado, no se recorre ninguna carpeta.
-settings-launcher-files-roots = Carpetas
-settings-launcher-files-roots-hint = Separadas por comas. Vacío: tu carpeta personal.
-settings-launcher-files-roots-placeholder = ~/Documentos, /mnt/datos
 
 ## Notificaciones
 
-settings-notifications-section-cards = Tarjetas
-settings-notifications-position = Esquina
-settings-notifications-position-top-left = Arriba izq.
-settings-notifications-position-top-right = Arriba der.
-settings-notifications-position-bottom-left = Abajo izq.
-settings-notifications-position-bottom-right = Abajo der.
-settings-notifications-monitors = Monitores
-settings-notifications-monitors-hint = En cuáles se muestran las tarjetas.
-settings-notifications-monitors-focused = El enfocado
-settings-notifications-monitors-all = Todos
-settings-notifications-group = Agrupar por aplicación
-settings-notifications-group-hint = Se ve la tarjeta más nueva de cada aplicación y «N más» para abrir el resto.
-settings-notifications-timeout = Duración
-settings-notifications-timeout-hint = Segundos que se ve una tarjeta normal.
-settings-notifications-max-visible = A la vez
-settings-notifications-max-visible-hint = Cuántas tarjetas se ven juntas.
-settings-notifications-section-history = Historial y sonido
-settings-notifications-history = Historial
-settings-notifications-history-hint = Cuántas notificaciones se guardan.
-settings-notifications-sound = Sonido
-settings-notifications-sound-hint = El que pide la aplicación. Necesita pw-play, paplay o canberra-gtk-play.
-settings-notifications-sound-volume = Volumen del sonido
-settings-notifications-sound-volume-hint = Propio de las notificaciones: no cambia el volumen del sistema.
-settings-notifications-default-sound = Sonido por defecto
-settings-notifications-default-sound-hint = Un sonido del tema (por ejemplo message-new-instant) para las que no piden ninguno. Vacío: ninguno.
 
 ## Foodies
 

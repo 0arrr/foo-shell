@@ -3,18 +3,25 @@
 //! - `foo greeter` dice si el tema está instalado, si SDDM lo usa y si SDDM está corriendo. Solo lee.
 //! - `foo greeter test` abre el greeter de SDDM en modo de prueba con el tema de foo (una ventana; no
 //!   toca la sesión ni la configuración).
-//! - `foo greeter sync` copia los colores del tema de foo, la tipografía y el fondo de pantalla al tema
-//!   de SDDM (`theme.conf.user`, que SDDM lee encima de `theme.conf`). SDDM corre como otro usuario y no
-//!   lee `~/.config/foo`; la carpeta del tema es de root, así que se escribe con `pkexec` (una sola vez).
+//! - `foo greeter sync` copia los colores del tema de foo, la tipografía y el fondo de pantalla (imagen,
+//!   GIF o video) al tema de SDDM (`theme.conf.user`, que SDDM lee encima de `theme.conf`, y la carpeta
+//!   `user/`). SDDM corre como otro usuario y no lee `~/.config/foo`. `foo-sddm enable` deja esos dos a
+//!   nombre de la persona y entonces se escribe sin root; si no (un tema instalado antes), la primera
+//!   copia va con `pkexec` (una contraseña) y los deja a su nombre para las siguientes.
+//! - `foo greeter sync --auto` es lo mismo sin preguntar nada: lo corre `food` cuando cambia el fondo de
+//!   pantalla, el tema o las animaciones. Si hace falta root, no hace nada.
 //!
 //! `FOO_SDDM_ROOT` cambia la raíz (como en `foo-sddm`): sirve para ensayar sin tocar el sistema, y con
 //! ella `sync` escribe directo, sin `pkexec`.
 
 use std::fs;
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use foo_config::theme;
+use foo_config::wallpaper::Kind;
+use foo_config::WallpaperFit;
 use foo_i18n::t;
 use foo_system::Error as SystemError;
 use serde::Serialize;
@@ -28,7 +35,8 @@ pub fn command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
     Some(match rest {
         [] => show(json),
         ["test"] => test(json),
-        ["sync"] => sync(json),
+        ["sync"] => sync(json, false),
+        ["sync", "--auto"] => sync(json, true),
         _ => Err(CliError::Usage(t!("cli-greeter-usage"))),
     })
 }
@@ -181,7 +189,13 @@ fn test(json: bool) -> Result<(), CliError> {
 
 // ---------------------------------------------------------------- sync
 
-/// Lo que se copia: el `theme.conf.user` y, si hay, el fondo (y con qué nombre queda en el tema).
+/// La carpeta del tema que es de la persona (adentro van los fondos).
+const USER_DIR: &str = "user";
+
+/// Un fondo más grande que esto no se copia (queda en el inicio de sesión lo de antes o las luces).
+const MAX_BACKGROUND_BYTES: u64 = 256 * 1024 * 1024;
+
+/// Lo que se copia: el `theme.conf.user` y, si hay, el fondo (y con qué nombre queda en `user/`).
 #[derive(Debug, PartialEq)]
 struct Sync {
     conf: String,
@@ -189,9 +203,16 @@ struct Sync {
 }
 
 /// Arma el `theme.conf.user` con los colores del tema resuelto (los seis y los roles de M3), la
-/// tipografía y el fondo (una imagen quieta: SDDM no reproduce video). Los valores se limpian de saltos
-/// de línea; un color que no es `#rrggbb` (un rol vacío) no se escribe y queda el de `theme.conf`.
-fn sync_plan(colors: &[(&str, String)], font: &str, wallpaper: Option<&Path>) -> Sync {
+/// tipografía, si las luces se mueven y el fondo (imagen, GIF o video, de hasta 256 MiB) con cómo se
+/// acomoda. Los valores se limpian de saltos de línea; un color que no es `#rrggbb` (un rol vacío) no se
+/// escribe y queda el de `theme.conf`.
+fn sync_plan(
+    colors: &[(&str, String)],
+    font: &str,
+    wallpaper: Option<&Path>,
+    fit: WallpaperFit,
+    animations: bool,
+) -> Sync {
     let clean = |v: &str| v.chars().filter(|c| !c.is_control()).collect::<String>();
     let mut conf = String::from("[General]\n");
     for (key, value) in colors {
@@ -202,23 +223,82 @@ fn sync_plan(colors: &[(&str, String)], font: &str, wallpaper: Option<&Path>) ->
     if !font.trim().is_empty() {
         conf.push_str(&format!("font={}\n", clean(font.trim())));
     }
-    let background = wallpaper
+    conf.push_str(&format!("animations={animations}\n"));
+    let found = wallpaper
         .filter(|p| p.is_file())
-        .filter(|p| foo_config::wallpaper::kind_of(p) == Some(foo_config::wallpaper::Kind::Image))
+        .filter(|p| fs::metadata(p).is_ok_and(|m| m.len() <= MAX_BACKGROUND_BYTES))
         .and_then(|p| {
+            let kind = foo_config::wallpaper::kind_of(p)?;
             let ext = p.extension()?.to_str()?.to_ascii_lowercase();
-            Some((p.to_path_buf(), format!("background.{ext}")))
+            Some((p.to_path_buf(), format!("background.{ext}"), kind))
         });
-    if let Some((_, name)) = &background {
-        conf.push_str(&format!("background={name}\n"));
+    let mut background = None;
+    if let Some((path, name, kind)) = found {
+        let kind = match kind {
+            Kind::Image => "image",
+            Kind::Animated => "animated",
+            Kind::Video => "video",
+        };
+        let fit = match fit {
+            WallpaperFit::Fill => "fill",
+            WallpaperFit::Fit => "fit",
+            WallpaperFit::Stretch => "stretch",
+            WallpaperFit::Center => "center",
+        };
+        let place = format!("{USER_DIR}/{name}");
+        conf.push_str(&format!("background={place}\nbackground_kind={kind}\nbackground_fit={fit}\n"));
+        background = Some((path, name));
     }
     Sync { conf, background }
+}
+
+/// ¿Se puede escribir el tema sin ser root? Sí si `theme.conf.user` y `user/` son de la persona: los
+/// deja `foo-sddm enable` o, en un tema instalado antes, la primera copia con `pkexec`.
+fn writable_without_root(theme_dir: &Path) -> bool {
+    let probe = theme_dir.join(USER_DIR).join(format!(".probe-{}", std::process::id()));
+    let conf = fs::OpenOptions::new().write(true).open(theme_dir.join("theme.conf.user")).is_ok();
+    let dir = fs::write(&probe, b"").is_ok();
+    let _ = fs::remove_file(&probe);
+    conf && dir
+}
+
+/// El fondo ya está copiado: mismo tamaño y no es más viejo que el original.
+fn same_copy(from: &Path, to: &Path) -> bool {
+    let (Ok(a), Ok(b)) = (fs::metadata(from), fs::metadata(to)) else { return false };
+    a.len() == b.len() && matches!((a.modified(), b.modified()), (Ok(x), Ok(y)) if x <= y)
+}
+
+/// Escribe el tema sin root: el fondo en `user/` (borra los de otra extensión, y no vuelve a copiar uno
+/// que ya está) y al final el `theme.conf.user`, así SDDM nunca lee un fondo que todavía no está.
+fn write_direct(theme_dir: &Path, plan: &Sync) -> std::io::Result<()> {
+    let dir = theme_dir.join(USER_DIR);
+    fs::create_dir_all(&dir)?;
+    let keep = plan.background.as_ref().map(|(_, name)| name.as_str());
+    for entry in fs::read_dir(&dir)? {
+        let entry = entry?;
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        if name.starts_with("background.") && Some(&*name) != keep {
+            fs::remove_file(entry.path())?;
+        }
+    }
+    if let Some((image, name)) = &plan.background {
+        let to = dir.join(name);
+        if !same_copy(image, &to) {
+            fs::copy(image, &to)?;
+            // El original puede ser 600 (de la casa de la persona): SDDM tiene que poder leerlo.
+            fs::set_permissions(&to, fs::Permissions::from_mode(0o644))?;
+        }
+    }
+    fs::write(theme_dir.join("theme.conf.user"), &plan.conf)
 }
 
 /// El comando que copia todo de una vez con `pkexec` (una sola contraseña). Las rutas van como
 /// argumentos de `sh`, nunca dentro del texto del script.
 fn sync_argv(conf_tmp: &Path, theme_dir: &Path, background: Option<&(PathBuf, String)>) -> Vec<String> {
-    let script = r#"set -e; install -m 644 "$1" "$2/theme.conf.user"; if [ -n "$3" ]; then rm -f "$2"/background.*; install -m 644 "$3" "$2/$4"; fi"#;
+    // Deja `theme.conf.user` y `user/` a nombre de quien pidió el `pkexec` (PKEXEC_UID): las próximas
+    // copias, las automáticas, ya no necesitan root.
+    let script = r#"set -e; d="$2/user"; install -d -m 755 "$d"; rm -f "$2"/background.* "$d"/background.*; install -m 644 "$1" "$2/theme.conf.user"; if [ -n "$3" ]; then install -m 644 "$3" "$d/$4"; fi; if [ -n "${PKEXEC_UID:-}" ]; then chown -R "$PKEXEC_UID" "$d"; chown "$PKEXEC_UID" "$2/theme.conf.user"; fi"#;
     let (image, name) = match background {
         Some((image, name)) => (image.display().to_string(), name.clone()),
         None => (String::new(), String::new()),
@@ -236,10 +316,13 @@ fn sync_argv(conf_tmp: &Path, theme_dir: &Path, background: Option<&(PathBuf, St
     ]
 }
 
-fn sync(json: bool) -> Result<(), CliError> {
+fn sync(json: bool, auto: bool) -> Result<(), CliError> {
     let paths = Paths::from_env();
     let theme_dir = paths.theme();
     if !theme_dir.join("Main.qml").is_file() {
+        if auto {
+            return Ok(()); // no hay tema de foo que actualizar
+        }
         return Err(CliError::System(SystemError::Unavailable(t!("cli-greeter-not-installed"))));
     }
     let config = foo_config::load()?;
@@ -251,14 +334,15 @@ fn sync(json: bool) -> Result<(), CliError> {
         .map(|k| (*k, resolved.colors.get(k).unwrap_or_default().to_string()))
         .collect();
     let wallpaper = config.wallpaper.enabled.then(|| PathBuf::from(&config.wallpaper.image));
-    let plan = sync_plan(&colors, &config.theme.font, wallpaper.as_deref());
+    let (fit, animations) = (config.wallpaper.fit, config.animations.enabled);
+    let plan = sync_plan(&colors, &config.theme.font, wallpaper.as_deref(), fit, animations);
 
-    if paths.root.is_some() {
-        // Un ensayo: se escribe directo en la raíz de mentira.
-        fs::write(theme_dir.join("theme.conf.user"), &plan.conf).map_err(foo_config::Error::from)?;
-        if let Some((image, name)) = &plan.background {
-            fs::copy(image, theme_dir.join(name)).map_err(foo_config::Error::from)?;
-        }
+    // Un ensayo (raíz de mentira) o un tema que ya es de la persona: se escribe directo, sin root.
+    if paths.root.is_some() || writable_without_root(&theme_dir) {
+        write_direct(&theme_dir, &plan).map_err(foo_config::Error::from)?;
+    } else if auto {
+        // Hace falta root y esto no pide contraseñas solo: queda para `foo greeter sync`.
+        return Ok(());
     } else {
         let tmp = std::env::temp_dir().join(format!("foo-greeter-{}.conf", std::process::id()));
         fs::write(&tmp, &plan.conf).map_err(foo_config::Error::from)?;
@@ -277,7 +361,9 @@ fn sync(json: bool) -> Result<(), CliError> {
     if json {
         return print_json(&json!({ "ok": true, "background": plan.background.is_some() }));
     }
-    println!("{}", t!("cli-greeter-synced"));
+    if !auto {
+        println!("{}", t!("cli-greeter-synced"));
+    }
     Ok(())
 }
 
@@ -302,6 +388,7 @@ mod tests {
         assert!(command(&["power"], false).is_none());
         assert!(matches!(command(&["greeter", "enable"], false), Some(Err(CliError::Usage(_)))));
         assert!(matches!(command(&["greeter", "test", "ya"], false), Some(Err(CliError::Usage(_)))));
+        assert!(matches!(command(&["greeter", "sync", "ya"], false), Some(Err(CliError::Usage(_)))));
     }
 
     #[test]
@@ -350,37 +437,64 @@ mod tests {
         let _ = fs::remove_dir_all(bin);
     }
 
-    #[test]
-    fn sync_writes_the_colors_the_font_and_a_still_wallpaper() {
-        let dir = temp("sync");
-        let image = dir.join("Fondo.JPG");
-        put(&image, "jpg");
-        let video = dir.join("fondo.mp4");
-        put(&video, "mp4");
-        let colors = vec![
+    fn colors() -> Vec<(&'static str, String)> {
+        vec![
             ("base", "#141218".to_string()),
             ("accent", "#d0bcff".to_string()),
             ("text", "no es un color\n[Otra]".to_string()),
             ("primary_container", "#4f378b".to_string()),
             ("on_error", String::new()),
-        ];
-        let plan = sync_plan(&colors, "Roboto Flex", Some(&image));
-        assert_eq!(
-            plan.conf,
-            "[General]\nbase=#141218\naccent=#d0bcff\nprimary_container=#4f378b\nfont=Roboto Flex\nbackground=background.jpg\n"
-        );
-        assert_eq!(plan.background, Some((image.clone(), "background.jpg".into())));
-        assert_eq!(sync_plan(&colors, "", Some(&video)).background, None, "un video no");
-        assert_eq!(sync_plan(&colors, "", Some(&dir.join("no-existe.png"))).background, None);
-        assert!(!sync_plan(&colors, "Inter\n[x]", None).conf.contains("\n[x]"));
+        ]
+    }
 
-        let argv = sync_argv(
-            Path::new("/tmp/c.conf"),
-            Path::new("/usr/share/sddm/themes/foo"),
-            plan.background.as_ref(),
-        );
+    #[test]
+    fn sync_writes_the_colors_the_font_and_the_wallpaper() {
+        let dir = temp("sync");
+        let image = dir.join("Fondo.JPG");
+        put(&image, "jpg");
+        let video = dir.join("fondo.mp4");
+        put(&video, "mp4");
+        let gif = dir.join("fondo.gif");
+        put(&gif, "gif");
+        let notes = dir.join("notas.txt");
+        put(&notes, "no es un fondo");
+        let colors = colors();
+        let plan = sync_plan(&colors, "Roboto Flex", Some(&image), WallpaperFit::Fit, true);
+        let conf = &plan.conf;
+        assert!(conf.starts_with("[General]\nbase=#141218\naccent=#d0bcff\nprimary_container=#4f378b\n"));
+        assert!(conf.contains("font=Roboto Flex\nanimations=true\n"));
+        assert!(conf.ends_with("user/background.jpg\nbackground_kind=image\nbackground_fit=fit\n"));
+        assert_eq!(plan.background, Some((image.clone(), "background.jpg".into())));
+
+        // Un GIF y un video también van (SDDM los anima igual que el escritorio).
+        let plan = sync_plan(&colors, "", Some(&gif), WallpaperFit::Fill, true);
+        assert!(plan.conf.contains("background=user/background.gif\nbackground_kind=animated\n"));
+        let plan = sync_plan(&colors, "", Some(&video), WallpaperFit::Stretch, false);
+        assert_eq!(plan.background, Some((video.clone(), "background.mp4".into())));
+        assert!(plan.conf.contains("animations=false\n"));
+        assert!(plan.conf.contains("background_kind=video\nbackground_fit=stretch\n"));
+
+        // Sin fondo (o con algo que no lo es, o que no existe) quedan las luces: no hay `background`.
+        let missing = dir.join("no-existe.png");
+        for wallpaper in [None, Some(notes.as_path()), Some(missing.as_path())] {
+            let plan = sync_plan(&colors, "", wallpaper, WallpaperFit::Center, true);
+            assert_eq!(plan.background, None);
+            assert!(!plan.conf.contains("background"), "{}", plan.conf);
+        }
+        assert!(!sync_plan(&colors, "Inter\n[x]", None, WallpaperFit::Fill, true).conf.contains("\n[x]"));
+
+        // Uno más grande que el tope no se copia.
+        let huge = dir.join("enorme.mp4");
+        let file = fs::File::create(&huge).unwrap();
+        file.set_len(MAX_BACKGROUND_BYTES + 1).unwrap();
+        assert_eq!(sync_plan(&colors, "", Some(&huge), WallpaperFit::Fill, true).background, None);
+
+        let plan = sync_plan(&colors, "", Some(&image), WallpaperFit::Fill, true);
+        let theme = Path::new("/usr/share/sddm/themes/foo");
+        let argv = sync_argv(Path::new("/tmp/c.conf"), theme, plan.background.as_ref());
         assert_eq!(&argv[..3], ["pkexec", "/bin/sh", "-c"]);
         assert!(!argv[3].contains("/usr/share"), "las rutas no van dentro del script");
+        assert!(argv[3].contains("PKEXEC_UID"), "deja el tema a nombre de quien lo pidió");
         assert_eq!(
             argv[5..],
             [
@@ -392,6 +506,48 @@ mod tests {
         );
         let without = sync_argv(Path::new("/tmp/c.conf"), Path::new("/t"), None);
         assert_eq!(without[7..], [String::new(), String::new()]);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn the_theme_is_written_without_root_once_it_is_the_persons() {
+        let dir = temp("direct");
+        let theme = dir.join("theme");
+        fs::create_dir_all(&theme).unwrap();
+        assert!(!writable_without_root(&theme), "sin theme.conf.user ni user/ hace falta root");
+        put(&theme.join("theme.conf.user"), "[General]\n");
+        assert!(!writable_without_root(&theme), "falta la carpeta user/");
+        fs::create_dir_all(theme.join(USER_DIR)).unwrap();
+        assert!(writable_without_root(&theme));
+        let probe = theme.join(USER_DIR).join(format!(".probe-{}", std::process::id()));
+        assert!(!probe.exists(), "no deja basura");
+
+        let image = dir.join("fondo.png");
+        put(&image, "png");
+        fs::set_permissions(&image, fs::Permissions::from_mode(0o600)).unwrap();
+        // Un fondo de antes con otra extensión se va; uno que no es un fondo se queda.
+        put(&theme.join(USER_DIR).join("background.jpg"), "viejo");
+        put(&theme.join(USER_DIR).join("otro.txt"), "queda");
+        let plan = sync_plan(&colors(), "", Some(&image), WallpaperFit::Fill, true);
+        write_direct(&theme, &plan).unwrap();
+        let copied = theme.join(USER_DIR).join("background.png");
+        assert_eq!(fs::read_to_string(&copied).unwrap(), "png");
+        let mode = fs::metadata(&copied).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o644, "SDDM tiene que poder leerlo");
+        assert!(!theme.join(USER_DIR).join("background.jpg").exists());
+        assert!(theme.join(USER_DIR).join("otro.txt").exists());
+        assert_eq!(fs::read_to_string(theme.join("theme.conf.user")).unwrap(), plan.conf);
+
+        // Con el mismo fondo no se vuelve a copiar (un video puede pesar cientos de MiB).
+        assert!(same_copy(&image, &copied));
+        fs::write(&copied, "tocado").unwrap();
+        assert!(!same_copy(&image, &copied), "otro tamaño: se copia de nuevo");
+
+        // Sin fondo se borra el que había y queda solo la configuración.
+        let plan = sync_plan(&colors(), "", None, WallpaperFit::Fill, true);
+        write_direct(&theme, &plan).unwrap();
+        assert!(!copied.exists());
+        assert!(!fs::read_to_string(theme.join("theme.conf.user")).unwrap().contains("background"));
         let _ = fs::remove_dir_all(dir);
     }
 }
