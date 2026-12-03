@@ -1,6 +1,6 @@
 ---
 name: foo-release
-description: Publicar una versión de foo Shell - número de versión, notas, etiqueta vX.Y.Z, los paquetes que arma y firma la CI, el repositorio de pacman [foo] y la verificación de que se instala sin compilar. También para revisar o arreglar el workflow de CI de releases. Usala cuando se pide sacar, preparar o revisar una versión, o cuando una instalación baja algo roto del repositorio.
+description: Publicar una versión de foo - número de versión, notas, etiqueta vX.Y.Z, los paquetes que arma y firma la CI, el repositorio de pacman [foo] y la verificación de que se instala sin compilar. También para revisar o arreglar el workflow de CI de releases. Usala cuando se pide sacar, preparar o revisar una versión, o cuando una instalación baja algo roto del repositorio.
 ---
 
 # Publicar una versión de foo

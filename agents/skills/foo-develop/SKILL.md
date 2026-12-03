@@ -1,6 +1,6 @@
 ---
 name: foo-develop
-description: Trabajar en el código del repositorio de foo Shell (Rust del núcleo y de fooos, QML de la UI, fragmentos de compositores, ADRs y documentación) cuando no hay una skill más específica; y crear skills nuevas de foo. Reglas del proyecto, comandos, cómo probar sin tocar la sesión real de la persona y lecciones aprendidas. Usala para cambiar foo, no para usarlo.
+description: Trabajar en el código del repositorio de foo (Rust del núcleo y de fooos, QML de la UI, fragmentos de compositores, ADRs y documentación) cuando no hay una skill más específica; y crear skills nuevas de foo. Reglas del proyecto, comandos, cómo probar sin tocar la sesión real de la persona y lecciones aprendidas. Usala para cambiar foo, no para usarlo.
 ---
 
 # Desarrollar foo

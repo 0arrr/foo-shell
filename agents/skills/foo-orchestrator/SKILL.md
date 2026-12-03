@@ -1,6 +1,6 @@
 ---
 name: foo-orchestrator
-description: Punto de entrada para cualquier pedido sobre foo Shell (este repositorio, sus programas foo, food, foo-shell y el instalador fooos, ~/.config/foo, los foodies o el diseño Material 3). Clasifica el pedido, elige la skill o el subagente de foo que corresponde y lo ejecuta. Usala primero ante cualquier tarea de foo, aunque parezca chica.
+description: Punto de entrada para cualquier pedido sobre foo (este repositorio, sus programas foo, food, foo-shell y el instalador fooos, ~/.config/foo, los foodies o el diseño Material 3). Clasifica el pedido, elige la skill o el subagente de foo que corresponde y lo ejecuta. Usala primero ante cualquier tarea de foo, aunque parezca chica.
 ---
 
 # Orquestador de foo

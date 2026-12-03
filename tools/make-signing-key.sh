@@ -23,7 +23,7 @@ chmod 700 "$GNUPGHOME"
 read -r -s -p "Frase para la clave (vacía = sin frase): " pass
 echo
 gpg --batch --pinentry-mode loopback --passphrase "$pass" \
-    --quick-generate-key "foo Shell packages <packages@foo.invalid>" ed25519 sign 3y
+    --quick-generate-key "foo packages <packages@foo.invalid>" ed25519 sign 3y
 fpr="$(gpg --with-colons --list-secret-keys | awk -F: '$1=="fpr"{print $10; exit}')"
 
 gpg --batch --pinentry-mode loopback --passphrase "$pass" --armor --export-secret-keys "$fpr" > "$dir/foo-private.asc"

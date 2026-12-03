@@ -1,6 +1,6 @@
 ---
 name: foo-install
-description: Instalar o actualizar foo Shell: el comando de una línea (curl … | sh), fooos setup sobre un Arch Linux ya instalado, fooos install desde el live ISO con su asistente (agentes de IA, engram, terminal, shell, apps). Usala para preguntas y tareas de instalación de foo en una máquina, no para cambiar el instalador (eso es foo-develop).
+description: Instalar o actualizar foo: el comando de una línea (curl … | sh), fooos setup sobre un Arch Linux ya instalado, fooos install desde el live ISO con su asistente (agentes de IA, engram, terminal, shell, apps). Usala para preguntas y tareas de instalación de foo en una máquina, no para cambiar el instalador (eso es foo-develop).
 ---
 
 # Instalar foo

@@ -1,6 +1,6 @@
 ---
 name: foo-screenshots
-description: Saca capturas de cómo se ve foo Shell (la barra, el launcher, los ajustes, los foodies en cada estado, el asistente de fooos, los bordes y esquinas de niri) en un niri anidado y aislado de la sesión real, y devuelve las rutas de las imágenes. Usalo cuando hay que mostrar un cambio visual de foo o compararlo con el canvas de diseño.
+description: Saca capturas de cómo se ve foo (la barra, el launcher, los ajustes, los foodies en cada estado, el asistente de fooos, los bordes y esquinas de niri) en un niri anidado y aislado de la sesión real, y devuelve las rutas de las imágenes. Usalo cuando hay que mostrar un cambio visual de foo o compararlo con el canvas de diseño.
 tools: Bash, Read
 ---
 

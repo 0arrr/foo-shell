@@ -1,6 +1,6 @@
 ---
 name: foo-vm-test
-description: Prueba la instalación de foo Shell de punta a punta en una máquina virtual (QEMU, UEFI) con Arch Linux recién instalado - el one-liner, fooos setup, reinicio, niri con los atajos de foo, agentes con engram, hooks de los foodies y una segunda corrida que actualiza - y devuelve un informe con lo que anduvo y lo que no. Usalo antes de dar por buena una versión del instalador.
+description: Prueba la instalación de foo de punta a punta en una máquina virtual (QEMU, UEFI) con Arch Linux recién instalado - el one-liner, fooos setup, reinicio, niri con los atajos de foo, agentes con engram, hooks de los foodies y una segunda corrida que actualiza - y devuelve un informe con lo que anduvo y lo que no. Usalo antes de dar por buena una versión del instalador.
 tools: Bash, Read
 ---
 

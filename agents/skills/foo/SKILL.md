@@ -1,6 +1,6 @@
 ---
 name: foo
-description: Usar y personalizar foo Shell en la máquina con su CLI `foo` (salida --json): tema y colores, fondo de pantalla, barra, esquinas, atajos, ajustes, el prompt de la terminal, los foodies y el estado de los agentes. Usala cuando se pide cambiar cómo se ve o se comporta foo, no para cambiar su código.
+description: Usar y personalizar foo en la máquina con su CLI `foo` (salida --json): tema y colores, fondo de pantalla, barra, esquinas, atajos, ajustes, el prompt de la terminal, los foodies y el estado de los agentes. Usala cuando se pide cambiar cómo se ve o se comporta foo, no para cambiar su código.
 ---
 
 # Usar foo

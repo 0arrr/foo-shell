@@ -1,4 +1,4 @@
-# foo Shell — plan
+# foo — plan
 
 > Después de instalar Arch Linux, un comando deja listo el escritorio: niri con tus atajos y reglas de ventanas, los agentes de IA que elijas, engram conectado a todos y los **foodies** (Robotín al frente) reaccionando a lo que hace cada agente.
 

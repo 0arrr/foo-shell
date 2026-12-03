@@ -1,6 +1,6 @@
 ---
 name: foo-i18n
-description: Idiomas de foo Shell - sumar un idioma nuevo, agregar, cambiar o renombrar textos de la interfaz (UI, globos de los foodies, CLI, notificaciones, instalador fooos), traducir lo que falta, pasar a ids los textos sueltos, plurales, fechas, escritura de derecha a izquierda y el pseudo-idioma de prueba. Usala cada vez que un cambio agrega o toca un texto que ve la persona, o cuando se pide otro idioma.
+description: Idiomas de foo - sumar un idioma nuevo, agregar, cambiar o renombrar textos de la interfaz (UI, globos de los foodies, CLI, notificaciones, instalador fooos), traducir lo que falta, pasar a ids los textos sueltos, plurales, fechas, escritura de derecha a izquierda y el pseudo-idioma de prueba. Usala cada vez que un cambio agrega o toca un texto que ve la persona, o cuando se pide otro idioma.
 ---
 
 # Idiomas en foo

@@ -5,7 +5,7 @@
 
 ## Contexto
 
-Se quiere una shell y un CLI para Arch Linux con núcleo en Rust, UI en Quickshell, instalador con one-liner, agentes de código con engram y skills, y una mascota animada. El proyecto se llama **foo Shell** y está centrado en instalar todo con un comando sobre un Arch recién instalado. La mascota son los **foodies** del artboard «Mascotas de IA — m3-pets».
+Se quiere una shell y un CLI para Arch Linux con núcleo en Rust, UI en Quickshell, instalador con one-liner, agentes de código con engram y skills, y una mascota animada. El proyecto se llama **foo** y está centrado en instalar todo con un comando sobre un Arch recién instalado. La mascota son los **foodies** del artboard «Mascotas de IA — m3-pets».
 
 ## Decisión
 

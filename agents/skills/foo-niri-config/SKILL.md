@@ -1,6 +1,6 @@
 ---
 name: foo-niri-config
-description: Atajos de teclado, reglas de ventanas y layout de niri en foo Shell: cambiarlos en el repo (compositors/niri/), o traer los que la persona usa en su máquina (~/.config/niri) y convertirlos en la configuración que instala foo, sin teclas repetidas y validado con niri validate. Usala para cualquier pedido sobre atajos, bindings, reglas de ventanas, gaps, columnas o la config de niri que deja foo.
+description: Atajos de teclado, reglas de ventanas y layout de niri en foo: cambiarlos en el repo (compositors/niri/), o traer los que la persona usa en su máquina (~/.config/niri) y convertirlos en la configuración que instala foo, sin teclas repetidas y validado con niri validate. Usala para cualquier pedido sobre atajos, bindings, reglas de ventanas, gaps, columnas o la config de niri que deja foo.
 ---
 
 # La configuración de niri de foo

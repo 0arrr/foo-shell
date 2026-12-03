@@ -106,7 +106,7 @@ add_repo() {
     fi
     say "$(msg repo)"
     [ -e /etc/pacman.conf.foo-bak ] || $SUDO cp /etc/pacman.conf /etc/pacman.conf.foo-bak
-    printf '\n# foo Shell (https://github.com/oarvyn/foo-shell): paquetes firmados por la CI.\n[foo]\nSigLevel = Required\nServer = %s\n' \
+    printf '\n# foo (https://github.com/oarvyn/foo-shell): paquetes firmados por la CI.\n[foo]\nSigLevel = Required\nServer = %s\n' \
         "$SERVER" | $SUDO tee -a /etc/pacman.conf >/dev/null
 }
 

@@ -1,6 +1,6 @@
 ---
 name: foo-implement-design
-description: Llevar una pantalla del canvas de diseño Material 3 de foo Shell (barra con notch, launcher, menú de energía, configuración, notificaciones y OSD, dock, capturas, bloqueo, greeter o los foodies) a la UI real en Quickshell/QML, con los colores del tema, datos reales de food y los estados interactivos del diseño. Usala cuando se pide implementar o ajustar una pantalla «como en el diseño».
+description: Llevar una pantalla del canvas de diseño Material 3 de foo (barra con notch, launcher, menú de energía, configuración, notificaciones y OSD, dock, capturas, bloqueo, greeter o los foodies) a la UI real en Quickshell/QML, con los colores del tema, datos reales de food y los estados interactivos del diseño. Usala cuando se pide implementar o ajustar una pantalla «como en el diseño».
 ---
 
 # Implementar una pantalla del diseño

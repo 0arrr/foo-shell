@@ -1,6 +1,6 @@
 ---
 name: foo-diagnose
-description: Diagnosticar problemas de foo Shell en una sesión real: food o foo-shell que no arrancan, la barra que no aparece, niri que rechaza la config por los archivos de foo, atajos que no hacen nada, colores que no cambian, un foodie trabado o que no reacciona a un agente, engram que el agente no ve, un fooos que falló. Usala cuando algo de foo no anda, antes de tocar código.
+description: Diagnosticar problemas de foo en una sesión real: food o foo-shell que no arrancan, la barra que no aparece, niri que rechaza la config por los archivos de foo, atajos que no hacen nada, colores que no cambian, un foodie trabado o que no reacciona a un agente, engram que el agente no ve, un fooos que falló. Usala cuando algo de foo no anda, antes de tocar código.
 ---
 
 # Diagnosticar foo

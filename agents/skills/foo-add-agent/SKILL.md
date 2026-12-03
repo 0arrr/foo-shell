@@ -1,6 +1,6 @@
 ---
 name: foo-add-agent
-description: Sumar o cambiar un agente de IA en foo Shell (Claude Code, Codex, OpenCode, Gemini CLI u otro): que el instalador fooos lo ofrezca e instale, que engram quede vinculado con engram setup, que las skills de foo se enlacen donde ese agente las lee y que sus hooks muevan a los foodies. Usala para cualquier «agregá el agente X», «los foodies no ven a X» o «engram en X».
+description: Sumar o cambiar un agente de IA en foo (Claude Code, Codex, OpenCode, Gemini CLI u otro): que el instalador fooos lo ofrezca e instale, que engram quede vinculado con engram setup, que las skills de foo se enlacen donde ese agente las lee y que sus hooks muevan a los foodies. Usala para cualquier «agregá el agente X», «los foodies no ven a X» o «engram en X».
 ---
 
 # Sumar un agente a foo

@@ -1,6 +1,6 @@
 ---
 name: foodie-species
-description: Todo lo de los foodies, las mascotas animadas de foo Shell que muestran qué hace cada agente de IA: ajustar a Robotín (el foodie principal), crear una especie o skin nueva (Gota, Michi, Búho, Fantasmita, Conejo, Pulpo, Hongo u otra), sumar o cambiar un estado, las crías de los subagentes, y dónde viven (dock, barra, panel de agentes). Usala para cualquier pedido sobre los foodies, la mascota o sus animaciones.
+description: Todo lo de los foodies, las mascotas animadas de foo que muestran qué hace cada agente de IA: ajustar a Robotín (el foodie principal), crear una especie o skin nueva (Gota, Michi, Búho, Fantasmita, Conejo, Pulpo, Hongo u otra), sumar o cambiar un estado, las crías de los subagentes, y dónde viven (dock, barra, panel de agentes). Usala para cualquier pedido sobre los foodies, la mascota o sus animaciones.
 ---
 
 # Los foodies

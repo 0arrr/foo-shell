@@ -1,6 +1,6 @@
 ---
 name: foo-verifier
-description: Verifica un cambio en el repositorio de foo Shell antes de darlo por terminado (formato, clippy, pruebas, formato de las skills, niri validate de los .kdl tocados, que un ADR nuevo diga qué no se probó) y devuelve un informe corto con lo que falló. Usalo al terminar cualquier cambio de código, skills o documentación de foo.
+description: Verifica un cambio en el repositorio de foo antes de darlo por terminado (formato, clippy, pruebas, formato de las skills, niri validate de los .kdl tocados, que un ADR nuevo diga qué no se probó) y devuelve un informe corto con lo que falló. Usalo al terminar cualquier cambio de código, skills o documentación de foo.
 tools: Bash, Read, Grep, Glob
 ---
 
