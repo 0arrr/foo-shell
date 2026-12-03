@@ -60,6 +60,8 @@ Item {
     property string launcherNote: ""
     // Cuántas aplicaciones coinciden en total (el pie del lanzador: «N aplicaciones»).
     property int launcherTotal: 0
+    // La búsqueda completa de esta consulta ya respondió (la rápida de paquetes ya no se usa).
+    property bool launcherFullReplied: false
     // Monitor enfocado: el lanzador se abre ahí.
     readonly property string focusedOutputName: {
         for (const o of snapshot.outputs)
@@ -187,8 +189,21 @@ Item {
     function searchLauncher(query) {
         // Los emojis se muestran en una cuadrícula: caben bastantes más que en la lista.
         const tab = launcherTab || "apps";
+        const limit = tab === "emoji" ? 150 : undefined;
+        launcherFullReplied = false;
+        // Paquetes: el AUR y Flatpak tardan más de un segundo (red). Se pide aparte la búsqueda
+        // rápida, solo de los repositorios, y se muestra enseguida; la completa la reemplaza cuando llega.
+        if (tab === "packages" && query !== "") {
+            appsFastSock.pendingRequest = JSON.stringify({
+                request: "launcher_search", query: query, tab: tab, limit: limit, fast: true
+            });
+            appsFastSock.connected = false;
+            appsFastSock.connected = true;
+        } else {
+            appsFastSock.connected = false;
+        }
         appsSock.pendingRequest = JSON.stringify({
-            request: "launcher_search", query: query, tab: tab, limit: tab === "emoji" ? 150 : undefined
+            request: "launcher_search", query: query, tab: tab, limit: limit
         });
         appsSock.connected = false;
         appsSock.connected = true;
@@ -353,6 +368,7 @@ Item {
                 try {
                     const reply = JSON.parse(line);
                     if (reply.ok && Array.isArray(reply.ok.results)) {
+                        root.launcherFullReplied = true;
                         root.launcherItems = reply.ok.results;
                         root.launcherNote = reply.ok.note || "";
                         root.launcherTotal = reply.ok.total || reply.ok.results.length;
@@ -361,6 +377,32 @@ Item {
                     console.warn("foo: respuesta inválida de food:", e);
                 }
                 appsSock.connected = false;
+            }
+        }
+        onConnectedChanged: if (connected && pendingRequest !== "") {
+            write(pendingRequest + "\n");
+            flush();
+        }
+    }
+
+    // La búsqueda rápida de paquetes (solo repositorios). Si la completa ya llegó, se descarta.
+    Socket {
+        id: appsFastSock
+        property string pendingRequest: ""
+        path: root.socketPath
+        parser: SplitParser {
+            onRead: line => {
+                try {
+                    const reply = JSON.parse(line);
+                    if (!root.launcherFullReplied && reply.ok && Array.isArray(reply.ok.results)) {
+                        root.launcherItems = reply.ok.results;
+                        root.launcherNote = reply.ok.note || "";
+                        root.launcherTotal = reply.ok.total || reply.ok.results.length;
+                    }
+                } catch (e) {
+                    console.warn("foo: respuesta inválida de food:", e);
+                }
+                appsFastSock.connected = false;
             }
         }
         onConnectedChanged: if (connected && pendingRequest !== "") {

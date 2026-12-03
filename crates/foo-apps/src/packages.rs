@@ -133,6 +133,15 @@ pub fn regex_escape(term: &str) -> String {
     out
 }
 
+/// Los argumentos de `yay` o `paru` para buscar en el AUR. A diferencia de `pacman -Ss`, no se
+/// escapan como regex: `paru` busca el texto tal cual y con `android\-studio` no devuelve nada.
+/// El `--` evita que un término que empieza con guion se tome por una opción.
+fn helper_search_args(tokens: &[String]) -> Vec<String> {
+    let mut argv = vec!["-Ssa".to_string(), "--".to_string()];
+    argv.extend(tokens.iter().cloned());
+    argv
+}
+
 /// Qué tipo de coincidencia es la peor de todas las palabras de la búsqueda. Va de 0 (solo aparece
 /// en la descripción) a 4 (el nombre es exactamente la palabra). Se agrupa a propósito: dentro de
 /// una misma clase manda la fuente (CachyOS, repositorios, AUR), no que el nombre sea unas letras
@@ -242,8 +251,7 @@ pub fn search_with(query: &str, limit: usize, path: &[PathBuf], options: &Search
     if let Some(helper) = helper {
         let (tx, owned, path) = (tx.clone(), owned.clone(), path.to_vec());
         thread::spawn(move || {
-            let mut argv = vec!["-Ssa".to_string()];
-            argv.extend(owned.iter().map(|t| regex_escape(t)));
+            let argv = helper_search_args(&owned);
             // `yay -Ssa` también puede listar otros repositorios: acá solo importa el AUR.
             let found = capture(&path, helper, &argv, HELPER_TIMEOUT)
                 .map(|text| parse_listing(&text).into_iter().filter(|p| p.is_aur()).collect());
@@ -999,8 +1007,19 @@ mod tests {
     }
 
     #[test]
+    fn aur_helper_gets_the_terms_unescaped() {
+        // Con `\-` `paru -Ssa` no encuentra nada: `android-studio` no aparecía en el lanzador.
+        let tokens = vec!["android-studio".to_string(), "c++".to_string()];
+        assert_eq!(helper_search_args(&tokens), ["-Ssa", "--", "android-studio", "c++"]);
+        // `pacman -Ss`, en cambio, sí toma regex.
+        assert_eq!(regex_escape("android-studio"), r"android\-studio");
+    }
+
+    #[test]
     fn a_cachyos_repo_is_recognized_by_its_name() {
-        for repo in ["cachyos", "cachyos-v3", "cachyos-v4", "cachyos-core-v3", "cachyos-extra-znver4", "CachyOS"] {
+        for repo in
+            ["cachyos", "cachyos-v3", "cachyos-v4", "cachyos-core-v3", "cachyos-extra-znver4", "CachyOS"]
+        {
             assert!(is_cachyos_repo(repo), "{repo}");
         }
         for repo in ["core", "extra", "multilib", "aur", "chaotic-aur", "foo", "mycachyos", "cachyosfoo"] {

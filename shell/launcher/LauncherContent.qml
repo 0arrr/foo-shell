@@ -183,10 +183,11 @@ Item {
         else if (phase !== "idle" && !input.activeFocus) input.forceActiveFocus();
     }
 
-    // Los paquetes consultan la red (el AUR): se espera más para no pedir de más.
+    // Los paquetes consultan la red (el AUR): se espera un poco más para no pedir de más. Los de los
+    // repositorios salen enseguida (búsqueda rápida), así que no hace falta esperar tanto.
     Timer {
         id: debounce
-        interval: root.tab === "packages" ? 350 : 40
+        interval: root.tab === "packages" ? 180 : 40
         onTriggered: root.foo.searchLauncher(input.text)
     }
     // Después de borrar una entrada del portapapeles, la lista otra vez.

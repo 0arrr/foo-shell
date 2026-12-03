@@ -340,7 +340,10 @@ fn handle(
                         request.get("limit").and_then(Value::as_u64).map(|n| n.clamp(1, 200) as usize);
                     // La pestaña activa de la UI; sin ella (el CLI) se mezclan aplicaciones y ventanas.
                     let tab = request.get("tab").and_then(Value::as_str).and_then(Tab::from_name);
-                    json!({ "ok": launcher_search(query, limit, tab, state, apps, files_cache, packages_cache) })
+                    // `fast`: los paquetes solo de los repositorios, sin esperar la red (el AUR y Flatpak
+                    // tardan más de un segundo). La UI lo pide primero y después pide la búsqueda completa.
+                    let fast = request.get("fast").and_then(Value::as_bool).unwrap_or(false);
+                    json!({ "ok": launcher_search(&LauncherQuery { query, limit, tab, fast }, state, apps, files_cache, packages_cache) })
                 }
                 // Abrir, cerrar o alternar el lanzador: `food` solo lo reenvía a la UI.
                 // Con `tab` (`emoji`, `clipboard`…) se abre en esa pestaña.
@@ -554,15 +557,23 @@ fn watch_system(system: &SystemState, subscribers: &Subscribers) {
 }
 
 /// Busca `query` en el lanzador. `limit` por defecto es `launcher.results` de la configuración.
-fn launcher_search(
-    query: &str,
+/// Lo que pide una búsqueda del lanzador.
+struct LauncherQuery<'a> {
+    query: &'a str,
     limit: Option<usize>,
     tab: Option<Tab>,
+    /// Paquetes solo de los repositorios, sin esperar la red (el AUR y Flatpak).
+    fast: bool,
+}
+
+fn launcher_search(
+    request: &LauncherQuery,
     state: &State,
     apps: &AppsState,
     files_cache: &FilesIndex,
     packages_cache: &PackageCache,
 ) -> launcher::Output {
+    let LauncherQuery { query, limit, tab, fast } = *request;
     let config = foo_config::load().unwrap_or_default();
     let limit = limit.unwrap_or(config.launcher.results as usize);
 
@@ -613,8 +624,8 @@ fn launcher_search(
         std::env::var_os("PATH").map(|p| std::env::split_paths(&p).collect()).unwrap_or_default();
     // `launcher.packages.*`: dónde buscar paquetes y desde cuántas letras.
     let package_options = packages::SearchOptions {
-        aur: config.launcher.packages.aur,
-        flatpak: config.launcher.packages.flatpak,
+        aur: config.launcher.packages.aur && !fast,
+        flatpak: config.launcher.packages.flatpak && !fast,
         min_chars: config.launcher.packages.min_chars as usize,
     };
     let find_packages =
