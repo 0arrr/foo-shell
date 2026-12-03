@@ -7,7 +7,7 @@
 import QtQuick
 import "m3"
 import "pages"
-// Las páginas extra se cargan por ruta (legacyPage), pero este import tiene que estar: Quickshell solo
+// Las páginas extra se cargan por ruta (extraPage), pero este import tiene que estar: Quickshell solo
 // arma el qmldir de las carpetas a las que llega por un `import`, y sin él las de `tabs/` no encuentran
 // sus tipos (`../controls`, los de su carpeta) y salen vacías («SettingToggle is not a type»).
 import "tabs"
@@ -51,10 +51,9 @@ Rectangle {
         "bar", "display", "theme", "wallpaper", "dock", "network", "bluetooth", "sound", "notifications",
         "launcher", "power", "lock", "keys", "about"
     ]
-    // Las páginas de antes que el diseño no tiene: solo con `settings.extra_pages`.
+    // Lo que el diseño no tiene: solo con `settings.extra_pages`.
     readonly property bool extras: writer.read("settings.extra_pages", false) === true
-    readonly property var extraPages: ["foodies", "animations", "system", "legacybar", "legacytheme", "legacywallpaper",
-        "legacylauncher", "legacynotifications"]
+    readonly property var extraPages: ["foodies", "animations", "system"]
     readonly property var pages: extras ? designPages.concat(extraPages) : designPages
 
     function title(id) {
@@ -76,11 +75,6 @@ Rectangle {
         case "foodies": return Tr.t("settings-tab-foodies");
         case "animations": return Tr.t("settings-tab-animations");
         case "system": return Tr.t("settings-tab-system");
-        case "legacybar": return Tr.t("settings-page-legacybar");
-        case "legacytheme": return Tr.t("settings-page-legacytheme");
-        case "legacywallpaper": return Tr.t("settings-page-legacywallpaper");
-        case "legacylauncher": return Tr.t("settings-page-legacylauncher");
-        case "legacynotifications": return Tr.t("settings-page-legacynotifications");
         }
         return id;
     }
@@ -100,8 +94,6 @@ Rectangle {
         case "lock": return Tr.t("settings-page-lock-subtitle");
         case "keys": return Tr.t("settings-page-keys-subtitle");
         case "about": return Tr.t("settings-page-about-subtitle");
-        case "legacybar": case "legacytheme": case "legacywallpaper": case "legacylauncher": case "legacynotifications":
-            return Tr.t("settings-page-legacy-subtitle");
         }
         return "";
     }
@@ -288,7 +280,7 @@ Rectangle {
                     case "keys": return keysPage;
                     case "about": return aboutPage;
                     }
-                    return root.legacyFiles[root.page] ? legacyPage : barPage;
+                    return root.extraFiles[root.page] ? extraPage : barPage;
                 }
             }
         }
@@ -321,29 +313,27 @@ Rectangle {
     Component { id: lockPage; LockPage { s: root } }
     Component { id: keysPage; KeysPage { s: root } }
     Component { id: aboutPage; AboutPage { s: root } }
-    // Las de antes, en una tarjeta (solo con settings.extra_pages). Se cargan por ruta: algunas usan
+    // Las páginas extra, en una tarjeta (solo con settings.extra_pages). Se cargan por ruta: usan
     // Quickshell y así la hoja de pruebas no las necesita.
-    readonly property var legacyFiles: ({
-        foodies: "tabs/FoodiesTab.qml", animations: "tabs/AnimationsTab.qml", system: "tabs/SystemTab.qml",
-        legacybar: "tabs/BarTab.qml", legacytheme: "tabs/ThemeTab.qml", legacywallpaper: "tabs/WallpaperTab.qml",
-        legacylauncher: "tabs/LauncherTab.qml", legacynotifications: "tabs/NotificationsTab.qml"
+    readonly property var extraFiles: ({
+        foodies: "tabs/FoodiesTab.qml", animations: "tabs/AnimationsTab.qml", system: "tabs/SystemTab.qml"
     })
     Component {
-        id: legacyPage
+        id: extraPage
         Card {
             c: root.c
             padded: true
             Loader {
-                id: legacyLoader
+                id: extraLoader
                 width: parent.width
-                function load() { setSource(root.legacyFiles[root.page], { writer: root.writer, palette_: root.colors }) }
+                function load() { setSource(root.extraFiles[root.page], { writer: root.writer, palette_: root.colors }) }
                 Component.onCompleted: load()
             }
-            // De una página extra a otra, el Loader de la página no cambia de componente (es legacyPage
+            // De una página extra a otra, el Loader de la página no cambia de componente (es extraPage
             // las dos veces) y no se vuelve a crear: sin esto quedaba el título nuevo con la página vieja.
             Connections {
                 target: root
-                function onPageChanged() { if (root.legacyFiles[root.page]) legacyLoader.load() }
+                function onPageChanged() { if (root.extraFiles[root.page]) extraLoader.load() }
             }
         }
     }

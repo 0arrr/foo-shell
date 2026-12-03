@@ -23,12 +23,7 @@ const ICON = {
     // Las páginas que no están en el diseño (settings.extra_pages), en el mismo estilo.
     foodies: "M8 4h8a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4zM9 10h.01M15 10h.01M9 14h6M12 4V2",
     animations: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",
-    system: "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
-    legacybar: "M3 19h18M3 15h18M7 11h10",
-    legacytheme: "M12 3a9 9 0 1 0 0 18c1 0 2-.8 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.9 1.9-1.9H17a4 4 0 0 0 4-4c0-4-4-7.5-9-7.5z",
-    legacywallpaper: "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6",
-    legacylauncher: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5",
-    legacynotifications: "M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"
+    system: "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"
 };
 
 function get(name) { return ICON[name] || ""; }

@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **Ajustes: se sacan las cinco páginas viejas**: ya no están Barra (estilos de antes), Tema/Fondo/Launcher/Notificaciones (avanzados). Quedan las 14 páginas del diseño y, con `settings.extra_pages`, Foodies, Animaciones y Sistema. Se borran sus QML, textos, iconos y los ids que aceptaba `foo settings`. [ADR 0031](docs/adr/0031-remove-legacy-settings-tabs.md).
 - **Las páginas extra de Ajustes ya no salen vacías**: con `settings.extra_pages` prendido, Foodies, Animaciones, Sistema y las páginas de antes cargaban sin ningún control («SettingToggle is not a type» en el log), porque Quickshell no armaba el índice de tipos de su carpeta. Además, al pasar de una página extra a otra ya no queda el contenido de la anterior.
 - **Más aire entre ventanas**: la separación de niri pasa de 4 a 8 px. Llega sola al actualizar (el archivo de colores de foo, que va último, la trae). [ADR 0029](docs/adr/0029-wider-niri-gaps.md).
 - **Ir al agente**: un clic en un foodie flotante o en un renglón del panel de agentes enfoca la terminal donde corre ese agente; `Mod+A` va a la del que más te necesita (`foo agent focus`). El clic derecho en un foodie deja fija su etiqueta (antes era el clic). No anda por SSH ni con screen o zellij. [ADR 0028](docs/adr/0028-go-to-the-agent.md).

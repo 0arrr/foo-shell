@@ -726,8 +726,8 @@ fn apps_command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
         ["launch", ..] => Err(CliError::Usage(t!("cli-launch-usage"))),
         ["settings", rest @ ..] if rest.len() <= 2 => {
             // foo settings [open|close|toggle] [pestaña]  (o solo la pestaña, que abre la ventana ahí)
-            // Las páginas del diseño y, con `settings.extra_pages`, las de antes.
-            const TABS: [&str; 22] = [
+            // Las páginas del diseño y, con `settings.extra_pages`, foodies, animaciones y sistema.
+            const TABS: [&str; 17] = [
                 "bar",
                 "display",
                 "theme",
@@ -745,11 +745,6 @@ fn apps_command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
                 "foodies",
                 "animations",
                 "system",
-                "legacybar",
-                "legacytheme",
-                "legacywallpaper",
-                "legacylauncher",
-                "legacynotifications",
             ];
             let (action, tab) = match rest {
                 [] => ("open", None),
