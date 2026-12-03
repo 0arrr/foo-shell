@@ -162,6 +162,7 @@ notify-action-not-found = la notificación { $id } no tiene la acción "{ $key }
 
 compositor-keys-launcher = Lanzador de aplicaciones
 compositor-keys-launcher-beside = Abrir una aplicación al lado de la ventana
+compositor-keys-launcher-packages = Buscar paquetes para instalar
 compositor-keys-browser = Navegador
 compositor-keys-emoji = Emojis
 compositor-keys-clipboard = Portapapeles
@@ -172,6 +173,8 @@ compositor-keys-settings = Configuración
 compositor-keys-power-menu = Menú de energía
 compositor-keys-lock = Bloquear la sesión
 compositor-keys-agent-focus = Ir al agente que te necesita
+compositor-keys-agent-claude = Abrir Claude Code
+compositor-keys-agent-opencode = Abrir OpenCode
 compositor-keys-bar-layout = Cambiar el estilo de la barra
 compositor-keys-notification-center = Centro de notificaciones
 compositor-keys-screenshot-region = Captura de una región

@@ -24,7 +24,7 @@ Los foodies muestran qué hace cada agente y cuándo uno te necesita, pero no te
 ## Consecuencias
 
 - Con Claude Code y OpenCode en una terminal común, el foodie lleva a su terminal sin configurar nada. Los agentes que avisan con un `foo` viejo no mandan procesos y no se encuentran hasta que se actualicen.
-- **No anda con un multiplexor** (tmux, screen, zellij) **ni por SSH**: el proceso del agente cuelga del servidor del multiplexor o de `sshd`, no de la terminal. Ahí `foo agent focus` dice que no encontró la ventana. Para tmux se podría preguntarle al cliente adjunto en qué terminal está; queda para después.
+- **No anda con un multiplexor** (tmux, screen, zellij) **ni por SSH**: el proceso del agente cuelga del servidor del multiplexor o de `sshd`, no de la terminal. Ahí `foo agent focus` dice que no encontró la ventana. Para tmux se podría preguntarle al cliente adjunto en qué terminal está; queda para después. **Actualización:** tmux lo resolvió el [ADR 0030](0030-default-keybindings-and-tmux.md).
 - En el caso raro de que un número de proceso viejo de la cadena se haya reusado para otra ventana, el clic podría llevar a esa otra ventana. Se mira primero el proceso más cercano, que vive mientras vive el agente.
 - El clic de un foodie cambia de significado: fijar la etiqueta pasa al clic derecho.
 

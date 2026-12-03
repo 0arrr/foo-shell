@@ -19,7 +19,7 @@ use crate::runner::{Cmd, Runner};
 /// le falta su herramienta, y esto es lo que hace que ninguno falte (red, audio, Bluetooth,
 /// emojis, colores del fondo, videos de fondo y las notificaciones de prueba). Lo que no esté en
 /// los repositorios se saltea y se avisa.
-pub const RECOMMENDED: [&str; 16] = [
+pub const RECOMMENDED: [&str; 17] = [
     "networkmanager",
     // `wireplumber` solo no alcanza: sin `pipewire-audio` faltan los plugins de ALSA y Bluetooth, y
     // sin `pipewire-pulse` no responde `pactl` (lo que usa `foo volume`).
@@ -33,6 +33,8 @@ pub const RECOMMENDED: [&str; 16] = [
     // El historial del portapapeles (pestaña Portapapeles del launcher, foo-clipboard.service).
     "cliphist",
     "wtype",
+    // Cada terminal de Mod+Return abre una sesión de tmux (`foo terminal --tmux`).
+    "tmux",
     "noto-fonts-emoji",
     "ttf-roboto",
     "matugen",

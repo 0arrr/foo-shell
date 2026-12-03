@@ -282,6 +282,7 @@ fn extras(loc: &Localizer) -> Vec<(Choice, bool)> {
             ),
             true,
         ),
+        (choice("tmux", "tmux", &t!("installer-extra-tmux-note" in loc)), true),
         (
             choice(
                 "noto-fonts-emoji,ttf-roboto,aur:ttf-roboto-flex",

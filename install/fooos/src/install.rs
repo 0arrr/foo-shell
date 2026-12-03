@@ -650,7 +650,7 @@ fn plan(s: &Settings, env: &Env) -> Vec<Step> {
             ],
         ),
     ]);
-    // Lo que abren Mod+Return y Mod+R: el terminal elegido (`foo terminal` usa `launcher.terminal`) y, si se
+    // Lo que abren Mod+Return y Mod+F: el terminal elegido (`foo terminal` usa `launcher.terminal`) y, si se
     // eligió un gestor de archivos gráfico, el que abre las carpetas (`foo files` usa `xdg-open`). Si algo
     // falla es un aviso: los atajos igual buscan un terminal y el gestor que haya.
     let foo_as_user = |args: &[&str]| -> Vec<String> {

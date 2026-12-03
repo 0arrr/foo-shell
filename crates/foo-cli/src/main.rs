@@ -1013,10 +1013,15 @@ fn apps_command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
             Err(e) => Err(e.into()),
         },
         ["open", ..] => Err(CliError::Usage(t!("cli-open-usage"))),
-        // Un terminal vacío: el de `launcher.terminal`, `$TERMINAL` o el primero que haya.
-        ["terminal"] => {
+        // Un terminal (el de `launcher.terminal`, `$TERMINAL` o el primero que haya): vacío, en una
+        // sesión nueva de tmux (`--tmux`) o corriendo un programa (`-- claude`).
+        ["terminal", rest @ ..] => {
+            let Some((tmux, program)) = terminal_args(rest) else {
+                return Some(Err(CliError::Usage(t!("cli-terminal-usage"))));
+            };
             let terminal = foo_config::load().ok().map(|c| c.launcher.terminal).filter(|t| !t.is_empty());
-            match launch::spawn_terminal(terminal.as_deref(), &Sources::from_env().path) {
+            let path = Sources::from_env().path;
+            match launch::spawn_terminal_running(terminal.as_deref(), &path, tmux, &program) {
                 Ok(pid) => {
                     if json {
                         println!("{}", json!({ "ok": true, "pid": pid }));
@@ -1611,6 +1616,21 @@ fn mark(focused: bool, active: bool) -> char {
     }
 }
 
+/// Las opciones de `foo terminal`: `[--tmux] [-- PROGRAMA [ARGUMENTOS…]]`. `None` si no se entienden.
+fn terminal_args(args: &[&str]) -> Option<(bool, Vec<String>)> {
+    let (tmux, rest) = match args {
+        ["--tmux", rest @ ..] => (true, rest),
+        rest => (false, rest),
+    };
+    match rest {
+        [] => Some((tmux, Vec::new())),
+        ["--", program @ ..] if !program.is_empty() => {
+            Some((tmux, program.iter().map(|s| s.to_string()).collect()))
+        }
+        _ => None,
+    }
+}
+
 fn print_json<T: Serialize>(value: &T) -> Result<(), CliError> {
     let text = serde_json::to_string_pretty(value).map_err(Error::from)?;
     println!("{text}");
@@ -1627,6 +1647,21 @@ fn print_line(event: &Event) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn terminal_takes_tmux_and_a_program() {
+        let program = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(terminal_args(&[]), Some((false, vec![])));
+        assert_eq!(terminal_args(&["--tmux"]), Some((true, vec![])));
+        assert_eq!(terminal_args(&["--", "claude"]), Some((false, program(&["claude"]))));
+        assert_eq!(
+            terminal_args(&["--tmux", "--", "opencode", "--continue"]),
+            Some((true, program(&["opencode", "--continue"])))
+        );
+        assert_eq!(terminal_args(&["--"]), None);
+        assert_eq!(terminal_args(&["claude"]), None);
+        assert_eq!(terminal_args(&["--", "claude", "--tmux"]), Some((false, program(&["claude", "--tmux"]))));
+    }
 
     #[test]
     fn the_help_aligns_the_syntax_and_the_description() {

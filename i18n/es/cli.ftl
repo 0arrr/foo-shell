@@ -197,8 +197,9 @@ cli-help-open =
     open <ruta>
     Abre un archivo o carpeta con la aplicación que corresponda
 cli-help-terminal =
-    terminal
-    Abre un terminal (el de launcher.terminal, $TERMINAL o el primero que haya)
+    terminal [--tmux] [-- programa [argumentos]]
+    Abre un terminal (el de launcher.terminal, $TERMINAL o el primero que haya); con --tmux,
+    en una sesión nueva de tmux; con -- programa, corriendo ese programa (claude, opencode)
 cli-help-files =
     files [carpeta]
     Abre el gestor de archivos en una carpeta (la personal por defecto)
@@ -502,6 +503,7 @@ cli-package-broker-socket-relative = el socket tiene que ser una ruta absoluta
 cli-package-broker-failed = el ayudante falló: { $error }
 cli-pkexec-failed = no pude correr pkexec: { $error }
 cli-open-usage = uso: foo open <ruta>
+cli-terminal-usage = uso: foo terminal [--tmux] [-- programa [argumentos]]
 
 ## Sistema: batería, volumen, brillo, red y Bluetooth
 

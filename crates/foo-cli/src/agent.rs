@@ -157,14 +157,88 @@ fn focus(args: &[&str], json: bool) -> Result<(), CliError> {
         .map_err(|e| CliError::Food(t!("cli-food-bad-reply", error = e.to_string())))?;
     let compositor = foo_compositor::connect()?;
     let windows = compositor.windows()?;
-    let Some(id) = pick_window(&status.sessions, &windows, opts.agent, opts.session) else {
+    let tmux = Tmux::ask();
+    let Some(target) = pick_window(&status.sessions, &windows, &tmux, opts.agent, opts.session) else {
         return Err(CliError::Apps(AppsError::NotFound(t!("cli-agent-focus-not-found"))));
     };
-    compositor.focus_window(id)?;
+    // Adentro de tmux, primero se muestra el panel del agente y después se enfoca la terminal.
+    if let Some(pane) = &target.pane {
+        Tmux::show(pane);
+    }
+    compositor.focus_window(target.window)?;
     if json {
-        println!("{}", json!({ "ok": true, "window": id }));
+        println!("{}", json!({ "ok": true, "window": target.window }));
     }
     Ok(())
+}
+
+/// Dónde está un agente: la ventana y, si corre adentro de tmux, su panel (`%3`).
+#[derive(Debug, PartialEq)]
+struct Target {
+    window: u64,
+    pane: Option<String>,
+}
+
+/// Lo que dice tmux (el servidor por defecto de la persona): sus paneles y los clientes enganchados.
+/// Vacío si tmux no está instalado o no corre.
+#[derive(Debug, Default)]
+struct Tmux {
+    /// `(proceso del panel, sesión, panel)`: el proceso es el primero del panel (la shell o el programa).
+    panes: Vec<(u32, String, String)>,
+    /// `(proceso del cliente, sesión)`: el cliente es el `tmux` que corre dentro de la terminal.
+    clients: Vec<(u32, String)>,
+}
+
+impl Tmux {
+    fn ask() -> Tmux {
+        let run = |args: &[&str]| -> String {
+            std::process::Command::new("tmux")
+                .args(args)
+                .stdin(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .output()
+                .ok()
+                .filter(|o| o.status.success())
+                .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+                .unwrap_or_default()
+        };
+        Tmux::parse(
+            &run(&["list-panes", "-a", "-F", "#{pane_pid}\t#{session_name}\t#{pane_id}"]),
+            &run(&["list-clients", "-F", "#{client_pid}\t#{session_name}"]),
+        )
+    }
+
+    /// Lee las salidas de `list-panes` y `list-clients` (campos separados por tabs: los nombres de
+    /// sesión pueden tener espacios). Las líneas que no se entienden se saltean.
+    fn parse(panes: &str, clients: &str) -> Tmux {
+        let panes = panes
+            .lines()
+            .filter_map(|line| {
+                let mut f = line.split('\t');
+                Some((f.next()?.parse().ok()?, f.next()?.to_string(), f.next()?.to_string()))
+            })
+            .collect();
+        let clients = clients
+            .lines()
+            .filter_map(|line| {
+                let (pid, session) = line.split_once('\t')?;
+                Some((pid.parse().ok()?, session.to_string()))
+            })
+            .collect();
+        Tmux { panes, clients }
+    }
+
+    /// Cambia a la ventana y al panel de tmux donde está el agente. Si falla, igual se enfoca la terminal.
+    fn show(pane: &str) {
+        for args in [["select-window", "-t", pane], ["select-pane", "-t", pane]] {
+            let _ = std::process::Command::new("tmux")
+                .args(args)
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .status();
+        }
+    }
 }
 
 /// La ventana de un agente. Con `session`, esa sesión (si es una cría sin procesos propios, la de
@@ -173,9 +247,10 @@ fn focus(args: &[&str], json: bool) -> Result<(), CliError> {
 fn pick_window(
     sessions: &[Session],
     windows: &[Window],
+    tmux: &Tmux,
     agent: Option<&str>,
     session: Option<&str>,
-) -> Option<u64> {
+) -> Option<Target> {
     let of_agent = |s: &&Session| agent.map_or(true, |a| a == s.agent);
     let mut candidates: Vec<&Session> = match session {
         Some(id) => {
@@ -193,7 +268,32 @@ fn pick_window(
         }
     };
     candidates.dedup_by(|a, b| a.agent == b.agent && a.session == b.session);
-    candidates.into_iter().find_map(|s| window_of(s, windows))
+    candidates.into_iter().find_map(|s| {
+        window_of(s, windows)
+            .map(|window| Target { window, pane: None })
+            .or_else(|| window_in_tmux(s, windows, tmux, chain_from))
+    })
+}
+
+/// Un agente adentro de tmux: su cadena de procesos llega al servidor de tmux, no a la terminal. Se
+/// busca el panel cuyo proceso está en la cadena, y entre los clientes enganchados a esa sesión, el
+/// primero cuya cadena (`chain`, de `/proc`) llega a una ventana: la terminal que lo muestra.
+fn window_in_tmux(
+    session: &Session,
+    windows: &[Window],
+    tmux: &Tmux,
+    chain: impl Fn(u32) -> Vec<u32>,
+) -> Option<Target> {
+    let (_, tmux_session, pane) =
+        session.pids.iter().find_map(|pid| tmux.panes.iter().find(|(p, _, _)| p == pid))?;
+    tmux.clients.iter().filter(|(_, s)| s == tmux_session).find_map(|(client, _)| {
+        chain(*client).iter().find_map(|pid| {
+            windows
+                .iter()
+                .find(|w| w.pid == Some(*pid))
+                .map(|w| Target { window: w.id, pane: Some(pane.clone()) })
+        })
+    })
 }
 
 /// La ventana que tiene alguno de los procesos de la sesión, empezando por el más cercano. Si una
@@ -212,8 +312,13 @@ fn window_of(session: &Session, windows: &[Window]) -> Option<u64> {
 /// Los procesos de los que viene `foo`, del padre hacia arriba y sin el 1: el que corrió el hook, el
 /// agente, la shell, la terminal... Se leen de `/proc`; si algo falla, la lista se corta ahí.
 fn ancestors() -> Vec<u32> {
+    chain_from(std::os::unix::process::parent_id())
+}
+
+/// `pid` y los procesos de los que viene, hacia arriba y sin el 1 (hasta [`foo_agent::MAX_PIDS`]).
+fn chain_from(start: u32) -> Vec<u32> {
     let mut out = Vec::new();
-    let mut pid = std::os::unix::process::parent_id();
+    let mut pid = start;
     while pid > 1 && out.len() < foo_agent::MAX_PIDS {
         out.push(pid);
         match std::fs::read_to_string(format!("/proc/{pid}/stat")).ok().as_deref().and_then(parent_pid) {
@@ -450,6 +555,54 @@ mod tests {
         }
     }
 
+    /// `pick_window` sin tmux, solo la ventana.
+    fn pick(
+        sessions: &[Session],
+        windows: &[Window],
+        agent: Option<&str>,
+        session: Option<&str>,
+    ) -> Option<u64> {
+        pick_window(sessions, windows, &Tmux::default(), agent, session).map(|t| t.window)
+    }
+
+    #[test]
+    fn tmux_lists_are_read_with_tabs_and_odd_lines_are_skipped() {
+        let tmux = Tmux::parse("100\tmain\t%0\n230\tmi sesión\t%3\nbasura\n", "900\tmi sesión\nx\ty\n");
+        assert_eq!(
+            tmux.panes,
+            vec![(100, "main".into(), "%0".into()), (230, "mi sesión".into(), "%3".into())]
+        );
+        assert_eq!(tmux.clients, vec![(900, "mi sesión".into())]);
+        assert!(Tmux::parse("", "").panes.is_empty());
+    }
+
+    #[test]
+    fn an_agent_inside_tmux_goes_to_the_terminal_that_shows_its_session() {
+        // El agente (500) corre en la shell del panel %3 (230), hija del servidor de tmux (200). La
+        // kitty 700 muestra «trabajo» con el cliente 900; la kitty 800, otra sesión con el cliente 901.
+        let sessions = [session("a", State::Waiting, 1, &[510, 500, 230, 200])];
+        let windows = vec![window(7, 700, "kitty"), window(8, 800, "kitty")];
+        let tmux = Tmux::parse("230\ttrabajo\t%3\n240\totra\t%4\n", "901\totra\n900\ttrabajo\n");
+        let chain = |pid: u32| match pid {
+            900 => vec![900, 700],
+            901 => vec![901, 800],
+            _ => vec![pid],
+        };
+        assert_eq!(
+            window_in_tmux(&sessions[0], &windows, &tmux, chain),
+            Some(Target { window: 7, pane: Some("%3".into()) })
+        );
+        // Sin un cliente enganchado a esa sesión (nadie la mira), no hay a dónde ir.
+        let detached = Tmux::parse("230\ttrabajo\t%3\n", "901\totra\n");
+        assert_eq!(window_in_tmux(&sessions[0], &windows, &detached, chain), None);
+        // Un agente fuera de tmux no se confunde con un panel.
+        let outside = session("b", State::Waiting, 1, &[600, 601]);
+        assert_eq!(window_in_tmux(&outside, &windows, &tmux, chain), None);
+        // Si la cadena llega directo a una ventana, gana esa y no se toca tmux.
+        let direct = vec![session("c", State::Waiting, 1, &[810, 800])];
+        assert_eq!(pick_window(&direct, &windows, &tmux, None, None), Some(Target { window: 8, pane: None }));
+    }
+
     #[test]
     fn parent_pid_reads_proc_stat_even_with_odd_names() {
         assert_eq!(parent_pid("4242 (claude) S 4100 4242 4100 0 -1"), Some(4100));
@@ -470,12 +623,12 @@ mod tests {
         // El hook (900) corre adentro de claude (800), en una shell (700) de la terminal (500).
         let sessions = vec![session("a", State::Building, 2, &[900, 800, 700, 500])];
         let windows = vec![window(1, 400, "firefox"), window(2, 500, "~/foo")];
-        assert_eq!(pick_window(&sessions, &windows, None, Some("a")), Some(2));
-        assert_eq!(pick_window(&sessions, &windows, Some("claude"), None), Some(2));
-        assert_eq!(pick_window(&sessions, &windows, Some("codex"), None), None);
-        assert_eq!(pick_window(&sessions, &windows, None, Some("nope")), None);
+        assert_eq!(pick(&sessions, &windows, None, Some("a")), Some(2));
+        assert_eq!(pick(&sessions, &windows, Some("claude"), None), Some(2));
+        assert_eq!(pick(&sessions, &windows, Some("codex"), None), None);
+        assert_eq!(pick(&sessions, &windows, None, Some("nope")), None);
         // Sin procesos (un agente viejo que no los manda), no hay ventana.
-        assert_eq!(pick_window(&[session("a", State::Building, 2, &[])], &windows, None, None), None);
+        assert_eq!(pick(&[session("a", State::Building, 2, &[])], &windows, None, None), None);
     }
 
     #[test]
@@ -487,7 +640,7 @@ mod tests {
         ];
         let windows = vec![window(1, 10, "a"), window(2, 20, "b")];
         // `gone` espera y es la más reciente, pero su ventana ya no está: sigue con `asks`.
-        assert_eq!(pick_window(&sessions, &windows, None, None), Some(2));
+        assert_eq!(pick(&sessions, &windows, None, None), Some(2));
     }
 
     #[test]
@@ -495,7 +648,7 @@ mod tests {
         let mut child = session("a/1", State::Reading, 3, &[]);
         child.parent = Some("a".into());
         let sessions = vec![session("a", State::Delegating, 2, &[800, 500]), child];
-        assert_eq!(pick_window(&sessions, &[window(2, 500, "~")], None, Some("a/1")), Some(2));
+        assert_eq!(pick(&sessions, &[window(2, 500, "~")], None, Some("a/1")), Some(2));
     }
 
     #[test]
@@ -503,10 +656,10 @@ mod tests {
         let sessions = vec![session("a", State::Building, 2, &[800, 500])];
         let windows =
             vec![window(1, 500, "~/otra"), window(2, 500, "claude: ~/src/foo"), window(3, 500, "htop")];
-        assert_eq!(pick_window(&sessions, &windows, None, None), Some(2));
+        assert_eq!(pick(&sessions, &windows, None, None), Some(2));
         let mut no_project = sessions.clone();
         no_project[0].project = None;
-        assert_eq!(pick_window(&no_project, &windows, None, None), Some(1));
+        assert_eq!(pick(&no_project, &windows, None, None), Some(1));
     }
 
     #[test]
