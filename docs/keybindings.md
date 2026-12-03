@@ -14,7 +14,7 @@ Los deja `fooos setup` en niri (`compositors/niri/foo-binds.kdl`, [ADR 0005](adr
 | `Mod+F` | Abre el gestor de archivos |
 | `Mod+Ctrl+F` | Abre el navegador por defecto (`foo browser`, el de `xdg-settings get default-web-browser`) |
 | `Mod+W` | El visor de fondos de pantalla |
-| `Mod+Supr` | Apagar, reiniciar, suspender, cerrar sesión |
+| `Mod+Esc` · `Mod+Supr` | Apagar, reiniciar, suspender, cerrar sesión |
 | `Mod+C` · `Mod+V` · `Mod+X` | Copiar, pegar y cortar en la ventana con foco (`foo edit`): manda `Ctrl+C/V/X` con `wtype`, y en los terminales `Ctrl+Shift+C/V/X` |
 | Teclas de volumen, micrófono, brillo y música | `foo volume`, `foo mic`, `foo brightness`, `foo media` (andan con la pantalla bloqueada) |
 

@@ -73,7 +73,7 @@ ShellRoot {
         }
     }
 
-    // La ventana de energía (`foo power`, Mod+Supr): una tarjeta en el monitor enfocado.
+    // La ventana de energía (`foo power`, Mod+Esc o Mod+Supr): una tarjeta en el monitor enfocado.
     Variants {
         model: Quickshell.screens
         PowerMenu {

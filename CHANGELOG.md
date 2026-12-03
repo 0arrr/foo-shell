@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- **Paquetes del lanzador: primero CachyOS, después los repositorios oficiales y al final el AUR.** Antes el puntaje del nombre pasaba por encima de la fuente, y un paquete de CachyOS con el nombre unas letras más largo (`steamdeck-dsp`) salía detrás de todo el AUR. Ahora se agrupa por tipo de coincidencia (nombre exacto, empieza con, contiene, solo descripción) y dentro de cada grupo van CachyOS (`cachyos`, `cachyos-v3`...), el resto de los repositorios, el AUR y Flatpak. Sin probar con `cargo test` (la máquina donde se cambió no tiene `cargo`; el orden se verificó con una copia del algoritmo en Python).
+- **`Mod+Esc` vuelve a abrir el menú de energía en niri**, además de `Mod+Supr` (que sigue igual). Si tu `config.kdl` tiene el `Mod+Esc` por defecto de niri (`toggle-keyboard-shortcuts-inhibit`), `fooos setup` lo comenta con `// foo:` y deja una copia en `config.kdl.foo-backup`.
 ## 0.3.0 — 2026-12-03
 
 - **Repositorio nuevo y clave de firma nueva**: foo vive en [0arrr/foo-shell](https://github.com/0arrr/foo-shell) y los paquetes de `[foo]` se bajan de sus Releases. La clave que los firma es otra (huella `C5DE6D8BB96F353509003FC01B5FCB974D21E640`, en `packaging/keys/foo.asc`): quien ya tenía `[foo]` de antes tiene que reinstalar con `curl -fsSL https://0arrr.github.io/foo-shell/install.sh | sh` para que pacman confíe en la clave nueva.

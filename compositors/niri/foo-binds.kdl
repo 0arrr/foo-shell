@@ -18,6 +18,7 @@ binds {
     Mod+F hotkey-overlay-title="foo: file manager" { spawn "foo" "files"; }
     Mod+Ctrl+F hotkey-overlay-title="foo: web browser" { spawn "foo" "browser"; }
     Mod+W hotkey-overlay-title="foo: wallpapers" { spawn "foo" "wallpaper" "picker"; }
+    Mod+Escape hotkey-overlay-title="foo: power menu" { spawn "foo" "power" "menu"; }
     Mod+Delete hotkey-overlay-title="foo: power menu" { spawn "foo" "power" "menu"; }
     Mod+Alt+L hotkey-overlay-title="foo: lock" { spawn "foo" "lock"; }
 

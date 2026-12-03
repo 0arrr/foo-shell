@@ -59,14 +59,24 @@ impl Package {
         self.source == Source::Flatpak
     }
 
-    /// El orden entre fuentes a igual puntaje: repositorios, después el AUR, después Flatpak.
+    /// El orden entre fuentes a igual clase de coincidencia: primero los repositorios de CachyOS
+    /// (`cachyos`, `cachyos-v3`, `cachyos-extra-v3`...), después el resto de los repositorios
+    /// (`core`, `extra`, `multilib`...), después el AUR y al final Flatpak.
     fn source_order(&self) -> u8 {
         match self.source {
-            Source::Repo => 0,
-            Source::Aur => 1,
-            Source::Flatpak => 2,
+            Source::Repo if is_cachyos_repo(&self.repo) => 0,
+            Source::Repo => 1,
+            Source::Aur => 2,
+            Source::Flatpak => 3,
         }
     }
+}
+
+/// Si `repo` es un repositorio de CachyOS: `cachyos` y los que empiezan con `cachyos-`
+/// (`cachyos-v3`, `cachyos-core-v4`, `cachyos-znver4`...).
+fn is_cachyos_repo(repo: &str) -> bool {
+    let repo = repo.to_ascii_lowercase();
+    repo == "cachyos" || repo.starts_with("cachyos-")
 }
 
 /// Resultado de una búsqueda: los paquetes y avisos para mostrar (el AUR no está disponible...).
@@ -123,15 +133,31 @@ pub fn regex_escape(term: &str) -> String {
     out
 }
 
-/// Ordena por qué tan bien coincide con la búsqueda: el nombre pesa mucho más que la descripción
-/// y un nombre exacto va primero. A igual puntaje, los de repositorio antes que los del AUR.
+/// Qué tipo de coincidencia es la peor de todas las palabras de la búsqueda. Va de 0 (solo aparece
+/// en la descripción) a 4 (el nombre es exactamente la palabra). Se agrupa a propósito: dentro de
+/// una misma clase manda la fuente (CachyOS, repositorios, AUR), no que el nombre sea unas letras
+/// más corto.
+fn match_class(name_score: f64) -> u8 {
+    match name_score {
+        s if s >= 100.0 => 4,
+        s if s >= 80.0 => 3,
+        s if s >= 70.0 => 2,
+        s if s >= 45.0 => 1,
+        _ => 0,
+    }
+}
+
+/// Ordena los resultados. Primero por clase de coincidencia: un nombre exacto, después los que
+/// empiezan con la palabra, después los que la tienen como palabra o adentro, y por último los que
+/// solo la mencionan en la descripción. Dentro de cada clase, por fuente: **CachyOS, repositorios
+/// de la distribución, AUR y Flatpak**; y a igual fuente, por puntaje y por nombre.
 pub fn rank(query: &str, packages: Vec<Package>) -> Vec<Package> {
     let tokens: Vec<String> = fold(query).split_whitespace().map(str::to_string).collect();
-    let mut scored: Vec<(f64, Package)> = packages
+    let mut scored: Vec<(u8, f64, Package)> = packages
         .into_iter()
         .filter_map(|p| {
             let (name, description) = (fold(&p.name), fold(&p.description));
-            let mut total = 0.0;
+            let (mut total, mut class) = (0.0, u8::MAX);
             for token in &tokens {
                 let by_name = text_score(token, &name, false);
                 let by_description = 0.25 * text_score(token, &description, false);
@@ -139,18 +165,19 @@ pub fn rank(query: &str, packages: Vec<Package>) -> Vec<Package> {
                 if best <= 0.0 {
                     return None;
                 }
+                class = class.min(if by_name >= by_description { match_class(by_name) } else { 0 });
                 total += best;
             }
-            Some((total, p))
+            Some((if tokens.is_empty() { 0 } else { class }, total, p))
         })
         .collect();
     scored.sort_by(|a, b| {
-        b.0.partial_cmp(&a.0)
-            .unwrap_or(std::cmp::Ordering::Equal)
-            .then(a.1.source_order().cmp(&b.1.source_order()))
-            .then_with(|| a.1.name.cmp(&b.1.name))
+        b.0.cmp(&a.0)
+            .then(a.2.source_order().cmp(&b.2.source_order()))
+            .then(b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal))
+            .then_with(|| a.2.name.cmp(&b.2.name))
     });
-    scored.into_iter().map(|(_, p)| p).collect()
+    scored.into_iter().map(|(_, _, p)| p).collect()
 }
 
 /// Dónde buscar y desde cuántas letras: `launcher.packages.*` de la configuración.
@@ -924,6 +951,61 @@ mod tests {
         // Nombre exacto primero (repo antes que AUR), después los que empiezan con la palabra, y por
         // último el que solo la menciona en la descripción. El que no tiene nada que ver, afuera.
         assert_eq!(order, ["kitty@extra", "kitty@aur", "kitty-extras@aur", "terminal-foo@extra"]);
+    }
+
+    #[test]
+    fn ranks_cachyos_then_official_repos_then_aur() {
+        let pkg = |name: &str, repo: &str, description: &str| Package {
+            name: name.into(),
+            repo: repo.into(),
+            version: "1".into(),
+            description: description.into(),
+            installed: false,
+            source: if repo == "aur" { Source::Aur } else { Source::Repo },
+        };
+        // Salida real de `foo package search steam`: antes `steamdeck-dsp` (cachyos) quedaba
+        // detrás de todo el AUR por tener el nombre más largo.
+        let packages = vec![
+            pkg("steamie", "aur", "x"),
+            pkg("steam-tui", "aur", "x"),
+            pkg("steamdeck-dsp", "aur", "x"),
+            pkg("steam-devices", "multilib", "x"),
+            pkg("steamdeck-dsp", "cachyos", "x"),
+            pkg("steam", "multilib", "x"),
+            pkg("steamfoo", "cachyos-v3", "x"),
+            pkg("steamlink", "aur", "x"),
+            // Solo en la descripción: va detrás aunque sea de CachyOS.
+            pkg("zzz", "cachyos", "juegos de steam"),
+        ];
+        let ranked = rank("steam", packages);
+        let order: Vec<_> = ranked.iter().map(|p| format!("{}@{}", p.name, p.repo)).collect();
+        assert_eq!(
+            order,
+            [
+                // Nombre exacto.
+                "steam@multilib",
+                // Empiezan con la palabra: CachyOS, después los repositorios, después el AUR.
+                "steamfoo@cachyos-v3",
+                "steamdeck-dsp@cachyos",
+                "steam-devices@multilib",
+                "steamie@aur",
+                "steam-tui@aur",
+                "steamlink@aur",
+                "steamdeck-dsp@aur",
+                // Solo la descripción.
+                "zzz@cachyos",
+            ]
+        );
+    }
+
+    #[test]
+    fn a_cachyos_repo_is_recognized_by_its_name() {
+        for repo in ["cachyos", "cachyos-v3", "cachyos-v4", "cachyos-core-v3", "cachyos-extra-znver4", "CachyOS"] {
+            assert!(is_cachyos_repo(repo), "{repo}");
+        }
+        for repo in ["core", "extra", "multilib", "aur", "chaotic-aur", "foo", "mycachyos", "cachyosfoo"] {
+            assert!(!is_cachyos_repo(repo), "{repo}");
+        }
     }
 
     #[test]

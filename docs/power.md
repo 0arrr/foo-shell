@@ -60,9 +60,9 @@ Para verlo sin sesión: `tools/power-sheet.sh <carpeta> [es|en|en-XA]` saca la t
 
 ## El atajo
 
-`Mod+Supr` en niri (Super+Esc en Hyprland).
+`Mod+Esc` (y también `Mod+Supr`) en niri; Super+Esc en Hyprland.
 
-- **niri:** está en `compositors/niri/foo-binds.kdl`, que dejan `fooos setup` y `fooos install`. Antes era `Mod+Esc`, pero la configuración por defecto de niri ya usa esa tecla para otra cosa (`toggle-keyboard-shortcuts-inhibit`), así que ahora queda para niri. Si tenés otro atajo tuyo en `Mod+Supr`, `fooos` lo comenta en tu `config.kdl` con `// foo:` (niri no deja repetir una tecla) y guarda una copia en `config.kdl.foo-backup`.
+- **niri:** están en `compositors/niri/foo-binds.kdl`, que dejan `fooos setup` y `fooos install`. La configuración por defecto de niri usa `Mod+Esc` para `toggle-keyboard-shortcuts-inhibit`; como niri no deja repetir una tecla, si tenés otro atajo tuyo en `Mod+Esc` o en `Mod+Supr` (incluido el de niri), `fooos` lo comenta en tu `config.kdl` con `// foo:` y guarda una copia en `config.kdl.foo-backup`.
 - **Hyprland:** está en `compositors/hyprland/foo.conf`.
 
 ## Códigos de salida
