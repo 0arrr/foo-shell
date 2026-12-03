@@ -1,13 +1,13 @@
 ---
 titulo: foo
-nav: Inicio
+nav: Introducción
 orden: 0
 resumen: foo es una shell para escritorios Wayland, modular y pensada para que la manejen personas y agentes de IA. Instructivo de instalación y uso.
 ---
 
 <div class="hero" markdown="1">
 
-# foo <small>福</small>
+# Guía de foo
 
 <p class="lead">Una shell para escritorios Wayland: barra, lanzador, notificaciones, calendario, fondos y temas. Modular, y pensada para que la manejen tanto <strong>personas</strong> como <strong>agentes de IA</strong>.</p>
 
@@ -19,7 +19,7 @@ resumen: foo es una shell para escritorios Wayland, modular y pensada para que l
 
 </div>
 
-El nombre viene de los leones de foo, los guardianes de la cultura oriental. Este instructivo junta lo que hay que saber para **instalarlo, usarlo, configurarlo y entender por qué está hecho así**.
+Este instructivo junta lo que hay que saber para **instalarlo, usarlo, configurarlo y entender por qué está hecho así**.
 
 > **Estado:** en desarrollo, usable en Arch Linux y derivadas (CachyOS incluido). El núcleo está probado contra niri, Hyprland y Umbriel; el instalador, con las ISO oficiales de Arch y de CachyOS en una máquina virtual. Lo que **no** se probó con hardware o programas reales está dicho con todas las letras en [Qué falta](../../docs/todo.md).
 

@@ -1,5 +1,5 @@
 # Publica la página del proyecto (https://0x0ar.github.io/foo/) cada vez que cambia docs/ o site/.
-# Ver docs/adr/0043-pagina-del-proyecto.md. Las acciones están fijadas por su hash (la versión va
+# Ver docs/adr/0038-rebrand-logo-and-site.md. Las acciones están fijadas por su hash (la versión va
 # en el comentario). Para publicar a mano sin esperar un cambio: Actions > «Página del proyecto» > Run workflow.
 name: Página del proyecto
 

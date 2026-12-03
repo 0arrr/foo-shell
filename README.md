@@ -1,4 +1,6 @@
-# foo Shell
+<p align="center"><a href="https://0x0ar.github.io/foo/"><img src="branding/foo-banner.svg" alt="foo" width="360"></a></p>
+
+<h1 align="center">foo Shell</h1>
 
 Shell para Wayland (niri primero) pensada para personas y agentes de IA, sobre Arch Linux. Se instala con un comando y deja listos el compositor con sus atajos, los agentes de IA que elijas, su memoria con [engram](https://github.com/Gentleman-Programming/engram) y los **foodies**: mascotas animadas que muestran qué está haciendo cada agente.
 
