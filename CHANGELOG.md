@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+## 0.2.0 — 2026-12-03
+
+Lo que entró a `main` después de la 0.1.1. Ninguna migración. Importante: la 0.1.1 sigue publicada con las páginas Foodies, Animaciones y Sistema de Ajustes **vacías** (con `settings.extra_pages` prendido salían sin controles); esta versión las arregla. Sin probar: `cargo fmt`, `cargo clippy` y `cargo test --workspace` (la máquina donde se preparó no tiene `cargo`; los corre la CI), y la actualización desde la 0.1.1 con `foo update` en una VM.
+
 - **El inicio de sesión (SDDM) sigue al fondo del escritorio**: tiene la misma animación (las cinco luces que flotan; un GIF; un video) y, cuando cambiás el fondo, el tema o las animaciones, `food` corre `foo greeter sync --auto` y se actualiza solo, sin contraseña (`foo-sddm enable` deja `theme.conf.user` y `user/` a nombre de tu usuario; `FOO_SDDM_OWNER` para el instalador). Antes solo copiaba una imagen quieta, a mano y con `pkexec`. [ADR 0035](docs/adr/0035-greeter-follows-the-desktop-wallpaper.md).
 - **Ajustes: la posición de la barra otra vez**: la página Barra suma «Posición» (Arriba, Abajo, Izquierda, Derecha). El único control estaba en la pestaña vieja que se sacó con el ADR 0031. Fuera de «Arriba» se dibuja la barra de antes, sin notch. [ADR 0034](docs/adr/0034-bar-position-in-settings.md).
 - **Ajustes: se sacan las cinco páginas viejas**: ya no están Barra (estilos de antes), Tema/Fondo/Launcher/Notificaciones (avanzados). Quedan las 14 páginas del diseño y, con `settings.extra_pages`, Foodies, Animaciones y Sistema. Se borran sus QML, textos, iconos y los ids que aceptaba `foo settings`. [ADR 0031](docs/adr/0031-remove-legacy-settings-tabs.md).

@@ -5,7 +5,7 @@
 # con la etiqueta) y quien desarrolla. Cómo se usa: packaging/README.md y docs/release.md.
 
 pkgname=foo-shell
-pkgver=0.1.1
+pkgver=0.2.0
 pkgrel=1
 pkgdesc='Shell para Wayland (niri y Hyprland), pensada para personas y agentes de IA'
 arch=('x86_64' 'aarch64')
