@@ -75,6 +75,8 @@ PanelWindow {
         // espejado.
         layoutDirection: win.onLeft ? Qt.RightToLeft : Qt.LeftToRight
         colors: win.palette_
+        // Un clic lleva a la terminal del agente (ADR 0028).
+        onActivated: a => win.foo.act(["agent", "focus", "--agent", a.agent, "--session", a.session])
     }
 
     // Dónde están los cuerpos dentro del escenario: arriba de la etiqueta (34 px + 2 de separación),

@@ -2,7 +2,7 @@
 //!
 //! - `foo window cycle`: la ventana con foco pasa al modo siguiente, en mosaico → flotante →
 //!   pantalla completa → en mosaico (`Mod+T`).
-//! - `foo browser`: abre el navegador por defecto (`Mod+F`).
+//! - `foo browser`: abre el navegador por defecto (`Mod+Ctrl+F`).
 //! - `foo edit copy|paste|cut`: copiar, pegar o cortar en la ventana con foco (`Mod+C/V/X`).
 //! - `foo launch <aplicación> --beside`: la lanza y la deja al lado de la ventana con foco, las dos
 //!   con la mitad del ancho (lo usa el lanzador abierto con `Ctrl+Mod+Space`).

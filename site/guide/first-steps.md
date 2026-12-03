@@ -37,12 +37,14 @@ Los principales (todos están en [la tabla de atajos](../../docs/keybindings.md)
 |---|---|
 | `Mod+Space` | Abre y cierra el lanzador |
 | `Mod+H` | Abre los ajustes |
-| `Mod+Return` | Abre un terminal |
-| `Mod+R` | Abre el gestor de archivos |
+| `Mod+Return` | Abre un terminal, en una sesión nueva de tmux |
+| `Mod+F` | Abre el gestor de archivos |
+| `Mod+Ctrl+F` | Abre el navegador |
 | `Mod+Q` | Cierra la ventana con foco |
-| `Mod+F` | La ventana a pantalla completa |
-| `Mod+T` | Alterna la ventana entre flotante y en el espacio |
-| `Mod+S` | En niri, apila la ventana con la de al lado (y la vuelve a separar); en Hyprland, cambia el corte horizontal/vertical |
+| `Mod+Shift+F` | La ventana a pantalla completa |
+| `Mod+S` | En niri, alterna la ventana entre flotante y en mosaico; en Hyprland, cambia el corte horizontal/vertical |
+| `Mod+T` | En niri, recorre mosaico → flotante → pantalla completa |
+| `Mod+Ctrl+C` · `Mod+Ctrl+O` | Abre Claude Code / OpenCode en un terminal |
 | `Mod+←` `Mod+→` | La ventana de la izquierda o de la derecha (en los extremos se queda) |
 | `Mod+↑` `Mod+↓` | La ventana de arriba o de abajo y, al llegar al borde, el workspace de arriba o de abajo (en Hyprland, el workspace) |
 | `Mod+rueda` ← → | Entre las ventanas del mismo workspace (en los extremos se queda) |

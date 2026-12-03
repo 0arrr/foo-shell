@@ -26,6 +26,9 @@ pub const TARGET_MAX: usize = 60;
 pub const NAME_MAX: usize = 96;
 /// Sesiones que se recuerdan a la vez; si llega otra, se descarta la más vieja.
 pub const MAX_SESSIONS: usize = 32;
+/// Cuántos procesos «padre» se guardan de cada sesión (alcanza de sobra para hook → agente → shell →
+/// terminal, incluso con un multiplexor en el medio).
+pub const MAX_PIDS: usize = 16;
 /// Cuánto sin novedades hasta descartar una sesión (milisegundos). Cubre al agente que se
 /// mata sin avisar: sin esto, su último estado quedaría para siempre.
 pub const SESSION_TTL_MS: u64 = 10 * 60 * 1000;
@@ -246,6 +249,11 @@ pub struct Session {
     pub since_ms: u64,
     /// Última novedad, en milisegundos desde la época Unix.
     pub updated_ms: u64,
+    /// Los procesos de los que viene el agente, del más cercano al más lejano (el que corrió el hook,
+    /// el agente, la shell, la terminal…). Con esto `foo agent focus` encuentra su ventana: la que
+    /// tiene alguno de estos `pid`. Vacío si el agente no lo mandó.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pids: Vec<u32>,
 }
 
 /// Lo que manda un agente (un hook o `foo agent set`).
@@ -258,6 +266,8 @@ pub struct Report {
     /// Solo se aplica si viene: un reporte sin `parent` no le saca el padre a una cría.
     pub parent: Option<String>,
     pub project: Option<String>,
+    /// Solo se aplica si viene (no vacío), como `parent`.
+    pub pids: Vec<u32>,
 }
 
 impl Report {
@@ -269,6 +279,7 @@ impl Report {
             activity: None,
             parent: None,
             project: None,
+            pids: Vec::new(),
         }
     }
 
@@ -284,6 +295,12 @@ impl Report {
 
     pub fn project(mut self, project: Option<String>) -> Report {
         self.project = project;
+        self
+    }
+
+    /// Como mucho [`MAX_PIDS`]; los `0` se descartan.
+    pub fn pids(mut self, pids: Vec<u32>) -> Report {
+        self.pids = pids.into_iter().filter(|p| *p > 0).take(MAX_PIDS).collect();
         self
     }
 }
@@ -342,6 +359,9 @@ impl Registry {
                 if project.is_some() {
                     existing.project = project;
                 }
+                if !report.pids.is_empty() {
+                    existing.pids = report.pids;
+                }
                 existing.updated_ms = now_ms;
             }
             None => {
@@ -365,6 +385,7 @@ impl Registry {
                     project,
                     since_ms: now_ms,
                     updated_ms: now_ms,
+                    pids: report.pids,
                 });
                 if self.sessions.len() > MAX_SESSIONS {
                     if let Some(oldest) =
@@ -504,6 +525,27 @@ mod tests {
 
     fn set(r: &mut Registry, agent: &str, session: &str, state: State, now: u64) -> bool {
         r.set(Report::new(agent, session, state), now).unwrap()
+    }
+
+    #[test]
+    fn pids_are_kept_until_a_report_brings_new_ones() {
+        let mut r = Registry::new();
+        r.set(Report::new("claude", "a", State::Building).pids(vec![900, 0, 800, 500]), 1).unwrap();
+        assert_eq!(r.status(1).sessions[0].pids, vec![900, 800, 500]);
+        // Un reporte sin procesos (`foo agent set` de otro lado) no los borra, ni cambia lo que ve la UI.
+        assert!(!r.set(Report::new("claude", "a", State::Building), 2).unwrap());
+        assert_eq!(r.status(2).sessions[0].pids, vec![900, 800, 500]);
+        r.set(Report::new("claude", "a", State::Building).pids(vec![7]), 3).unwrap();
+        assert_eq!(r.status(3).sessions[0].pids, vec![7]);
+        let many: Vec<u32> = (1..100).collect();
+        r.set(Report::new("claude", "b", State::Building).pids(many), 4).unwrap();
+        assert_eq!(r.status(4).sessions.iter().find(|s| s.session == "b").unwrap().pids.len(), MAX_PIDS);
+        // En el JSON solo aparece si hay alguno: el contrato de `foo agent status --json` suma, no cambia.
+        let json = serde_json::to_value(r.status(4)).unwrap();
+        assert_eq!(json["sessions"][0]["pids"].as_array().map(Vec::len), Some(MAX_PIDS));
+        let mut empty = Registry::new();
+        empty.set(Report::new("claude", "c", State::Idle), 1).unwrap();
+        assert!(serde_json::to_value(empty.status(1)).unwrap()["sessions"][0].get("pids").is_none());
     }
 
     #[test]

@@ -58,7 +58,7 @@ Pruebas: 721 en `cargo test --workspace` (catálogos, paridad Rust = QML, modelo
 Se traen de `~/.config/niri/` de esta máquina:
 - **De foo** (hoy en `fu.kdl`): `Mod+Space` lanzador · `Mod+Return` terminal · `Mod+H` ajustes · `Mod+R` archivos · `Mod+W` fondos · `Mod+Esc` energía · `Mod+Q` cerrar · `Mod+F` pantalla completa · `Mod+T` flotante · `Mod+S` apilar · flechas y rueda para moverse · volumen, brillo y música.
 - **De niri que conservás**: `Mod+O` overview, `Mod+1…9`/`Mod+Ctrl+1…9`, `Mod+Ctrl+flechas`, `Mod+Shift+flechas` (monitores), `Mod+U/I` y `Re Pág/Av Pág`, `Mod+[ ] , .`, `Mod+-/=`, `Mod+V`, `Mod+C`, `Mod+M`, `Print`, `Mod+Shift+E`.
-- **Reglas y layout**: esquinas de 12 px, `gaps 4`, foco de 1 px del color del tema, columnas 1/3 · 1/2 · 2/3, Picture-in-Picture de Firefox flotante, WezTerm con su ancho.
+- **Reglas y layout**: esquinas de 12 px, `gaps 8`, foco de 1 px del color del tema, columnas 1/3 · 1/2 · 2/3, Picture-in-Picture de Firefox flotante, WezTerm con su ancho.
 - **Se descartan** `waybar`, `Mod+D` fuzzel y `Super+Alt+L` swaylock (restos de la config por defecto de niri).
 - **Listo cuando:** `foo-binds.kdl`, `foo-rules.kdl` y `foo-layout.kdl` pasan `niri validate` sin teclas repetidas.
 

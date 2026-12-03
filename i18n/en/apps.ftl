@@ -14,6 +14,7 @@ apps-launch-needs-terminal = a terminal is needed and I couldn't find one
 apps-launch-path-not-found = { $path } doesn't exist
 apps-launch-spawn-failed = couldn't launch { $program }: { $error }
 apps-launch-no-terminal = I couldn't find any terminal (install one: kitty, foot, alacritty...)
+apps-launch-program-not-found = { $program } is not installed (or not in the PATH)
 
 ## Emoji
 

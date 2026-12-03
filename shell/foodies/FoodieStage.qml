@@ -1,8 +1,9 @@
 // Los foodies parados sobre el dock (artboard «Mascotas de IA — m3-pets», ADR 0020): uno por agente
 // en el orden en que llegaron, las crías (subagentes) al 72 %. Cada uno ocupa un lugar de 1,45 veces
 // su tamaño y 210 px de alto (con 96 de tamaño). Al cambiar de estado (salvo a «idle») muestra un
-// globo 2,6 s; al pasar el mouse, una etiqueta con el agente, el proyecto y qué hace; un clic la deja
-// fija. Quieto, camina de un lado a otro y mira para donde va; al ponerse a trabajar frena de a poco.
+// globo 2,6 s; al pasar el mouse, una etiqueta con el agente, el proyecto y qué hace. Un clic avisa
+// `activated` (la ventana lleva a la terminal del agente); un clic derecho deja fija la etiqueta.
+// Quieto, camina de un lado a otro y mira para donde va; al ponerse a trabajar frena de a poco.
 //
 // No depende de Quickshell: la ventana (FoodiesOverlay) y las hojas de pruebas lo usan igual.
 import QtQuick
@@ -32,6 +33,9 @@ Row {
     readonly property real now: clock >= 0 ? clock : realNow
     // Para las hojas de pruebas: los globos que se ven ya ({ id: true }).
     property var forcedBubbles: ({})
+
+    // Un clic en un foodie: el agente (como en `agents`, con `agent` y `session`).
+    signal activated(var agent)
 
     // Corre aunque los foodies estén quietos (`running: false`, sin animaciones): si no, el globo de un
     // cambio de estado no se iría nunca.
@@ -120,7 +124,13 @@ Row {
                     cursorShape: Qt.PointingHandCursor
                     onEntered: root.hovered = pet.modelData.id
                     onExited: if (root.hovered === pet.modelData.id) root.hovered = ""
-                    onClicked: root.pinned = root.pinned === pet.modelData.id ? "" : pet.modelData.id
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.RightButton)
+                            root.pinned = root.pinned === pet.modelData.id ? "" : pet.modelData.id;
+                        else
+                            root.activated(pet.modelData);
+                    }
                 }
             }
 

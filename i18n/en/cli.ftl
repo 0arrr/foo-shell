@@ -197,8 +197,9 @@ cli-help-open =
     open <path>
     Opens a file or folder with the matching application
 cli-help-terminal =
-    terminal
-    Opens a terminal (the one in launcher.terminal, $TERMINAL or the first one found)
+    terminal [--tmux] [-- program [arguments]]
+    Opens a terminal (the one in launcher.terminal, $TERMINAL or the first one found); with --tmux,
+    in a new tmux session; with -- program, running that program (claude, opencode)
 cli-help-files =
     files [folder]
     Opens the file manager in a folder (the home folder by default)
@@ -502,6 +503,7 @@ cli-package-broker-socket-relative = the socket has to be an absolute path
 cli-package-broker-failed = the helper failed: { $error }
 cli-pkexec-failed = couldn't run pkexec: { $error }
 cli-open-usage = usage: foo open <path>
+cli-terminal-usage = usage: foo terminal [--tmux] [-- program [arguments]]
 
 ## System: battery, volume, brightness, network and Bluetooth
 
@@ -565,9 +567,10 @@ cli-bluetooth-no-devices = bluetooth on, no devices connected
 
 ## Agents (`foo agent`)
 
-cli-agent-usage = usage: foo agent set <state> [--agent NAME] [--session ID] [--activity KIND --target WHAT] [--parent ID] [--project NAME] | clear [--agent NAME] [--session ID] | status | hook claude | install-hooks [--settings PATH] [--dry-run]
+cli-agent-usage = usage: foo agent set <state> [--agent NAME] [--session ID] [--activity KIND --target WHAT] [--parent ID] [--project NAME] | clear [--agent NAME] [--session ID] | status | focus [--agent NAME] [--session ID] | hook claude | install-hooks [--settings PATH] [--dry-run]
 cli-agent-activity-needs-target = `--activity` and `--target` go together (for example `--activity editing --target main.rs`)
 cli-agent-hook-unknown = unknown hook: { $hook } (the only one is `claude`)
+cli-agent-focus-not-found = couldn't find the agent's window: none is running, or its terminal isn't among the windows (for example, when it runs inside tmux)
 cli-agent-not-on-path = warning: `foo` is not on the PATH, so the hooks won't be able to tell the foodies anything. Put it in a directory on the PATH (for example `ln -s "$(command -v foo || echo PATH/TO/foo)" ~/.local/bin/foo`).
 cli-agent-hooks-already-installed = The foodies' hooks were already installed in { $path }.
 cli-agent-hooks-dry-run = Hooks would be added to { $events } in { $path } (nothing was written).

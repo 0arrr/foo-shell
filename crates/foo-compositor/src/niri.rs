@@ -258,6 +258,8 @@ struct NWindow {
     is_focused: bool,
     #[serde(default)]
     is_floating: bool,
+    #[serde(default)]
+    pid: Option<i64>,
 }
 
 /// La ventana con foco (`"FocusedWindow"`), con lo que hace falta para saber en qué modo está.
@@ -438,6 +440,7 @@ fn convert_window(w: NWindow) -> Window {
         workspace_id: w.workspace_id.map(|id| id as i64),
         focused: w.is_focused,
         floating: w.is_floating,
+        pid: w.pid.and_then(|p| u32::try_from(p).ok()).filter(|p| *p > 0),
     }
 }
 
@@ -576,6 +579,7 @@ mod tests {
                 assert_eq!(windows.len(), 2);
                 assert_eq!(windows[1].title, None);
                 assert_eq!(windows[0].workspace_id, Some(7));
+                assert_eq!(windows[0].pid, Some(10));
             }
             other => panic!("evento inesperado: {other:?}"),
         }

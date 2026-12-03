@@ -1,6 +1,6 @@
 # 0022 — El paquete trae la config de niri para quien no tiene una
 
-- Estado: aceptada
+- Estado: aceptada (completada por el [ADR 0026](0026-food-creates-the-niri-config.md): `food` crea la config del usuario, con los colores del tema, cuando no hay una)
 - Fecha: 2026-12-01
 
 ## Contexto

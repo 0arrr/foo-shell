@@ -72,7 +72,19 @@ fn handle_with(
                 Report::new(text("agent").unwrap_or("unknown"), text("session").unwrap_or("default"), state)
                     .activity(activity)
                     .parent(text("parent").map(String::from))
-                    .project(text("project").map(String::from));
+                    .project(text("project").map(String::from))
+                    .pids(
+                        request
+                            .get("pids")
+                            .and_then(Value::as_array)
+                            .map(|a| {
+                                a.iter()
+                                    .filter_map(Value::as_u64)
+                                    .filter_map(|p| u32::try_from(p).ok())
+                                    .collect()
+                            })
+                            .unwrap_or_default(),
+                    );
             let result = registry.set(report, now_ms);
             match result {
                 Ok(changed) => changed,

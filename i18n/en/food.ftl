@@ -4,6 +4,7 @@
 
 food-already-running = food is already running at { $path }
 food-listening = connected to { $compositor }, listening at { $path }
+food-niri-config-created = there was no niri config: I created { $path } with foo's config and the theme colors (fooos setup rebuilds it from niri's default config)
 food-listening-without-compositor = this session is not niri, Hyprland or Umbriel: continuing without workspaces or windows (everything else works); listening at { $path }
 food-client-error = client: { $reason }
 food-notifications-error = notifications: { $reason }

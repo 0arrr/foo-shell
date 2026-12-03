@@ -94,9 +94,45 @@ fn spawn_argv(argv: &[String], workdir: Option<PathBuf>) -> Result<u32> {
 
 /// Abre un terminal vacío (el de la configuración, `$TERMINAL` o el primero que haya) y devuelve su pid.
 pub fn spawn_terminal(preferred: Option<&str>, path: &[PathBuf]) -> Result<u32> {
-    let words =
-        terminal_words(preferred, path).ok_or_else(|| Error::Launch(t!("apps-launch-no-terminal")))?;
-    spawn_argv(&words, None)
+    spawn_terminal_running(preferred, path, false, &[])
+}
+
+/// Abre un terminal y devuelve su pid. Con `tmux`, adentro corre una sesión nueva de tmux (si tmux
+/// no está instalado, el terminal se abre igual, sin tmux). Con `program` (`["claude"]`), corre ese
+/// programa en vez de la shell, dentro de tmux si se pidió.
+pub fn spawn_terminal_running(
+    preferred: Option<&str>,
+    path: &[PathBuf],
+    tmux: bool,
+    program: &[String],
+) -> Result<u32> {
+    spawn_argv(&terminal_argv(preferred, path, tmux, program)?, None)
+}
+
+/// La línea de comando de [`spawn_terminal_running`], sin lanzarla.
+pub fn terminal_argv(
+    preferred: Option<&str>,
+    path: &[PathBuf],
+    tmux: bool,
+    program: &[String],
+) -> Result<Vec<String>> {
+    if let Some(name) = program.first() {
+        if !in_path(name, path) {
+            return Err(Error::NotFound(t!("apps-launch-program-not-found", program = name.as_str())));
+        }
+    }
+    let mut inside: Vec<String> = Vec::new();
+    if tmux && in_path("tmux", path) {
+        inside.extend(["tmux".to_string(), "new-session".to_string()]);
+    }
+    inside.extend(program.iter().cloned());
+    if inside.is_empty() {
+        return terminal_words(preferred, path).ok_or_else(|| Error::Launch(t!("apps-launch-no-terminal")));
+    }
+    let mut argv =
+        terminal_command(preferred, path).ok_or_else(|| Error::Launch(t!("apps-launch-no-terminal")))?;
+    argv.extend(inside);
+    Ok(argv)
 }
 
 /// El terminal elegido, sin la opción para correr un comando: el programa y lo que le puso quien lo
@@ -254,6 +290,44 @@ mod tests {
             run_shell("true", true, Some("no-existe-este-terminal"), &none),
             Err(Error::Launch(_))
         ));
+    }
+
+    /// Una carpeta con programas de mentira (ejecutables vacíos) para armar un `PATH`.
+    fn fake_bin(name: &str, programs: &[&str]) -> Vec<PathBuf> {
+        let dir = std::env::temp_dir().join(format!("foo-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        for program in programs {
+            let file = dir.join(program);
+            std::fs::write(&file, "#!/bin/sh\n").unwrap();
+            std::fs::set_permissions(&file, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+        }
+        vec![dir]
+    }
+
+    #[test]
+    fn the_terminal_runs_tmux_and_a_program_inside() {
+        let words = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let path = fake_bin("terminal-argv", &["kitty", "tmux", "claude"]);
+        let kitty = Some("kitty");
+        assert_eq!(terminal_argv(kitty, &path, false, &[]).unwrap(), words(&["kitty"]));
+        assert_eq!(
+            terminal_argv(kitty, &path, true, &[]).unwrap(),
+            words(&["kitty", "-e", "tmux", "new-session"])
+        );
+        assert_eq!(
+            terminal_argv(kitty, &path, false, &words(&["claude"])).unwrap(),
+            words(&["kitty", "-e", "claude"])
+        );
+        assert_eq!(
+            terminal_argv(kitty, &path, true, &words(&["claude", "--continue"])).unwrap(),
+            words(&["kitty", "-e", "tmux", "new-session", "claude", "--continue"])
+        );
+        // Un programa que no está no abre un terminal que se cierra al toque.
+        assert!(matches!(terminal_argv(kitty, &path, false, &words(&["opencode"])), Err(Error::NotFound(_))));
+        // Sin tmux instalado, el terminal se abre igual.
+        let no_tmux = fake_bin("terminal-argv-no-tmux", &["kitty"]);
+        assert_eq!(terminal_argv(kitty, &no_tmux, true, &[]).unwrap(), words(&["kitty"]));
     }
 
     #[test]

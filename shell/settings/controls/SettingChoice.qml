@@ -1,5 +1,8 @@
 // Elegir una opción entre pocas: botones en fila. Con muchas opciones (más de cuatro) van debajo del
 // texto y saltan de línea si no entran.
+//
+// Con `key`, lee y escribe esa clave. Sin `key` (una opción que reparte su valor en varias claves),
+// muestra `current` y avisa la elección con `picked`.
 import QtQuick
 import "../../"
 
@@ -7,12 +10,13 @@ SettingRow {
     id: root
 
     required property var writer
-    required property string key
+    property string key: ""
     // [{ value: "fill", label: "Franja" }, ...]
     property var options: []
     property var fallback: ""
 
-    readonly property var current: writer.read(key, fallback)
+    property var current: key !== "" ? writer.read(key, fallback) : fallback
+    signal picked(var value)
     stacked: options.length > 4
 
     Component {
@@ -38,7 +42,10 @@ SettingRow {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.writer.set(root.key, parent.modelData.value)
+                onClicked: {
+                    if (root.key !== "") root.writer.set(root.key, parent.modelData.value);
+                    root.picked(parent.modelData.value);
+                }
             }
         }
     }

@@ -24,7 +24,7 @@ Lo que foo entiende por salida, workspace y ventana, y cómo se traduce desde ca
 | `urgent` | Tiene una ventana pidiendo atención. |
 
 ### `Window`
-`id`, `title`, `app_id`, `workspace_id`, `focused`, `floating`.
+`id`, `title`, `app_id`, `workspace_id`, `focused`, `floating` y `pid` (el proceso dueño de la ventana; niri e Hyprland lo dicen, Umbriel no y queda `null`).
 
 ### `Keyboard`
 La distribución del teclado; en el `Snapshot`, el campo `keyboard` (un `food` viejo no lo manda).

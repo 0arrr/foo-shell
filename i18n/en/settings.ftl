@@ -192,9 +192,12 @@ settings-foodies-enabled = Show the foodies
 settings-foodies-enabled-hint = One foodie per running AI agent; its subagents are the little ones.
 settings-foodies-connect-agents = Connect agents automatically
 settings-foodies-connect-agents-hint = On startup, food adds the Claude Code hooks and the OpenCode plugin.
-settings-foodies-section-dock = Above the dock
-settings-foodies-dock = In a screen corner
-settings-foodies-dock-hint = Standing above the dock, with a bubble when their state changes.
+settings-foodies-placement = Where they show
+settings-foodies-placement-hint = Floating in a corner, above the dock, or small in the bar (a click opens the list of agents).
+settings-foodies-placement-floating = Floating
+settings-foodies-placement-bar = In the bar
+settings-foodies-placement-both = Both
+settings-foodies-section-floating = Floating
 settings-foodies-corner = Corner
 settings-foodies-corner-top-left = Top left
 settings-foodies-corner-top-right = Top right
@@ -202,9 +205,6 @@ settings-foodies-corner-bottom-left = Bottom left
 settings-foodies-corner-bottom-right = Bottom right
 settings-foodies-size = Size
 settings-foodies-size-hint = The little ones are a bit smaller.
-settings-foodies-section-bar = In the bar
-settings-foodies-bar = Mini-foodies and agents panel
-settings-foodies-bar-hint = The bar's “Foodies” module; a click opens the list of agents.
 
 ## System
 

@@ -650,7 +650,7 @@ fn plan(s: &Settings, env: &Env) -> Vec<Step> {
             ],
         ),
     ]);
-    // Lo que abren Mod+Return y Mod+R: el terminal elegido (`foo terminal` usa `launcher.terminal`) y, si se
+    // Lo que abren Mod+Return y Mod+F: el terminal elegido (`foo terminal` usa `launcher.terminal`) y, si se
     // eligió un gestor de archivos gráfico, el que abre las carpetas (`foo files` usa `xdg-open`). Si algo
     // falla es un aviso: los atajos igual buscan un terminal y el gestor que haya.
     let foo_as_user = |args: &[&str]| -> Vec<String> {
@@ -1627,7 +1627,7 @@ binds {
         fs::create_dir_all(&dir).unwrap();
         let export = dir.join("export-niri.kdl");
         // Como lo escribe `foo theme export` (crates/foo-config/src/export.rs).
-        let theme = "layout {\n    gaps 4\n    border {\n        off\n    }\n    focus-ring {\n        on\n        width 1\n        active-color \"#D0BCFF\"\n        inactive-color \"#00000000\"\n    }\n}\n\nwindow-rule {\n    geometry-corner-radius 12\n    clip-to-geometry true\n}\n";
+        let theme = "layout {\n    gaps 8\n    border {\n        off\n    }\n    focus-ring {\n        on\n        width 1\n        active-color \"#D0BCFF\"\n        inactive-color \"#00000000\"\n    }\n}\n\nwindow-rule {\n    geometry-corner-radius 12\n    clip-to-geometry true\n}\n";
         fs::write(&export, theme).unwrap();
         let merged = niri::merge(&default, &binds, Some(&export.display().to_string()));
         let ours = niri::keys(&binds);

@@ -58,7 +58,7 @@ Los foodies muestran qué hace cada agente de IA: uno por agente, con las crías
 | `foodies.enabled` | `true` \| `false` | `true` | Apagarlo esconde a todos los foodies. `food` guarda el estado de los agentes igual. |
 | `foodies.dock` | `true` \| `false` | `true` | Los foodies parados en una esquina de la pantalla, sobre el dock (y sobre la barra si está en ese borde), con un globo al cambiar de estado. Solo se ven si hay algún agente. |
 | `foodies.corner` | `"top-left"` \| `"top-right"` \| `"bottom-left"` \| `"bottom-right"` | `"bottom-right"` | La esquina de los foodies del dock. |
-| `foodies.size` | número, 48 a 160 | `96` | Tamaño de un foodie del dock, en píxeles lógicos. Las crías miden el 72 %. |
+| `foodies.size` | número, 48 a 160 | `96` | Tamaño de un foodie del dock, en píxeles lógicos. Las crías miden el 72 %. Cambia en vivo. |
 | `foodies.bar` | `true` \| `false` | `true` | Los mini-foodies en la barra (el módulo `foodies`) y el panel de agentes que abren con un clic. |
 | `foodies.connect_agents` | `true` \| `false` | `true` | Al arrancar, `food` conecta con los foodies los agentes que ya se usan (tienen su carpeta de configuración): agrega los hooks a `~/.claude/settings.json` (con copia en `settings.json.foo-backup`) y enlaza el plugin en `~/.config/opencode/plugins/`. No pisa un `foo-agent.js` propio. En `false` no toca nada; lo ya conectado no se quita. |
 | `foodies.extras` | `true` \| `false` | `false` | Lo que foo tiene y el artboard de los foodies no ([ADR 0020](adr/0020-foodies-from-design.md)): Robotín durmiendo en la barra cuando no hay agentes (sin el resumen), el aviso «Ningún agente trabajando» en el panel y las horas en «hace cuánto» (sin esto, minutos). |

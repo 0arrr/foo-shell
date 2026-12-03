@@ -166,12 +166,22 @@ ShellRoot {
         }
     }
 
-    // Los foodies sobre el dock (foodies.dock): una sola ventana, en el primer monitor.
-    FoodiesOverlay {
-        screen: Quickshell.screens[0]
-        foo: client
-        agent: agentClient
-        palette_: fuTheme.colors
+    // Los foodies flotantes, sobre el dock (foodies.dock): una sola ventana, en el primer monitor.
+    // Una ventana de capa queda con el tamaño con que apareció (en un niri anidado, al pasar
+    // foodies.size de 96 a 144 los foodies quedaban cortados): cuando cambian el tamaño o la esquina,
+    // Variants tira la ventana y crea otra.
+    Variants {
+        model: {
+            const f = client.config.foodies || {};
+            return [(f.size || 96) + ":" + (f.corner || "bottom-right")];
+        }
+        FoodiesOverlay {
+            required property var modelData
+            screen: Quickshell.screens[0]
+            foo: client
+            agent: agentClient
+            palette_: fuTheme.colors
+        }
     }
 
     // El lanzador se muestra solo en el monitor enfocado. La instalación de paquetes que se pide desde

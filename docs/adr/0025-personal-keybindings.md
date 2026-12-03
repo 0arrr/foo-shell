@@ -1,6 +1,6 @@
 # 0025 — Los atajos de la persona: modo de ventana, navegador, copiar y pegar, abrir al lado
 
-- Estado: aceptada
+- Estado: aceptada; las teclas, reemplazadas por el [ADR 0030](0030-default-keybindings-and-tmux.md) (los comandos siguen)
 - Fecha: 2026-12-01
 
 ## Contexto
