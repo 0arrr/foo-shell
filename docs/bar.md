@@ -15,16 +15,18 @@ La barra por defecto es la del diseño: el artboard «Topbar» del canvas, copia
 
 Tres listas, `left`, `center` y `right`, de **grupos**: los módulos de un grupo comparten cápsula. Los del centro van en el notch. Un módulo que no está en ninguna lista no se muestra.
 
-## Colocar un módulo
+## Colocar un módulo (barra de antes)
 
-`foo bar move <módulo> <start|left|top|center|end|right|bottom|hidden> [posición]` coloca un módulo en una de las partes de la barra:
+**Solo con la barra de antes** (`bar.style fill` o `notch`, o `bar.position` en otro borde). En la barra del diseño (`modular` y `solid`) `foo bar move` **no mueve nada**: escribe en `bar.layout`, que esa barra no lee; para ella se usa `bar.modules` (arriba) o la página **Barra** de Ajustes.
+
+`foo bar move <módulo> <start|left|top|center|end|right|bottom|hidden> [posición]` coloca un módulo en una de las partes de la barra de antes:
 
 - `start`, `left` o `top`: se pone a la izquierda (o arriba, en una barra vertical).
-- `center`: lo deja en el notch central.
+- `center`: lo deja en el centro.
 - `end`, `right` o `bottom`: se pone a la derecha (o abajo, en una barra vertical).
 - `hidden`: lo saca de la barra.
 
-La posición es un número desde 1 y mueve el módulo dentro de la lista (lo que arrastra la ventana de ajustes).
+La posición es un número desde 1 y mueve el módulo dentro de la lista de `bar.layout` ([config.md](config.md)).
 
 ```sh
 foo config set bar.modules '{"left":[["launcher"],["workspaces"],["media"]],"center":[["clock","weather"]],"right":[["tray"],["sysmon"],["keyboard","network","bluetooth","volume","battery"],["layout","power"]]}'
