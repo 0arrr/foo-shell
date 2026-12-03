@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- **La barra se apaga y va en cualquier borde**: en Ajustes › Barra, «Mostrar la barra» (`bar.enabled`, también en «Barra (antes)») y «Posición». La barra del diseño ya no queda solo arriba: abajo va espejada y a un costado con las cápsulas apiladas, solo con íconos y la hora en dos renglones; el notch abre los paneles hacia el centro de la pantalla. Si tenías `bar.position` en otro borde con el estilo modular o sólido, ahora ves la barra del diseño ahí (la de antes sigue con `fill` o `notch`). [ADR 0031](docs/adr/0037-bar-toggle-and-edges.md).
+- **Sin referencias a Fu**: se borra la skill `foo-port-from-fu` y la migración de `fu.kdl`, y se renombran `fud_request`→`food_request`, `fuBin`→`fooBin` y `fuTheme`→`fooTheme`. **Cambia el contenido de `--json`**: el código de error `fud_unavailable` pasa a `food_unavailable`.
+
 ## 0.2.0 — 2026-12-03
 
 Lo que entró a `main` después de la 0.1.1. Ninguna migración. Importante: la 0.1.1 sigue publicada con las páginas Foodies, Animaciones y Sistema de Ajustes **vacías** (con `settings.extra_pages` prendido salían sin controles); esta versión las arregla. Sin probar: `cargo fmt`, `cargo clippy` y `cargo test --workspace` (la máquina donde se preparó no tiene `cargo`; los corre la CI), y la actualización desde la 0.1.1 con `foo update` en una VM.

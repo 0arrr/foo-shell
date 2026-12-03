@@ -1,6 +1,6 @@
 # La barra
 
-La barra por defecto es la del diseño: el artboard «Topbar» del canvas, copiado medida por medida ([ADR 0009](adr/0009-identical-to-design.md)). Va arriba (o abajo, con `bar.position bottom`: [ADR 0036](adr/0036-design-bar-at-the-bottom.md)) y reserva 44 px (con el alto por defecto). Todo lo que sigue se cambia desde la página **Barra** de Ajustes ([settings.md](settings.md)) o con `foo config set` ([ADR 0015](adr/0015-bar-modules-and-styles.md)).
+La barra por defecto es la del diseño: el artboard «Topbar» del canvas, copiado medida por medida ([ADR 0009](adr/0009-identical-to-design.md)). Va arriba, o en el borde de `bar.position` ([ADR 0037](adr/0037-bar-toggle-and-edges.md)) y reserva 44 px (con el alto por defecto). Todo lo que sigue se cambia desde la página **Barra** de Ajustes ([settings.md](settings.md)) o con `foo config set` ([ADR 0015](adr/0015-bar-modules-and-styles.md)).
 
 ## Formas
 
@@ -75,9 +75,18 @@ Si hay agentes de código trabajando (y `foodies.bar` no está apagado), el notc
 
 Lo que no hay no se inventa: sin sensor no hay TEMP, sin batería no hay batería y sin ciudad configurada no hay clima ([weather.md](weather.md)).
 
+## En otro borde y apagada
+
+`bar.position` la lleva a otro borde ([ADR 0037](adr/0037-bar-toggle-and-edges.md)); el artboard solo la dibuja arriba; en los otros bordes es la misma barra, espejada o apilada.
+
+- **Abajo:** la misma barra, espejada. El notch se redondea arriba y abre la fecha y los paneles hacia arriba.
+- **A un costado:** las cápsulas, una debajo de la otra (las de la izquierda arriba, las de la derecha abajo) y solo con íconos: la hora en dos renglones, la música con la tapa, CPU y RAM con la sigla arriba del valor, la red y el volumen solo con el ícono, la campana redonda con un punto rojo. El notch va en el medio del costado y abre los paneles al lado, hacia el centro de la pantalla.
+
+`bar.enabled` en `false` (Ajustes › Barra › «Mostrar la barra») la apaga: no hay barra y las ventanas usan toda la pantalla.
+
 ## La barra de antes
 
-Con `bar.style fill` o `notch`, o con `bar.position` a la izquierda o a la derecha, vuelve la barra de antes, con los módulos de `bar.layout` ([config.md](config.md)), los mini-foodies y la campana.
+Con `bar.style fill` o `notch` vuelve la barra de antes, con los módulos de `bar.layout` ([config.md](config.md)), los mini-foodies y la campana.
 
 ## Probarla sin sesión
 

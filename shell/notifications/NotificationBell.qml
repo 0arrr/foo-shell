@@ -2,6 +2,7 @@
 // 2,2; tachada con «no molestar») y, si hay notificaciones guardadas y el centro está cerrado, el
 // contador rojo (18 de alto, error / onError, 11 negrita). Con el centro abierto se pinta de
 // secondaryContainer. Un clic avisa (`clicked`): quien la pone abre o cierra el centro.
+// `compact` (la barra a un costado): redonda, y el contador pasa a ser un punto rojo en la esquina.
 // Solo QtQuick (la usa TopBarContent, que se prueba offscreen).
 import QtQuick
 import "../"
@@ -12,6 +13,7 @@ Rectangle {
     required property var notify
     required property var palette_
     property bool open: false
+    property bool compact: false
     property color pillColor: palette_.surfaceContainerHigh
     signal clicked()
 
@@ -19,7 +21,7 @@ Rectangle {
     readonly property bool hasCount: count > 0 && !open
 
     implicitHeight: 32
-    implicitWidth: row.implicitWidth + 24
+    implicitWidth: compact ? height : row.implicitWidth + 24
     radius: 16
     color: open ? palette_.secondaryContainer : pillColor
     activeFocusOnTab: true
@@ -40,7 +42,7 @@ Rectangle {
             color: bell.open ? bell.palette_.onSecondaryContainer : bell.palette_.onSurface
         }
         Rectangle {
-            visible: bell.hasCount
+            visible: bell.hasCount && !bell.compact
             anchors.verticalCenter: parent.verticalCenter
             height: 18
             width: Math.max(18, countText.implicitWidth + 10)
@@ -54,6 +56,15 @@ Rectangle {
                 font { family: Fonts.family; pixelSize: 11; weight: Fonts.weight(Font.Bold); styleName: Fonts.style(Font.Bold)}
             }
         }
+    }
+
+    // Compacta: hay notificaciones guardadas.
+    Rectangle {
+        visible: bell.hasCount && bell.compact
+        x: parent.width - width - 5
+        y: 5
+        width: 8; height: 8; radius: 4
+        color: bell.palette_.error
     }
 
     Rectangle {

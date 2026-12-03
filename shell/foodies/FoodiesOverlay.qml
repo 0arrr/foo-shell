@@ -29,7 +29,7 @@ PanelWindow {
     readonly property int edge: 24
     readonly property bool dockOn: !!(foo.config.dock && foo.config.dock.enabled !== false)
     // La barra tapa el borde donde está: los foodies se paran encima, como sobre el dock.
-    readonly property string barEdge: (foo.config.bar && foo.config.bar.position) || "top"
+    readonly property string barEdge: !foo.config.bar || foo.config.bar.enabled === false ? "" : (foo.config.bar.position || "top")
     readonly property int barSpace: foo.config.bar ? foo.config.bar.height : 0
     function barOn(edge) { return barEdge === edge ? barSpace : 0; }
 

@@ -118,6 +118,7 @@ Rectangle {
         anchors.fill: parent
         foo: fakeFoo
         theme: sheet.theme
+        edge: sheet.barPosition
         media: fakeMedia
         stats: fakeStats
         agent: sheet.withAgents ? fakeAgent : null

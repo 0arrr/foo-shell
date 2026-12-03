@@ -12,6 +12,11 @@
 //
 // Solo dibuja: los datos salen de food (FooClient, MediaClient, StatsClient) y las acciones van por
 // `foo`. Lo que no hay (una música que no suena, la temperatura, el clima) no se muestra.
+//
+// En otro borde (`bar.position`, docs/adr/0037-bar-toggle-and-edges.md), el artboard no dice cómo se
+// ve: abajo es la misma barra espejada (el notch y los paneles se abren hacia arriba); a un costado,
+// las cápsulas van una debajo de la otra, solo con íconos (la hora en dos renglones) y el notch, en el
+// medio del costado, abre los paneles hacia el centro de la pantalla.
 import QtQuick
 import "../"
 import "../foodies"
@@ -68,11 +73,18 @@ Item {
     readonly property int barH: Math.max(28, Math.min(56, barConfig.height || 40))
     readonly property int pillH: barH - 8
     readonly property int stripH: barH + 4
-    // `bar.position` «bottom»: la misma barra pegada al borde de abajo (el notch sube, los paneles se abren hacia arriba).
-    readonly property bool atBottom: barConfig.position === "bottom"
-    // Dónde empieza la franja dentro de la ventana.
-    readonly property real stripTop: atBottom ? height - stripH : 0
     readonly property int notchBtnH: barH - 12
+    // El borde (lo pone la ventana): `top`, `bottom`, `left` o `right`. Las medidas de arriba valen igual
+    // a un costado, pero del otro eje: `barH` es el ancho del notch y `pillH` el de las cápsulas.
+    property string edge: "top"
+    readonly property bool vertical: edge === "left" || edge === "right"
+    // La barra va al final de la ventana (abajo o a la derecha), no al principio.
+    readonly property bool atEnd: edge === "bottom" || edge === "right"
+    // Dónde empieza, en el eje que cruza la barra, algo de `size` centrado en la franja.
+    function cross(size) {
+        const along = (stripH - size) / 2;
+        return atEnd ? (vertical ? everything.width : everything.height) - stripH + along : along;
+    }
     // Oscuro o claro: el notch del diseño queda oscuro también en el tema claro.
     readonly property bool dark: c.base.hslLightness < 0.4
 
@@ -147,12 +159,14 @@ Item {
             onClicked: bar.panel = ""
         }
 
-        // La franja de la barra sólida.
+        // La franja de la barra sólida, contra el borde.
         Rectangle {
             id: stripBg
             visible: bar.solid && !bar.island
-            anchors { left: parent.left; right: parent.right; top: bar.atBottom ? undefined : parent.top; bottom: bar.atBottom ? parent.bottom : undefined }
-            height: bar.stripH
+            x: bar.edge === "right" ? parent.width - bar.stripH : 0
+            y: bar.edge === "bottom" ? parent.height - bar.stripH : 0
+            width: bar.vertical ? bar.stripH : parent.width
+            height: bar.vertical ? parent.height : bar.stripH
             color: bar.c.surfaceContainer
         }
 
@@ -209,11 +223,18 @@ Item {
             Label { id: v; text: parent.value; size: 12; weight: Font.Medium; color: parent.valueColor }
         }
 
-        // Los workspaces (`bar.styles.workspaces`): píldoras (el activo se estira), puntos o números.
-        component Workspaces: Row {
+        // Los workspaces (`bar.styles.workspaces`): píldoras (el activo se estira), puntos o números. A un
+        // costado, uno debajo del otro (el activo se estira hacia abajo).
+        component Workspaces: Grid {
             id: wsRow
             property bool inNotch: false
             readonly property string style: bar.styles.workspaces
+            // Todas las filas de la barra son Grid: una columna a un costado, una fila (64 columnas, más
+            // de las que hay) si no. Solo `columns`: con `rows` también, al cambiar de borde en vivo hay
+            // un momento en que valen 1 las dos.
+            columns: bar.vertical ? 1 : 64
+            horizontalItemAlignment: Grid.AlignHCenter
+            verticalItemAlignment: Grid.AlignVCenter
             spacing: style === "numbers" ? 2 : (inNotch ? 5 : 6)
             Repeater {
                 model: bar.workspaces
@@ -223,17 +244,19 @@ Item {
                     readonly property bool occupied: modelData.windows > 0
                     readonly property bool numbers: wsRow.style === "numbers"
                     readonly property real side: numbers ? (wsRow.inNotch ? 18 : 22) : (wsRow.inNotch ? 8 : 10)
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: active && numbers ? (wsRow.inNotch ? 24 : 30)
+                    // El largo en el sentido de la barra: el activo se estira.
+                    readonly property real along: active && numbers ? (wsRow.inNotch ? 24 : 30)
                         : active && wsRow.style === "pills" ? (wsRow.inNotch ? 22 : 28)
                         : side
-                    height: side
+                    width: bar.vertical ? side : along
+                    height: bar.vertical ? along : side
                     radius: side / 2
                     color: active ? bar.c.primary
                         : numbers ? "transparent"
                         : (occupied ? (wsRow.inNotch ? bar.notchTextVariant : bar.c.onSurfaceVariant)
                                     : (wsRow.inNotch ? bar.notchTrack : bar.c.outlineVariant))
                     Behavior on width { NumberAnimation { duration: Motion.enabled ? 260 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
+                    Behavior on height { NumberAnimation { duration: Motion.enabled ? 260 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
                     Behavior on color { ColorAnimation { duration: Motion.enabled ? 200 : 0 } }
                     Label {
                         visible: parent.numbers
@@ -264,7 +287,6 @@ Item {
             property bool inNotch: false
             readonly property real lpad: item ? item.lpad : 0
             readonly property real rpad: item ? item.rpad : 0
-            anchors.verticalCenter: parent ? parent.verticalCenter : undefined
             visible: item !== null && item.shown
             sourceComponent: ({
                 launcher: mLauncher, workspaces: mWorkspaces, media: mMedia, clock: mClock, weather: mWeather,
@@ -274,7 +296,8 @@ Item {
         }
 
         // Un grupo: una cápsula con sus módulos (transparente en el notch, en la barra sólida o si son
-        // solo botones redondos).
+        // solo botones redondos). A un costado, los módulos van uno debajo del otro, y `lpad`/`rpad` son
+        // el margen de arriba y el de abajo.
         component Group: Rectangle {
             id: grp
             required property var mods
@@ -289,17 +312,24 @@ Item {
                 }
                 return null;
             }
-            readonly property var firstSlot: { grpRow.implicitWidth; return edge(true); }
-            readonly property var lastSlot: { grpRow.implicitWidth; return edge(false); }
+            readonly property var firstSlot: { grpRow.implicitWidth; grpRow.implicitHeight; return edge(true); }
+            readonly property var lastSlot: { grpRow.implicitWidth; grpRow.implicitHeight; return edge(false); }
+            // El grosor (alto en la barra horizontal, ancho a un costado) y el largo.
+            readonly property real thick: inNotch ? bar.barH : bar.pillH
+            readonly property real lead: extraL + (firstSlot ? firstSlot.lpad : 0)
+            readonly property real length: lead + (bar.vertical ? grpRow.implicitHeight : grpRow.implicitWidth) + (lastSlot ? lastSlot.rpad : 0)
             visible: grpRow.implicitWidth > 0
-            height: inNotch ? bar.barH : bar.pillH
-            width: extraL + (firstSlot ? firstSlot.lpad : 0) + grpRow.implicitWidth + (lastSlot ? lastSlot.rpad : 0)
-            radius: height / 2
+            height: bar.vertical ? length : thick
+            width: bar.vertical ? thick : length
+            radius: thick / 2
             color: inNotch || roundOnly ? "transparent" : bar.pill
-            Row {
+            Grid {
                 id: grpRow
-                x: grp.extraL + (grp.firstSlot ? grp.firstSlot.lpad : 0)
-                height: parent.height
+                x: bar.vertical ? (grp.width - implicitWidth) / 2 : grp.lead
+                y: bar.vertical ? grp.lead : (grp.height - implicitHeight) / 2
+                columns: bar.vertical ? 1 : 64
+                horizontalItemAlignment: Grid.AlignHCenter
+                verticalItemAlignment: Grid.AlignVCenter
                 spacing: grp.roundOnly && !grp.inNotch ? 6 : 2
                 Repeater {
                     id: grpRep
@@ -366,8 +396,9 @@ Item {
                 readonly property bool shown: bar.workspaces.length > 0
                 readonly property real lpad: 0
                 readonly property real rpad: 0
-                implicitWidth: wsDots.implicitWidth + (inNotch ? 0 : 24)
-                implicitHeight: inNotch ? bar.notchBtnH : bar.pillH
+                readonly property real thick: inNotch ? bar.notchBtnH : bar.pillH
+                implicitWidth: bar.vertical ? thick : wsDots.implicitWidth + (inNotch ? 0 : 24)
+                implicitHeight: bar.vertical ? wsDots.implicitHeight + (inNotch ? 0 : 24) : thick
                 Workspaces { id: wsDots; anchors.centerIn: parent; inNotch: mw.inNotch }
             }
         }
@@ -381,17 +412,19 @@ Item {
                 readonly property bool shown: bar.player !== null || bar.styles.media !== "hidden"
                 readonly property real lpad: 0
                 readonly property real rpad: 0
-                readonly property bool twoLines: !inNotch && bar.styles.media === "classic"
+                readonly property bool twoLines: !inNotch && !bar.vertical && bar.styles.media === "classic"
                 readonly property real cover: inNotch ? bar.barH - 18 : bar.pillH - 8
-                implicitHeight: inNotch ? bar.notchBtnH : bar.pillH
-                implicitWidth: bar.player === null ? cover + (inNotch ? 6 : 8) : mmRow.implicitWidth + (inNotch ? 10 : 16)
-                radius: height / 2
+                // A un costado, solo la tapa (el título no entra).
+                implicitHeight: bar.vertical ? cover + (inNotch ? 6 : 8) : (inNotch ? bar.notchBtnH : bar.pillH)
+                implicitWidth: bar.vertical ? (inNotch ? bar.notchBtnH : bar.pillH)
+                    : bar.player === null ? cover + (inNotch ? 6 : 8) : mmRow.implicitWidth + (inNotch ? 10 : 16)
+                radius: Math.min(width, height) / 2
                 color: "transparent"
                 Accessible.role: Accessible.Button
                 Accessible.name: Tr.t("topbar-media")
                 Row {
                     id: mmRow
-                    x: mm.inNotch ? 2 : 4
+                    x: bar.vertical ? (mm.width - implicitWidth) / 2 : (mm.inNotch ? 2 : 4)
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: mm.inNotch ? 6 : 8
                     Rectangle {
@@ -422,7 +455,7 @@ Item {
                         }
                     }
                     Label {
-                        visible: bar.player !== null && !mm.twoLines
+                        visible: bar.player !== null && !mm.twoLines && !bar.vertical
                         anchors.verticalCenter: parent.verticalCenter
                         width: Math.min(implicitWidth, mm.inNotch ? 110 : 132); elide: Text.ElideRight
                         size: 12; weight: Font.Medium; color: mm.inNotch ? bar.notchText : bar.c.onSurface
@@ -444,16 +477,34 @@ Item {
                 readonly property real lpad: 2
                 readonly property real rpad: 2
                 readonly property string style: bar.styles.clock
-                readonly property Item body: style === "stacked" ? ckStack : ckRow
-                implicitHeight: bar.pillH
-                implicitWidth: body.implicitWidth + 12
-                radius: height / 2
+                readonly property Item body: bar.vertical ? ckSide : style === "stacked" ? ckStack : ckRow
+                implicitHeight: bar.vertical ? body.implicitHeight + 12 : bar.pillH
+                implicitWidth: bar.vertical ? (inNotch ? bar.barH : bar.pillH) : body.implicitWidth + 12
+                radius: Math.min(width, height) / 2
                 color: "transparent"
                 Accessible.role: Accessible.Button
                 Accessible.name: Tr.t("topbar-calendar")
+                // A un costado: la hora y los minutos, uno arriba del otro.
+                Column {
+                    id: ckSide
+                    visible: bar.vertical
+                    anchors.centerIn: parent
+                    Label {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: Qt.formatDateTime(bar.now, "HH"); size: 15; weight: Font.Bold
+                        lineHeight: 17; lineHeightMode: Text.FixedHeight
+                        color: ck.inNotch ? bar.notchText : bar.c.onSurface
+                    }
+                    Label {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: Qt.formatDateTime(bar.now, "mm"); size: 15; weight: Font.Bold
+                        lineHeight: 17; lineHeightMode: Text.FixedHeight
+                        color: ck.inNotch ? bar.notchText : bar.c.onSurface
+                    }
+                }
                 Row {
                     id: ckRow
-                    visible: ck.style !== "stacked"
+                    visible: !bar.vertical && ck.style !== "stacked"
                     anchors.centerIn: parent
                     spacing: 14
                     Label {
@@ -469,7 +520,7 @@ Item {
                 }
                 Column {
                     id: ckStack
-                    visible: ck.style === "stacked"
+                    visible: !bar.vertical && ck.style === "stacked"
                     anchors.centerIn: parent
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -498,25 +549,27 @@ Item {
                 readonly property bool shown: bar.weather !== null
                 readonly property real lpad: 2
                 readonly property real rpad: 2
-                implicitHeight: bar.pillH
-                implicitWidth: wtRow.implicitWidth + 12
-                radius: height / 2
+                // A un costado: el ícono y, abajo, la temperatura más chica.
+                implicitHeight: bar.vertical ? wtRow.implicitHeight + 12 : bar.pillH
+                implicitWidth: bar.vertical ? (inNotch ? bar.barH : bar.pillH) : wtRow.implicitWidth + 12
+                radius: Math.min(width, height) / 2
                 color: "transparent"
                 Accessible.role: Accessible.Button
                 Accessible.name: bar.weather ? (bar.weather.description || Tr.t("topbar-calendar")) : ""
-                Row {
+                Grid {
                     id: wtRow
                     anchors.centerIn: parent
-                    spacing: 4
+                    columns: bar.vertical ? 1 : 64
+                    horizontalItemAlignment: Grid.AlignHCenter
+                    verticalItemAlignment: Grid.AlignVCenter
+                    spacing: bar.vertical ? 2 : 4
                     Icon {
-                        anchors.verticalCenter: parent.verticalCenter
                         name: bar.weather ? bar.weatherIcon(bar.weather.icon) : "cloud"
                         size: 16; color: wt.inNotch ? bar.notchTextVariant : bar.c.onSurfaceVariant
                     }
                     Label {
-                        anchors.verticalCenter: parent.verticalCenter
                         text: bar.weather ? bar.degrees(bar.weather.temperature) : ""
-                        size: 13; color: wt.inNotch ? bar.notchTextVariant : bar.c.onSurfaceVariant
+                        size: bar.vertical ? 11 : 13; color: wt.inNotch ? bar.notchTextVariant : bar.c.onSurfaceVariant
                     }
                 }
                 HoverLayer { target: wt }
@@ -533,8 +586,9 @@ Item {
                     ? trayLoader.item.shown.length > 0 : trayLoader.item !== null
                 readonly property real lpad: 0
                 readonly property real rpad: 0
-                implicitWidth: (trayLoader.item ? trayLoader.item.implicitWidth : 0) + 12
-                implicitHeight: inNotch ? bar.notchBtnH : bar.pillH
+                readonly property real thick: inNotch ? bar.notchBtnH : bar.pillH
+                implicitWidth: bar.vertical ? thick : (trayLoader.item ? trayLoader.item.implicitWidth : 0) + 12
+                implicitHeight: bar.vertical ? (trayLoader.item ? trayLoader.item.implicitHeight : 0) + 12 : thick
                 Loader {
                     id: trayLoader
                     anchors.centerIn: parent
@@ -578,14 +632,63 @@ Item {
                 readonly property var s: bar.stats
                 readonly property color tagColor: inNotch ? bar.notchTextVariant : bar.c.onSurfaceVariant
                 readonly property color valueColor: inNotch ? bar.notchText : bar.c.onSurface
-                implicitHeight: inNotch ? bar.notchBtnH : bar.pillH
-                implicitWidth: smRow.implicitWidth + (inNotch ? 16 : 28)
-                radius: height / 2
+                implicitHeight: bar.vertical ? smSide.implicitHeight + 16 : (inNotch ? bar.notchBtnH : bar.pillH)
+                implicitWidth: bar.vertical ? (inNotch ? bar.notchBtnH : bar.pillH) : smRow.implicitWidth + (inNotch ? 16 : 28)
+                radius: Math.min(width, height) / 2
                 color: !inNotch && bar.panel === "sys" ? bar.c.secondaryContainer : "transparent"
                 Accessible.role: Accessible.Button
                 Accessible.name: Tr.t("topbar-system-monitor")
+                // A un costado: la sigla y, abajo, el valor (o las barritas), uno debajo del otro.
+                Column {
+                    id: smSide
+                    visible: bar.vertical
+                    anchors.centerIn: parent
+                    spacing: 6
+                    Repeater {
+                        model: !sm.s ? [] : [
+                            { tag: Tr.t("topbar-cpu"), value: sm.s.cpu.percent + "%", percent: sm.s.cpu.percent || 0, accent: true },
+                            { tag: Tr.t("topbar-ram"), value: sm.s.memory ? sm.s.memory.percent + "%" : "", percent: sm.s.memory ? (sm.s.memory.percent || 0) : 0, accent: false }
+                        // En el notch, solo el CPU, como el artboard.
+                        ].filter(x => x.value !== "" && (x.accent || !sm.inNotch))
+                        delegate: Column {
+                            id: smItem
+                            required property var modelData
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            spacing: 1
+                            Label {
+                                visible: sm.style !== "minimal"
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: modelData.tag; size: 9; weight: Font.Bold
+                                color: sm.style === "bars" && modelData.accent ? bar.c.primary : sm.tagColor
+                            }
+                            Label {
+                                visible: sm.style !== "bars"
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: modelData.value; size: 11; weight: Font.Medium; color: sm.valueColor
+                            }
+                            Row {
+                                visible: sm.style === "bars"
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                spacing: 2
+                                Repeater {
+                                    model: 3
+                                    delegate: Rectangle {
+                                        required property int index
+                                        readonly property color tint: smItem.modelData.accent ? bar.c.primary : sm.valueColor
+                                        readonly property bool full: index < Math.round(Math.max(0, Math.min(100, smItem.modelData.percent)) / 100 * 3)
+                                        width: 5; height: 9; radius: 1.5
+                                        color: full ? tint : "transparent"
+                                        border.width: full ? 0 : 1.2
+                                        border.color: tint
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 Row {
                     id: smRow
+                    visible: !bar.vertical
                     anchors.centerIn: parent
                     spacing: sm.style === "minimal" ? 8 : 12
                     // Etiqueta y valor (en el notch, solo el CPU, como el artboard).
@@ -652,7 +755,7 @@ Item {
             }
         }
         // La red (`bar.styles.network`): ícono y nombre, solo ícono o solo nombre. En el notch, «ícono y
-        // nombre» muestra solo el ícono, como el artboard.
+        // nombre» muestra solo el ícono, como el artboard; a un costado, siempre solo el ícono.
         Component {
             id: mNetwork
             PillButton {
@@ -660,9 +763,9 @@ Item {
                 readonly property real lpad: inNotch ? 0 : 4
                 readonly property real rpad: lpad
                 readonly property string style: bar.styles.network
-                readonly property bool iconOnly: style === "icon" || (inNotch && style === "both")
+                readonly property bool iconOnly: bar.vertical || style === "icon" || (inNotch && style === "both")
                 inNotch: parent ? parent.inNotch : false
-                icon: style === "text" ? "" : (bar.wifiLink || !bar.net.active ? (bar.net.wifi_enabled ? "wifi" : "wifi-off") : "ethernet")
+                icon: style === "text" && !bar.vertical ? "" : (bar.wifiLink || !bar.net.active ? (bar.net.wifi_enabled ? "wifi" : "wifi-off") : "ethernet")
                 text: iconOnly ? "" : (bar.wifiLink ? bar.wifiLink.name
                     : (bar.net.active ? Tr.t("topbar-ethernet") : (bar.net.wifi_enabled ? Tr.t("topbar-wifi-disconnected") : Tr.t("topbar-wifi-off"))))
                 fixedWidth: iconOnly ? (inNotch ? 30 : 32) : 0
@@ -686,7 +789,8 @@ Item {
                 onClicked: bar.open("bt")
             }
         }
-        // El volumen (`bar.styles.volume`): ícono y porcentaje, solo ícono o solo porcentaje.
+        // El volumen (`bar.styles.volume`): ícono y porcentaje, solo ícono o solo porcentaje. A un costado,
+        // «ícono y porcentaje» muestra solo el ícono.
         Component {
             id: mVolume
             PillButton {
@@ -694,10 +798,11 @@ Item {
                 readonly property real lpad: inNotch ? 0 : 4
                 readonly property real rpad: lpad
                 readonly property string style: bar.styles.volume
+                readonly property bool iconOnly: style === "icon" || (bar.vertical && style === "both")
                 inNotch: parent ? parent.inNotch : false
                 icon: style === "text" ? "" : (bar.audio.muted ? "volume-off" : (inNotch ? "volume-medium" : "volume-high"))
-                text: style === "icon" ? "" : bar.audio.volume + "%"
-                fixedWidth: style === "icon" ? (inNotch ? 30 : 32) : 0
+                text: iconOnly ? "" : bar.audio.volume + "%"
+                fixedWidth: iconOnly ? (inNotch ? 30 : 32) : 0
                 hpad: inNotch ? 8 : 10
                 active: bar.panel === "vol"
                 label: Tr.t("topbar-volume")
@@ -729,9 +834,9 @@ Item {
             property bool inNotch: false
             visible: bar.showBell
             active: bar.notify !== null
-            anchors.verticalCenter: parent ? parent.verticalCenter : undefined
             sourceComponent: NotificationBell {
                 height: bar.pillH
+                compact: bar.vertical
                 notify: bar.notify
                 palette_: bar.c
                 open: bar.panel === "notif"
@@ -740,23 +845,31 @@ Item {
             }
         }
 
-        // --- Izquierda y derecha (barra partida) ---
-        Row {
+        // --- Izquierda y derecha (barra partida); a un costado, arriba y abajo ---
+        Grid {
             id: leftGroup
             visible: !bar.island
-            x: 8
-            y: bar.stripTop + (bar.stripH - bar.pillH) / 2
+            x: bar.vertical ? bar.cross(bar.pillH) : 8
+            y: bar.vertical ? 8 : bar.cross(bar.pillH)
+            columns: bar.vertical ? 1 : 64
+            horizontalItemAlignment: Grid.AlignHCenter
+            verticalItemAlignment: Grid.AlignVCenter
             spacing: 6
             Repeater {
                 model: bar.island ? [] : bar.modules.left
                 delegate: Group { required property var modelData; mods: modelData }
             }
         }
-        Row {
+        // Sin anclas: el borde puede cambiar en vivo y un ancla que se suelta deja la posición vieja.
+        // (Con escritura de derecha a izquierda va a la izquierda, como hacía el ancla espejada.)
+        Grid {
             id: rightGroup
             visible: !bar.island
-            anchors { right: parent.right; rightMargin: 8 }
-            y: bar.stripTop + (bar.stripH - bar.pillH) / 2
+            x: bar.vertical ? bar.cross(bar.pillH) : (Tr.rtl ? 8 : parent.width - width - 8)
+            y: bar.vertical ? parent.height - height - 8 : bar.cross(bar.pillH)
+            columns: bar.vertical ? 1 : 64
+            horizontalItemAlignment: Grid.AlignHCenter
+            verticalItemAlignment: Grid.AlignVCenter
             spacing: 6
             Bell {}
             Repeater {
@@ -765,7 +878,8 @@ Item {
             }
         }
 
-        // Un botón adentro de una cápsula (28 de alto con la barra de 40): ícono y/o texto.
+        // Un botón adentro de una cápsula (28 de alto con la barra de 40): ícono y/o texto. A un costado,
+        // 28 de ancho, con el texto (más chico) debajo del ícono; `fixedWidth` pasa a ser el alto.
         component PillButton: Rectangle {
             id: pb
             property string icon: ""
@@ -777,28 +891,32 @@ Item {
             property string label: ""
             property bool inNotch: false
             signal clicked()
-            height: inNotch ? bar.notchBtnH : bar.pillH - 4
+            readonly property real thick: inNotch ? bar.notchBtnH : bar.pillH - 4
+            readonly property real along: fixedWidth > 0 ? fixedWidth
+                : bar.vertical ? Math.max(thick, pbRow.implicitHeight + 12) : pbRow.implicitWidth + 2 * hpad
+            height: bar.vertical ? along : thick
+            width: bar.vertical ? thick : along
             implicitHeight: height
-            radius: height / 2
-            width: fixedWidth > 0 ? fixedWidth : pbRow.implicitWidth + 2 * hpad
             implicitWidth: width
+            radius: Math.min(width, height) / 2
             color: active ? (inNotch ? bar.notchActive : bar.c.secondaryContainer) : "transparent"
             Accessible.role: Accessible.Button
             Accessible.name: label
-            Row {
+            Grid {
                 id: pbRow
                 anchors.centerIn: parent
-                spacing: pb.inNotch ? 5 : 6
+                columns: bar.vertical ? 1 : 64
+                horizontalItemAlignment: Grid.AlignHCenter
+                verticalItemAlignment: Grid.AlignVCenter
+                spacing: bar.vertical ? 2 : (pb.inNotch ? 5 : 6)
                 Icon {
                     visible: pb.icon !== ""
-                    anchors.verticalCenter: parent.verticalCenter
                     name: pb.icon; size: pb.inNotch ? 15 : 16; strokeWidth: 2.2
                     color: pb.inNotch ? bar.notchText : bar.c.onSurface
                 }
                 Label {
                     visible: pb.text !== ""
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: pb.text; size: 12; weight: pb.bold ? Font.Bold : Font.Medium
+                    text: pb.text; size: bar.vertical ? 10 : 12; weight: pb.bold ? Font.Bold : Font.Medium
                     color: pb.inNotch ? bar.notchText : bar.c.onSurface
                 }
             }
@@ -807,110 +925,148 @@ Item {
         }
 
         // --- El notch ---
+        // Pegado al borde y centrado en él. Arriba (el artboard) se despliega hacia abajo; abajo, hacia
+        // arriba; a un costado, hacia el centro de la pantalla, con el panel al lado de la columna del notch.
         Item {
             id: notchBox
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: bar.atBottom ? undefined : parent.top
-            anchors.bottom: bar.atBottom ? parent.bottom : undefined
+            // Sin anclas, por lo mismo que rightGroup.
+            x: bar.vertical ? (bar.edge === "right" ? parent.width - width : 0) : (parent.width - width) / 2
+            y: bar.vertical ? (parent.height - height) / 2 : (bar.edge === "bottom" ? parent.height - height : 0)
             width: notchBody.width
             height: notchBody.height
 
-            // Las orejas: el cuarto de círculo cóncavo que une el notch con el borde (de arriba, o de abajo).
-            Ear { visible: bar.notchOn; x: -16; flip: false }
-            Ear { visible: bar.notchOn; x: notchBody.width; flip: true }
+            // Las orejas: el cuarto de círculo cóncavo que une el notch con el borde, a cada lado del notch
+            // (a la izquierda y a la derecha; a un costado, arriba y abajo).
+            Ear {
+                visible: bar.notchOn
+                x: bar.vertical ? (bar.edge === "right" ? notchBody.width - 16 : 0) : -16
+                y: bar.vertical ? -16 : (bar.edge === "bottom" ? notchBody.height - 16 : 0)
+                corner: ({ top: "tr", bottom: "br", left: "bl", right: "br" })[bar.edge]
+            }
+            Ear {
+                visible: bar.notchOn
+                x: bar.vertical ? (bar.edge === "right" ? notchBody.width - 16 : 0) : notchBody.width
+                y: bar.vertical ? notchBody.height : (bar.edge === "bottom" ? notchBody.height - 16 : 0)
+                corner: ({ top: "tl", bottom: "bl", left: "tl", right: "tr" })[bar.edge]
+            }
 
             Rectangle {
                 id: notchBody
                 // Con el panel de agentes, el notch mide lo que el panel (400, con su propio relleno).
+                // `pad` va a los lados del notch (arriba y abajo, a un costado).
                 property real pad: !bar.notchOn || bar.panel === "agents" ? 0 : bar.panel !== "" ? 16 : (bar.island ? 14 : 22)
-                width: content.width + 2 * pad
-                height: content.height
+                // A un costado, con un panel abierto: el margen del lado de la pantalla.
+                readonly property real farPad: bar.vertical && bar.notchOn && bar.panel !== "" && bar.panel !== "agents" ? 16 : 0
+                readonly property real radiusOut: bar.panel === "agents" ? 28 : 26
+                width: bar.vertical ? content.width + farPad : content.width + 2 * pad
+                height: bar.vertical ? content.height + 2 * pad : content.height
                 color: bar.notchOn ? bar.notch : "transparent"
-                readonly property real round: bar.panel === "agents" ? 28 : 26
-                topLeftRadius: bar.atBottom ? round : 0
-                topRightRadius: bar.atBottom ? round : 0
-                bottomLeftRadius: bar.atBottom ? 0 : round
-                bottomRightRadius: bar.atBottom ? 0 : round
+                // Redondeado del lado de la pantalla; recto contra el borde.
+                topLeftRadius: bar.edge === "bottom" || bar.edge === "right" ? radiusOut : 0
+                topRightRadius: bar.edge === "bottom" || bar.edge === "left" ? radiusOut : 0
+                bottomLeftRadius: bar.edge === "top" || bar.edge === "right" ? radiusOut : 0
+                bottomRightRadius: bar.edge === "top" || bar.edge === "left" ? radiusOut : 0
                 Behavior on pad { NumberAnimation { duration: Motion.enabled ? 320 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
 
                 // `bar.expand` apagado: el notch no se despliega al pasar el mouse.
                 HoverHandler { onHoveredChanged: bar.hover = hovered && (!bar.foo.config.bar || bar.foo.config.bar.expand !== false) }
 
-                // La fila del notch y, junto a ella, lo que se despliega: abajo de la fila con la barra arriba,
-                // arriba de la fila con la barra abajo.
+                // La fila del notch y, del lado de la pantalla, lo que se despliega.
                 Item {
                     id: content
-                    x: notchBody.pad
-                    width: Math.max(header.implicitWidth, panelCard.visible ? panelCard.width : 0)
-                    // Sin notch, los paneles se separan 8 px de la barra, en una tarjeta suelta.
-                    readonly property real gap: !bar.notchOn && panelCard.visible ? bar.stripH - bar.barH + 8 : 0
-                    readonly property real panelH: panelCard.visible ? panelCard.height : 0
-                    height: header.height + gap + panelH
+                    readonly property bool hasPanel: panelCard.visible
+                    // Sin notch, los paneles van en una tarjeta suelta, a 8 px de la barra.
+                    readonly property real gap: hasPanel && !bar.notchOn ? bar.stripH - bar.barH + 8 : 0
+                    // Abajo, el panel se corre 14 hacia afuera: su margen grande (18, el de abajo en el
+                    // artboard) queda contra la fila del notch y el chico (4) se agranda, como espejado.
+                    readonly property real shift: hasPanel && bar.notchOn && bar.edge === "bottom" ? 14 : 0
+                    readonly property real panelW: hasPanel ? panelCard.width : 0
+                    readonly property real panelH: hasPanel ? panelCard.height : 0
+                    x: bar.vertical ? (bar.edge === "right" ? notchBody.farPad : 0) : notchBody.pad
+                    y: bar.vertical ? notchBody.pad : 0
+                    width: bar.vertical ? header.width + gap + panelW : Math.max(header.width, panelW)
+                    height: bar.vertical ? Math.max(header.height, panelH) : header.height + gap + panelH
 
-                    // La fila del notch (40 px con el alto por defecto).
-                    Row {
+                    // La fila del notch (40 px con el alto por defecto); a un costado, una columna.
+                    Item {
                         id: header
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: bar.atBottom ? content.panelH + content.gap : 0
-                        height: bar.barH
-                        spacing: 14
+                        x: bar.vertical ? (bar.edge === "right" ? content.panelW + content.gap : 0) : (content.width - width) / 2
+                        y: bar.vertical ? (content.height - height) / 2 : (bar.edge === "bottom" ? content.panelH + content.gap : 0)
+                        width: bar.vertical ? Math.max(bar.barH, headerGrid.implicitWidth) : headerGrid.implicitWidth
+                        height: bar.vertical ? headerGrid.implicitHeight : bar.barH
 
-                        // Isla: lo de la izquierda adentro, separado por una rayita.
-                        Row {
-                            id: islandLeft
-                            visible: bar.island && implicitWidth > 1
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 10
-                            Repeater {
-                                model: bar.island ? bar.modules.left : []
-                                delegate: Group { required property var modelData; mods: modelData; inNotch: true; anchors.verticalCenter: parent.verticalCenter }
+                        Grid {
+                            id: headerGrid
+                            anchors.centerIn: parent
+                            columns: bar.vertical ? 1 : 64
+                            horizontalItemAlignment: Grid.AlignHCenter
+                            verticalItemAlignment: Grid.AlignVCenter
+                            spacing: 14
+
+                            // Isla: lo de la izquierda (arriba) adentro, separado por una rayita.
+                            Grid {
+                                id: islandLeft
+                                visible: bar.island && (bar.vertical ? implicitHeight : implicitWidth) > 1
+                                columns: bar.vertical ? 1 : 64
+                                horizontalItemAlignment: Grid.AlignHCenter
+                                verticalItemAlignment: Grid.AlignVCenter
+                                spacing: 10
+                                Repeater {
+                                    model: bar.island ? bar.modules.left : []
+                                    delegate: Group { required property var modelData; mods: modelData; inNotch: true }
+                                }
+                                Rectangle { width: bar.vertical ? 18 : 1; height: bar.vertical ? 1 : 18; color: bar.notchTrack }
                             }
-                            Rectangle { width: 1; height: 18; color: bar.notchTrack; anchors.verticalCenter: parent.verticalCenter }
-                        }
 
-                        // El centro: en el notch, o en cápsulas sin él (`bar.notch` apagado).
-                        Row {
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: bar.notchOn ? 14 : 6
-                            Repeater {
-                                model: bar.modules.center
-                                delegate: Group { required property var modelData; mods: modelData; inNotch: bar.notchOn; anchors.verticalCenter: parent.verticalCenter }
+                            // El centro: en el notch, o en cápsulas sin él (`bar.notch` apagado).
+                            Grid {
+                                columns: bar.vertical ? 1 : 64
+                                horizontalItemAlignment: Grid.AlignHCenter
+                                verticalItemAlignment: Grid.AlignVCenter
+                                spacing: bar.notchOn ? 14 : 6
+                                Repeater {
+                                    model: bar.modules.center
+                                    delegate: Group { required property var modelData; mods: modelData; inNotch: bar.notchOn }
+                                }
                             }
-                        }
 
-                        // Los mini-foodies: un clic abre el panel de agentes.
-                        Item {
-                            visible: bar.showFoodies
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: minis.implicitWidth + 4
-                            height: minis.implicitHeight
-                            FoodiesMini {
-                                id: minis
-                                x: 4
-                                agents: bar.agents
-                                colors: bar.c
-                                extras: bar.foodiesConfig.extras === true
-                                open: bar.panel === "agents"
-                                running: Motion.enabled
-                                onClicked: bar.open("agents")
+                            // Los mini-foodies: un clic abre el panel de agentes.
+                            Item {
+                                visible: bar.showFoodies
+                                width: minis.implicitWidth + 4
+                                height: minis.implicitHeight
+                                FoodiesMini {
+                                    id: minis
+                                    x: 4
+                                    // A un costado, uno solo (y «+N») y sin el resumen: el notch no se ensancha.
+                                    maxShown: bar.vertical ? 1 : 4
+                                    showSummary: !bar.vertical
+                                    agents: bar.agents
+                                    colors: bar.c
+                                    extras: bar.foodiesConfig.extras === true
+                                    open: bar.panel === "agents"
+                                    running: Motion.enabled
+                                    onClicked: bar.open("agents")
+                                }
                             }
-                        }
 
-                        // Isla: lo de la derecha; el botón de forma y el de energía, un poco más separados.
-                        Row {
-                            id: islandRight
-                            visible: bar.island && implicitWidth > 1 + 2 + 6 + 2
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 2
-                            Rectangle { width: 1; height: 18; color: bar.notchTrack; anchors.verticalCenter: parent.verticalCenter }
-                            Item { width: 6; height: 1 }
-                            Bell { inNotch: true }
-                            Repeater {
-                                model: bar.island ? bar.modules.right : []
-                                delegate: Group {
-                                    required property var modelData
-                                    mods: modelData; inNotch: true; extraL: roundOnly ? 6 : 0
-                                    anchors.verticalCenter: parent.verticalCenter
+                            // Isla: lo de la derecha (abajo); el botón de forma y el de energía, un poco más separados.
+                            Grid {
+                                id: islandRight
+                                visible: bar.island && (bar.vertical ? implicitHeight : implicitWidth) > 1 + 2 + 6 + 2
+                                columns: bar.vertical ? 1 : 64
+                                horizontalItemAlignment: Grid.AlignHCenter
+                                verticalItemAlignment: Grid.AlignVCenter
+                                spacing: 2
+                                Rectangle { width: bar.vertical ? 18 : 1; height: bar.vertical ? 1 : 18; color: bar.notchTrack }
+                                Item { width: bar.vertical ? 1 : 6; height: bar.vertical ? 6 : 1 }
+                                Bell { inNotch: true }
+                                Repeater {
+                                    model: bar.island ? bar.modules.right : []
+                                    delegate: Group {
+                                        required property var modelData
+                                        mods: modelData; inNotch: true; extraL: roundOnly ? 6 : 0
+                                    }
                                 }
                             }
                         }
@@ -920,19 +1076,18 @@ Item {
                     Rectangle {
                         id: panelCard
                         readonly property real pad: bar.notchOn ? 0 : 16
-                        // El aire de arriba: con el notch pegado abajo, la esquina redonda se come el borde del panel.
-                        readonly property real topInset: bar.notchOn ? (bar.atBottom ? 14 : 0) : 12
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: bar.atBottom ? 0 : header.height + content.gap
+                        x: bar.vertical ? (bar.edge === "right" ? 0 : header.width + content.gap) : (content.width - width) / 2
+                        y: bar.vertical ? (content.height - height) / 2
+                            : bar.edge === "bottom" ? content.shift : header.height + content.gap
                         visible: panelLoader.active && panelLoader.item !== null
                         width: (panelLoader.item ? panelLoader.item.width : 0) + 2 * pad
-                        height: (panelLoader.item ? panelLoader.item.height : 0) + topInset
+                        height: (panelLoader.item ? panelLoader.item.height : 0) + (bar.notchOn ? 0 : 12)
                         radius: bar.notchOn ? 0 : 26
                         color: bar.notchOn ? "transparent" : bar.notch
                         Loader {
                             id: panelLoader
                             x: panelCard.pad
-                            y: panelCard.topInset
+                            y: bar.notchOn ? 0 : 12
                             active: bar.panel !== "" || bar.hover
                             sourceComponent: bar.panel === "cal" ? calPanel
                                 : bar.panel === "media" ? mediaPanel
@@ -956,30 +1111,25 @@ Item {
             }
         }
 
-        // Una oreja del notch: cuadrado de 16 menos un cuarto de círculo.
+        // Una oreja del notch: cuadrado de 16 menos un cuarto de círculo. `corner` es la esquina que queda
+        // llena (la que toca el borde y el notch): `tl`, `tr`, `bl` o `br`; el círculo sale de la opuesta.
         component Ear: Canvas {
-            property bool flip: false
-            y: bar.atBottom ? parent.height - 16 : 0
+            property string corner: "tr"
             width: 16
             height: 16
+            onCornerChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
                 ctx.reset();
-                // Pegado al borde de abajo, la oreja es la misma vuelta al revés.
-                if (bar.atBottom) { ctx.translate(0, 16); ctx.scale(1, -1); }
                 ctx.fillStyle = bar.notch;
+                ctx.fillRect(0, 0, 16, 16);
+                ctx.globalCompositeOperation = "destination-out";
                 ctx.beginPath();
-                if (!flip) {
-                    ctx.moveTo(0, 0); ctx.lineTo(16, 0); ctx.lineTo(16, 16);
-                    ctx.arc(0, 16, 16, 0, -Math.PI / 2, true);
-                } else {
-                    ctx.moveTo(16, 0); ctx.lineTo(0, 0); ctx.lineTo(0, 16);
-                    ctx.arc(16, 16, 16, Math.PI, 3 * Math.PI / 2, false);
-                }
+                ctx.arc(corner.charAt(1) === "l" ? 16 : 0, corner.charAt(0) === "t" ? 16 : 0, 16, 0, 2 * Math.PI);
                 ctx.closePath();
                 ctx.fill();
             }
-            Connections { target: bar; function onNotchChanged() { requestPaint(); } function onAtBottomChanged() { requestPaint(); } }
+            Connections { target: bar; function onNotchChanged() { requestPaint(); } }
         }
 
         // --- Paneles ---

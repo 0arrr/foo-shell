@@ -29,10 +29,12 @@ PanelWindow {
     readonly property string position: settings.position || "top-right"
     readonly property bool centered: position === "top-center"
     readonly property bool atRight: position.indexOf("right") !== -1
-    // La barra: la del diseño (arriba, 44 px) o la de antes en el borde que diga `bar.position`.
+    // La barra en el borde que diga `bar.position` (ninguno si `bar.enabled` está apagado): la del
+    // diseño mide su alto más 4 (44 px por defecto); la de antes, su alto.
     readonly property var bar: foo.config.bar || ({})
-    readonly property string barEdge: bar.position || "top"
-    readonly property real barSize: (bar.style === "modular" || bar.style === "solid") ? 44 : (bar.height || 40)
+    readonly property string barEdge: bar.enabled === false ? "" : (bar.position || "top")
+    readonly property real barSize: (bar.style === "modular" || bar.style === "solid")
+        ? Math.max(28, Math.min(56, bar.height || 40)) + 4 : (bar.height || 40)
 
     // «ahora», «hace 1 min»: se recalcula cada medio minuto mientras hay tarjetas.
     property double now: Date.now()
