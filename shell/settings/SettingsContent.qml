@@ -7,6 +7,10 @@
 import QtQuick
 import "m3"
 import "pages"
+// Las páginas extra se cargan por ruta (legacyPage), pero este import tiene que estar: Quickshell solo
+// arma el qmldir de las carpetas a las que llega por un `import`, y sin él las de `tabs/` no encuentran
+// sus tipos (`../controls`, los de su carpeta) y salen vacías («SettingToggle is not a type»).
+import "tabs"
 import "SettingsIcons.js" as Icons
 import "../"
 
@@ -330,8 +334,16 @@ Rectangle {
             c: root.c
             padded: true
             Loader {
+                id: legacyLoader
                 width: parent.width
-                Component.onCompleted: setSource(root.legacyFiles[root.page], { writer: root.writer, palette_: root.colors })
+                function load() { setSource(root.legacyFiles[root.page], { writer: root.writer, palette_: root.colors }) }
+                Component.onCompleted: load()
+            }
+            // De una página extra a otra, el Loader de la página no cambia de componente (es legacyPage
+            // las dos veces) y no se vuelve a crear: sin esto quedaba el título nuevo con la página vieja.
+            Connections {
+                target: root
+                function onPageChanged() { if (root.legacyFiles[root.page]) legacyLoader.load() }
             }
         }
     }
