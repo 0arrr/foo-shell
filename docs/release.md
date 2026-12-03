@@ -29,7 +29,7 @@ Decisión: [ADR 0003](adr/0003-prebuilt-packages.md). La CI compila, firma y pub
 ```ini
 [foo]
 SigLevel = Required
-Server = https://github.com/0x0ar/foo/releases/latest/download
+Server = https://github.com/oarvyn/foo-shell/releases/latest/download
 ```
 
 `latest/download` redirige al último Release; pacman sigue la redirección. Actualizar es `sudo pacman -Syu`.

@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+## 0.3.0 — 2026-12-03
+
+- **Repositorio nuevo y clave de firma nueva**: foo vive en [oarvyn/foo-shell](https://github.com/oarvyn/foo-shell) y los paquetes de `[foo]` se bajan de sus Releases. La clave que los firma es otra (huella `C5DE6D8BB96F353509003FC01B5FCB974D21E640`, en `packaging/keys/foo.asc`): quien ya tenía `[foo]` de antes tiene que reinstalar con `curl -fsSL https://oarvyn.github.io/foo-shell/install.sh | sh` para que pacman confíe en la clave nueva.
+- Incluye todo lo de abajo (identidad nueva, página rehecha, barra en cualquier borde).
+
 - **Nueva identidad: «foo» y la manito**: el logo es la palabra `foo` en píxeles (azul → violeta) y la manito 🤘 (naranja → rosa) del instalador de [foo-installer](https://github.com/oarvyn/foo-installer), con la paleta Tokyo Night. Sale de los mismos píxeles que el instalador: `python3 tools/make-logo.py` regenera `branding/*.svg` y los de la página. Reemplaza al 福 como ícono. [ADR 0038](docs/adr/0038-rebrand-logo-and-site.md).
 - **La página del proyecto, rehecha**: portada oscura con el logo grande, el comando de instalación a la vista, capturas reales y los tres caminos de instalación, al estilo de omarchy.org (ideas de diseño, nada de su código ni de sus textos); la guía pasa a `guide/index.html`. Mismo estilo en el instructivo, la referencia y los ADR.
 - **La barra se apaga y va en cualquier borde**: en Ajustes › Barra, «Mostrar la barra» (`bar.enabled`) y «Posición». La barra del diseño ya no queda solo arriba: abajo va espejada y a un costado con las cápsulas apiladas, solo con íconos y la hora en dos renglones; el notch abre los paneles hacia el centro de la pantalla. Si tenías `bar.position` en otro borde con el estilo modular o sólido, ahora ves la barra del diseño ahí (la de antes sigue con `fill` o `notch`). [ADR 0037](docs/adr/0037-bar-toggle-and-edges.md).

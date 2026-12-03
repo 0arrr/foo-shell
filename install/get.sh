@@ -21,13 +21,13 @@ set -eu
 
 # La huella de la clave que firma los paquetes de foo. La publica packaging/keys/foo.asc y
 # docs/release.md; cambiarla es una rotación de clave (con aviso).
-KEY_FPR="${FOO_KEY_FPR_OVERRIDE:-2F6E5570EFB5D6CF41093CCAAC706EB84BE8E16F}"
+KEY_FPR="${FOO_KEY_FPR_OVERRIDE:-C5DE6D8BB96F353509003FC01B5FCB974D21E640}"
 KEYSERVER="hkps://keyserver.ubuntu.com"
 REF="${FOO_REF:-latest}"
 if [ "$REF" = latest ]; then
-    SERVER="${FOO_SERVER:-https://github.com/0x0ar/foo/releases/latest/download}"
+    SERVER="${FOO_SERVER:-https://github.com/oarvyn/foo-shell/releases/latest/download}"
 else
-    SERVER="${FOO_SERVER:-https://github.com/0x0ar/foo/releases/download/$REF}"
+    SERVER="${FOO_SERVER:-https://github.com/oarvyn/foo-shell/releases/download/$REF}"
 fi
 REPO="${FOO_REPO:-https://github.com/oarvyn/foo-shell.git}"
 SRC="${FOO_SRC:-${XDG_DATA_HOME:-$HOME/.local/share}/foo/src}"
