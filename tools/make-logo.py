@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Genera el logo de foo (la palabra «foo» y la manito) como SVG, desde los mismos píxeles que el
-instalador (`tui-foo.sh` de cachyos-min-install). Salida: branding/*.svg y site/assets/*.svg.
+instalador (`lib/tui-foo.sh` de foo-installer). Salida: branding/*.svg y site/assets/*.svg.
 
     python3 tools/make-logo.py
 """

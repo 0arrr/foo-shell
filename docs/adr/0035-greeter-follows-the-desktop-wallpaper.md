@@ -23,7 +23,7 @@ La persona pidió que el inicio de sesión tenga la misma animación que el escr
 - **Seguridad**: una persona (o un programa suyo) puede cambiar el fondo y los colores del inicio de sesión sin autenticarse. SDDM los lee con su propio usuario (no root) y son datos (imagen, GIF, video, colores), no código; `Main.qml` sigue siendo de root. En una máquina con varias personas, la que tenga el tema a su nombre decide el fondo de todas (la de quien corrió `foo-sddm enable`).
 - Un video de fondo se copia entero a `/usr/share/sddm/themes/foo/user/` (hasta 256 MiB) y se vuelve a copiar solo si cambia de tamaño o de fecha.
 - A diferencia del escritorio, el video no se pausa con la computadora a batería.
-- El instalador (`cachyos-min-install`) corre `foo-sddm enable` como root: tiene que pasar `FOO_SDDM_OWNER=<usuario>` para que el primer inicio de sesión ya se actualice sin contraseña.
+- El instalador (`foo-installer`) corre `foo-sddm enable` como root: tiene que pasar `FOO_SDDM_OWNER=<usuario>` para que el primer inicio de sesión ya se actualice sin contraseña.
 - El texto de Ajustes del botón «Copiar mi tema y fondo» (`settings-greeter-sync-desc`: «Pide tu contraseña») queda a medias: ya no la pide si el tema es de la persona. No se tocó para no mezclarlo con la limpieza de textos pendiente.
 
 ## Cómo se probó

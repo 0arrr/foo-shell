@@ -5,7 +5,7 @@
 
 ## Contexto
 
-Al instalar foo solo con el paquete (por ejemplo con `cachyos-min-install`, que hace `pacstrap` y agrega `foo-shell` del repo `[foo]`), nadie corre `fooos setup`, que es el que arma `~/.config/niri/config.kdl` con los archivos de foo. En el primer inicio de sesión niri no encuentra config, crea la suya de fábrica y muestra la lista de atajos («Important Hotkeys»). Además quedan los atajos de niri de fábrica en vez de los de foo, y las ventanas con la barra de título de las aplicaciones. La persona pidió que ese cartel no aparezca.
+Al instalar foo solo con el paquete (por ejemplo con `foo-installer`, que hace `pacstrap` y agrega `foo-shell` del repo `[foo]`), nadie corre `fooos setup`, que es el que arma `~/.config/niri/config.kdl` con los archivos de foo. En el primer inicio de sesión niri no encuentra config, crea la suya de fábrica y muestra la lista de atajos («Important Hotkeys»). Además quedan los atajos de niri de fábrica en vez de los de foo, y las ventanas con la barra de título de las aplicaciones. La persona pidió que ese cartel no aparezca.
 
 ## Decisión
 
@@ -23,5 +23,5 @@ Al instalar foo solo con el paquete (por ejemplo con `cachyos-min-install`, que 
 ## Cómo se probó
 
 - `niri validate` de la config de sistema con las rutas del repo (`tools/check-niri.py`).
-- En una VM con CachyOS instalada con `cachyos-min-install` y `foo-shell 0.1.0` del repo `[foo]`: el primer inicio mostró el cartel y niri había creado `~/.config/niri/config.kdl` (27 KB). Con `/etc/niri/config.kdl` escrito igual al del paquete y esa config movida a un costado, al volver a entrar el cartel no apareció.
+- En una VM con CachyOS instalada con `foo-installer` y `foo-shell 0.1.0` del repo `[foo]`: el primer inicio mostró el cartel y niri había creado `~/.config/niri/config.kdl` (27 KB). Con `/etc/niri/config.kdl` escrito igual al del paquete y esa config movida a un costado, al volver a entrar el cartel no apareció.
 - **No se probó:** el paquete nuevo instalado de punta a punta (todavía no hay una versión publicada con este archivo), ni Hyprland.
