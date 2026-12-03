@@ -136,11 +136,8 @@ fn layout(json: bool) -> Result<(), CliError> {
 fn modules(json: bool) -> Result<(), CliError> {
     let bar = foo_config::load()?.bar;
     let places = Places::of(&bar);
-    let ids: Vec<&str> = if places.design {
-        DESIGN_MODULES.to_vec()
-    } else {
-        BAR_MODULES.iter().map(|(id, _)| *id).collect()
-    };
+    let ids: Vec<&str> =
+        if places.design { DESIGN_MODULES.to_vec() } else { BAR_MODULES.iter().map(|(id, _)| *id).collect() };
     // La descripción siempre fue texto para personas: va traducida, como antes iba en español.
     let description = |id: &str| -> String {
         if places.design {
