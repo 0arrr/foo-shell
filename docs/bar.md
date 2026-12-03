@@ -15,6 +15,17 @@ La barra por defecto es la del diseño: el artboard «Topbar» del canvas, copia
 
 Tres listas, `left`, `center` y `right`, de **grupos**: los módulos de un grupo comparten cápsula. Los del centro van en el notch. Un módulo que no está en ninguna lista no se muestra.
 
+## Colocar un módulo
+
+`foo bar move <módulo> <start|left|top|center|end|right|bottom|hidden> [posición]` coloca un módulo en una de las partes de la barra:
+
+- `start`, `left` o `top`: se pone a la izquierda (o arriba, en una barra vertical).
+- `center`: lo deja en el notch central.
+- `end`, `right` o `bottom`: se pone a la derecha (o abajo, en una barra vertical).
+- `hidden`: lo saca de la barra.
+
+La posición es un número desde 1 y mueve el módulo dentro de la lista (lo que arrastra la ventana de ajustes).
+
 ```sh
 foo config set bar.modules '{"left":[["launcher"],["workspaces"],["media"]],"center":[["clock","weather"]],"right":[["tray"],["sysmon"],["keyboard","network","bluetooth","volume","battery"],["layout","power"]]}'
 ```

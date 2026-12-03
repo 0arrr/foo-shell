@@ -313,8 +313,8 @@ cli-help-bar-modules =
     bar modules
     All the bar modules and where each one is
 cli-help-bar-move =
-    bar move <module> <start|center|end|hidden> [position]
-    Moves a module (position from 1; hidden hides it)
+    bar move <module> <start|left|top|center|end|right|bottom|hidden> [position]
+    Moves a module to one of the places of the bar: start/top/left, center, end/bottom/right (position from 1; hidden hides it)
 cli-help-bar-reset =
     bar reset
     Goes back to the default order
@@ -579,13 +579,13 @@ cli-agent-hooks-backup = Copy of the original file: { $path }
 
 ## Bar (`foo bar`)
 
-cli-bar-usage = usage: foo bar [layout | modules | move <module> <start|center|end|hidden> [position] | reset]
+cli-bar-usage = usage: foo bar [layout | modules | move <module> <start|left|top|center|end|right|bottom|hidden> [position] | reset]
 cli-bar-position-invalid = the position is a number from 1 (got { $value })
 cli-bar-section-start = start
 cli-bar-section-center = center
 cli-bar-section-end = end
 cli-bar-section-hidden = hidden
-cli-bar-section-invalid = «{ $section }» is not a part of the bar (start, center, end or hidden)
+cli-bar-section-invalid = «{ $section }» is not a part of the bar (start, left, top, center, end, right, bottom or hidden)
 
 ## Calendar and stats (`foo calendar`, `foo stats`)
 
