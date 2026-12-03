@@ -301,7 +301,7 @@ impl CliError {
             CliError::Apps(AppsError::NotFound(_)) => "not_found",
             CliError::Apps(AppsError::Invalid(_)) => "invalid_argument",
             CliError::Apps(AppsError::Launch(_)) => "launch_failed",
-            CliError::Food(_) => "fud_unavailable",
+            CliError::Food(_) => "food_unavailable",
         }
     }
 
@@ -759,7 +759,7 @@ fn apps_command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
                     return Some(Err(CliError::Usage(t!("cli-settings-unknown-tab", tab = t, tabs = tabs))));
                 }
             }
-            fud_request(&json!({ "request": "settings", "action": action, "tab": tab.unwrap_or("") })).map(
+            food_request(&json!({ "request": "settings", "action": action, "tab": tab.unwrap_or("") })).map(
                 |_| {
                     if json {
                         println!("{}", json!({ "ok": true }));
@@ -770,7 +770,7 @@ fn apps_command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
         ["settings", ..] => Err(CliError::Usage(t!("cli-settings-usage"))),
         // `--beside`: la aplicación que se elija se abre al lado de la ventana con foco (`Ctrl+Mod+Space`).
         ["launcher", action @ ("toggle" | "open"), "--beside"] => {
-            fud_request(&json!({ "request": "launcher", "action": action, "beside": true })).map(|_| {
+            food_request(&json!({ "request": "launcher", "action": action, "beside": true })).map(|_| {
                 if json {
                     println!("{}", json!({ "ok": true }));
                 }
@@ -784,7 +784,7 @@ fn apps_command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
                 }
                 request["tab"] = json!(tab);
             }
-            fud_request(&request).map(|_| {
+            food_request(&request).map(|_| {
                 if json {
                     println!("{}", json!({ "ok": true }));
                 }
@@ -817,7 +817,7 @@ fn apps_command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
             if let Some(tab) = tab {
                 request["tab"] = json!(tab);
             }
-            let reply = match fud_request(&request) {
+            let reply = match food_request(&request) {
                 Ok(reply) => reply,
                 Err(e) => return Some(Err(e)),
             };
@@ -1152,12 +1152,12 @@ fn package_in_terminal(name: &str, json: bool, script: impl Fn(&str) -> String) 
 /// opcional y de mejor esfuerzo: si `food` no corre o tarda, no pasa nada (y nunca demora más de un
 /// instante al comando que cambió el volumen).
 fn refresh_levels() {
-    nudge_fud(r#"{"request":"system","levels":true}"#);
+    nudge_food(r#"{"request":"system","levels":true}"#);
 }
 
 /// Le manda un pedido a `food` sin esperar su respuesta más de un instante: para avisarle que algo
 /// cambió y que la UI lo vea ya. Si `food` no corre o tarda, no pasa nada.
-pub(crate) fn nudge_fud(request: &str) {
+pub(crate) fn nudge_food(request: &str) {
     use std::io::{BufRead, BufReader};
     use std::os::unix::net::UnixStream;
     use std::time::Duration;
@@ -1174,7 +1174,7 @@ pub(crate) fn nudge_fud(request: &str) {
 }
 
 /// Manda un pedido a `food` y devuelve su respuesta.
-fn fud_request(request: &serde_json::Value) -> Result<serde_json::Value, CliError> {
+fn food_request(request: &serde_json::Value) -> Result<serde_json::Value, CliError> {
     use std::io::{BufRead, BufReader};
     use std::os::unix::net::UnixStream;
 

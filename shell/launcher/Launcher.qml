@@ -64,7 +64,7 @@ PanelWindow {
     property bool clipboardAvailable: false
     Process {
         id: clipCheck
-        command: [win.foo.fuBin, "clipboard", "list", "--limit", "1", "--json"]
+        command: [win.foo.fooBin, "clipboard", "list", "--limit", "1", "--json"]
         onExited: code => win.clipboardAvailable = code === 0
     }
 

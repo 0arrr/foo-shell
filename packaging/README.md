@@ -1,6 +1,6 @@
 # packaging
 
-Empaquetado por distro. Hoy solo **Arch Linux** (y derivadas, como CachyOS). Decisiones: [ADR 0023 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0023-empaquetado-para-arch.md).
+Empaquetado por distro. Hoy solo **Arch Linux** (y derivadas, como CachyOS). Decisiones: [ADR 0003](../docs/adr/0003-prebuilt-packages.md).
 
 ```
 arch/PKGBUILD         el paquete `foo-shell`
@@ -35,7 +35,7 @@ Lo que instala:
 | `/etc/pam.d/foo-lock` | cómo comprueba la contraseña la pantalla de bloqueo (`auth include login`; ver [docs/lock.md](../docs/lock.md)) |
 | `/usr/share/doc/foo-shell/` | la documentación |
 
-**`foo` tiene que estar en un lugar de root** (`/usr/bin`). Si estuviera en tu carpeta personal, cualquier programa tuyo podría reemplazarlo y el `pkexec` de un paquete del AUR lo correría como root, así que foo desconfía de ese `foo` y vuelve a pedir una contraseña por cada paso ([ADR 0015 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0015-ayudante-privilegiado-del-aur.md)). Con el paquete instalado, un paquete del AUR pide 2 contraseñas.
+**`foo` tiene que estar en un lugar de root** (`/usr/bin`). Si estuviera en tu carpeta personal, cualquier programa tuyo podría reemplazarlo y el `pkexec` de un paquete del AUR lo correría como root, así que foo desconfía de ese `foo` y vuelve a pedir una contraseña por cada paso. Con el paquete instalado, un paquete del AUR pide 2 contraseñas.
 
 ## Capturas y bloqueo: qué hace falta
 

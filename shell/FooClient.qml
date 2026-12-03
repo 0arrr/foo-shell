@@ -110,7 +110,7 @@ Item {
     }
 
     // Binario del CLI; se puede cambiar con FOO_BIN.
-    readonly property string fuBin: Quickshell.env("FOO_BIN") || "foo"
+    readonly property string fooBin: Quickshell.env("FOO_BIN") || "foo"
     readonly property string socketPath:
         (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/foo/food.sock"
 
@@ -121,7 +121,7 @@ Item {
             actionProcess.pending = args;
             return;
         }
-        actionProcess.command = [fuBin].concat(args);
+        actionProcess.command = [fooBin].concat(args);
         actionProcess.running = true;
     }
 
@@ -152,7 +152,7 @@ Item {
         wifiBusy = ssid;
         wifiError = "";
         wifiProc.secret = password || "";
-        wifiProc.command = [fuBin, "network", "wifi", "connect", ssid]
+        wifiProc.command = [fooBin, "network", "wifi", "connect", ssid]
             .concat(password ? ["--password-stdin"] : []);
         wifiProc.running = true;
     }
@@ -162,7 +162,7 @@ Item {
         wifiBusy = " ";
         wifiError = "";
         wifiProc.secret = "";
-        wifiProc.command = [fuBin, "network", "wifi", "disconnect"];
+        wifiProc.command = [fooBin, "network", "wifi", "disconnect"];
         wifiProc.running = true;
     }
 
@@ -211,7 +211,7 @@ Item {
         if (btScanProc.running || btPairProc.running) return;
         btScanning = true;
         btError = "";
-        btScanProc.command = [fuBin, "bluetooth", "scan", "--seconds", String(seconds || 12), "--json"];
+        btScanProc.command = [fooBin, "bluetooth", "scan", "--seconds", String(seconds || 12), "--json"];
         btScanProc.running = true;
         btScanPoll.restart();
     }
@@ -226,7 +226,7 @@ Item {
         btPairing = address;
         btPinFor = "";
         btError = "";
-        btPairProc.command = [fuBin, "bluetooth", "pair", address, "--json"]
+        btPairProc.command = [fooBin, "bluetooth", "pair", address, "--json"]
             .concat(pin ? ["--pin", pin] : []);
         btPairProc.running = true;
     }
@@ -249,7 +249,7 @@ Item {
         if (btProc.running) return;
         btBusy = address;
         btError = "";
-        btProc.command = [fuBin, "bluetooth", verb, address];
+        btProc.command = [fooBin, "bluetooth", verb, address];
         btProc.running = true;
     }
 

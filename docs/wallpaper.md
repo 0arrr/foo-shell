@@ -1,6 +1,6 @@
 # Fondo de pantalla
 
-foo puede dibujar el fondo de pantalla (como Taurus), y de la imagen salen los colores de toda la UI ([themes.md](themes.md#colores-desde-el-fondo-de-pantalla)). Decisiones: [ADR 0026 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0026-fondo-y-colores-automaticos.md).
+foo puede dibujar el fondo de pantalla (como Taurus), y de la imagen salen los colores de toda la UI ([themes.md](themes.md#colores-desde-el-fondo-de-pantalla)).
 
 ```
 foo wallpaper                         estado (--json para scripts)

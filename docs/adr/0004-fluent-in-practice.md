@@ -19,7 +19,7 @@ El ADR 0002 eligió Fluent para Rust y QML, con un paso que compila los catálog
 - **Sin aislamiento bidi** (`set_use_isolating(false)`): los caracteres invisibles U+2068/2069 alrededor de cada argumento ensucian la salida de la terminal. Si con un idioma de derecha a izquierda hiciera falta, se activa solo para la UI.
 - **`hotkey-overlay-title` de niri** queda en inglés: la lista de atajos de niri no se traduce y la config es un archivo estático (ver ADR 0005).
 
-- **Las traducciones al inglés las hizo un modelo** (al pasar a ids los textos de Fu): se tomó `shell/i18n/en.js` de Fu donde había, y el resto (CLI, `fooos`, errores de los crates, avisos de `food`, foodies) se tradujo de cero. Hay que revisarlas con alguien que hable inglés; el español es el texto original.
+- **Las traducciones al inglés las hizo un modelo** (al pasar a ids los textos): se tomó `shell/i18n/en.js` donde había, y el resto (CLI, `fooos`, errores de los crates, avisos de `food`, foodies) se tradujo de cero. Hay que revisarlas con alguien que hable inglés; el español es el texto original.
 
 ## Consecuencias
 

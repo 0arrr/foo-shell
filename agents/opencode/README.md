@@ -34,7 +34,7 @@ De lo que pasa solo se usa el nombre de la herramienta y, si es un archivo, su n
 
 ## Qué está verificado y qué no
 
-- **Verificado con una sesión real (OpenCode 2.4.2, 2026-11-28):** el plugin carga, y los eventos `session.inbox.enqueued`, `session.execution.started` y `session.execution.succeeded` llegan con `sessionID`; Fugy pasó por `thinking` y `success` con una sesión `opencode/<id>` y la sesión se borró al cerrar. Las herramientas llegan por `session.tool.*` (con `name`) y por `tool.hook`. Una carrera (el cierre a pocos milisegundos de un aviso) dejaba una sesión colgada; se corrigió cancelando los avisos en vuelo al cerrar.
+- **Verificado con una sesión real (OpenCode 2.4.2, 2026-11-28):** el plugin carga, y los eventos `session.inbox.enqueued`, `session.execution.started` y `session.execution.succeeded` llegan con `sessionID`; el foodie pasó por `thinking` y `success` con una sesión `opencode/<id>` y la sesión se borró al cerrar. Las herramientas llegan por `session.tool.*` (con `name`) y por `tool.hook`. Una carrera (el cierre a pocos milisegundos de un aviso) dejaba una sesión colgada; se corrigió cancelando los avisos en vuelo al cerrar.
 - **Sin verificar a mano:** los nombres exactos de las herramientas en cada estado (`searching`, `coding`, `building`) con una sesión que use cada una, y `permission.asked`.
 
 ## Comprobarlo en una sesión real

@@ -1,6 +1,6 @@
 # La barra
 
-La barra por defecto es la del diseño: el artboard «Topbar» del canvas, copiado medida por medida ([ADR 0009](adr/0009-identical-to-design.md)). Va arriba y reserva 44 px (con el alto por defecto). Todo lo que sigue se cambia desde la página **Barra** de Ajustes ([settings.md](settings.md)) o con `foo config set` ([ADR 0015](adr/0015-bar-modules-and-styles.md)).
+La barra por defecto es la del diseño: el artboard «Topbar» del canvas, copiado medida por medida ([ADR 0009](adr/0009-identical-to-design.md)). Va arriba (o abajo, con `bar.position bottom`: [ADR 0036](adr/0036-design-bar-at-the-bottom.md)) y reserva 44 px (con el alto por defecto). Todo lo que sigue se cambia desde la página **Barra** de Ajustes ([settings.md](settings.md)) o con `foo config set` ([ADR 0015](adr/0015-bar-modules-and-styles.md)).
 
 ## Formas
 
@@ -19,8 +19,8 @@ Tres listas, `left`, `center` y `right`, de **grupos**: los módulos de un grupo
 
 `foo bar move <módulo> <start|left|top|center|end|right|bottom|hidden> [posición]` coloca un módulo en una de las partes de la barra, y `foo bar reset` vuelve al orden por defecto. Trabaja sobre la lista que lee la barra que se está dibujando ([ADR 0033](adr/0033-bar-move-follows-the-drawn-bar.md)):
 
-- **Barra del diseño** (`modular` o `solid`, arriba): edita `bar.modules`. El módulo queda como un **grupo propio** (si venía en una cápsula con otros, los demás se quedan juntos), y la posición cuenta grupos desde 1. Los módulos son los de esta barra: `launcher`, `workspaces`, `media`, `clock`, `weather`, `tray`, `sysmon`, `keyboard`, `network`, `bluetooth`, `volume`, `battery`, `layout` y `power`.
-- **Barra de antes** (`fill`, `notch` u otro borde): edita `bar.layout`, con los módulos de [config.md](config.md).
+- **Barra del diseño** (`modular` o `solid`, arriba o abajo): edita `bar.modules`. El módulo queda como un **grupo propio** (si venía en una cápsula con otros, los demás se quedan juntos), y la posición cuenta grupos desde 1. Los módulos son los de esta barra: `launcher`, `workspaces`, `media`, `clock`, `weather`, `tray`, `sysmon`, `keyboard`, `network`, `bluetooth`, `volume`, `battery`, `layout` y `power`.
+- **Barra de antes** (`fill`, `notch`, izquierda o derecha): edita `bar.layout`, con los módulos de [config.md](config.md).
 
 Las partes:
 
@@ -77,7 +77,7 @@ Lo que no hay no se inventa: sin sensor no hay TEMP, sin batería no hay baterí
 
 ## La barra de antes
 
-Con `bar.style fill` o `notch`, o con `bar.position` en otro borde, vuelve la barra de antes, con los módulos de `bar.layout` ([config.md](config.md)), los mini-foodies y la campana.
+Con `bar.style fill` o `notch`, o con `bar.position` a la izquierda o a la derecha, vuelve la barra de antes, con los módulos de `bar.layout` ([config.md](config.md)), los mini-foodies y la campana.
 
 ## Probarla sin sesión
 

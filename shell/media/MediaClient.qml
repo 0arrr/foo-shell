@@ -49,7 +49,7 @@ Item {
         return Math.max(0, us / 1000000);
     }
 
-    readonly property string fuBin: Quickshell.env("FOO_BIN") || "foo"
+    readonly property string fooBin: Quickshell.env("FOO_BIN") || "foo"
     readonly property string socketPath:
         (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/foo/food.sock"
 
@@ -65,7 +65,7 @@ Item {
     }
     function next() {
         if (worker.running || queue.length === 0) return;
-        worker.command = [fuBin, "media"].concat(queue[0].args);
+        worker.command = [fooBin, "media"].concat(queue[0].args);
         queue = queue.slice(1);
         worker.running = true;
     }

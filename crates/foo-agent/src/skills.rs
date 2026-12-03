@@ -345,7 +345,7 @@ mod tests {
     }
 
     #[test]
-    fn a_skill_taken_out_of_fu_loses_its_link_and_a_moved_folder_is_relinked() {
+    fn a_skill_taken_out_of_foo_loses_its_link_and_a_moved_folder_is_relinked() {
         let env = env("prune");
         skill(&env, "foo");
         skill(&env, "vieja");

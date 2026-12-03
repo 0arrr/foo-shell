@@ -7,7 +7,7 @@ description: Usar y personalizar foo Shell en la máquina con su CLI `foo` (sali
 
 Todo lo de la UI existe como comando de `foo`, con `--json` para leerlo. `foo help` lista todos; confiá en esa lista antes que en esta skill (la skill puede estar atrasada). La configuración es `~/.config/foo/config.json` (`foo config path`): no la edites a mano si hay un comando.
 
-> El CLI viene de Fu (fase 0 del plan). Si `foo` todavía no está instalado, decilo: no uses `fu` en su lugar.
+> Si `foo` todavía no está instalado, decilo: no lo reemplaces por otro comando.
 
 ## Lo más común
 

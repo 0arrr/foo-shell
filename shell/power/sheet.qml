@@ -35,7 +35,7 @@ Rectangle {
         anchors.fill: parent
         foo: fakeFoo
         palette_: sheet.theme.colors
-        info: ({ user: "arao", host: "fu", uptime_seconds: 11520, can_hibernate: sheet.canHibernate })   // i18n: no
+        info: ({ user: "arao", host: "foo", uptime_seconds: 11520, can_hibernate: sheet.canHibernate })   // i18n: no
         startPhase: sheet.phase
         startAction: sheet.action
     }

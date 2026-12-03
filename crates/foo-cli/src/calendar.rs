@@ -15,7 +15,7 @@ use foo_system::events::{self, Details, Patch, Repeat};
 use serde::Serialize;
 use serde_json::json;
 
-use crate::{nudge_fud, print_json, CliError};
+use crate::{nudge_food, print_json, CliError};
 
 // Los nombres de los meses y los días que van en el `--json` (`name` y `weekdays`). Son parte del
 // contrato y no se traducen; la salida para personas usa los mensajes `cli-calendar-*`.
@@ -236,7 +236,7 @@ fn add_event(args: &[&str], json: bool) -> Result<(), CliError> {
     let details = Details { end, place, notes };
     let stored = events::add(&events::store_path(), &title, &format_ymd(date), time, repeat, &details)?;
     // La UI se entera ya (si `food` no corre, no pasa nada).
-    nudge_fud(r#"{"request":"calendar_refresh"}"#);
+    nudge_food(r#"{"request":"calendar_refresh"}"#);
     if json {
         return print_json(&stored);
     }
@@ -278,7 +278,7 @@ fn edit_event(id: &str, args: &[&str], json: bool) -> Result<(), CliError> {
     let Some(stored) = events::update(&events::store_path(), id, &patch)? else {
         return Err(CliError::Usage(t!("cli-calendar-event-not-found", id = id)));
     };
-    nudge_fud(r#"{"request":"calendar_refresh"}"#);
+    nudge_food(r#"{"request":"calendar_refresh"}"#);
     if json {
         return print_json(&stored);
     }
@@ -293,7 +293,7 @@ fn remove_event(id: &str, json: bool) -> Result<(), CliError> {
     if !removed {
         return Err(CliError::Usage(t!("cli-calendar-event-not-found", id = id)));
     }
-    nudge_fud(r#"{"request":"calendar_refresh"}"#);
+    nudge_food(r#"{"request":"calendar_refresh"}"#);
     if json {
         return print_json(&json!({ "removed": id }));
     }

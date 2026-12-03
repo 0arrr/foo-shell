@@ -22,7 +22,7 @@ description: Atajos de teclado, reglas de ventanas y layout de niri en foo Shell
 
 1. **Leer sin tocar:** `~/.config/niri/config.kdl` y **todo lo que incluye**. Nunca escribas en la `~/.config/niri` real.
 2. **Clasificar** cada `bind`, `window-rule` y bloque de `layout`:
-   - **de foo:** atajos que lanzan `foo …` (o `fu …` en una máquina con Fu: se renombran);
+   - **de foo:** atajos que lanzan `foo …`;
    - **de la persona:** atajos de acciones de niri que eligió conservar, reglas de sus apps, su layout;
    - **restos de la config por defecto que chocan con foo:** `waybar`, `fuzzel`, `swaylock`, `mako` y otros que foo reemplaza (barra, lanzador, bloqueo, notificaciones). Se descartan y se listan en el informe.
 3. **Escribir** los tres archivos en `compositors/niri/`, con un comentario corto por grupo, en español.
@@ -36,7 +36,7 @@ description: Atajos de teclado, reglas de ventanas y layout de niri en foo Shell
 - Si cambia una tecla que ya existía, es un cambio para quien actualiza: `migrations/` avisa o adapta.
 - Después de tocar un `.kdl`: `niri validate` y **`foo-verifier`**.
 
-## Trampas (de Fu)
+## Trampas
 
 - niri no arranca con una tecla repetida.
 - `include` con ruta completa (niri no expande `~`) y al final: lo incluido después pisa lo anterior.

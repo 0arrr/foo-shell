@@ -15,7 +15,7 @@ Column {
     // El panel está abierto.
     property bool active: false
 
-    readonly property string fuBin: Quickshell.env("FOO_BIN") || "foo"
+    readonly property string fooBin: Quickshell.env("FOO_BIN") || "foo"
     property var displays: []
     // Lo que se fue pidiendo, por monitor: la barra no vuelve para atrás mientras `ddcutil` responde.
     property var levels: ({})
@@ -45,13 +45,13 @@ Column {
         const rest = Object.assign({}, pending);
         delete rest[id];
         pending = rest;
-        setter.command = [fuBin, "brightness", "set", String(value), "--display", id];
+        setter.command = [fooBin, "brightness", "set", String(value), "--display", id];
         setter.running = true;
     }
 
     Process {
         id: detector
-        command: [root.fuBin, "brightness", "displays", "--json"]
+        command: [root.fooBin, "brightness", "displays", "--json"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {

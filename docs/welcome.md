@@ -1,6 +1,6 @@
 # Bienvenida
 
-La primera vez que arranca la shell después de instalar foo (es decir, en el primer inicio de sesión) aparece una guía animada de siete páginas: qué es foo, la barra, el lanzador (`Mod+Space`), los ajustes (`Mod+H`), fondos y colores (`Mod+W`), los foodies y los agentes, y un cierre. Decisiones: [ADR 0050 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0050-bienvenida-del-primer-inicio.md).
+La primera vez que arranca la shell después de instalar foo (es decir, en el primer inicio de sesión) aparece una guía animada de siete páginas: qué es foo, la barra, el lanzador (`Mod+Space`), los ajustes (`Mod+H`), fondos y colores (`Mod+W`), los foodies y los agentes, y un cierre.
 
 ## Cómo se usa
 

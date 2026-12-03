@@ -6,7 +6,7 @@
 use foo_i18n::t;
 use serde_json::{json, Value};
 
-use crate::{fud_request, CliError};
+use crate::{food_request, CliError};
 
 /// Comandos `foo notify ...`. `None` si `words` no es uno de ellos.
 pub fn command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
@@ -50,7 +50,7 @@ fn print_json(value: &Value) -> Result<(), CliError> {
 }
 
 fn list(json: bool) -> Result<(), CliError> {
-    let state = ok(fud_request(&json!({ "request": "notifications" }))?);
+    let state = ok(food_request(&json!({ "request": "notifications" }))?);
     if json {
         return print_json(&state);
     }
@@ -156,7 +156,7 @@ fn send(args: &[&str], json: bool) -> Result<(), CliError> {
     if !actions.is_empty() {
         request["actions"] = json!(actions);
     }
-    let reply = ok(fud_request(&request)?);
+    let reply = ok(food_request(&request)?);
     if json {
         return print_json(&reply);
     }
@@ -167,7 +167,7 @@ fn send(args: &[&str], json: bool) -> Result<(), CliError> {
 /// Detiene (`hold`) o retoma (`release`) el vencimiento de una tarjeta: es lo que hace la UI al
 /// pasar el mouse por encima.
 fn hold(id: &str, on: bool, json: bool) -> Result<(), CliError> {
-    let reply = ok(fud_request(&json!({ "request": "notify_hold", "id": parse_id(id)?, "hold": on }))?);
+    let reply = ok(food_request(&json!({ "request": "notify_hold", "id": parse_id(id)?, "hold": on }))?);
     if json {
         return print_json(&reply);
     }
@@ -175,7 +175,7 @@ fn hold(id: &str, on: bool, json: bool) -> Result<(), CliError> {
 }
 
 fn dismiss(id: &str, json: bool) -> Result<(), CliError> {
-    let reply = ok(fud_request(&json!({ "request": "notify_dismiss", "id": parse_id(id)? }))?);
+    let reply = ok(food_request(&json!({ "request": "notify_dismiss", "id": parse_id(id)? }))?);
     if json {
         return print_json(&reply);
     }
@@ -183,7 +183,7 @@ fn dismiss(id: &str, json: bool) -> Result<(), CliError> {
 }
 
 fn clear(json: bool) -> Result<(), CliError> {
-    let reply = ok(fud_request(&json!({ "request": "notify_clear" }))?);
+    let reply = ok(food_request(&json!({ "request": "notify_clear" }))?);
     if json {
         return print_json(&reply);
     }
@@ -199,7 +199,7 @@ fn dnd(mode: Option<&str>, json: bool) -> Result<(), CliError> {
         Some("toggle") => request["enabled"] = json!("toggle"),
         Some(other) => return Err(CliError::Usage(t!("cli-notify-dnd-invalid", value = other))),
     }
-    let reply = ok(fud_request(&request)?);
+    let reply = ok(food_request(&request)?);
     if json {
         return print_json(&reply);
     }
@@ -209,7 +209,7 @@ fn dnd(mode: Option<&str>, json: bool) -> Result<(), CliError> {
 }
 
 fn action(id: &str, key: &str, json: bool) -> Result<(), CliError> {
-    let reply = fud_request(&json!({ "request": "notify_action", "id": parse_id(id)?, "key": key }))?;
+    let reply = food_request(&json!({ "request": "notify_action", "id": parse_id(id)?, "key": key }))?;
     if json {
         return print_json(&ok(reply));
     }
@@ -218,7 +218,7 @@ fn action(id: &str, key: &str, json: bool) -> Result<(), CliError> {
 
 /// Las aplicaciones que notificaron (del historial de `food`) y las silenciadas.
 fn apps(json: bool) -> Result<(), CliError> {
-    let list = ok(fud_request(&json!({ "request": "notify_apps" }))?);
+    let list = ok(food_request(&json!({ "request": "notify_apps" }))?);
     if json {
         return print_json(&list);
     }
@@ -237,7 +237,7 @@ fn apps(json: bool) -> Result<(), CliError> {
 
 /// Abre, cierra o alterna el centro de notificaciones de la barra: `food` solo se lo reenvía a la UI.
 fn center(action: &str, json: bool) -> Result<(), CliError> {
-    fud_request(&json!({ "request": "notify_center", "action": action }))?;
+    food_request(&json!({ "request": "notify_center", "action": action }))?;
     if json {
         return print_json(&json!({ "sent": action }));
     }
@@ -263,7 +263,7 @@ fn osd_request(rest: &[&str]) -> Result<Value, CliError> {
 
 fn osd(rest: &[&str], json: bool) -> Result<(), CliError> {
     let request = osd_request(rest)?;
-    fud_request(&request)?;
+    food_request(&request)?;
     if json {
         return print_json(&json!({ "sent": request["kind"] }));
     }

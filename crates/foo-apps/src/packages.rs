@@ -1052,7 +1052,7 @@ mod tests {
     }
 
     #[test]
-    fn aur_install_with_the_broker_asks_pkexec_once_and_runs_yay_with_fu_as_sudo() {
+    fn aur_install_with_the_broker_asks_pkexec_once_and_runs_yay_with_foo_as_sudo() {
         foo_i18n::set_language("es");
         let (ok, calls, foo, sock) =
             run_with_broker(&["pkexec", "yay", "busctl", "foo"], true, false, false, "ok");

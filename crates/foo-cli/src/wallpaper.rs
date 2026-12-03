@@ -314,7 +314,7 @@ fn list(json: bool, colors: bool) -> Result<(), CliError> {
 
 /// Abre, cierra o alterna el visor de fondos: `food` lo reenvía a la UI.
 fn picker(action: &str, json: bool) -> Result<(), CliError> {
-    crate::fud_request(&json!({ "request": "wallpaper_picker", "action": action })).map(|_| {
+    crate::food_request(&json!({ "request": "wallpaper_picker", "action": action })).map(|_| {
         if json {
             println!("{}", json!({ "ok": true }));
         }

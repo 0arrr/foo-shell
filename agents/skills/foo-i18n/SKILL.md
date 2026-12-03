@@ -1,6 +1,6 @@
 ---
 name: foo-i18n
-description: Idiomas de foo Shell - sumar un idioma nuevo, agregar, cambiar o renombrar textos de la interfaz (UI, globos de los foodies, CLI, notificaciones, instalador fooos), traducir lo que falta, pasar a ids los textos de Fu, plurales, fechas, escritura de derecha a izquierda y el pseudo-idioma de prueba. Usala cada vez que un cambio agrega o toca un texto que ve la persona, o cuando se pide otro idioma.
+description: Idiomas de foo Shell - sumar un idioma nuevo, agregar, cambiar o renombrar textos de la interfaz (UI, globos de los foodies, CLI, notificaciones, instalador fooos), traducir lo que falta, pasar a ids los textos sueltos, plurales, fechas, escritura de derecha a izquierda y el pseudo-idioma de prueba. Usala cada vez que un cambio agrega o toca un texto que ve la persona, o cuando se pide otro idioma.
 ---
 
 # Idiomas en foo
@@ -58,9 +58,9 @@ En cada crate, las pruebas que miran un texto fijan el español al empezar (`foo
 6. Capturas con el idioma nuevo → subagente **`foo-screenshots`**.
 7. Una traducción hecha por un modelo **se dice como tal** en el ADR (no en el commit, que no menciona agentes de IA), para que alguien que hable el idioma la revise.
 
-## Portar textos de Fu
+## Pasar textos sueltos a ids
 
-Fu usa `Tr.t("texto en español", arg1…)` y `shell/i18n/en.js`. Por cada uno: id nuevo, el texto en `es`, la traducción de `en.js` en `en`, y en el QML `Tr.t("<id>", { nombre: valor })`. Los `%1` pasan a argumentos con nombre (`{ $minutes }`). Lo mismo con los textos fijos del Rust (`format!("…")` → `t!("id", …)`).
+Si encontrás un texto escrito directo, como `Tr.t("texto en español", arg1…)` o en `shell/i18n/en.js`, por cada uno: id nuevo, el texto en `es`, la traducción de `en.js` en `en`, y en el QML `Tr.t("<id>", { nombre: valor })`. Los `%1` pasan a argumentos con nombre (`{ $minutes }`). Lo mismo con los textos fijos del Rust (`format!("…")` → `t!("id", …)`).
 
 ## Comprobar
 

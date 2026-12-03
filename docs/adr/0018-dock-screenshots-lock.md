@@ -5,7 +5,7 @@
 
 ## Contexto
 
-La ventana de Ajustes ya guardaba `dock.*`, `lock.*` e `idle.*` (ADR 0014), pero nada los leía: foo no tenía dock, ni pantalla de bloqueo, ni inactividad, y las capturas eran las de niri sin más. El artboard `DockShotLock.dc.html` (1440 × 800) muestra el dock, la barra de capturas con su aviso, la pantalla de bloqueo en sus estados y la tabla de inactividad (que ya está en Ajustes › Bloqueo). Fu no tenía nada de esto. La UI tiene que ser idéntica al artboard (ADR 0009) y solo dibujar.
+La ventana de Ajustes ya guardaba `dock.*`, `lock.*` e `idle.*` (ADR 0014), pero nada los leía: foo no tenía dock, ni pantalla de bloqueo, ni inactividad, y las capturas eran las de niri sin más. El artboard `DockShotLock.dc.html` (1440 × 800) muestra el dock, la barra de capturas con su aviso, la pantalla de bloqueo en sus estados y la tabla de inactividad (que ya está en Ajustes › Bloqueo). La UI tiene que ser idéntica al artboard (ADR 0009) y solo dibujar.
 
 ## Decisión
 

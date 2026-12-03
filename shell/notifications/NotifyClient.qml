@@ -42,7 +42,7 @@ Item {
         return Quickshell.iconPath(name, true) || "";
     }
 
-    readonly property string fuBin: Quickshell.env("FOO_BIN") || "foo"
+    readonly property string fooBin: Quickshell.env("FOO_BIN") || "foo"
     readonly property string socketPath:
         (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/foo/food.sock"
 
@@ -55,7 +55,7 @@ Item {
     }
     function next() {
         if (worker.running || queue.length === 0) return;
-        worker.command = [fuBin, "notify"].concat(queue[0]);
+        worker.command = [fooBin, "notify"].concat(queue[0]);
         queue = queue.slice(1);
         worker.running = true;
     }

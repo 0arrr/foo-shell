@@ -9,7 +9,7 @@ use foo_apps::{desktop, Sources};
 use foo_i18n::t;
 use serde_json::json;
 
-use crate::{fud_request, print_json, CliError};
+use crate::{food_request, print_json, CliError};
 
 /// Comandos `foo dock ...`. `None` si `words` no es uno de ellos.
 pub fn command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
@@ -27,7 +27,7 @@ fn run(args: &[&str], json: bool) -> Result<(), CliError> {
 }
 
 fn list(json: bool) -> Result<(), CliError> {
-    let reply = fud_request(&json!({ "request": "dock" }))?;
+    let reply = food_request(&json!({ "request": "dock" }))?;
     let items: Vec<DockItem> = serde_json::from_value(reply["ok"].clone()).unwrap_or_default();
     if json {
         return print_json(&items);

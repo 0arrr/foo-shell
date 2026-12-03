@@ -26,6 +26,8 @@ Rectangle {
     readonly property var barStyles: arg("TOPBAR_STYLES") ? JSON.parse(arg("TOPBAR_STYLES")) : ({})
     readonly property var barModules: arg("TOPBAR_MODULES") ? JSON.parse(arg("TOPBAR_MODULES")) : undefined
     readonly property bool barNotch: arg("TOPBAR_NOTCH") !== "no"
+    // `--TOPBAR_POSITION=bottom`: la barra pegada abajo.
+    readonly property string barPosition: arg("TOPBAR_POSITION") || "top"
     readonly property int barHeight: arg("TOPBAR_HEIGHT") ? parseInt(arg("TOPBAR_HEIGHT")) : 40
     // `--TOPBAR_AGENTS=yes`: tres agentes y una cría, como el artboard «Mascotas de IA».
     readonly property bool withAgents: arg("TOPBAR_AGENTS") === "yes"
@@ -37,7 +39,7 @@ Rectangle {
     // i18n: no (todo lo de abajo son datos de ejemplo del artboard)
     QtObject {
         id: fakeFoo
-        property var config: ({ bar: { style: sheet.barStyle, island: sheet.island, notch: sheet.barNotch, height: sheet.barHeight,
+        property var config: ({ bar: { style: sheet.barStyle, island: sheet.island, notch: sheet.barNotch, height: sheet.barHeight, position: sheet.barPosition,
             styles: sheet.barStyles, modules: sheet.barModules } })
         property var snapshot: ({
             workspaces: [1, 2, 3, 4, 5, 6, 7, 8].map(n => ({ id: n, idx: n, active: n === 2, windows: [1, 2, 3, 5].indexOf(n) >= 0 ? 1 : 0 })),

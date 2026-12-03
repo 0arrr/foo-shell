@@ -16,7 +16,7 @@ use foo_config::Error as ConfigError;
 use foo_i18n::t;
 use serde_json::{json, Value};
 
-use crate::{fud_request, CliError};
+use crate::{food_request, CliError};
 
 /// Lo más que se lee de la entrada estándar de un hook.
 const HOOK_INPUT_MAX: u64 = 1 << 20;
@@ -122,7 +122,7 @@ fn set(args: &[&str], json: bool) -> Result<(), CliError> {
         request["activity"] = activity;
     }
     request["pids"] = json!(ancestors());
-    print_reply(&fud_request(&request)?, json, false)
+    print_reply(&food_request(&request)?, json, false)
 }
 
 fn clear(args: &[&str], json: bool) -> Result<(), CliError> {
@@ -137,11 +137,11 @@ fn clear(args: &[&str], json: bool) -> Result<(), CliError> {
     if let Some(session) = opts.session {
         request["session"] = session.into();
     }
-    print_reply(&fud_request(&request)?, json, false)
+    print_reply(&food_request(&request)?, json, false)
 }
 
 fn status(json: bool) -> Result<(), CliError> {
-    print_reply(&fud_request(&json!({ "request": "agent" }))?, json, true)
+    print_reply(&food_request(&json!({ "request": "agent" }))?, json, true)
 }
 
 /// `foo agent focus [--agent NOMBRE] [--session ID]`: enfoca la ventana donde corre el agente. Sin
@@ -152,7 +152,7 @@ fn focus(args: &[&str], json: bool) -> Result<(), CliError> {
     if !opts.positional.is_empty() || opts.has_report_fields() {
         return Err(usage());
     }
-    let reply = fud_request(&json!({ "request": "agent" }))?;
+    let reply = food_request(&json!({ "request": "agent" }))?;
     let status: Status = serde_json::from_value(reply.get("ok").cloned().unwrap_or(Value::Null))
         .map_err(|e| CliError::Food(t!("cli-food-bad-reply", error = e.to_string())))?;
     let compositor = foo_compositor::connect()?;

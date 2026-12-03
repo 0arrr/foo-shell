@@ -344,7 +344,7 @@ enum Step {
     /// La entrada de arranque (necesita el UUID de la raíz, que recién existe después de formatear).
     BootEntry,
     /// Copia el código de foo y este programa adentro del sistema nuevo.
-    CopyFu,
+    CopyFoo,
     /// La configuración de niri del usuario nuevo: la de niri sin las teclas de `foo-binds.kdl`, más los
     /// tres archivos de foo y los colores del tema ([`niri::merge`]).
     NiriConfig,
@@ -362,7 +362,7 @@ impl Step {
             Step::Locales => t!("installer-step-locales"),
             Step::CopyRepos => t!("installer-step-copy-repos"),
             Step::BootEntry => t!("installer-step-boot-entry"),
-            Step::CopyFu => t!("installer-step-copy-foo"),
+            Step::CopyFoo => t!("installer-step-copy-foo"),
             Step::NiriConfig => t!("installer-step-niri-config"),
             Step::Profile => t!("installer-step-profile"),
             Step::Cleanup => t!("installer-step-cleanup"),
@@ -630,7 +630,7 @@ fn plan(s: &Settings, env: &Env) -> Vec<Step> {
         setup_args.push(language.clone());
     }
     steps.extend([
-        Step::CopyFu,
+        Step::CopyFoo,
         chroot(
             t!("installer-step-chown-source"),
             mnt,
@@ -951,7 +951,7 @@ fn exec(
                 }
             }
         }
-        Step::CopyFu => {
+        Step::CopyFoo => {
             let base = on_mnt(env, "/var/tmp/fooos-install");
             copy_tree(&s.source, &base.join("foo"))
                 .map_err(|e| Error::Io(t!("installer-cannot-copy-source", error = e.to_string())))?;
@@ -2173,7 +2173,7 @@ binds {
     }
 
     #[test]
-    fn the_chosen_apps_go_to_fuos_setup_and_their_services_are_enabled() {
+    fn the_chosen_apps_go_to_fooos_setup_and_their_services_are_enabled() {
         let env = test_env("apps");
         let mut fake = Fake::new(&env);
         let mut o = opts();
@@ -2198,7 +2198,7 @@ binds {
     }
 
     #[test]
-    fn the_sddm_choice_is_passed_to_fuos_setup_only_when_asked() {
+    fn the_sddm_choice_is_passed_to_fooos_setup_only_when_asked() {
         let env = test_env("sddm");
         let mut fake = Fake::new(&env);
         let mut o = opts();
@@ -2216,7 +2216,7 @@ binds {
     }
 
     #[test]
-    fn an_aur_app_is_built_with_makepkg_as_the_user_after_fuos_setup_and_never_stops_the_install() {
+    fn an_aur_app_is_built_with_makepkg_as_the_user_after_fooos_setup_and_never_stops_the_install() {
         let env = test_env("aur");
         let mut fake = Fake::new(&env);
         let mut o = opts();
@@ -2271,7 +2271,7 @@ binds {
     }
 
     #[test]
-    fn the_default_shell_is_bash_with_oh_my_bash_behind_and_the_fu_prompt() {
+    fn the_default_shell_is_bash_with_oh_my_bash_behind_and_the_foo_prompt() {
         let env = test_env("bash");
         let mut fake = Fake::new(&env);
         let (result, out) = go(&opts(), &env, &mut fake, PASS);
@@ -2406,7 +2406,7 @@ binds {
     }
 
     #[test]
-    fn opencode_gets_the_fugy_plugin_linked_in_its_plugins_folder() {
+    fn opencode_gets_the_foodies_plugin_linked_in_its_plugins_folder() {
         let env = test_env("opencode-plugin");
         let mut fake = Fake::new(&env);
         let mut o = opts();
@@ -2495,7 +2495,7 @@ binds {
         let mut s = s;
         s.source = env.cwd.clone();
         fs::create_dir_all(&env.mnt).unwrap();
-        exec(&Step::CopyFu, &s, &env, &mut fake, &mut Vec::new()).unwrap();
+        exec(&Step::CopyFoo, &s, &env, &mut fake, &mut Vec::new()).unwrap();
         let base = env.mnt.join("var/tmp/fooos-install");
         assert!(base.join("foo/packaging/arch/PKGBUILD").is_file() && base.join("foo/crates/a.rs").is_file());
         assert!(!base.join("foo/target").exists() && !base.join("foo/.git").exists());

@@ -17,7 +17,7 @@ Item {
     property string to: ""
     property var events: []
 
-    readonly property string fuBin: Quickshell.env("FOO_BIN") || "foo"
+    readonly property string fooBin: Quickshell.env("FOO_BIN") || "foo"
     readonly property string socketPath:
         (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/foo/food.sock"
 
@@ -44,7 +44,7 @@ Item {
     }
     function next() {
         if (worker.running || queue.length === 0) return;
-        worker.command = [fuBin, "calendar"].concat(queue[0]);
+        worker.command = [fooBin, "calendar"].concat(queue[0]);
         queue = queue.slice(1);
         worker.running = true;
     }

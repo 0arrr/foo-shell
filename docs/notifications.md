@@ -1,6 +1,6 @@
 # Notificaciones
 
-foo es el servidor de notificaciones de la sesión: las aplicaciones le mandan sus avisos por D-Bus (`org.freedesktop.Notifications`, la especificación de escritorio 1.2), `food` los guarda y la shell los dibuja. Decisiones: [ADR 0019 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0019-servidor-de-notificaciones.md) (el servidor) y [ADR 0017](adr/0017-notifications-osd-from-design.md) (cómo se ven).
+foo es el servidor de notificaciones de la sesión: las aplicaciones le mandan sus avisos por D-Bus (`org.freedesktop.Notifications`, la especificación de escritorio 1.2), `food` los guarda y la shell los dibuja. Decisión: [ADR 0017](adr/0017-notifications-osd-from-design.md) (cómo se ven).
 
 **Solo puede haber un servidor de notificaciones por sesión.** Si otro programa ya lo es (otra shell, `dunst`, `mako`...), `food` no pelea por el nombre: sigue andando sin notificaciones y lo avisa en su log y en `foo notify list`. Cerrá el otro para usar el de foo.
 

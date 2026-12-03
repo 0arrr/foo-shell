@@ -36,7 +36,7 @@ otra_shell_corre() { pgrep -f "$PATRON" >/dev/null 2>&1; }
 
 # Cómo se reconocen los procesos de foo por su línea de comando (`setsid` puede dejar `$!` apuntando
 # a otro proceso, así que no alcanza con guardar ese número).
-patron_fud() { printf '^%s/food$' "$BIN"; }
+patron_food() { printf '^%s/food$' "$BIN"; }
 patron_shell() { printf '^quickshell -p %s/shell/shell.qml$' "$RAIZ"; }
 registrar() { # registrar <nombre> <patrón>: guarda el PID real del proceso
     local pid
@@ -68,7 +68,7 @@ esperar() { # esperar <segundos> <comando...>: reintenta hasta que el comando sa
 
 sin_otra_shell() { ! otra_shell_corre; }
 notificaciones_libres() { [ -z "$(dueno_notificaciones)" ]; }
-fud_responde() { "$BIN/foo" notify list --json 2>/dev/null | grep -q '"available": *true'; }
+food_responde() { "$BIN/foo" notify list --json 2>/dev/null | grep -q '"available": *true'; }
 
 arrancar_otra() {
     echo "→ arrancando la otra shell: $ARRANCAR_CMD"
@@ -76,10 +76,10 @@ arrancar_otra() {
     ( setsid bash -c "$ARRANCAR_CMD" >"$ESTADO/otra.log" 2>&1 < /dev/null & )
 }
 
-parar_fu() {
+parar_foo() {
     local nombre pid patron
     for nombre in shell food; do
-        if [ "$nombre" = shell ]; then patron="$(patron_shell)"; else patron="$(patron_fud)"; fi
+        if [ "$nombre" = shell ]; then patron="$(patron_shell)"; else patron="$(patron_food)"; fi
         for pid in $(pids_de "$nombre" "$patron"); do
             if vivo "$pid"; then
                 kill -TERM "$pid" 2>/dev/null
@@ -95,7 +95,7 @@ parar_fu() {
 
 estado() {
     local f s
-    f="$(pids_de food "$(patron_fud)" | head -1)"; s="$(pids_de shell "$(patron_shell)" | head -1)"
+    f="$(pids_de food "$(patron_food)" | head -1)"; s="$(pids_de shell "$(patron_shell)" | head -1)"
     echo "food:           $(vivo "$f" && echo "corriendo ($f)" || echo "parado")"
     echo "shell de foo:   $(vivo "$s" && echo "corriendo ($s)" || echo "parada")"
     echo "otra shell:    $(otra_shell_corre && echo "corriendo" || echo "parada")"
@@ -110,7 +110,7 @@ cmd_start() {
     [ -x "$BIN/foo" ] && [ -x "$BIN/food" ] || die "faltan $BIN/foo y $BIN/food (cargo build --release)"
     command -v quickshell >/dev/null || die "falta quickshell"
     mkdir -p "$ESTADO"
-    vivo "$(pids_de food "$(patron_fud)" | head -1)" && die "foo ya está corriendo (tools/try-foo.sh stop para pararlo)"
+    vivo "$(pids_de food "$(patron_food)" | head -1)" && die "foo ya está corriendo (tools/try-foo.sh stop para pararlo)"
 
     cat <<TXT
 Esto va a:
@@ -135,7 +135,7 @@ TXT
     fi
     esperar 10 notificaciones_libres || { echo "alguien más tiene las notificaciones: $(dueno_notificaciones)"; fallar_y_volver; }
 
-    lanzar_fu || fallar_y_volver
+    lanzar_foo || fallar_y_volver
 
     echo
     echo "foo está corriendo."
@@ -145,13 +145,13 @@ TXT
 }
 
 # Arranca food y la shell de foo y comprueba que respondan. Falla (con un mensaje) si no.
-lanzar_fu() {
+lanzar_foo() {
     export FOO_BIN="$BIN/foo" PATH="$BIN:$PATH"
     echo "→ arrancando food"
     setsid "$BIN/food" >"$ESTADO/food.log" 2>&1 < /dev/null &
     sleep 1
-    registrar food "$(patron_fud)"
-    esperar 10 fud_responde || { echo "food no respondió (mirá $ESTADO/food.log)"; return 1; }
+    registrar food "$(patron_food)"
+    esperar 10 food_responde || { echo "food no respondió (mirá $ESTADO/food.log)"; return 1; }
 
     echo "→ arrancando la shell de foo"
     setsid quickshell -p "$RAIZ/shell/shell.qml" >"$ESTADO/shell.log" 2>&1 < /dev/null &
@@ -159,7 +159,7 @@ lanzar_fu() {
     registrar shell "$(patron_shell)"
     sleep 5
     vivo "$(pids_de shell "$(patron_shell)" | head -1)" || { echo "la shell de foo se cerró (mirá $ESTADO/shell.log)"; return 1; }
-    vivo "$(pids_de food "$(patron_fud)" | head -1)" || { echo "food se cerró (mirá $ESTADO/food.log)"; return 1; }
+    vivo "$(pids_de food "$(patron_food)" | head -1)" || { echo "food se cerró (mirá $ESTADO/food.log)"; return 1; }
 }
 
 # Reinicia solo foo (para probar un cambio): no toca a la otra shell.
@@ -168,14 +168,14 @@ cmd_restart() {
     [ -x "$BIN/foo" ] && [ -x "$BIN/food" ] || die "faltan $BIN/foo y $BIN/food (cargo build --release)"
     otra_shell_corre && die "la otra shell está corriendo: usá 'start' (para que no se pisen)"
     echo "→ reiniciando foo"
-    parar_fu
-    lanzar_fu || { parar_fu; exit 1; }
+    parar_foo
+    lanzar_foo || { parar_foo; exit 1; }
     estado
 }
 
 fallar_y_volver() {
     echo "→ algo falló: deshago todo"
-    parar_fu
+    parar_foo
     [ -e "$ESTADO/otra-corria" ] && arrancar_otra
     exit 1
 }
@@ -183,7 +183,7 @@ fallar_y_volver() {
 cmd_stop() {
     mkdir -p "$ESTADO"
     echo "→ deteniendo foo"
-    parar_fu
+    parar_foo
     if [ -e "$ESTADO/otra-corria" ] && ! otra_shell_corre; then
         arrancar_otra
         esperar 20 otra_shell_corre && echo "La otra shell volvió." || echo "La otra shell no volvió a arrancar: mirá $ESTADO/otra.log"

@@ -228,12 +228,12 @@ pub fn prompt_bash(c: &Colors) -> String {
          case $- in *i*) ;; *) return ;; esac\n\
          # Si Starship u oh-my-posh ya manejan el prompt, no se toca.\n\
          [ -n \"${{STARSHIP_SHELL:-}}\" ] || [ -n \"${{POSH_THEME:-}}\" ] && return\n\
-         __fu_accent={accent_b}\n__fu_user={accent}\n__fu_host={text}\n__fu_dir={text_b}\n__fu_muted={dim}\n\
-         __fu_dirty={danger}\n__fu_sign={danger_b}\n__fu_reset=$'\\001\\e[0m\\002'\n\
-         __fu_git() {{\n    local b\n    b=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null) || return\n    \
-         if [ -n \"$(git status --porcelain 2>/dev/null)\" ]; then\n        printf ' %son git:%s%s %sx' \"$__fu_muted\" \"$__fu_user\" \"$b\" \"$__fu_dirty\"\n    \
-         else\n        printf ' %son git:%s%s %so' \"$__fu_muted\" \"$__fu_user\" \"$b\" \"$__fu_host\"\n    fi\n}}\n\
-         PS1='${{__fu_accent}}#${{__fu_reset}} ${{__fu_user}}\\u ${{__fu_muted}}at ${{__fu_host}}\\h ${{__fu_muted}}in ${{__fu_dir}}\\w${{__fu_reset}}$(__fu_git) ${{__fu_muted}}[\\t]${{__fu_reset}} ${{__fu_sign}}\\$ ${{__fu_reset}}'\n"
+         __foo_accent={accent_b}\n__foo_user={accent}\n__foo_host={text}\n__foo_dir={text_b}\n__foo_muted={dim}\n\
+         __foo_dirty={danger}\n__foo_sign={danger_b}\n__foo_reset=$'\\001\\e[0m\\002'\n\
+         __foo_git() {{\n    local b\n    b=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null) || return\n    \
+         if [ -n \"$(git status --porcelain 2>/dev/null)\" ]; then\n        printf ' %son git:%s%s %sx' \"$__foo_muted\" \"$__foo_user\" \"$b\" \"$__foo_dirty\"\n    \
+         else\n        printf ' %son git:%s%s %so' \"$__foo_muted\" \"$__foo_user\" \"$b\" \"$__foo_host\"\n    fi\n}}\n\
+         PS1='${{__foo_accent}}#${{__foo_reset}} ${{__foo_user}}\\u ${{__foo_muted}}at ${{__foo_host}}\\h ${{__foo_muted}}in ${{__foo_dir}}\\w${{__foo_reset}}$(__foo_git) ${{__foo_muted}}[\\t]${{__foo_reset}} ${{__foo_sign}}\\$ ${{__foo_reset}}'\n"
     )
 }
 
@@ -246,10 +246,10 @@ pub fn prompt_zsh(c: &Colors) -> String {
          # Si Starship u oh-my-posh ya manejan el prompt, no se toca.\n\
          [[ -n ${{STARSHIP_SHELL:-}} || -n ${{POSH_THEME:-}} ]] && return\n\
          setopt prompt_subst\n\
-         __fu_git() {{\n  local b\n  b=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null) || return\n  \
+         __foo_git() {{\n  local b\n  b=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null) || return\n  \
          if [[ -n $(git status --porcelain 2>/dev/null) ]]; then\n    print -n \" %F{{{dim}}}on git:%F{{{accent}}}$b %F{{{danger}}}x\"\n  \
          else\n    print -n \" %F{{{dim}}}on git:%F{{{accent}}}$b %F{{{text}}}o\"\n  fi\n}}\n\
-         PROMPT='%B%F{{{accent}}}#%b %F{{{accent}}}%n %F{{{dim}}}at %F{{{text}}}%m %F{{{dim}}}in %B%F{{{text}}}%~%b$(__fu_git) %F{{{dim}}}[%*]%f %B%F{{{danger}}}%#%b%f '\n"
+         PROMPT='%B%F{{{accent}}}#%b %F{{{accent}}}%n %F{{{dim}}}at %F{{{text}}}%m %F{{{dim}}}in %B%F{{{text}}}%~%b$(__foo_git) %F{{{dim}}}[%*]%f %B%F{{{danger}}}%#%b%f '\n"
     )
 }
 
@@ -745,7 +745,7 @@ mod tests {
     }
 
     #[test]
-    fn the_prompts_carry_the_fu_colors_in_each_shell_and_step_aside_for_starship() {
+    fn the_prompts_carry_the_foo_colors_in_each_shell_and_step_aside_for_starship() {
         let c = colors();
         let bash = prompt_bash(&c);
         // #8ecdf6 = 142;205;246, el acento del usuario; el signo es el color de peligro (#ffb4ab = 255;180;171).

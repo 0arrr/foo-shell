@@ -18,7 +18,7 @@ ls "$XDG_RUNTIME_DIR/foo/food.sock"
 
 Las unidades se saltean sin error si `WAYLAND_DISPLAY` no llegó al entorno de systemd: `systemctl --user import-environment WAYLAND_DISPLAY`.
 
-**¿Está Fu corriendo también?** Si `fud` y `fu-shell` de Fu siguen activos, pelean con foo por la barra, las notificaciones y el polkit. Uno solo a la vez.
+**¿Hay otra barra o demonio de notificaciones corriendo?** Si otra shell (waybar, mako, dunst…) sigue activa, pelea con foo por la barra, las notificaciones y el polkit. Uno solo a la vez.
 
 ## niri
 

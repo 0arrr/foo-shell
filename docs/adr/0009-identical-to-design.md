@@ -5,7 +5,7 @@
 
 ## Contexto
 
-Después de la base visual ([ADR 0007](0007-material-3-base.md)) y del menú de energía ([ADR 0008](0008-power-menu.md)), las capturas de la UI real mostraron que, salvo el menú de energía, las pantallas siguen siendo las de Fu con otros colores: la barra, el launcher, los ajustes y las notificaciones no se parecen a sus artboards.
+Después de la base visual ([ADR 0007](0007-material-3-base.md)) y del menú de energía ([ADR 0008](0008-power-menu.md)), las capturas de la UI real mostraron que, salvo el menú de energía, las pantallas seguían siendo las de antes con otros colores: la barra, el launcher, los ajustes y las notificaciones no se parecen a sus artboards.
 
 La persona fue clara: diseñó los artboards para que sean la UI, y la quiere **idéntica**. Eligió además volver al violeta del diseño (en la [0007](0007-material-3-base.md) había pedido verde).
 

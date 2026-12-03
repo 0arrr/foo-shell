@@ -2,7 +2,7 @@
 
 ## Contexto
 
-Las tarjetas de notificación, el centro de notificaciones y el OSD (el cartel del volumen y el brillo) venían de Fu: tarjetas de radio 14 con borde, el historial en un menú de la barra agrupado por aplicación y un OSD de 280 px con borde. El artboard «NotifyOSD» del canvas (ADR 0009) los dibuja distinto, y además había dos errores:
+Las tarjetas de notificación, el centro de notificaciones y el OSD (el cartel del volumen y el brillo) eran así: tarjetas de radio 14 con borde, el historial en un menú de la barra agrupado por aplicación y un OSD de 280 px con borde. El artboard «NotifyOSD» del canvas (ADR 0009) los dibuja distinto, y además había dos errores:
 
 1. **Las tarjetas se veían cortadas** (o no se veían) al llegar una nueva. La ventana medía lo que la pila de tarjetas y se mostraba y escondía con ellas: cada tarjeta nueva obligaba a niri a redimensionar (o crear) la superficie, y Quickshell dibujaba antes de que llegara el tamaño nuevo. En el niri anidado se veía la pila del cambio anterior, recortada, hasta el cambio siguiente. Aparte, los botones de las acciones llevaban un `Image` sin archivo que, en Quickshell, dejaba la ventana sin dibujar mientras esa tarjeta estaba en pantalla (en qml6 offscreen no pasa).
 2. **Los íconos por nombre no se veían.** `notify-send -i firefox` (libnotify 0.8) manda el nombre en el hint `image-path`, no en `app_icon`. El servidor lo guardaba como `image` (que es la ruta de un PNG) y la UI lo abría como `file://firefox`.

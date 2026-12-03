@@ -4,7 +4,7 @@
 // líneas de la salida en monoespaciada.
 //
 // La contraseña va directo de este campo al agente de polkit (`job.submit`, ver PackageJob.qml): no
-// pasa por food ni por foo, y se borra del campo enseguida (ADR 0014 de Fu, docs/launcher.md).
+// pasa por food ni por foo, y se borra del campo enseguida (docs/launcher.md).
 import QtQuick
 import "../settings/m3" as M3
 import "LauncherIcons.js" as Icons

@@ -11,13 +11,13 @@
 ## Decisión
 
 - La tarjeta «Diseño general» de la página Barra suma una fila **Posición** (Arriba, Abajo, Izquierda, Derecha) que escribe `bar.position`. Va después de «Estilo». Sin valor guardado se ve «Arriba».
-- La barra del diseño sigue dibujándose solo arriba (`designBar` en `shell/shell.qml`, `Bar::uses_design()`): en otro borde se usa la barra de antes. Para no sorprender, la descripción de la fila lo dice («Fuera de “Arriba” se usa la barra de antes, sin notch»).
+- Al escribir este ADR, la barra del diseño solo se dibujaba arriba (desde el [ADR 0036](0036-design-bar-at-the-bottom.md) también abajo; la descripción de la fila se ajusta a «izquierda o derecha») (`designBar` en `shell/shell.qml`, `Bar::uses_design()`): en otro borde se usa la barra de antes. Para no sorprender, la descripción de la fila lo dice («Fuera de “Arriba” se usa la barra de antes, sin notch»).
 - Textos: se reutilizan `settings-bar-position` y `settings-bar-position-{top,bottom,left,right}` (ya estaban en `es` y `en`) y se suma `settings-bar-position-desc` en `es`, `en` y el módulo QML.
 - No se vuelve a la pestaña vieja ni se toca el código de Rust.
 
 ## Consecuencias
 
-- En otro borde que no sea arriba, la persona pierde el notch, las cápsulas y la vista previa fiel; la página sigue editando `bar.modules`, que esa barra no lee (usa `bar.layout`, que se cambia con `foo bar`). Queda como deuda: o la página muestra el orden de `bar.layout` en esos casos, o la barra del diseño aprende a ir en otros bordes.
+- (Hoy vale para izquierda y derecha.) En otro borde que no sea arriba, la persona pierde el notch, las cápsulas y la vista previa fiel; la página sigue editando `bar.modules`, que esa barra no lee (usa `bar.layout`, que se cambia con `foo bar`). Queda como deuda: o la página muestra el orden de `bar.layout` en esos casos, o la barra del diseño aprende a ir en otros bordes.
 - `foo bar` (`move`, `reset`, `layout`) ya sigue a la barra que se dibuja ([ADR 0033](0033-bar-move-follows-the-drawn-bar.md)), así que sigue valiendo con la barra en otro borde.
 
 ## Cómo se probó

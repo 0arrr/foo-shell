@@ -68,6 +68,10 @@ Item {
     readonly property int barH: Math.max(28, Math.min(56, barConfig.height || 40))
     readonly property int pillH: barH - 8
     readonly property int stripH: barH + 4
+    // `bar.position` «bottom»: la misma barra pegada al borde de abajo (el notch sube, los paneles se abren hacia arriba).
+    readonly property bool atBottom: barConfig.position === "bottom"
+    // Dónde empieza la franja dentro de la ventana.
+    readonly property real stripTop: atBottom ? height - stripH : 0
     readonly property int notchBtnH: barH - 12
     // Oscuro o claro: el notch del diseño queda oscuro también en el tema claro.
     readonly property bool dark: c.base.hslLightness < 0.4
@@ -147,7 +151,7 @@ Item {
         Rectangle {
             id: stripBg
             visible: bar.solid && !bar.island
-            anchors { left: parent.left; right: parent.right; top: parent.top }
+            anchors { left: parent.left; right: parent.right; top: bar.atBottom ? undefined : parent.top; bottom: bar.atBottom ? parent.bottom : undefined }
             height: bar.stripH
             color: bar.c.surfaceContainer
         }
@@ -741,7 +745,7 @@ Item {
             id: leftGroup
             visible: !bar.island
             x: 8
-            y: (bar.stripH - bar.pillH) / 2
+            y: bar.stripTop + (bar.stripH - bar.pillH) / 2
             spacing: 6
             Repeater {
                 model: bar.island ? [] : bar.modules.left
@@ -752,7 +756,7 @@ Item {
             id: rightGroup
             visible: !bar.island
             anchors { right: parent.right; rightMargin: 8 }
-            y: (bar.stripH - bar.pillH) / 2
+            y: bar.stripTop + (bar.stripH - bar.pillH) / 2
             spacing: 6
             Bell {}
             Repeater {
@@ -806,11 +810,12 @@ Item {
         Item {
             id: notchBox
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 0
+            anchors.top: bar.atBottom ? undefined : parent.top
+            anchors.bottom: bar.atBottom ? parent.bottom : undefined
             width: notchBody.width
             height: notchBody.height
 
-            // Las orejas: el cuarto de círculo cóncavo que une el notch con el borde de arriba.
+            // Las orejas: el cuarto de círculo cóncavo que une el notch con el borde (de arriba, o de abajo).
             Ear { visible: bar.notchOn; x: -16; flip: false }
             Ear { visible: bar.notchOn; x: notchBody.width; flip: true }
 
@@ -821,24 +826,32 @@ Item {
                 width: content.width + 2 * pad
                 height: content.height
                 color: bar.notchOn ? bar.notch : "transparent"
-                topLeftRadius: 0
-                topRightRadius: 0
-                bottomLeftRadius: bar.panel === "agents" ? 28 : 26
-                bottomRightRadius: bar.panel === "agents" ? 28 : 26
+                readonly property real round: bar.panel === "agents" ? 28 : 26
+                topLeftRadius: bar.atBottom ? round : 0
+                topRightRadius: bar.atBottom ? round : 0
+                bottomLeftRadius: bar.atBottom ? 0 : round
+                bottomRightRadius: bar.atBottom ? 0 : round
                 Behavior on pad { NumberAnimation { duration: Motion.enabled ? 320 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
 
                 // `bar.expand` apagado: el notch no se despliega al pasar el mouse.
                 HoverHandler { onHoveredChanged: bar.hover = hovered && (!bar.foo.config.bar || bar.foo.config.bar.expand !== false) }
 
-                Column {
+                // La fila del notch y, junto a ella, lo que se despliega: abajo de la fila con la barra arriba,
+                // arriba de la fila con la barra abajo.
+                Item {
                     id: content
                     x: notchBody.pad
                     width: Math.max(header.implicitWidth, panelCard.visible ? panelCard.width : 0)
+                    // Sin notch, los paneles se separan 8 px de la barra, en una tarjeta suelta.
+                    readonly property real gap: !bar.notchOn && panelCard.visible ? bar.stripH - bar.barH + 8 : 0
+                    readonly property real panelH: panelCard.visible ? panelCard.height : 0
+                    height: header.height + gap + panelH
 
                     // La fila del notch (40 px con el alto por defecto).
                     Row {
                         id: header
                         anchors.horizontalCenter: parent.horizontalCenter
+                        y: bar.atBottom ? content.panelH + content.gap : 0
                         height: bar.barH
                         spacing: 14
 
@@ -903,23 +916,23 @@ Item {
                         }
                     }
 
-                    // Sin notch, los paneles bajan en una tarjeta suelta, 8 px debajo de la barra.
-                    Item { visible: !bar.notchOn && panelCard.visible; width: 1; height: bar.stripH - bar.barH + 8 }
-
                     // Lo que se despliega: la fecha larga al pasar el mouse, o el panel elegido.
                     Rectangle {
                         id: panelCard
                         readonly property real pad: bar.notchOn ? 0 : 16
+                        // El aire de arriba: con el notch pegado abajo, la esquina redonda se come el borde del panel.
+                        readonly property real topInset: bar.notchOn ? (bar.atBottom ? 14 : 0) : 12
                         anchors.horizontalCenter: parent.horizontalCenter
+                        y: bar.atBottom ? 0 : header.height + content.gap
                         visible: panelLoader.active && panelLoader.item !== null
                         width: (panelLoader.item ? panelLoader.item.width : 0) + 2 * pad
-                        height: (panelLoader.item ? panelLoader.item.height : 0) + (bar.notchOn ? 0 : 12)
+                        height: (panelLoader.item ? panelLoader.item.height : 0) + topInset
                         radius: bar.notchOn ? 0 : 26
                         color: bar.notchOn ? "transparent" : bar.notch
                         Loader {
                             id: panelLoader
                             x: panelCard.pad
-                            y: bar.notchOn ? 0 : 12
+                            y: panelCard.topInset
                             active: bar.panel !== "" || bar.hover
                             sourceComponent: bar.panel === "cal" ? calPanel
                                 : bar.panel === "media" ? mediaPanel
@@ -946,12 +959,14 @@ Item {
         // Una oreja del notch: cuadrado de 16 menos un cuarto de círculo.
         component Ear: Canvas {
             property bool flip: false
-            y: 0
+            y: bar.atBottom ? parent.height - 16 : 0
             width: 16
             height: 16
             onPaint: {
                 const ctx = getContext("2d");
                 ctx.reset();
+                // Pegado al borde de abajo, la oreja es la misma vuelta al revés.
+                if (bar.atBottom) { ctx.translate(0, 16); ctx.scale(1, -1); }
                 ctx.fillStyle = bar.notch;
                 ctx.beginPath();
                 if (!flip) {
@@ -964,7 +979,7 @@ Item {
                 ctx.closePath();
                 ctx.fill();
             }
-            Connections { target: bar; function onNotchChanged() { requestPaint(); } }
+            Connections { target: bar; function onNotchChanged() { requestPaint(); } function onAtBottomChanged() { requestPaint(); } }
         }
 
         // --- Paneles ---

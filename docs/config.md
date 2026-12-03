@@ -1,6 +1,6 @@
 # Configuración
 
-Archivo: `~/.config/foo/config.json` (o `$XDG_CONFIG_HOME/foo/config.json`; `FOO_CONFIG` usa otra ruta). Si no existe, rigen los valores por defecto. El archivo puede tener solo las claves que querés cambiar. Decisión: [ADR 0006 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0006-configuracion-de-fu.md).
+Archivo: `~/.config/foo/config.json` (o `$XDG_CONFIG_HOME/foo/config.json`; `FOO_CONFIG` usa otra ruta). Si no existe, rigen los valores por defecto. El archivo puede tener solo las claves que querés cambiar.
 
 ```sh
 foo config                      # muestra todo (--json para scripts)
@@ -16,7 +16,7 @@ Un valor inválido o una clave desconocida no escribe nada y sale con código 2.
 | Clave | Tipo | Por defecto | Significado |
 |---|---|---|---|
 | `bar.style` | `"modular"` \| `"solid"` \| `"fill"` \| `"notch"` | `"modular"` | Estilo de la barra. `modular` y `solid` son la barra del diseño ([bar.md](bar.md)): cápsulas sueltas, o sobre una franja. `fill` y `notch` son las de antes, con los módulos de `bar.layout` (ver abajo). |
-| `bar.position` | `"bottom"` \| `"top"` \| `"left"` \| `"right"` | `"top"` | Borde de la pantalla donde va la barra. La del diseño va solo arriba: en otro borde se usa la de antes. |
+| `bar.position` | `"bottom"` \| `"top"` \| `"left"` \| `"right"` | `"top"` | Borde de la pantalla donde va la barra. La del diseño va arriba o abajo; a la izquierda o a la derecha se usa la de antes. |
 | `bar.island` | `true` \| `false` | `false` | En la barra del diseño: todo adentro del notch («isla») en vez de cápsulas a los costados. El botón de las tres cápsulas lo cambia. |
 | `bar.height` | número, 24 a 80 | `40` | Grosor de la barra en píxeles lógicos: su alto arriba o abajo, su ancho en un costado. Se llama `height` por compatibilidad. |
 | `bar.width` | número, 10 a 100 | `34` | Largo en % del borde de la pantalla. Solo cuenta en `notch`. |
@@ -63,7 +63,7 @@ Los foodies muestran qué hace cada agente de IA: uno por agente, con las crías
 | `foodies.connect_agents` | `true` \| `false` | `true` | Al arrancar, `food` conecta con los foodies los agentes que ya se usan (tienen su carpeta de configuración): agrega los hooks a `~/.claude/settings.json` (con copia en `settings.json.foo-backup`) y enlaza el plugin en `~/.config/opencode/plugins/`. No pisa un `foo-agent.js` propio. En `false` no toca nada; lo ya conectado no se quita. |
 | `foodies.extras` | `true` \| `false` | `false` | Lo que foo tiene y el artboard de los foodies no ([ADR 0020](adr/0020-foodies-from-design.md)): Robotín durmiendo en la barra cuando no hay agentes (sin el resumen), el aviso «Ningún agente trabajando» en el panel y las horas en «hace cuánto» (sin esto, minutos). |
 
-Una configuración de Fu con `companion` (la de Fugy) se sigue leyendo: `enabled`, `corner` y `connect_agents` pasan a `foodies`, lo demás (`mode`, `scale`, `skin`, `sleep_after`) se ignora, y al guardar queda como `foodies`.
+Una configuración vieja con `companion` (la mascota de antes) se sigue leyendo: `enabled`, `corner` y `connect_agents` pasan a `foodies`, lo demás (`mode`, `scale`, `skin`, `sleep_after`) se ignora, y al guardar queda como `foodies`.
 
 ### Notificaciones
 
@@ -85,7 +85,7 @@ Ver [notifications.md](notifications.md). Los cambios valen desde la notificaci�
 
 ### Animaciones
 
-Las transiciones de la interfaz (se cambian en Ajustes › Animaciones, [ADR 0041 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0041-animaciones.md)).
+Las transiciones de la interfaz (se cambian en Ajustes › Animaciones).
 
 | Clave | Tipo | Por defecto | Significado |
 |---|---|---|---|

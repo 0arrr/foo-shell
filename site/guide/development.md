@@ -59,7 +59,7 @@ El criterio del proyecto es **probar contra la cosa real y decir lo que no se pu
 
 - **Pruebas unitarias con herramientas de mentira.** Los módulos que hablan con el sistema (`pacman`, `ddcutil`, `ffmpeg`, `matugen`, `/proc`, `hwmon`, MPRIS...) se prueban contra programas y árboles de archivos simulados, para cubrir lo raro (fallos, archivos rotos, nombres con caracteres extraños) sin tocar la máquina.
 - **Compositores reales.** El núcleo se valida contra niri y Hyprland de verdad (una máquina virtual con Hyprland y un niri anidado), con mouse y teclado reales inyectados.
-- **El instalador, con las ISO oficiales.** `fooos install` se probó arrancando las ISO de Arch y de CachyOS en **QEMU con UEFI y KVM**, sobre un disco virtual: instala, apaga, arranca **desde el disco** y se entra al sistema por la consola serie para comprobar usuario, `sudoers`, red, kernel, repositorios y la sesión de foo. La prueba real encontró dos fallos que ninguna prueba con herramientas de mentira podía ver (un bucle infinito en el arranque de niri y un archivo que nadie leía). Todo está contado en el [ADR 0039 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0039-fuos-install.md).
+- **El instalador, con las ISO oficiales.** `fooos install` se probó arrancando las ISO de Arch y de CachyOS en **QEMU con UEFI y KVM**, sobre un disco virtual: instala, apaga, arranca **desde el disco** y se entra al sistema por la consola serie para comprobar usuario, `sudoers`, red, kernel, repositorios y la sesión de foo. La prueba real encontró dos fallos que ninguna prueba con herramientas de mentira podía ver (un bucle infinito en el arranque de niri y un archivo que nadie leía).
 - **Guardias contra la deriva.** Pruebas que fallan si la interfaz y el núcleo se desincronizan: por ejemplo, que todo ajuste con nombre esté en el buscador, o que los módulos de la barra de la UI coincidan con los de la configuración.
 
 Lo que **no** se pudo probar queda escrito en [qué falta](../../docs/todo.md) y al final de cada ADR.
@@ -80,4 +80,4 @@ python3 -m venv .venv && .venv/bin/pip install -r site/requirements.txt
 .venv/bin/python site/build.py --check     # escribe _site/ y falla si hay un enlace roto
 ```
 
-Un flujo de GitHub Actions la reconstruye y la publica cada vez que cambia algo de `docs/`, `site/` o los README (y se puede lanzar a mano desde la pestaña Actions). Si hay un enlace roto, la publicación se frena. Por qué así: [ADR 0043 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0043-pagina-del-proyecto.md).
+Un flujo de GitHub Actions la reconstruye y la publica cada vez que cambia algo de `docs/`, `site/` o los README (y se puede lanzar a mano desde la pestaña Actions). Si hay un enlace roto, la publicación se frena.

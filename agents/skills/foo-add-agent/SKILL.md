@@ -18,12 +18,12 @@ Un agente está completo cuando tiene **las cuatro piezas**. Ninguna se da por h
 
 | Agente | Paquete | `engram setup` | Hooks de los foodies |
 |---|---|---|---|
-| Claude Code | `any:claude-code` (repo en CachyOS, AUR en Arch) | `claude-code` | Hooks en `~/.claude/settings.json` → `foo agent hook claude` (viene de Fu) |
-| OpenCode | `opencode` (extra) | `opencode` | Plugin JS en `~/.config/opencode/plugins/` que llama a `foo agent set` (viene de Fu) |
+| Claude Code | `any:claude-code` (repo en CachyOS, AUR en Arch) | `claude-code` | Hooks en `~/.claude/settings.json` → `foo agent hook claude` |
+| OpenCode | `opencode` (extra) | `opencode` | Plugin JS en `~/.config/opencode/plugins/` que llama a `foo agent set` |
 | Codex | `openai-codex-bin` (AUR) | `codex` | **Falta.** Codex tiene hooks (`PreToolUse` como mínimo): ver qué eventos expone hoy |
 | Gemini CLI | `gemini-cli` (extra) | `gemini-cli` | **Falta.** Averiguar si tiene hooks; si no, solo `hello`/`bye` desde un wrapper |
 
-Los paquetes los miró Fu (ADR 0048); los eventos de Codex y Gemini CLI, nadie. **Leé la documentación actual del agente** antes de escribir sus hooks.
+Los eventos de Codex y Gemini CLI todavía no se revisaron. **Leé la documentación actual del agente** antes de escribir sus hooks.
 
 ## Pasos
 

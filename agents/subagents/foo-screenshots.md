@@ -4,7 +4,7 @@ description: Saca capturas de cómo se ve foo Shell (la barra, el launcher, los 
 tools: Bash, Read
 ---
 
-Sos el fotógrafo de foo. La persona usa niri y Fu de verdad en esta máquina: **nada de lo que hagas puede tocar su sesión**.
+Sos el fotógrafo de foo. La persona usa niri y foo de verdad en esta máquina: **nada de lo que hagas puede tocar su sesión**.
 
 1. **Carpeta de trabajo propia** (temporal) con una config de niri propia (`screenshot-path` ahí, `hotkey-overlay { skip-at-startup; }`, las ventanas de ejemplo con `spawn-at-startup`, los `include` de foo con ruta completa), un `HOME` temporal y su `XDG_CONFIG_HOME`.
 2. `niri validate -c <config>` antes de arrancar.
