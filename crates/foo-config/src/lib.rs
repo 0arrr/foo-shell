@@ -78,6 +78,9 @@ pub enum BarPosition {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Bar {
+    /// Si se muestra la barra. Apagada no hay ninguna (ni la del diseño ni la de antes) y no reserva
+    /// lugar en la pantalla.
+    pub enabled: bool,
     pub style: BarStyle,
     /// Borde de la pantalla: `bottom`, `top`, `left` o `right`.
     pub position: BarPosition,
@@ -103,18 +106,18 @@ pub struct Bar {
 }
 
 impl Bar {
-    /// Si la barra que se dibuja es la del diseño (`modular` o `solid`, arriba o abajo): esa lee
-    /// `bar.modules`. Con `fill` o `notch`, o a la izquierda o la derecha, es la de antes y lee
-    /// `bar.layout`. Es la misma cuenta que hace `shell/shell.qml` (`designBar`).
+    /// Si la barra que se dibuja es la del diseño (`modular` o `solid`, en cualquier borde): esa lee
+    /// `bar.modules`. Con `fill` o `notch` es la de antes y lee `bar.layout`. Es la misma cuenta que
+    /// hace `shell/shell.qml` (`designBar`).
     pub fn uses_design(&self) -> bool {
         matches!(self.style, BarStyle::Modular | BarStyle::Solid)
-            && matches!(self.position, BarPosition::Top | BarPosition::Bottom)
     }
 }
 
 impl Default for Bar {
     fn default() -> Self {
         Self {
+            enabled: true,
             style: BarStyle::default(),
             position: BarPosition::default(),
             height: 40,
@@ -1369,12 +1372,10 @@ mod tests {
         bar.style = BarStyle::Fill;
         assert!(!bar.uses_design());
         bar.style = BarStyle::Modular;
-        bar.position = BarPosition::Bottom;
-        assert!(bar.uses_design());
-        bar.position = BarPosition::Left;
-        assert!(!bar.uses_design());
-        bar.position = BarPosition::Right;
-        assert!(!bar.uses_design());
+        for position in [BarPosition::Bottom, BarPosition::Left, BarPosition::Right] {
+            bar.position = position;
+            assert!(bar.uses_design());
+        }
     }
 
     #[test]
@@ -1869,6 +1870,7 @@ mod tests {
         assert_eq!(
             config.bar,
             Bar {
+                enabled: true,
                 style: BarStyle::Modular,
                 position: BarPosition::Top,
                 height: 40,
@@ -1912,6 +1914,12 @@ mod tests {
         assert_eq!((reloaded.bar.style, reloaded.bar.width), (BarStyle::Fill, 50));
         // Idempotente.
         assert_eq!(set_in(&file, "bar.width", "50").unwrap(), reloaded);
+        // Apagar la barra y cambiarla de borde.
+        assert!(!set_in(&file, "bar.enabled", "false").unwrap().bar.enabled);
+        assert_eq!(set_in(&file, "bar.position", r#""left""#).unwrap().bar.position, BarPosition::Left);
+        let reloaded = load_from(&file).unwrap();
+        assert!(!reloaded.bar.enabled);
+        assert_eq!(reloaded.bar.position, BarPosition::Left);
     }
 
     #[test]

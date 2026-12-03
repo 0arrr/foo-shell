@@ -106,14 +106,14 @@ ShellRoot {
         }
     }
 
-    // La barra: la del diseño (TopBar, artboard «Topbar») con los estilos `modular` y `solid`, arriba o
-    // abajo; la de antes (Bar) con `fill` o `notch`, o a la izquierda o la derecha
-    // (docs/adr/0009-identical-to-design.md, docs/adr/0036-design-bar-at-the-bottom.md).
-    readonly property bool designBar: (client.config.bar.style === "modular" || client.config.bar.style === "solid")
-        && ["top", "bottom"].indexOf(client.config.bar.position || "top") >= 0
+    // La barra: la del diseño (TopBar, artboard «Topbar») con los estilos `modular` y `solid`, en
+    // cualquier borde (docs/adr/0037-bar-toggle-and-edges.md); la de antes (Bar) con `fill` o `notch`
+    // (docs/adr/0009-identical-to-design.md). `bar.enabled` apagado: ninguna de las dos.
+    readonly property bool barOn: client.config.bar.enabled !== false
+    readonly property bool designBar: client.config.bar.style === "modular" || client.config.bar.style === "solid"
     Variants {
         // `bar.monitors`: en cuáles va (vacío: en todos).
-        model: root.designBar ? Quickshell.screens.filter(sc => {
+        model: root.barOn && root.designBar ? Quickshell.screens.filter(sc => {
             const only = client.config.bar.monitors || [];
             return only.length === 0 || only.indexOf(sc.name) >= 0;
         }) : []
@@ -129,7 +129,7 @@ ShellRoot {
         }
     }
     Variants {
-        model: root.designBar ? [] : Quickshell.screens
+        model: root.barOn && !root.designBar ? Quickshell.screens : []
         Bar {
             required property var modelData
             screen: modelData

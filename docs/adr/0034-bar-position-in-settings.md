@@ -11,7 +11,7 @@
 ## Decisión
 
 - La tarjeta «Diseño general» de la página Barra suma una fila **Posición** (Arriba, Abajo, Izquierda, Derecha) que escribe `bar.position`. Va después de «Estilo». Sin valor guardado se ve «Arriba».
-- Al escribir este ADR, la barra del diseño solo se dibujaba arriba (desde el [ADR 0036](0036-design-bar-at-the-bottom.md) también abajo; la descripción de la fila se ajusta a «izquierda o derecha») (`designBar` en `shell/shell.qml`, `Bar::uses_design()`): en otro borde se usa la barra de antes. Para no sorprender, la descripción de la fila lo dice («Fuera de “Arriba” se usa la barra de antes, sin notch»).
+- Al escribir este ADR, la barra del diseño solo se dibujaba arriba (desde el [ADR 0037](0037-bar-toggle-and-edges.md) va en cualquier borde) (`designBar` en `shell/shell.qml`, `Bar::uses_design()`): en otro borde se usa la barra de antes. Para no sorprender, la descripción de la fila lo dice («Fuera de “Arriba” se usa la barra de antes, sin notch»).
 - Textos: se reutilizan `settings-bar-position` y `settings-bar-position-{top,bottom,left,right}` (ya estaban en `es` y `en`) y se suma `settings-bar-position-desc` en `es`, `en` y el módulo QML.
 - No se vuelve a la pestaña vieja ni se toca el código de Rust.
 

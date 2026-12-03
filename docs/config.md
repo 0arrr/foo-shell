@@ -15,8 +15,9 @@ Un valor inválido o una clave desconocida no escribe nada y sale con código 2.
 
 | Clave | Tipo | Por defecto | Significado |
 |---|---|---|---|
+| `bar.enabled` | `true` \| `false` | `true` | Si se muestra la barra. Apagada no hay ninguna (ni la del diseño ni la de antes) y no reserva lugar. En Ajustes › Barra, «Mostrar la barra». [ADR 0037](adr/0037-bar-toggle-and-edges.md). |
 | `bar.style` | `"modular"` \| `"solid"` \| `"fill"` \| `"notch"` | `"modular"` | Estilo de la barra. `modular` y `solid` son la barra del diseño ([bar.md](bar.md)): cápsulas sueltas, o sobre una franja. `fill` y `notch` son las de antes, con los módulos de `bar.layout` (ver abajo). |
-| `bar.position` | `"bottom"` \| `"top"` \| `"left"` \| `"right"` | `"top"` | Borde de la pantalla donde va la barra. La del diseño va arriba o abajo; a la izquierda o a la derecha se usa la de antes. |
+| `bar.position` | `"bottom"` \| `"top"` \| `"left"` \| `"right"` | `"top"` | Borde de la pantalla donde va la barra, también la del diseño: abajo, espejada; a un costado, con las cápsulas apiladas y solo íconos ([bar.md](bar.md), [ADR 0037](adr/0037-bar-toggle-and-edges.md)). |
 | `bar.island` | `true` \| `false` | `false` | En la barra del diseño: todo adentro del notch («isla») en vez de cápsulas a los costados. El botón de las tres cápsulas lo cambia. |
 | `bar.height` | número, 24 a 80 | `40` | Grosor de la barra en píxeles lógicos: su alto arriba o abajo, su ancho en un costado. Se llama `height` por compatibilidad. |
 | `bar.width` | número, 10 a 100 | `34` | Largo en % del borde de la pantalla. Solo cuenta en `notch`. |
