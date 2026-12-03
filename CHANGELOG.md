@@ -2,7 +2,7 @@
 
 ## Sin publicar
 
-- **Nueva identidad: «foo» y la manito**: el logo es la palabra `foo` en píxeles (azul → violeta) y la manito 🤘 (naranja → rosa) del instalador de [foo-installer](https://github.com/0x0ar/foo-installer), con la paleta Tokyo Night. Sale de los mismos píxeles que el instalador: `python3 tools/make-logo.py` regenera `branding/*.svg` y los de la página. Reemplaza al 福 como ícono. [ADR 0038](docs/adr/0038-rebrand-logo-and-site.md).
+- **Nueva identidad: «foo» y la manito**: el logo es la palabra `foo` en píxeles (azul → violeta) y la manito 🤘 (naranja → rosa) del instalador de [foo-installer](https://github.com/oarvyn/foo-installer), con la paleta Tokyo Night. Sale de los mismos píxeles que el instalador: `python3 tools/make-logo.py` regenera `branding/*.svg` y los de la página. Reemplaza al 福 como ícono. [ADR 0038](docs/adr/0038-rebrand-logo-and-site.md).
 - **La página del proyecto, rehecha**: portada oscura con el logo grande, el comando de instalación a la vista, capturas reales y los tres caminos de instalación, al estilo de omarchy.org (ideas de diseño, nada de su código ni de sus textos); la guía pasa a `guide/index.html`. Mismo estilo en el instructivo, la referencia y los ADR.
 - **La barra se apaga y va en cualquier borde**: en Ajustes › Barra, «Mostrar la barra» (`bar.enabled`) y «Posición». La barra del diseño ya no queda solo arriba: abajo va espejada y a un costado con las cápsulas apiladas, solo con íconos y la hora en dos renglones; el notch abre los paneles hacia el centro de la pantalla. Si tenías `bar.position` en otro borde con el estilo modular o sólido, ahora ves la barra del diseño ahí (la de antes sigue con `fill` o `notch`). [ADR 0037](docs/adr/0037-bar-toggle-and-edges.md).
 

@@ -12,7 +12,7 @@ Decisión: [ADR 0003](adr/0003-prebuilt-packages.md). La CI compila, firma y pub
 
    Crea una clave ed25519 (vence en 3 años), deja la pública en `packaging/keys/foo.asc` y pone su huella en `install/get.sh`. La privada queda en `~/foo-signing-key/foo-private.asc`.
 2. **Los secretos** en GitHub (*Settings › Secrets and variables › Actions*): `FOO_GPG_PRIVATE_KEY` con el contenido de `foo-private.asc` y `FOO_GPG_PASSPHRASE` con la frase. Después, guardá la carpeta offline y borrala de la máquina.
-3. **GitHub Pages** (*Settings › Pages*): fuente «GitHub Actions». Publica `https://0x0ar.github.io/foo/install.sh`.
+3. **GitHub Pages** (*Settings › Pages*): fuente «GitHub Actions». Publica `https://oarvyn.github.io/foo-shell/install.sh`.
 4. Commit de `packaging/keys/foo.asc` e `install/get.sh`.
 
 ## Cada versión

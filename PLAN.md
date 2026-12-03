@@ -17,7 +17,7 @@
 
 - **Repo propio**, con historia propia ([ADR 0001](docs/adr/0001-new-repo.md)).
 - Nombres: `foo` (CLI), `food` (daemon), `fooos` (instalador), `foo-shell` (UI).
-- **Dónde vive:** [github.com/0x0ar/foo](https://github.com/0x0ar/foo). El one-liner se sirve con GitHub Pages en `https://0x0ar.github.io/foo/install.sh` y el repositorio `[foo]` vive en sus Releases.
+- **Dónde vive:** [github.com/oarvyn/foo-shell](https://github.com/oarvyn/foo-shell). El one-liner se sirve con GitHub Pages en `https://oarvyn.github.io/foo-shell/install.sh` y el repositorio `[foo]` vive en sus Releases.
 - El foodie principal es **Robotín**, la especie robot del diseño.
 - **Skills con orquestador**: todo procedimiento que se repite va a una skill, y `foo-orchestrator` decide cuál usar.
 - **Instalar sin compilar** ([ADR 0003](docs/adr/0003-prebuilt-packages.md)): la CI compila y firma los paquetes al publicar una versión, y el one-liner los baja de un repositorio de pacman propio (`[foo]`). En la máquina no se instala `rust`. Actualizar es `pacman -Syu` o `foo update`.
@@ -47,7 +47,7 @@ Pruebas: 721 en `cargo test --workspace` (catálogos, paridad Rust = QML, modelo
 
 ### 1 · El one-liner sobre un Arch ya instalado (skill `foo-install`)
 - **Antes:** el repo publicado, la clave GPG de foo y el workflow de CI que arma el repositorio `[foo]` (skill `foo-release`). Una primera versión `v0.1.0` de prueba.
-- `curl -fsSL https://0x0ar.github.io/foo/install.sh | sh` → `get.sh` (agrega `[foo]` y su clave, `pacman -S foo-shell`) → `fooos setup`, con el asistente para elegir agentes, terminal, shell y apps. **Sin compilar.**
+- `curl -fsSL https://oarvyn.github.io/foo-shell/install.sh | sh` → `get.sh` (agrega `[foo]` y su clave, `pacman -S foo-shell`) → `fooos setup`, con el asistente para elegir agentes, terminal, shell y apps. **Sin compilar.**
 - `fooos setup` **escribe** la config de niri: incluye los archivos de foo, saca las teclas que chocan y guarda copia.
 - **Listo cuando:** en una VM con Arch recién instalado, el one-liner deja niri + foo andando después de reiniciar, correrlo de nuevo ofrece actualizar, no se instaló `rust`, y tarda menos de un minuto sin contar los agentes (subagente `foo-vm-test`).
 

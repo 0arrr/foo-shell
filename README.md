@@ -1,11 +1,11 @@
-<p align="center"><a href="https://0x0ar.github.io/foo/"><img src="branding/foo-banner.svg" alt="foo" width="360"></a></p>
+<p align="center"><a href="https://oarvyn.github.io/foo-shell/"><img src="branding/foo-banner.svg" alt="foo" width="360"></a></p>
 
 <h1 align="center">foo Shell</h1>
 
 Shell para Wayland (niri primero) pensada para personas y agentes de IA, sobre Arch Linux. Se instala con un comando y deja listos el compositor con sus atajos, los agentes de IA que elijas, su memoria con [engram](https://github.com/Gentleman-Programming/engram) y los **foodies**: mascotas animadas que muestran qué está haciendo cada agente.
 
 ```sh
-curl -fsSL https://0x0ar.github.io/foo/install.sh | sh
+curl -fsSL https://oarvyn.github.io/foo-shell/install.sh | sh
 ```
 
 Instala los paquetes ya compilados y firmados del repositorio `[foo]`; en tu máquina no se compila nada. Otras formas (sobre un Arch que ya tenés, un pendrive, el sistema completo): [Instalar foo](site/guide/install.md).
@@ -42,7 +42,7 @@ La interfaz es la de un diseño Material 3 (oscuro y verde por defecto; el viole
 
 ## Más
 
-- **Página del proyecto y guía:** <https://0x0ar.github.io/foo/>
+- **Página del proyecto y guía:** <https://oarvyn.github.io/foo-shell/>
 - **Decisiones:** [docs/adr/](docs/adr/) · **Plan:** [PLAN.md](PLAN.md) · **Cambios:** [CHANGELOG.md](CHANGELOG.md)
 - **Publicar una versión:** [docs/release.md](docs/release.md)
 - La instalación en una línea toma la idea de Serpantinum y lo de pensar primero en agentes, la de Omarchy (solo las ideas: foo es MIT).

@@ -19,7 +19,7 @@ foo se instala con **`fooos`**, un instalador que viene en el mismo repositorio.
 
 ## Lo que necesitás
 
-- El código: `git clone https://github.com/0x0ar/foo && cd foo`
+- El código: `git clone https://github.com/oarvyn/foo-shell && cd foo`
 - Para compilar `fooos` en una máquina que ya tiene Arch o CachyOS: `cargo` (en Arch, `sudo pacman -S rust`).
 - Conexión a internet.
 
@@ -28,15 +28,15 @@ foo se instala con **`fooos`**, un instalador que viene en el mismo repositorio.
 Sobre un Arch o CachyOS ya instalado:
 
 ```sh
-curl -fsSL https://0x0ar.github.io/foo/install.sh | sh
+curl -fsSL https://oarvyn.github.io/foo-shell/install.sh | sh
 ```
 
-Baja el código, compila `fooos` y corre `fooos setup` (te pregunta antes de instalar). Para **actualizar**, corré lo mismo: si foo ya está, te pregunta si actualizar o reinstalar; o `sh install/get.sh update`. Con `-- --dry-run` al final solo muestra qué haría. Si preferís leerlo antes, [`install/get.sh`](https://github.com/0x0ar/foo/blob/main/install/get.sh) es corto.
+Baja el código, compila `fooos` y corre `fooos setup` (te pregunta antes de instalar). Para **actualizar**, corré lo mismo: si foo ya está, te pregunta si actualizar o reinstalar; o `sh install/get.sh update`. Con `-- --dry-run` al final solo muestra qué haría. Si preferís leerlo antes, [`install/get.sh`](https://github.com/oarvyn/foo-shell/blob/main/install/get.sh) es corto.
 
 ## Ya tengo Arch o CachyOS: `fooos setup`
 
 ```sh
-git clone https://github.com/0x0ar/foo && cd foo
+git clone https://github.com/oarvyn/foo-shell && cd foo
 cargo build --release -p fooos
 target/release/fooos setup --dry-run     # mirá qué haría, sin cambiar nada
 target/release/fooos setup               # lo hace (te pregunta antes)
@@ -108,7 +108,7 @@ tar --exclude=target --exclude=.git -cf - . | ssh root@IP 'mkdir -p /root/foo &&
 
 (El binario estático evita problemas de versiones de librerías entre tu computadora y la ISO.)
 
-> **Un equipo pelado, un comando.** Con la ISO en vivo arrancada y conexión, `curl -fsSL https://0x0ar.github.io/foo/install.sh | sh` reconoce que está en la ISO, baja el código, compila `fooos` en memoria y abre el asistente de abajo. Necesita espacio en memoria para compilar (si falta, arrancá con «copytoram» o llevá el binario como se explica arriba).
+> **Un equipo pelado, un comando.** Con la ISO en vivo arrancada y conexión, `curl -fsSL https://oarvyn.github.io/foo-shell/install.sh | sh` reconoce que está en la ISO, baja el código, compila `fooos` en memoria y abre el asistente de abajo. Necesita espacio en memoria para compilar (si falta, arrancá con «copytoram» o llevá el binario como se explica arriba).
 
 ### El asistente
 

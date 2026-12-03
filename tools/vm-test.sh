@@ -63,7 +63,7 @@ ssh_vm 'sudo pacman-key --init >/dev/null 2>&1; sudo pacman-key --populate archl
 args="-- --yes"
 [ "$mode" = --from-source ] && args="--from-source -- --yes"
 start=$(date +%s)
-ssh_vm "curl -fsSL https://0x0ar.github.io/foo/install.sh | FOO_REF=$ref sh -s $args" 2>&1 | tee "$work/install.log"
+ssh_vm "curl -fsSL https://oarvyn.github.io/foo-shell/install.sh | FOO_REF=$ref sh -s $args" 2>&1 | tee "$work/install.log"
 end=$(date +%s)
 echo "one-liner: $((end - start)) s" | tee -a "$work/result.txt"
 
@@ -75,7 +75,7 @@ echo "one-liner: $((end - start)) s" | tee -a "$work/result.txt"
     ssh_vm 'niri validate -c ~/.config/niri/config.kdl' && echo "bien: niri valida la config" || echo "mal: niri rechaza la config"
     ssh_vm 'test -f ~/.config/niri/foo-binds.kdl' && echo "bien: atajos de foo copiados" || echo "mal: faltan los atajos de foo"
     before=$(ssh_vm 'sha256sum ~/.config/niri/config.kdl')
-    ssh_vm "curl -fsSL https://0x0ar.github.io/foo/install.sh | FOO_REF=$ref sh -s $args" >"$work/second.log" 2>&1 || true
+    ssh_vm "curl -fsSL https://oarvyn.github.io/foo-shell/install.sh | FOO_REF=$ref sh -s $args" >"$work/second.log" 2>&1 || true
     after=$(ssh_vm 'sha256sum ~/.config/niri/config.kdl')
     [ "$before" = "$after" ] && echo "bien: la segunda corrida no cambia la config" || echo "mal: la segunda corrida cambió config.kdl"
 } | tee -a "$work/result.txt"

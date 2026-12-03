@@ -8,7 +8,7 @@
 
 ## Qué es foo
 
-Shell para Wayland (niri primero; Hyprland después) y CLI, sobre Arch Linux. Repo: [github.com/0x0ar/foo](https://github.com/0x0ar/foo). Los nombres: `foo` (CLI), `food` (daemon), `fooos` (instalador) y `foo-shell` (UI); la configuración vive en `~/.config/foo` y el socket en `$XDG_RUNTIME_DIR/foo`; la mascota son los **foodies**, y el principal es **Robotín**.
+Shell para Wayland (niri primero; Hyprland después) y CLI, sobre Arch Linux. Repo: [github.com/oarvyn/foo-shell](https://github.com/oarvyn/foo-shell). Los nombres: `foo` (CLI), `food` (daemon), `fooos` (instalador) y `foo-shell` (UI); la configuración vive en `~/.config/foo` y el socket en `$XDG_RUNTIME_DIR/foo`; la mascota son los **foodies**, y el principal es **Robotín**.
 
 **Ojo:** en la máquina de desarrollo foo está instalado y es el escritorio real de la persona. No toques su sesión (ver `foo-develop`).
 

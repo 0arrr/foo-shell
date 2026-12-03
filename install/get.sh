@@ -1,7 +1,7 @@
 #!/bin/sh
 # get.sh: instalar o actualizar foo con un solo comando (ADR 0003), sin compilar nada.
 #
-#   curl -fsSL https://0x0ar.github.io/foo/install.sh | sh
+#   curl -fsSL https://oarvyn.github.io/foo-shell/install.sh | sh
 #   sh install/get.sh -- --dry-run      # lo que sigue a `--` se le pasa a `fooos setup`
 #   sh install/get.sh --from-source     # compilar fooos en la máquina (desarrollo u otra arquitectura)
 #
@@ -29,7 +29,7 @@ if [ "$REF" = latest ]; then
 else
     SERVER="${FOO_SERVER:-https://github.com/0x0ar/foo/releases/download/$REF}"
 fi
-REPO="${FOO_REPO:-https://github.com/0x0ar/foo.git}"
+REPO="${FOO_REPO:-https://github.com/oarvyn/foo-shell.git}"
 SRC="${FOO_SRC:-${XDG_DATA_HOME:-$HOME/.local/share}/foo/src}"
 
 # ---- Mensajes en español y en inglés (este script corre antes de que exista foo y sus catálogos).
@@ -106,7 +106,7 @@ add_repo() {
     fi
     say "$(msg repo)"
     [ -e /etc/pacman.conf.foo-bak ] || $SUDO cp /etc/pacman.conf /etc/pacman.conf.foo-bak
-    printf '\n# foo Shell (https://github.com/0x0ar/foo): paquetes firmados por la CI.\n[foo]\nSigLevel = Required\nServer = %s\n' \
+    printf '\n# foo Shell (https://github.com/oarvyn/foo-shell): paquetes firmados por la CI.\n[foo]\nSigLevel = Required\nServer = %s\n' \
         "$SERVER" | $SUDO tee -a /etc/pacman.conf >/dev/null
 }
 
