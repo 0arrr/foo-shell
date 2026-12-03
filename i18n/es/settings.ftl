@@ -466,6 +466,7 @@ settings-bar-shape-desc = Píldoras a los lados con notch central, o todo dentro
 settings-bar-shape-split = Barra completa
 settings-bar-shape-island = Notch único
 settings-bar-style-desc = Cada grupo en su píldora o una franja de fondo
+settings-bar-position-desc = Fuera de «Arriba» se usa la barra de antes, sin notch
 settings-bar-notch = Notch central
 settings-bar-notch-desc = Los paneles se despliegan desde el notch
 settings-bar-expand = Expandir al pasar el mouse
