@@ -1,4 +1,4 @@
-# Publica la página del proyecto (https://oarvyn.github.io/foo-shell/) cada vez que cambia docs/ o site/.
+# Publica la página del proyecto (https://0arrr.github.io/foo-shell/) cada vez que cambia docs/ o site/.
 # Ver docs/adr/0038-rebrand-logo-and-site.md. Las acciones están fijadas por su hash (la versión va
 # en el comentario). Para publicar a mano sin esperar un cambio: Actions > «Página del proyecto» > Run workflow.
 name: Página del proyecto

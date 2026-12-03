@@ -9,11 +9,11 @@ description: Instalar o actualizar foo: el comando de una línea (curl … | sh)
 
 | Situación | Comando | ¿Borra algo? |
 |---|---|---|
-| Arch ya instalado (el caso principal) | `curl -fsSL https://oarvyn.github.io/foo-shell/install.sh \| sh` → `fooos setup` | No |
+| Arch ya instalado (el caso principal) | `curl -fsSL https://0arrr.github.io/foo-shell/install.sh \| sh` → `fooos setup` | No |
 | Actualizar | `foo update` (o `pacman -Syu`: foo viene del repositorio `[foo]`) | No |
 | Equipo pelado | arrancar el live ISO y correr el mismo comando → `fooos install` | **El disco entero** |
 
-El código está en [github.com/oarvyn/foo-shell](https://github.com/oarvyn/foo-shell). Hasta que la página esté publicada (fase 1), se usa el `install/get.sh` del repo.
+El código está en [github.com/0arrr/foo-shell](https://github.com/0arrr/foo-shell). Hasta que la página esté publicada (fase 1), se usa el `install/get.sh` del repo.
 
 **No se compila nada en la máquina** ([ADR 0003](../../../docs/adr/0003-prebuilt-packages.md)): el one-liner agrega el repositorio de pacman `[foo]` (con su clave firmada) y baja paquetes ya hechos. `FOO_REF=vX.Y.Z` fija una versión; `--from-source` compila (solo para desarrollo o una arquitectura sin paquetes). Si pacman se queja de la firma, es de `foo-diagnose`, nunca se saltea con `SigLevel = Never`.
 

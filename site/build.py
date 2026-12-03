@@ -30,7 +30,7 @@ from markdown.extensions.toc import slugify_unicode
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"
-REPO_URL = "https://github.com/oarvyn/foo-shell"
+REPO_URL = "https://github.com/0arrr/foo-shell"
 SITE_NAME = "foo"
 
 # Qué archivos del repositorio son páginas, y dónde quedan en el sitio.
@@ -335,7 +335,7 @@ HOME = """<!doctype html>
     <a class="boton sec" href="{repo}">Código en GitHub ↗</a>
   </div>
   <div class="instalador">
-<pre><code>curl -fsSL https://oarvyn.github.io/foo-shell/install.sh | sh</code></pre>
+<pre><code>curl -fsSL https://0arrr.github.io/foo-shell/install.sh | sh</code></pre>
     <small>Sobre un Arch o CachyOS que ya tenés. Pregunta antes de instalar; con <code>-- --dry-run</code> solo muestra qué haría.</small>
   </div>
 </div></section>
@@ -408,7 +408,7 @@ def home(pages):
     text = HOME.format(
         header=header_html("index.html", menu=False),
         repo=REPO_URL,
-        repo_pages="https://oarvyn.github.io/foo-shell/",
+        repo_pages="https://0arrr.github.io/foo-shell/",
         adrs=len([p for p in pages if p.kind == "adr"]),
         docs=len([p for p in pages if p.kind == "doc"]),
     )
@@ -456,7 +456,7 @@ def main():
     OUT.mkdir()
     shutil.copytree(ROOT / "site/assets", OUT / "assets")
     (OUT / ".nojekyll").write_text("")
-    # El instalador de una línea: https://oarvyn.github.io/foo-shell/install.sh (es install/get.sh, sin cambios).
+    # El instalador de una línea: https://0arrr.github.io/foo-shell/install.sh (es install/get.sh, sin cambios).
     shutil.copyfile(ROOT / "install/get.sh", OUT / "install.sh")
 
     pages = collect()
