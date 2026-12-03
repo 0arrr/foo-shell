@@ -1,5 +1,15 @@
 # Cambios
 
+## Sin publicar
+
+- **Atajos nuevos** ([docs/keybindings.md](docs/keybindings.md), [ADR 0025](docs/adr/0025-personal-keybindings.md)):
+  - `Ctrl+Mod+Space` abre el lanzador y la aplicación elegida va al lado de la ventana con foco, las dos con la mitad del ancho.
+  - `Mod+T` cambia el modo de la ventana: en mosaico → flotante → pantalla completa.
+  - `Mod+F` abre el navegador por defecto.
+  - `Mod+C`, `Mod+V` y `Mod+X` copian, pegan y cortan (en los terminales, con `Ctrl+Shift`).
+- **Atajos que cambian de tecla**: los ajustes pasan de `Mod+H` a `Mod+S`, el menú de energía de `Mod+Esc` a `Mod+Supr`, centrar la columna de `Mod+C` a `Mod+Shift+C`, y `Mod+H` ahora va a la columna de la izquierda (como `Mod+L` a la derecha). Dejan de existir `Mod+F` para pantalla completa (queda `Mod+Shift+F`), `Mod+V` para flotante (lo hace `Mod+T`) y `Mod+S` para apilar (quedan `Mod+[` y `Mod+]`). Si instalaste con `fooos setup`, tus atajos son una copia en `~/.config/niri/`: volvé a correr `fooos setup` para tener los nuevos.
+- **Comandos nuevos**: `foo window cycle`, `foo browser`, `foo edit copy|paste|cut`, `foo launch <aplicación> --beside` y `foo launcher toggle|open --beside`.
+
 ## 0.1.1 — 2026-12-01
 
 Lo que entró a `main` después de la 0.1.0. Ninguna migración: si ya guardaste la configuración, tu fondo y tu tema no cambian. Sin probar: el fondo, el verde y los diálogos de GTK en una sesión real, y la actualización desde la 0.1.0 con `foo update` en una VM.

@@ -128,6 +128,9 @@ compositor-niri-unexpected-reply = unexpected reply from niri: { $reply }
 compositor-niri-event-without-id = { $event } without an id
 compositor-umbriel-no-output = umbriel gave no output
 compositor-keyboard-unsupported = { $name } does not let foo switch the keyboard layout
+compositor-window-mode-unsupported = { $name } does not let foo change the window mode
+compositor-place-beside-unsupported = { $name } does not let foo place a window next to another one
+compositor-no-focused-window = there is no focused window
 compositor-display-unsupported = { $name } does not let foo change the monitors
 compositor-power-outputs-unsupported = { $name } does not let foo turn the monitors off
 compositor-screenshot-tool-missing = { $program } is missing to take screenshots (packages grim, slurp and wl-clipboard)
@@ -158,6 +161,8 @@ notify-action-not-found = notification { $id } has no action "{ $key }"
 ## foo shortcuts (foo keys): the action and the keys in words
 
 compositor-keys-launcher = App launcher
+compositor-keys-launcher-beside = Open an app next to the window
+compositor-keys-browser = Web browser
 compositor-keys-emoji = Emoji
 compositor-keys-clipboard = Clipboard
 compositor-keys-terminal = Terminal

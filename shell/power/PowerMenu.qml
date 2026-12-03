@@ -2,7 +2,7 @@
 // monitor enfocado con el usuario y el tiempo encendido arriba, seis acciones en una grilla de 3 × 2
 // (Bloquear, Suspender, Hibernar, Cerrar sesión, Reiniciar, Apagar) y, para las cuatro que cierran
 // todo, una confirmación con cuenta regresiva (`power.countdown`, 10 s). Se abre y se cierra con
-// `foo power menu` (que `food` reenvía a la UI), con Mod+Esc o con `foo power`.
+// `foo power menu` (que `food` reenvía a la UI), con Mod+Supr o con `foo power`.
 //
 // Con el teclado: la letra de cada acción (B·S·H·C·R·A en español), las flechas recorren la grilla,
 // Enter elige y Esc vuelve atrás o cierra. Un clic afuera de la tarjeta cierra. Solo dibuja: lo de

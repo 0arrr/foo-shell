@@ -28,7 +28,7 @@ pub use display::{Change, DisplayOutput, Transform};
 pub use error::{Error, Result};
 pub use event::Event;
 pub use keyboard::Keyboard;
-pub use model::{Output, Snapshot, Window, Workspace, WorkspaceRef};
+pub use model::{Output, Snapshot, Window, WindowMode, Workspace, WorkspaceRef};
 
 /// Lo que todo adaptador de compositor tiene que saber hacer.
 pub trait Compositor: Send {
@@ -74,6 +74,19 @@ pub trait Compositor: Send {
     fn screenshot(&self, target: screenshot::Target, file: &Path) -> Result<screenshot::Delivery> {
         let output = self.outputs().ok().and_then(|o| o.into_iter().find(|o| o.focused)).map(|o| o.name);
         screenshot::with_grim(target, output.as_deref(), None, file)
+    }
+
+    /// Pasa la ventana con foco al modo siguiente: en mosaico → flotante → pantalla completa → en
+    /// mosaico (`foo window cycle`, el atajo `Mod+T`). Devuelve el modo en que quedó. Por defecto, el
+    /// compositor no lo permite.
+    fn cycle_window_mode(&self) -> Result<WindowMode> {
+        Err(Error::Protocol(t!("compositor-window-mode-unsupported", name = self.name())))
+    }
+
+    /// Deja la ventana `new` al lado de `beside` y a las dos con la mitad del ancho
+    /// (`foo launch --beside`, el atajo `Ctrl+Mod+Space`). Por defecto, el compositor no lo permite.
+    fn place_beside(&self, _beside: u64, _new: u64) -> Result<()> {
+        Err(Error::Protocol(t!("compositor-place-beside-unsupported", name = self.name())))
     }
 
     /// Apaga (`on = false`) o prende todos los monitores (DPMS): lo usa la inactividad (`idle.off`).

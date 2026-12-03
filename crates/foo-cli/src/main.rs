@@ -27,6 +27,7 @@ mod theme;
 mod wallpaper;
 mod weather;
 mod welcome;
+mod window;
 
 use std::fmt;
 use std::io::Write;
@@ -92,8 +93,13 @@ fn help() -> String {
         t!("cli-help-battery"),
         t!("cli-help-apps"),
         t!("cli-help-launch"),
+        t!("cli-help-launch-beside"),
+        t!("cli-help-browser"),
+        t!("cli-help-window-cycle"),
+        t!("cli-help-edit"),
         t!("cli-help-settings"),
         t!("cli-help-launcher"),
+        t!("cli-help-launcher-beside"),
         t!("cli-help-launcher-terminals"),
         t!("cli-help-launcher-search"),
         t!("cli-help-emoji-search"),
@@ -386,6 +392,12 @@ fn run(words: &[&str], json: bool) -> Result<(), CliError> {
         greeter::command,
     ];
     if let Some(result) = settings_data.iter().find_map(|command| command(words, json)) {
+        return result;
+    }
+
+    // Los atajos de ventanas y de edición (`window cycle`, `browser`, `edit`, `launch … --beside`). Va
+    // antes que las aplicaciones, que dan error de uso para cualquier otro `launch …`.
+    if let Some(result) = window::command(words, json) {
         return result;
     }
 
@@ -761,6 +773,14 @@ fn apps_command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
             )
         }
         ["settings", ..] => Err(CliError::Usage(t!("cli-settings-usage"))),
+        // `--beside`: la aplicación que se elija se abre al lado de la ventana con foco (`Ctrl+Mod+Space`).
+        ["launcher", action @ ("toggle" | "open"), "--beside"] => {
+            fud_request(&json!({ "request": "launcher", "action": action, "beside": true })).map(|_| {
+                if json {
+                    println!("{}", json!({ "ok": true }));
+                }
+            })
+        }
         ["launcher", action @ ("toggle" | "open" | "close"), tab @ ..] if tab.len() <= 1 => {
             let mut request = json!({ "request": "launcher", "action": action });
             if let [tab] = tab {

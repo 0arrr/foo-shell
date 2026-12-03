@@ -128,6 +128,9 @@ compositor-niri-unexpected-reply = respuesta inesperada de niri: { $reply }
 compositor-niri-event-without-id = { $event } sin id
 compositor-umbriel-no-output = umbriel no dio su salida
 compositor-keyboard-unsupported = { $name } no deja cambiar la distribución del teclado desde foo
+compositor-window-mode-unsupported = { $name } no deja cambiar el modo de la ventana desde foo
+compositor-place-beside-unsupported = { $name } no deja acomodar una ventana al lado de otra desde foo
+compositor-no-focused-window = no hay una ventana con foco
 compositor-display-unsupported = { $name } no deja cambiar los monitores desde foo
 compositor-power-outputs-unsupported = { $name } no deja apagar los monitores desde foo
 compositor-screenshot-tool-missing = Falta { $program } para capturar la pantalla (paquetes grim, slurp y wl-clipboard)
@@ -158,6 +161,8 @@ notify-action-not-found = la notificación { $id } no tiene la acción "{ $key }
 ## Atajos de foo (foo keys): la acción y las teclas en palabras
 
 compositor-keys-launcher = Lanzador de aplicaciones
+compositor-keys-launcher-beside = Abrir una aplicación al lado de la ventana
+compositor-keys-browser = Navegador
 compositor-keys-emoji = Emojis
 compositor-keys-clipboard = Portapapeles
 compositor-keys-terminal = Terminal

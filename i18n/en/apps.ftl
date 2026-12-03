@@ -19,6 +19,8 @@ apps-launch-no-terminal = I couldn't find any terminal (install one: kitty, foot
 
 apps-emoji-unknown = { $emoji } isn't a known emoji
 apps-emoji-no-wl-copy = I couldn't find wl-copy: install wl-clipboard
+apps-edit-no-wtype = I couldn't find wtype: install it to copy, paste and cut with foo's shortcuts
+apps-edit-wtype-failed = wtype couldn't send the keys to the window
 apps-emoji-run-failed = couldn't run { $program }: { $error }
 apps-emoji-clipboard-write-failed = couldn't write to the clipboard
 apps-emoji-clipboard-write-error = couldn't write to the clipboard: { $error }
