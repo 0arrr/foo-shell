@@ -14,7 +14,7 @@ También se abre desde los paneles de la barra («Configuración de red», «…
 
 | Página (`foo settings …`) | Qué se ajusta | De dónde salen los datos |
 |---|---|---|
-| Barra (`bar`) | Partida o notch único, modular o sólida, notch central, expandir al pasar el mouse, alto, monitores; vista previa en vivo; dónde va cada módulo (`bar.modules`) y su diseño (`bar.styles`) | `bar.*` |
+| Barra (`bar`) | Partida o notch único, modular o sólida, posición (arriba, abajo, izquierda o derecha: fuera de arriba se usa la barra de antes), notch central, expandir al pasar el mouse, alto, monitores; vista previa en vivo; dónde va cada módulo (`bar.modules`) y su diseño (`bar.styles`) | `bar.*` |
 | Pantalla (`display`) | Monitores (tocar para elegir, arrastrar para acomodar), encendido, resolución, frecuencia, escala, rotación; aviso «¿Mantener…?» que revierte a los 15 s; luz nocturna | `foo display`, `foo night` ([display.md](display.md)) |
 | Temas (`theme`) | Los 12 colores del diseño, vista previa, modo, tipo de esquema, tipografía, otras apps | `foo theme`, `theme.targets.*` ([themes.md](themes.md)) |
 | Fondo de pantalla (`wallpaper`) | Carpeta, fondos, tomar los colores, transición | `foo wallpaper list --colors`, `wallpaper.transition` |

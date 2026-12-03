@@ -141,6 +141,17 @@ Column {
             label: Tr.t("settings-bar-style"); desc: Tr.t("settings-bar-style-desc")
             options: [{ value: "modular", label: Tr.t("settings-bar-style-modular") }, { value: "solid", label: Tr.t("settings-bar-style-solid") }]
         }
+        // Solo «arriba» dibuja la barra del diseño; en otro borde shell.qml usa la de antes (ADR 0034).
+        SegRow {
+            s: page.s; key: "bar.position"; fallback: "top"
+            label: Tr.t("settings-bar-position"); desc: Tr.t("settings-bar-position-desc")
+            options: [
+                { value: "top", label: Tr.t("settings-bar-position-top") },
+                { value: "bottom", label: Tr.t("settings-bar-position-bottom") },
+                { value: "left", label: Tr.t("settings-bar-position-left") },
+                { value: "right", label: Tr.t("settings-bar-position-right") }
+            ]
+        }
         SwitchRow { s: page.s; key: "bar.notch"; fallback: true; label: Tr.t("settings-bar-notch"); desc: Tr.t("settings-bar-notch-desc") }
         SwitchRow { s: page.s; key: "bar.expand"; fallback: true; label: Tr.t("settings-bar-expand"); desc: Tr.t("settings-bar-expand-desc") }
         StepperRow {

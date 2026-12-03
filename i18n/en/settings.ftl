@@ -466,6 +466,7 @@ settings-bar-shape-desc = Pills on the sides with a center notch, or everything 
 settings-bar-shape-split = Full bar
 settings-bar-shape-island = Single notch
 settings-bar-style-desc = Each group in its own pill, or a background strip
+settings-bar-position-desc = Anywhere but Top uses the previous bar, without the notch
 settings-bar-notch = Center notch
 settings-bar-notch-desc = Panels unfold from the notch
 settings-bar-expand = Expand on hover

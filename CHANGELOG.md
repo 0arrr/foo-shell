@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **Ajustes: la posición de la barra otra vez**: la página Barra suma «Posición» (Arriba, Abajo, Izquierda, Derecha). El único control estaba en la pestaña vieja que se sacó con el ADR 0031. Fuera de «Arriba» se dibuja la barra de antes, sin notch. [ADR 0034](docs/adr/0034-bar-position-in-settings.md).
 - **Ajustes: se sacan las cinco páginas viejas**: ya no están Barra (estilos de antes), Tema/Fondo/Launcher/Notificaciones (avanzados). Quedan las 14 páginas del diseño y, con `settings.extra_pages`, Foodies, Animaciones y Sistema. Se borran sus QML, textos, iconos y los ids que aceptaba `foo settings`. [ADR 0031](docs/adr/0031-remove-legacy-settings-tabs.md).
 - **`foo bar` sigue a la barra que se dibuja**: `move`, `reset`, `layout` y `modules` editan `bar.modules` con la barra del diseño (`modular` o `solid`) y `bar.layout` con la de antes. Antes escribían siempre `bar.layout`, que la del diseño no lee, y por eso `foo bar move` no movía nada. `foo bar layout --json` suma `design`, y con la barra del diseño `layout` y `modules` traen los módulos de esa barra. [ADR 0033](docs/adr/0033-bar-move-follows-the-drawn-bar.md).
 - **Bar: las posiciones para ubicar un módulo**: `foo bar move <módulo> <start|left|top|center|end|right|bottom|hidden>` expone que un módulo puede ir arriba, abajo, izquierda o derecha (start/left/top y end/right/bottom ya se mapeaban; ahora se dicen en ayuda, uso, error, i18n y docs).
