@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **Las páginas extra de Ajustes ya no salen vacías**: con `settings.extra_pages` prendido, Foodies, Animaciones, Sistema y las páginas de antes cargaban sin ningún control («SettingToggle is not a type» en el log), porque Quickshell no armaba el índice de tipos de su carpeta. Además, al pasar de una página extra a otra ya no queda el contenido de la anterior.
 - **Más aire entre ventanas**: la separación de niri pasa de 4 a 8 px. Llega sola al actualizar (el archivo de colores de foo, que va último, la trae). [ADR 0029](docs/adr/0029-wider-niri-gaps.md).
 - **Ir al agente**: un clic en un foodie flotante o en un renglón del panel de agentes enfoca la terminal donde corre ese agente; `Mod+A` va a la del que más te necesita (`foo agent focus`). El clic derecho en un foodie deja fija su etiqueta (antes era el clic). No anda por SSH ni con screen o zellij. [ADR 0028](docs/adr/0028-go-to-the-agent.md).
 - **Foodies: flotantes o en la barra, y el tamaño en vivo**: en Ajustes › Foodies, una sola opción «Dónde se ven» (Flotantes, En la barra o Los dos) reemplaza los dos interruptores. El tamaño de los flotantes ahora cambia al momento (antes quedaban cortados hasta reiniciar la shell). [ADR 0027](docs/adr/0027-foodies-placement-and-live-size.md).

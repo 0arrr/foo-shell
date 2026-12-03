@@ -13,6 +13,7 @@ Cosas que costaron una prueba fallida. Cada una está también en su ADR.
 
 - **Capturas en el niri anidado:** `niri msg action screenshot-screen` tarda ~2-3 s en escribir el archivo; esperá a que aparezca uno nuevo antes de usarlo (`tools/nested-session.sh` lo hace). Los nombres del socket y del display salen del registro de niri, no de comparar carpetas (un `wayland-N` se reusa).
 - **La UI sin Quickshell:** lo que no depende de Quickshell (los foodies, los catálogos) se prueba con `qml6` en modo offscreen (`QT_QPA_PLATFORM=offscreen`) y **`QT_FORCE_STDERR_LOGGING=1`**: sin esa variable `console.log` no sale por la terminal.
+- **Archivos QML que se cargan por ruta (`Loader.setSource`, `source:`):** Quickshell solo arma el `qmldir` de las carpetas a las que llega por un `import` desde `shell.qml`. Si una carpeta solo se alcanza por un Loader, sus archivos cargan pero no encuentran sus tipos («X is not a type») y quedan vacíos; `Qt.resolvedUrl` no lo arregla. Hace falta un `import "<carpeta>"` en algún archivo que sí se importa. **`qml6` no lo detecta** (ahí `tools/settings-sheet.sh` sale bien): se prueba con Quickshell en el niri anidado. Pasó con las páginas extra de Ajustes.
 
 ## Quickshell
 
