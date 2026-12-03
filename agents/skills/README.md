@@ -8,10 +8,9 @@ Skills de foo para agentes de IA. Cada carpeta con un `SKILL.md` se enlaza en lo
 |---|---|
 | `foo-orchestrator` | La entrada: clasifica el pedido y lo deriva |
 | `foo` | Usar y personalizar foo con su CLI |
-| `foo-install` | Instalar, actualizar o migrar desde Fu (one-liner, `fooos`) |
+| `foo-install` | Instalar o actualizar (one-liner, `fooos`) |
 | `foo-release` | Publicar una versión: paquetes firmados en el repositorio de pacman `[foo]`, sin compilar al instalar |
 | `foo-diagnose` | Cuando algo de foo no anda |
-| `foo-port-from-fu` | Traer código, ADRs o assets de Fu con los nombres nuevos |
 | `foo-add-agent` | Un agente de IA completo: instalación, engram, skills y hooks |
 | `foo-niri-config` | Atajos, reglas de ventanas y layout de niri (también traerlos de una máquina) |
 | `foo-implement-design` | Llevar una pantalla del canvas Material 3 a QML |

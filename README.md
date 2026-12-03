@@ -43,7 +43,7 @@ La interfaz es la de un diseño Material 3 (oscuro y verde por defecto; el viole
 - **Página del proyecto y guía:** <https://0x0ar.github.io/foo/>
 - **Decisiones:** [docs/adr/](docs/adr/) · **Plan:** [PLAN.md](PLAN.md) · **Cambios:** [CHANGELOG.md](CHANGELOG.md)
 - **Publicar una versión:** [docs/release.md](docs/release.md)
-- Es la **continuación de [Fu](https://github.com/0x0ar/fu)**, con nombres nuevos. La instalación en una línea toma la idea de Serpantinum y lo de pensar primero en agentes, la de Omarchy (solo las ideas: foo es MIT).
+- La instalación en una línea toma la idea de Serpantinum y lo de pensar primero en agentes, la de Omarchy (solo las ideas: foo es MIT).
 
 ## Licencia
 

@@ -1,6 +1,6 @@
 # Agentes de código
 
-foo muestra lo que hace cada agente de código (Claude Code, OpenCode, Codex...) con los **foodies**: un foodie (una mascota animada) por agente que corre, y las crías de sus subagentes al lado, al 72 %. El principal, el primero que llega, es **Robotín** (especie `robot`); cada agente nuevo trae otra especie. Decisión: [ADR 0017 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0017-estado-del-agente.md).
+foo muestra lo que hace cada agente de código (Claude Code, OpenCode, Codex...) con los **foodies**: un foodie (una mascota animada) por agente que corre, y las crías de sus subagentes al lado, al 72 %. El principal, el primero que llega, es **Robotín** (especie `robot`); cada agente nuevo trae otra especie.
 
 Esta guía cubre el estado y los comandos. Los foodies son **idénticos al artboard «Mascotas de IA — m3-pets»** del canvas de diseño ([ADR 0020](adr/0020-foodies-from-design.md)) y se ven en dos lugares (claves `foodies.*` de [config.md](config.md)):
 
@@ -141,7 +141,7 @@ foo skills sync --agent claude-code,codex   en esos (y crea la carpeta si todav�
 | `codex` | `~/.codex/skills` (o `$CODEX_HOME/skills`) |
 | `gemini-cli` | `~/.gemini/skills` |
 
-Además se enlazan los **subagentes** de foo (`agents/subagents/*.md`; en el paquete, `/usr/share/foo/subagents`), solo en Claude Code (`~/.claude/agents/`), y `food` corre `foo skills sync` al arrancar para que lo nuevo aparezca solo. La entrada para los agentes es la skill `foo-orquestador`: decide qué skill o subagente usar según lo que se pide ([ADR 0049 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0049-skills-y-subagentes-de-fu.md)).
+Además se enlazan los **subagentes** de foo (`agents/subagents/*.md`; en el paquete, `/usr/share/foo/subagents`), solo en Claude Code (`~/.claude/agents/`), y `food` corre `foo skills sync` al arrancar para que lo nuevo aparezca solo. La entrada para los agentes es la skill `foo-orquestador`: decide qué skill o subagente usar según lo que se pide.
 
-`fooos install` instala los agentes (los de terminal y los de escritorio por separado en el asistente), instala [Engram](https://github.com/Gentleman-Programming/engram) (la memoria persistente de los agentes, `engram-bin` del AUR), corre `engram setup <agente>` para cada agente de terminal elegido y `foo skills sync` para enlazar las skills. Si algo de eso falla es un aviso y se hace a mano después. Decisiones: [ADR 0048 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0048-agentes-engram-y-skills.md).
+`fooos install` instala los agentes (los de terminal y los de escritorio por separado en el asistente), instala [Engram](https://github.com/Gentleman-Programming/engram) (la memoria persistente de los agentes, `engram-bin` del AUR), corre `engram setup <agente>` para cada agente de terminal elegido y `foo skills sync` para enlazar las skills. Si algo de eso falla es un aviso y se hace a mano después.
 

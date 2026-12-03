@@ -1,6 +1,6 @@
 # Ventana de ajustes
 
-La ventana de ajustes es el artboard «Configuración» del canvas de diseño, copiado medida por medida (1280×800, navegación de 272 px, tarjetas de radio 24). Decisiones: [ADR 0014](adr/0014-settings-window-from-design.md); antes, [ADR 0030 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0030-ajustes-y-orden-de-la-barra.md).
+La ventana de ajustes es el artboard «Configuración» del canvas de diseño, copiado medida por medida (1280×800, navegación de 272 px, tarjetas de radio 24). Decisiones: [ADR 0014](adr/0014-settings-window-from-design.md).
 
 ```sh
 foo settings                  # la abre
@@ -14,7 +14,7 @@ También se abre desde los paneles de la barra («Configuración de red», «…
 
 | Página (`foo settings …`) | Qué se ajusta | De dónde salen los datos |
 |---|---|---|
-| Barra (`bar`) | Partida o notch único, modular o sólida, posición (arriba, abajo, izquierda o derecha: fuera de arriba se usa la barra de antes), notch central, expandir al pasar el mouse, alto, monitores; vista previa en vivo; dónde va cada módulo (`bar.modules`) y su diseño (`bar.styles`) | `bar.*` |
+| Barra (`bar`) | Partida o notch único, modular o sólida, posición (arriba, abajo, izquierda o derecha: a la izquierda o a la derecha se usa la barra de antes), notch central, expandir al pasar el mouse, alto, monitores; vista previa en vivo; dónde va cada módulo (`bar.modules`) y su diseño (`bar.styles`) | `bar.*` |
 | Pantalla (`display`) | Monitores (tocar para elegir, arrastrar para acomodar), encendido, resolución, frecuencia, escala, rotación; aviso «¿Mantener…?» que revierte a los 15 s; luz nocturna | `foo display`, `foo night` ([display.md](display.md)) |
 | Temas (`theme`) | Los 12 colores del diseño, vista previa, modo, tipo de esquema, tipografía, otras apps | `foo theme`, `theme.targets.*` ([themes.md](themes.md)) |
 | Fondo de pantalla (`wallpaper`) | Carpeta, fondos, tomar los colores, transición | `foo wallpaper list --colors`, `wallpaper.transition` |

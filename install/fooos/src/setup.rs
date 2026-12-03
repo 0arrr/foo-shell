@@ -988,7 +988,7 @@ mod tests {
     }
 
     #[test]
-    fn the_source_is_found_going_up_or_given_and_must_be_fu() {
+    fn the_source_is_found_going_up_or_given_and_must_be_foo() {
         let e = env("source");
         let deep = e.cwd.join("crates/x/src");
         fs::create_dir_all(&deep).unwrap();
@@ -1048,7 +1048,7 @@ mod tests {
     }
 
     #[test]
-    fn the_package_is_the_newest_fu_shell_file_and_never_a_signature() {
+    fn the_package_is_the_newest_foo_shell_file_and_never_a_signature() {
         let dir = std::env::temp_dir().join(format!("fooos-built-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();

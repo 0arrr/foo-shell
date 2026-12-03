@@ -1,6 +1,6 @@
 # install
 
-`fooos`, el instalador de foo. Decisiones: [ADR 0037 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0037-instalador-fuos.md).
+`fooos`, el instalador de foo.
 
 Va en tres etapas, todas hechas.
 
@@ -18,13 +18,13 @@ sh install/get.sh update              # actualizar (trae el código nuevo y repi
 sh install/get.sh install -- --dry-run --compositor none   # lo que sigue a `--` va a `fooos setup`
 ```
 
-Baja el código a `~/.local/share/foo/src`, compila `fooos` y corre `fooos setup`. **En el live ISO de Arch o CachyOS** (un equipo sin nada instalado, como root) corre `fooos install`, que instala el sistema completo. Si foo ya está, pregunta si actualizar o reinstalar. `FOO_REF` fija una rama, etiqueta o commit; `FOO_SRC` cambia la carpeta. Decisiones: [ADR 0044 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0044-instalacion-de-una-linea.md).
+Baja el código a `~/.local/share/foo/src`, compila `fooos` y corre `fooos setup`. **En el live ISO de Arch o CachyOS** (un equipo sin nada instalado, como root) corre `fooos install`, que instala el sistema completo. Si foo ya está, pregunta si actualizar o reinstalar. `FOO_REF` fija una rama, etiqueta o commit; `FOO_SRC` cambia la carpeta.
 
 ## `fooos install`
 
-Con una terminal de verdad abre un **asistente** (pantalla con teclas: ↑↓, Espacio para marcar, Enter para seguir, Esc para volver) donde se elige el teclado, el escritorio, la terminal, los navegadores, los gestores de archivos y editores, los extras, el usuario (**con o sin `sudo`**), las contraseñas, el nombre de la máquina, la zona, el idioma y el disco. Elegir ahí **no borra nada**: después se muestra el plan y hay que escribir la ruta del disco. `--no-tui` (o `--yes`, o sin terminal) pregunta en texto como siempre. Decisiones: [ADR 0045 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0045-instalador-guiado.md).
+Con una terminal de verdad abre un **asistente** (pantalla con teclas: ↑↓, Espacio para marcar, Enter para seguir, Esc para volver) donde se elige el teclado, el escritorio, la terminal, los navegadores, los gestores de archivos y editores, los extras, el usuario (**con o sin `sudo`**), las contraseñas, el nombre de la máquina, la zona, el idioma y el disco. Elegir ahí **no borra nada**: después se muestra el plan y hay que escribir la ruta del disco. `--no-tui` (o `--yes`, o sin terminal) pregunta en texto como siempre.
 
-Opciones nuevas: `--no-sudo` (root queda activo con su contraseña; con `--password-stdin`, la de root va en la segunda línea), `--terminal alacritty|kitty|foot|wezterm|ghostty`, `--minimal` y `--shell bash|zsh|fish`, `--prompt foo|starship` y `--agents claude-code,codex,gemini-cli,opencode,claude-desktop,codex-app` (con alguno de terminal se instala y configura Engram y se enlazan las skills de foo; ver [ADR 0048 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0048-agentes-engram-y-skills.md)), `--with a,b,c` (paquetes extra; los que no estén en pacman se saltean con aviso; `aur:nombre`, por ejemplo `aur:zen-browser-bin`, se construye con `makepkg`).
+Opciones nuevas: `--no-sudo` (root queda activo con su contraseña; con `--password-stdin`, la de root va en la segunda línea), `--terminal alacritty|kitty|foot|wezterm|ghostty`, `--minimal` y `--shell bash|zsh|fish`, `--prompt foo|starship` y `--agents claude-code,codex,gemini-cli,opencode,claude-desktop,codex-app` (con alguno de terminal se instala y configura Engram y se enlazan las skills de foo), `--with a,b,c` (paquetes extra; los que no estén en pacman se saltean con aviso; `aur:nombre`, por ejemplo `aur:zen-browser-bin`, se construye con `makepkg`).
 
 Corre **desde el live ISO** (el pendrive que hace `fooos usb`), como root, y deja un sistema completo con foo.
 

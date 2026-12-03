@@ -1,6 +1,6 @@
 # Lanzador
 
-Es el de los artboards «Launcher» (aplicaciones, emojis y paquetes) y «LauncherInstall» (instalar con polkit adentro del lanzador y el portapapeles de cliphist) del canvas de diseño: una tarjeta de 640 px con el campo de búsqueda, las pestañas, los resultados y un pie que dice qué hace Enter. Decisión: [ADR 0016](adr/0016-launcher-from-design.md). Antes: los ADR 0008, 0010, 0011 y 0012 de Fu (aplicaciones, ventanas y archivos, pestañas y paquetes, emojis).
+Es el de los artboards «Launcher» (aplicaciones, emojis y paquetes) y «LauncherInstall» (instalar con polkit adentro del lanzador y el portapapeles de cliphist) del canvas de diseño: una tarjeta de 640 px con el campo de búsqueda, las pestañas, los resultados y un pie que dice qué hace Enter. Decisión: [ADR 0016](adr/0016-launcher-from-design.md).
 
 ## En la pantalla
 

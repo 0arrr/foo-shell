@@ -17,7 +17,7 @@ use foo_compositor::{connect_or_detached, Error};
 use foo_i18n::t;
 use serde_json::json;
 
-use crate::{fud_request, print_json, CliError};
+use crate::{food_request, print_json, CliError};
 
 /// Lo más que se puede esperar antes de capturar.
 const MAX_DELAY: u64 = 60;
@@ -89,7 +89,7 @@ fn tilde(path: &Path, home: &Path) -> String {
 }
 
 fn tool(action: &str, json: bool) -> Result<(), CliError> {
-    fud_request(&json!({ "request": "screenshot_tool", "action": action })).map(|_| {
+    food_request(&json!({ "request": "screenshot_tool", "action": action })).map(|_| {
         if json {
             println!("{}", json!({ "ok": true }));
         }

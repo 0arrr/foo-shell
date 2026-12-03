@@ -12,7 +12,7 @@ use foo_i18n::t;
 use foo_system::Error as SystemError;
 use serde_json::json;
 
-use crate::{fud_request, print_json, CliError};
+use crate::{food_request, print_json, CliError};
 
 /// Las acciones, en el orden del menú.
 const ACTIONS: [&str; 6] = ["lock", "suspend", "hibernate", "logout", "reboot", "off"];
@@ -34,7 +34,7 @@ fn run(args: &[&str], json: bool) -> Result<(), CliError> {
 }
 
 fn menu(action: &str, json: bool) -> Result<(), CliError> {
-    fud_request(&json!({ "request": "power_menu", "action": action })).map(|_| {
+    food_request(&json!({ "request": "power_menu", "action": action })).map(|_| {
         if json {
             println!("{}", json!({ "ok": true }));
         }

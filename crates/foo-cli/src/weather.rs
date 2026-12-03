@@ -10,7 +10,7 @@ use foo_i18n::t;
 use foo_system::weather::{self, Place, Settings};
 use serde_json::json;
 
-use crate::{nudge_fud, print_json, CliError};
+use crate::{nudge_food, print_json, CliError};
 
 /// Comandos `foo weather ...`. `None` si `words` no es uno de ellos.
 pub fn command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
@@ -99,7 +99,7 @@ fn set_city(text: &str, json: bool) -> Result<(), CliError> {
         c.weather.longitude = Some(place.longitude);
     })?;
     // `food` vigila la configuración y lo pide solo; esto es para que no espere a su próxima vuelta.
-    nudge_fud(r#"{"request":"weather_refresh"}"#);
+    nudge_food(r#"{"request":"weather_refresh"}"#);
     if json {
         return print_json(&json!({ "ok": true, "place": place }));
     }

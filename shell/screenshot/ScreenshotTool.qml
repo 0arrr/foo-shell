@@ -99,7 +99,7 @@ Scope {
     Timer {
         id: captureTimer
         onTriggered: {
-            shot.command = [win.foo.fuBin, "screenshot", win.mode, "--json"]
+            shot.command = [win.foo.fooBin, "screenshot", win.mode, "--json"]
                 .concat(win.output === "copy" ? ["--copy-only"] : []);
             shot.withDelay = win.delay > 0;
             shot.running = true;
@@ -138,7 +138,7 @@ Scope {
     // Dónde se guardan, para el aviso (`foo screenshot folder`).
     Process {
         id: folderProc
-        command: [win.foo.fuBin, "screenshot", "folder", "--json"]
+        command: [win.foo.fooBin, "screenshot", "folder", "--json"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try { win.folder = JSON.parse(text).display || win.folder; } catch (e) {}

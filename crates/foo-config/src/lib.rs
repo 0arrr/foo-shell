@@ -103,11 +103,12 @@ pub struct Bar {
 }
 
 impl Bar {
-    /// Si la barra que se dibuja es la del diseño (`modular` o `solid`, arriba): esa lee `bar.modules`.
-    /// Con `fill` o `notch`, o en otro borde, es la de antes y lee `bar.layout`. Es la misma cuenta
-    /// que hace `shell/shell.qml` (`designBar`).
+    /// Si la barra que se dibuja es la del diseño (`modular` o `solid`, arriba o abajo): esa lee
+    /// `bar.modules`. Con `fill` o `notch`, o a la izquierda o la derecha, es la de antes y lee
+    /// `bar.layout`. Es la misma cuenta que hace `shell/shell.qml` (`designBar`).
     pub fn uses_design(&self) -> bool {
-        matches!(self.style, BarStyle::Modular | BarStyle::Solid) && self.position == BarPosition::Top
+        matches!(self.style, BarStyle::Modular | BarStyle::Solid)
+            && matches!(self.position, BarPosition::Top | BarPosition::Bottom)
     }
 }
 
@@ -671,7 +672,7 @@ impl NotificationPosition {
 /// subagentes. Lo que hace cada uno lo guarda `food` (también cuándo se duerme); acá solo se elige
 /// dónde se muestran.
 ///
-/// Sin `deny_unknown_fields` a propósito: una configuración vieja con `companion` (la de Fugy, con
+/// Sin `deny_unknown_fields` a propósito: una configuración vieja con `companion` (la de la mascota de antes, con
 /// `mode`, `scale`, `skin` y `sleep_after`) se sigue leyendo. Lo que coincide (`enabled`, `corner`,
 /// `connect_agents`) se queda, lo demás se ignora, y al guardar queda como `foodies`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1129,7 +1130,7 @@ pub struct Config {
     pub language: Language,
     pub bar: Bar,
     pub launcher: Launcher,
-    /// Antes `companion` (Fu): se lee con los dos nombres y se guarda como `foodies`.
+    /// Antes `companion`: se lee con los dos nombres y se guarda como `foodies`.
     #[serde(alias = "companion")]
     pub foodies: Foodies,
     pub notifications: Notifications,
@@ -1368,7 +1369,11 @@ mod tests {
         bar.style = BarStyle::Fill;
         assert!(!bar.uses_design());
         bar.style = BarStyle::Modular;
+        bar.position = BarPosition::Bottom;
+        assert!(bar.uses_design());
         bar.position = BarPosition::Left;
+        assert!(!bar.uses_design());
+        bar.position = BarPosition::Right;
         assert!(!bar.uses_design());
     }
 
@@ -2048,7 +2053,7 @@ mod tests {
             ("foodies.corner", "centro"),
             ("foodies.corner", "bottom_right"),
             ("foodies.corner", "BottomRight"),
-            // Las claves de Fugy ya no existen.
+            // Las claves de la mascota de antes ya no existen.
             ("foodies.skin", "dots-robot"),
             ("foodies.mode", "overlay"),
             ("foodies.scale", "3"),
@@ -2063,7 +2068,7 @@ mod tests {
 
     #[test]
     fn an_old_companion_config_loads_as_foodies() {
-        // La configuración de Fugy (Fu): lo que coincide se queda, lo demás se ignora.
+        // La configuración de la mascota de antes: lo que coincide se queda, lo demás se ignora.
         let file = temp("foodies-migration");
         let old = r#"{
             "companion": {

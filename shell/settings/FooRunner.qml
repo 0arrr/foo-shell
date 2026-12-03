@@ -7,7 +7,7 @@ import Quickshell.Io
 
 QtObject {
     id: root
-    readonly property string fuBin: Quickshell.env("FOO_BIN") || "foo"
+    readonly property string fooBin: Quickshell.env("FOO_BIN") || "foo"
 
     property Component job: Component {
         Process {
@@ -34,7 +34,7 @@ QtObject {
     }
 
     function start(args, cb, parse) {
-        const p = job.createObject(root, { command: [fuBin].concat(args).concat(parse ? ["--json"] : []), done: cb, parse: parse });
+        const p = job.createObject(root, { command: [fooBin].concat(args).concat(parse ? ["--json"] : []), done: cb, parse: parse });
         p.running = true;
     }
     function json(args, cb) { start(args, cb, true); }

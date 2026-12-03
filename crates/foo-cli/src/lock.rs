@@ -10,7 +10,7 @@
 use foo_i18n::t;
 use serde_json::json;
 
-use crate::{fud_request, print_json, CliError};
+use crate::{food_request, print_json, CliError};
 
 /// Comandos `foo lock ...`. `None` si `words` no es uno de ellos.
 pub fn command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
@@ -21,14 +21,14 @@ pub fn command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
 fn run(args: &[&str], json: bool) -> Result<(), CliError> {
     match args {
         [] | ["now"] => {
-            fud_request(&json!({ "request": "lock" }))?;
+            food_request(&json!({ "request": "lock" }))?;
             if json {
                 return print_json(&json!({ "ok": true }));
             }
             Ok(())
         }
         ["status"] => {
-            let reply = fud_request(&json!({ "request": "lock_state" }))?;
+            let reply = food_request(&json!({ "request": "lock_state" }))?;
             let locked = reply["ok"]["locked"].as_bool().unwrap_or(false);
             if json {
                 return print_json(&json!({ "locked": locked }));

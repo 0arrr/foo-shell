@@ -11,7 +11,7 @@ Item {
 
     required property var foo       // FooClient: la configuración que informa food
 
-    readonly property string fuBin: Quickshell.env("FOO_BIN") || "foo"
+    readonly property string fooBin: Quickshell.env("FOO_BIN") || "foo"
     // Lo último que se pidió y todavía no llegó de vuelta desde food: los controles lo muestran para
     // no saltar. Se limpia cuando food informa la configuración (si el pedido falló, vuelve el valor
     // real).
@@ -46,7 +46,7 @@ Item {
 
     function next() {
         if (worker.running || queue.length === 0) return;
-        worker.command = [fuBin].concat(queue[0].args);
+        worker.command = [fooBin].concat(queue[0].args);
         queue = queue.slice(1);
         worker.running = true;
     }

@@ -13,7 +13,7 @@ import Quickshell.Io
 Scope {
     id: root
 
-    required property var foo        // FooClient: act(), fuBin
+    required property var foo        // FooClient: act(), fooBin
     property var polkit: null        // AuthDialog: flow y pending
 
     // Hay algo para mostrar en el lanzador.
@@ -90,7 +90,7 @@ Scope {
     }
     Process {
         id: status
-        command: [root.foo.fuBin, "package", "status"].concat(root.verb === "remove" ? ["--remove"] : [])
+        command: [root.foo.fooBin, "package", "status"].concat(root.verb === "remove" ? ["--remove"] : [])
             .concat([root.name, "--json"])
         stdout: StdioCollector {
             onStreamFinished: {

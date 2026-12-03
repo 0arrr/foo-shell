@@ -15,7 +15,7 @@ La configuración que foo deja en cada compositor. La de niri la escriben `fooos
 `fooos setup` copia los tres archivos a `~/.config/niri/` y los incluye **al final** de `config.kdl`, en ese orden, seguidos de `~/.config/foo/export/niri.kdl` (los colores del tema). Si no hay `config.kdl`, parte del de niri por defecto (`/usr/share/doc/niri/default-config.kdl`). En `config.kdl`:
 
 - comenta con `// foo:` los atajos cuyas teclas define `foo-binds.kdl` (niri no arranca con una tecla repetida), también los de varias líneas;
-- comenta `spawn-at-startup "waybar"` (foo trae su barra) y los `include` viejos (`foo.kdl`, `foo-windows.kdl`, `foo-power.kdl` y los de Fu);
+- comenta `spawn-at-startup "waybar"` (foo trae su barra) y los `include` viejos (`foo.kdl`, `foo-windows.kdl`, `foo-power.kdl`);
 - guarda el original en `config.kdl.foo-backup` (la primera vez). Correrlo de nuevo no cambia nada.
 
 `fooos install` hace lo mismo sobre la config por defecto de niri, para el usuario nuevo. `tools/check-niri.py` lo comprueba y lo valida con `niri validate` sin tocar la config de la máquina.

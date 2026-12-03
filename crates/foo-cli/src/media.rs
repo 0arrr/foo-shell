@@ -9,7 +9,7 @@ use foo_system::media::{Action, Client, LoopStatus, Media, PlaybackState, Player
 use foo_system::Error as SystemError;
 use serde_json::json;
 
-use crate::{nudge_fud, print_json, CliError};
+use crate::{nudge_food, print_json, CliError};
 
 /// Comandos `foo media ...`. `None` si `words` no es uno de ellos.
 pub fn command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
@@ -195,7 +195,7 @@ fn players(json: bool) -> Result<(), CliError> {
 fn control(action: Action, player: Option<&str>, json: bool) -> Result<(), CliError> {
     let id = Client::connect()?.control(action, player)?;
     // La UI se entera ya, sin esperar al próximo ciclo de `food` (si no corre, no pasa nada).
-    nudge_fud(r#"{"request":"media","fresh":true}"#);
+    nudge_food(r#"{"request":"media","fresh":true}"#);
     if json {
         return print_json(&json!({ "ok": true, "player": id }));
     }

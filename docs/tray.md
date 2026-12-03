@@ -1,6 +1,6 @@
 # Bandeja del sistema
 
-Los íconos de las aplicaciones que se quedan abiertas (Discord, Steam, un cliente de sincronización...) aparecen en la barra, entre los mini-foodies y las pastillas. Decisiones: [ADR 0022 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0022-bandeja-del-sistema.md).
+Los íconos de las aplicaciones que se quedan abiertas (Discord, Steam, un cliente de sincronización...) aparecen en la barra, entre los mini-foodies y las pastillas.
 
 - **Clic izquierdo:** la acción principal de la aplicación (abrir su ventana, por ejemplo).
 - **Clic derecho:** su menú. Un clic en una entrada la ejecuta y cierra el menú; `Esc` o un clic afuera lo cierran. Los submenús se abren con un clic y se vuelve con «Atrás».

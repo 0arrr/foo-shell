@@ -166,7 +166,7 @@ PanelWindow {
 
             Process {
                 id: lister
-                command: [win.foo.fuBin, "wallpaper", "list", "--json"]
+                command: [win.foo.fooBin, "wallpaper", "list", "--json"]
                 running: true
                 stdout: StdioCollector {
                     onStreamFinished: {
@@ -186,7 +186,7 @@ PanelWindow {
             // Los colores de cada imagen (segundo pedido, más lento la primera vez).
             Process {
                 id: tinter
-                command: [win.foo.fuBin, "wallpaper", "list", "--json", "--colors"]
+                command: [win.foo.fooBin, "wallpaper", "list", "--json", "--colors"]
                 running: root.loaded && root.all.length > 0 && root.all.length <= 600
                 stdout: StdioCollector {
                     onStreamFinished: {

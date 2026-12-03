@@ -110,7 +110,7 @@ add_repo() {
         "$SERVER" | $SUDO tee -a /etc/pacman.conf >/dev/null
 }
 
-# El camino viejo (ADR 0044 de Fu): bajar el código y compilar fooos acá.
+# El camino de código fuente: bajar el código y compilar fooos acá.
 from_source() {
     for tool in git cargo cc; do
         have "$tool" || $SUDO pacman -Sy --needed --noconfirm git rust gcc

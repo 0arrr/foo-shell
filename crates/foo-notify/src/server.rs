@@ -520,7 +520,7 @@ mod tests {
     }
 
     #[test]
-    fn parses_the_hints_fu_uses() {
+    fn parses_the_hints_foo_uses() {
         let img = images("hints");
         let mut hints = HashMap::new();
         hints.insert("urgency".to_string(), value(2u8));

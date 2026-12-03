@@ -38,7 +38,7 @@ Lo que entró a `main` después de la 0.1.0. Ninguna migración: si ya guardaste
 
 ## 0.1.0 — 2026-11-30
 
-La primera versión publicada de foo Shell: la continuación de Fu, con la UI de los artboards del diseño Material 3.
+La primera versión publicada de foo Shell, con la UI de los artboards del diseño Material 3.
 
 - **Núcleo** (`food`, `foo`): el modelo común de compositor (niri primero; Hyprland y Umbriel), configuración, temas con colores para GTK, Qt, kitty y foot, clima de Open-Meteo, pantalla y luz nocturna, red, Bluetooth, sonido por aplicación, notificaciones, energía, atajos, dock, capturas, bloqueo e inactividad. Todo con `--json`.
 - **UI** (Quickshell): barra con notch y módulos configurables, ajustes (14 páginas), launcher con emojis, paquetes y portapapeles, notificaciones y OSD, dock, barra de capturas, pantalla de bloqueo, menú de energía, inicio de sesión de SDDM y los foodies (las mascotas de los agentes de IA).

@@ -46,7 +46,7 @@ PanelWindow {
     onShownChanged: if (shown) infoProc.running = true
     Process {
         id: infoProc
-        command: [win.foo.fuBin, "power", "info", "--json"]
+        command: [win.foo.fooBin, "power", "info", "--json"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try { win.info = JSON.parse(text); } catch (e) { win.info = null; }

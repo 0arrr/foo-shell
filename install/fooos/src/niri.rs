@@ -5,7 +5,7 @@
 //! defecto). Lo que se hace con `config.kdl`:
 //! - se comentan los atajos cuyas teclas define `foo-binds.kdl` (niri no arranca con una tecla
 //!   repetida), también los de varias líneas;
-//! - se comenta `spawn-at-startup "waybar"` (foo trae su barra) y los `include` viejos de foo y de Fu;
+//! - se comenta `spawn-at-startup "waybar"` (foo trae su barra) y los `include` viejos de foo;
 //! - se agregan los `include` de foo al final (lo incluido después pisa lo de arriba).
 //!
 //! Nada se borra: las líneas quedan comentadas con `// foo:` y hay una copia del original. Correrlo
@@ -20,7 +20,7 @@ use std::path::Path;
 pub const FILES: [&str; 3] = ["foo-layout.kdl", "foo-rules.kdl", "foo-binds.kdl"];
 
 /// Lo que se comenta en `config.kdl`: lo reemplaza foo.
-const REPLACED_INCLUDES: [&str; 4] = ["foo.kdl", "foo-windows.kdl", "foo-power.kdl", "fu.kdl"];
+const REPLACED_INCLUDES: [&str; 3] = ["foo.kdl", "foo-windows.kdl", "foo-power.kdl"];
 
 const MARK: &str = "// foo: ";
 
@@ -147,7 +147,7 @@ pub fn merge(config: &str, foo_binds: &str, export_file: Option<&str>) -> Merged
         let replaced_include =
             code.strip_prefix("include \"").and_then(|r| r.strip_suffix('"')).is_some_and(|path| {
                 let name = path.rsplit('/').next().unwrap_or(path);
-                REPLACED_INCLUDES.contains(&name) || path.ends_with("/fu/export/niri.kdl")
+                REPLACED_INCLUDES.contains(&name)
             });
         let waybar = code.starts_with("spawn-at-startup") && code.contains("\"waybar\"");
         if is_active(line) && (replaced_include || waybar) {
@@ -247,7 +247,7 @@ mod tests {
 
     #[test]
     fn conflicting_binds_waybar_and_old_includes_are_commented_and_ours_added() {
-        let config = "spawn-at-startup \"waybar\"\nbinds {\n    Mod+Q { close-window; }\n    Mod+Ctrl+1 { move-column-to-workspace 1; }\n    Mod+T hotkey-overlay-title=\"x\" {\n        spawn \"alacritty\";\n    }\n    Mod+D { spawn \"fuzzel\"; }\n}\ninclude \"fu.kdl\"\ninclude \"/home/u/.config/fu/export/niri.kdl\"\n";
+        let config = "spawn-at-startup \"waybar\"\nbinds {\n    Mod+Q { close-window; }\n    Mod+Ctrl+1 { move-column-to-workspace 1; }\n    Mod+T hotkey-overlay-title=\"x\" {\n        spawn \"alacritty\";\n    }\n    Mod+D { spawn \"fuzzel\"; }\n}\ninclude \"foo.kdl\"\n";
         let m = merge(config, BINDS, Some("/home/u/.config/foo/export/niri.kdl"));
         assert!(m.changed);
         assert_eq!(m.dropped, ["Mod+Q", "Mod+Ctrl+1", "Mod+T"]);
@@ -260,10 +260,7 @@ mod tests {
             m.text
         );
         assert!(m.text.contains("    Mod+D { spawn \"fuzzel\"; }"), "lo que no choca queda");
-        assert!(
-            m.text.contains("// foo: include \"fu.kdl\"")
-                && m.text.contains("// foo: include \"/home/u/.config/fu/export/niri.kdl\"")
-        );
+        assert!(m.text.contains("// foo: include \"foo.kdl\""));
         assert!(m.text.ends_with("include \"foo-layout.kdl\"\ninclude \"foo-rules.kdl\"\ninclude \"foo-binds.kdl\"\ninclude \"/home/u/.config/foo/export/niri.kdl\"\n"), "{}", m.text);
     }
 

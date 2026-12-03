@@ -58,11 +58,11 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 <div class="wrap">
 <header>
   <h1>foo frente al diseño</h1>
-  <p class="lead">Cada artboard del canvas «Menú de energía Material 3» al lado de lo que dibuja hoy foo, corriendo en un niri anidado y aislado (30 de noviembre de 2026). Salvo los foodies, la UI sigue siendo la de Fu: no se parece al diseño en ninguna pantalla.</p>
+  <p class="lead">Cada artboard del canvas «Menú de energía Material 3» al lado de lo que dibuja hoy foo, corriendo en un niri anidado y aislado (30 de noviembre de 2026). Salvo los foodies, la UI era la de antes: no se parece al diseño en ninguna pantalla.</p>
 </header>
 
 <section class="verdict" aria-label="Resumen">
-  <div class="tile"><span class="chip bad">Lejos</span><b>Menú de energía, launcher, barra, configuración, notificaciones, inicio de sesión</b><span>Existen, pero con el aspecto de Fu.</span></div>
+  <div class="tile"><span class="chip bad">Lejos</span><b>Menú de energía, launcher, barra, configuración, notificaciones, inicio de sesión</b><span>Existen, pero con el aspecto de antes.</span></div>
   <div class="tile"><span class="chip bad">No existe</span><b>Dock, capturas, bloqueo, inactividad, portapapeles, instalar desde el launcher</b><span>No hay pantalla en <code>shell/</code> o no se pudo mostrar.</span></div>
   <div class="tile"><span class="chip ok">Cerca</span><b>Foodies</b><span>Usan el motor de dibujo del diseño; falta el resto de la escena.</span></div>
 </section>
@@ -86,7 +86,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   <div class="screen-head"><h2 id="base">Lo que cambia en todas las pantallas</h2><span class="chip bad">Base</span></div>
   <p>Cuatro diferencias de base explican casi todo lo demás. Arreglarlas primero acerca todas las pantallas de una vez.</p>
   <ul class="diff">
-    <li><b>Colores.</b> El diseño es Material 3 violeta oscuro: surface <code>#1D1B20</code>, contenedores <code>#2B2930</code> y <code>#36343B</code>, primary <code>#D0BCFF</code>, secondaryContainer <code>#4A4458</code>. foo arranca con el tema «foo» de Fu: base <code>#090f10</code>, surface <code>#1b2122</code> y acento cian <code>#8de4f5</code> (los colores de la barra de Taurus), con bordes de color.</li>
+    <li><b>Colores.</b> El diseño es Material 3 violeta oscuro: surface <code>#1D1B20</code>, contenedores <code>#2B2930</code> y <code>#36343B</code>, primary <code>#D0BCFF</code>, secondaryContainer <code>#4A4458</code>. foo arranca con el tema «foo»: base <code>#090f10</code>, surface <code>#1b2122</code> y acento cian <code>#8de4f5</code> (los colores de la barra de Taurus), con bordes de color.</li>
     <li><b>Letra.</b> El diseño usa Roboto Flex (400/500). foo usa Adwaita Mono por defecto: todo se ve monoespaciado y en negrita.</li>
     <li><b>Íconos.</b> El diseño usa íconos de trazo de 24 px (stroke 2, puntas redondeadas). foo usa la fuente Symbols Nerd Font en 22 lugares del QML.</li>
     <li><b>Formas.</b> El diseño usa radios grandes (28 diálogos, 20 mosaicos, 16 filas, 28 la búsqueda), sin bordes y con sombra. foo usa radios de 10 a 22 y bordes finos de color.</li>
@@ -196,7 +196,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   <div class="screen-head"><h2 id="greeter">Inicio de sesión</h2><span class="chip bad">Lejos</span></div>
   <div class="pair">
     <figure><img src="design/Greeter.png" alt="Diseño: hora grande, tarjeta con avatar, contraseña y sesión" loading="lazy"><figcaption>Diseño · Greeter.dc.html</figcaption></figure>
-    <div class="missing">foo trae un tema de SDDM (<code>sddm/foo/Main.qml</code>) con el estilo de Fu: cian <code>#8de4f5</code>, Adwaita Mono y Robotín reaccionando. No se capturó (SDDM no corre dentro del niri anidado).</div>
+    <div class="missing">foo trae un tema de SDDM (<code>sddm/foo/Main.qml</code>) con su propio estilo: cian <code>#8de4f5</code>, Adwaita Mono y Robotín reaccionando. No se capturó (SDDM no corre dentro del niri anidado).</div>
   </div>
   <ul class="diff">
     <li>El diseño: hora de 96 px finita, fecha, tarjeta de radio 28 con avatar de iniciales, «Cambiar de usuario», contraseña con borde primary, botón redondo con flecha, selector de sesión y los botones Suspender, Reiniciar y Apagar abajo a la derecha. El fondo es un degradé violeta y bordó.</li>

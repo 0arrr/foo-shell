@@ -5,7 +5,7 @@
 
 ## Contexto
 
-El menú de energía venía de Fu: cuatro botones en fila (Apagar, Reiniciar, Suspender, Cerrar sesión), números del 1 al 4 y ninguna confirmación. El diseño (artboard «Main.dc.html») es otra cosa:
+El menú de energía de antes tenía cuatro botones en fila (Apagar, Reiniciar, Suspender, Cerrar sesión), números del 1 al 4 y ninguna confirmación. El diseño (artboard «Main.dc.html») es otra cosa:
 
 - una tarjeta Material 3 de 504 px;
 - un encabezado con `usuario@equipo · encendido hace …`;
@@ -46,7 +46,7 @@ La base visual (colores M3, letra, íconos) ya estaba ([ADR 0007](0007-material-
   - qué comando corre cada acción (`lock` con y sin sesión, `hibernate`);
   - cómo se leen `/proc/uptime` y la respuesta de `CanHibernate`, y el texto del tiempo encendido;
   - `power.countdown` con su valor por defecto y su rango.
-- `foo power info` en la máquina de desarrollo: `arao@fu`, el tiempo encendido real y `can_hibernate: false`, lo que logind contesta acá.
+- `foo power info` en la máquina de desarrollo: `arao@foo`, el tiempo encendido real y `can_hibernate: false`, lo que logind contesta acá.
 - `tools/power-sheet.sh` (qml6 offscreen, `foo` de mentira que no ejecuta nada): menú, menú sin hibernar, confirmación de Reiniciar y de Apagar, y «Apagando…», en español y en inglés (`docs/media/power/`). Comparado con el artboard: medidas, colores por rol, textos y orden coinciden.
 - En un niri anidado y aislado, con Quickshell de verdad, `systemctl` y `loginctl` de mentira y el menú solo abierto y cerrado: se ve igual que en la hoja, con Hibernar apagado porque logind dice que no (`docs/media/power/real-niri-power-menu.png`).
 

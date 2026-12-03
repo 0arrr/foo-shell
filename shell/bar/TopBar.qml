@@ -1,4 +1,4 @@
-// La ventana de la barra del diseño: arriba de todo, reserva la franja (44 px con el alto por defecto) y deja pasar los clics salvo donde
+// La ventana de la barra del diseño: arriba de todo (o abajo, con `bar.position` «bottom»), reserva la franja (44 px con el alto por defecto) y deja pasar los clics salvo donde
 // hay algo (o en todo, con un panel abierto, para plegarlo con un clic afuera). El contenido es
 // TopBarContent.qml (docs/adr/0009-identical-to-design.md).
 import QtQuick
@@ -16,7 +16,8 @@ PanelWindow {
     property var agent: null
     property var notify: null
 
-    anchors { top: true; left: true; right: true }
+    readonly property bool atBottom: (foo.config.bar.position || "top") === "bottom"
+    anchors { top: !atBottom; bottom: atBottom; left: true; right: true }
     implicitHeight: 560
     exclusiveZone: content.stripH
     color: "transparent"
@@ -45,7 +46,7 @@ PanelWindow {
         trayComponent: Component {
             TrayItems {
                 palette_: ({ surface: win.theme.colors.surfaceContainerHighest, accent: win.theme.colors.primary, base: win.theme.colors.base })
-                edge: "top"
+                edge: win.atBottom ? "bottom" : "top"
                 itemSize: 28; glyphSize: 16; itemRadius: 14; gap: 2
             }
         }

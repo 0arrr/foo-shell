@@ -8,24 +8,16 @@
 
 ## Qué es foo
 
-Shell para Wayland (niri primero; Hyprland después) y CLI, sobre Arch Linux. Repo: [github.com/0x0ar/foo](https://github.com/0x0ar/foo). Es la **continuación de Fu** ([github.com/0x0ar/fu](https://github.com/0x0ar/fu)), un repo aparte con nombres nuevos:
+Shell para Wayland (niri primero; Hyprland después) y CLI, sobre Arch Linux. Repo: [github.com/0x0ar/foo](https://github.com/0x0ar/foo). Los nombres: `foo` (CLI), `food` (daemon), `fooos` (instalador) y `foo-shell` (UI); la configuración vive en `~/.config/foo` y el socket en `$XDG_RUNTIME_DIR/foo`; la mascota son los **foodies**, y el principal es **Robotín**.
 
-| Fu | foo |
-|---|---|
-| `fu` · `fud` · `fu-shell` · `fuos` | `foo` · `food` · `foo-shell` · `fooos` |
-| `~/.config/fu`, `$XDG_RUNTIME_DIR/fu` | `~/.config/foo`, `$XDG_RUNTIME_DIR/foo` |
-| Fugy (la mascota) | los **foodies**; el principal es **Robotín** |
-
-Antes de diseñar algo, fijate si Fu ya lo resolvió: su código está en GitHub y, en la máquina de desarrollo, su documentación (ADRs incluidos) en `/usr/share/doc/fu-shell/`. Traerlo es tarea de la skill `foo-port-from-fu`.
-
-**Ojo:** en la máquina de desarrollo Fu está instalado y es el escritorio real de la persona. No confundas `fu` con `foo`, y no toques su sesión (ver `foo-develop`).
+**Ojo:** en la máquina de desarrollo foo está instalado y es el escritorio real de la persona. No toques su sesión (ver `foo-develop`).
 
 ## Reglas
 
 - Tres capas: la UI (`shell/`, QML) solo dibuja; el núcleo (`food`, `foo`, Rust) hace; lo de cada compositor va en su adaptador o en `compositors/<compositor>/`.
 - **Todo pasa por `foo`**, con `--json`. La salida `--json` es un contrato: sumar campos sí; cambiar o quitar, solo con un ADR.
-- Licencia **MIT**. De Serpantinum, Taurus u Omarchy se toman **ideas, nunca código**. De Fu sí se trae código (es MIT y del mismo autor).
-- **Todo nombre va en inglés:** funciones, métodos, tipos, variables, módulos, comandos y subcomandos del CLI, opciones, claves de configuración, estados e ids (también los de las especies de foodies), campos del JSON, nombres de archivos y carpetas, skills y subagentes. Lo que viene de Fu con nombre en español se renombra al portarlo.
+- Licencia **MIT**. De Serpantinum, Taurus u Omarchy se toman **ideas, nunca código**.
+- **Todo nombre va en inglés:** funciones, métodos, tipos, variables, módulos, comandos y subcomandos del CLI, opciones, claves de configuración, estados e ids (también los de las especies de foodies), campos del JSON, nombres de archivos y carpetas, skills y subagentes.
 - **Varios idiomas** ([ADR 0002](docs/adr/0002-i18n.md)): en el código no hay textos para personas, solo claves (`power-menu.title`) que viven en catálogos Fluent (`i18n/<locale>/foo.ftl`). Todo texto nuevo va en `es` (rioplatense) **y** en `en` en el mismo cambio; `--json` nunca se traduce. Skill `foo-i18n`.
 - **En español rioplatense:** comentarios, documentación y skills (son para quien desarrolla, no interfaz).
 - Cada decisión, un ADR (`docs/adr/NNNN-name.md`, nombre de archivo en inglés) con **Contexto, Decisión, Consecuencias y Cómo se probó**, que dice también **qué no se probó**.

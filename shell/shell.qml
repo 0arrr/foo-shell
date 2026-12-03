@@ -39,7 +39,7 @@ ShellRoot {
         target: notifyClient
         function onOsdRequested(kind, value, on) { osdState.request(kind, value, on); }
     }
-    Theme { id: fuTheme; palette: client.theme }
+    Theme { id: fooTheme; palette: client.theme }
     // La tipografía de toda la UI (`theme.font`): se copia al singleton `Fonts`.
     Binding {
         target: Fonts
@@ -69,7 +69,7 @@ ShellRoot {
             required property var modelData
             screen: modelData
             foo: client
-            palette_: fuTheme.colors
+            palette_: fooTheme.colors
         }
     }
 
@@ -80,7 +80,7 @@ ShellRoot {
             required property var modelData
             screen: modelData
             foo: client
-            palette_: fuTheme.colors
+            palette_: fooTheme.colors
         }
     }
 
@@ -89,7 +89,7 @@ ShellRoot {
         active: client.settingsOpen
         SettingsWindow {
             foo: client
-            palette_: fuTheme.colors
+            palette_: fooTheme.colors
             stats: statsClient
             media: mediaClient
         }
@@ -101,15 +101,16 @@ ShellRoot {
             required property var modelData
             screen: modelData
             foo: client
-            backdrop: fuTheme.base
-            accent: fuTheme.accent
+            backdrop: fooTheme.base
+            accent: fooTheme.accent
         }
     }
 
-    // La barra: la del diseño (TopBar, artboard «Topbar») con los estilos `modular` y `solid` arriba;
-    // la de antes (Bar) con `fill` o `notch`, o en otro borde (docs/adr/0009-identical-to-design.md).
+    // La barra: la del diseño (TopBar, artboard «Topbar») con los estilos `modular` y `solid`, arriba o
+    // abajo; la de antes (Bar) con `fill` o `notch`, o a la izquierda o la derecha
+    // (docs/adr/0009-identical-to-design.md, docs/adr/0036-design-bar-at-the-bottom.md).
     readonly property bool designBar: (client.config.bar.style === "modular" || client.config.bar.style === "solid")
-        && (client.config.bar.position || "top") === "top"
+        && ["top", "bottom"].indexOf(client.config.bar.position || "top") >= 0
     Variants {
         // `bar.monitors`: en cuáles va (vacío: en todos).
         model: root.designBar ? Quickshell.screens.filter(sc => {
@@ -120,7 +121,7 @@ ShellRoot {
             required property var modelData
             screen: modelData
             foo: client
-            theme: fuTheme
+            theme: fooTheme
             media: mediaClient
             stats: statsClient
             agent: agentClient
@@ -133,7 +134,7 @@ ShellRoot {
             required property var modelData
             screen: modelData
             foo: client
-            theme: fuTheme
+            theme: fooTheme
             agent: agentClient
             notify: notifyClient
             media: mediaClient
@@ -150,7 +151,7 @@ ShellRoot {
             screen: modelData
             foo: client
             notify: notifyClient
-            palette_: fuTheme.colors
+            palette_: fooTheme.colors
         }
     }
 
@@ -162,7 +163,7 @@ ShellRoot {
             screen: modelData
             foo: client
             osd: osdState
-            palette_: fuTheme.colors
+            palette_: fooTheme.colors
         }
     }
 
@@ -180,7 +181,7 @@ ShellRoot {
             screen: Quickshell.screens[0]
             foo: client
             agent: agentClient
-            palette_: fuTheme.colors
+            palette_: fooTheme.colors
         }
     }
 
@@ -197,7 +198,7 @@ ShellRoot {
             required property var modelData
             screen: modelData
             foo: client
-            palette_: fuTheme.colors
+            palette_: fooTheme.colors
             job: packageJob
         }
     }
@@ -229,7 +230,7 @@ ShellRoot {
             required property var modelData
             screen: modelData
             foo: client
-            palette_: fuTheme.colors
+            palette_: fooTheme.colors
             agent: agentClient
         }
     }
@@ -238,7 +239,7 @@ ShellRoot {
     AuthDialog {
         id: polkitAgent
         foo: client
-        palette_: fuTheme.colors
+        palette_: fooTheme.colors
         handledElsewhere: packageJob.handlesAuth
     }
 
@@ -250,7 +251,7 @@ ShellRoot {
             required property var modelData
             screen: modelData
             foo: client
-            palette_: fuTheme.colors
+            palette_: fooTheme.colors
             dock: dockClient
         }
     }
@@ -258,14 +259,14 @@ ShellRoot {
     // La barra de capturas (`foo screenshot`), en el monitor enfocado.
     ScreenshotTool {
         foo: client
-        palette_: fuTheme.colors
+        palette_: fooTheme.colors
     }
 
     // La pantalla de bloqueo (`foo lock`) y la inactividad (`idle.*`).
     Lock {
         id: screenLock
         foo: client
-        palette_: fuTheme.colors
+        palette_: fooTheme.colors
     }
     Idle {
         foo: client

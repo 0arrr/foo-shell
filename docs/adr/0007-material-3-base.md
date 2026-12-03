@@ -5,9 +5,9 @@
 
 ## Contexto
 
-La comparación de la UI con el canvas de diseño ([página](https://claude.ai/artifact/JKRq2kescx7NKSioCEBNqB), capturas en `docs/media/design/` y `docs/media/ui-current/`) mostró que, salvo los foodies, foo todavía dibuja como Fu. Cuatro cosas de base explican casi todas las diferencias:
+La comparación de la UI con el canvas de diseño ([página](https://claude.ai/artifact/JKRq2kescx7NKSioCEBNqB), capturas en `docs/media/design/` y `docs/media/ui-current/`) mostró que, salvo los foodies, foo todavía dibujaba como antes. Cuatro cosas de base explican casi todas las diferencias:
 
-- los colores: el tema `foo` de Fu era cian sobre casi negro, y el diseño es Material 3;
+- los colores: el tema `foo` era cian sobre casi negro, y el diseño es Material 3;
 - la letra: Adwaita Mono, cuando el diseño usa Roboto Flex;
 - los íconos: glifos de Symbols Nerd Font, cuando el diseño usa íconos de trazo;
 - las formas: radios chicos con bordes, cuando el diseño usa radios grandes sin borde.

@@ -72,7 +72,7 @@ Los nuevos en `system.ftl` (clima, perfil), `core.ftl` (`config-weather-*`, `com
 - `food` hace un pedido a Open-Meteo cada 30 minutos mientras el clima esté encendido; y relee `config.json` cada 5 s en ese hilo.
 - `System` tiene un campo más (`weather`); un `food` viejo no lo manda y la UI lo recibe con su valor por defecto.
 - `sddm/foo/Main.qml` no dibuja `background` todavía: `greeter sync` lo deja escrito para cuando la tarjeta lo use.
-- Encontrado de paso, **sin tocar**: `packaging/bin/foo-sddm enable` cambia `Current=` de `/etc/sddm.conf` a `fu` (`\1fu` en el `sed`), no a `foo`.
+- Encontrado de paso, **sin tocar**: `packaging/bin/foo-sddm enable` cambiaba `Current=` de `/etc/sddm.conf` a un nombre de tema que no era `foo` (el `sed`); ahora escribe `foo`.
 
 ## Cómo se probó
 

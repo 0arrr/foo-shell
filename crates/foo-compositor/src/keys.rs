@@ -426,7 +426,7 @@ binds {
     Super+Alt+E { spawn-sh "foo launcher toggle emoji"; }
     Mod+V { spawn "/usr/bin/foo" "launcher" "open" "clipboard"; }
     Mod+Q { close-window; }
-    Mod+P { spawn "fu" "launcher"; }
+    Mod+P { spawn "foo" "launcher"; }
 }
 other { Mod+N { spawn "foo" "files"; } }
 "#;

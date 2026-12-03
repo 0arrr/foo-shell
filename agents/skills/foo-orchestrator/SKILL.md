@@ -1,6 +1,6 @@
 ---
 name: foo-orchestrator
-description: Punto de entrada para cualquier pedido sobre foo Shell (este repositorio, sus programas foo, food, foo-shell y el instalador fooos, ~/.config/foo, los foodies o el diseño Material 3). Clasifica el pedido, elige la skill o el subagente de foo que corresponde y lo ejecuta. Usala primero ante cualquier tarea de foo, aunque parezca chica. No es para Fu (fu, fud, fuos) aunque esté instalado en la máquina.
+description: Punto de entrada para cualquier pedido sobre foo Shell (este repositorio, sus programas foo, food, foo-shell y el instalador fooos, ~/.config/foo, los foodies o el diseño Material 3). Clasifica el pedido, elige la skill o el subagente de foo que corresponde y lo ejecuta. Usala primero ante cualquier tarea de foo, aunque parezca chica.
 ---
 
 # Orquestador de foo
@@ -9,13 +9,12 @@ Antes de hacer nada, clasificá el pedido y mandalo a quien corresponde. Una dec
 
 ## 1. ¿Es de foo?
 
-Es de foo si nombra **foo**, `foo`, `food`, `foo-shell`, `fooos`, `~/.config/foo`, los **foodies** o Robotín, el canvas Material 3, o este repositorio. **Fu** (`fu`, `fud`, `fuos`, Fugy, `~/.config/fu`) es el proyecto anterior: si el pedido es sobre Fu tal como está instalado, no uses estas skills. Si es ambiguo («la barra», «el shell», «la mascota»), preguntá cuál.
+Es de foo si nombra **foo**, `foo`, `food`, `foo-shell`, `fooos`, `~/.config/foo`, los **foodies** o Robotín, el canvas Material 3, o este repositorio. Si es ambiguo («la barra», «el shell», «la mascota»), preguntá cuál.
 
 ## 2. ¿Qué se pide?
 
 | Si el pedido es… | Usá |
 |---|---|
-| Traer código, ADRs, documentación, skills o pruebas de Fu a foo (con los nombres nuevos) | skill **`foo-port-from-fu`** |
 | Cambiar cómo se ve o se comporta foo en la máquina: tema, fondo, barra, atajos, ajustes, el prompt | skill **`foo`** |
 | Instalar o actualizar foo: el one-liner, `fooos setup`, `fooos install`, el asistente | skill **`foo-install`** |
 | Publicar una versión: etiqueta, paquetes, el repositorio de pacman `[foo]`, el workflow de CI | skill **`foo-release`** |

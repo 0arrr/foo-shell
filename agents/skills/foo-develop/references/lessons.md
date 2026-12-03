@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 
-Heredadas de Fu (cada una salió de una prueba fallida allá y está en su ADR), con los nombres de foo. Las nuevas se agregan al final de su sección.
+Cada una salió de una prueba fallida y está en su ADR. Las nuevas se agregan al final de su sección.
 
 Cosas que costaron una prueba fallida. Cada una está también en su ADR.
 

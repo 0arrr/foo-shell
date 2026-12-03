@@ -202,7 +202,7 @@ mod tests {
     }
 
     #[test]
-    fn a_different_fu_command_does_not_count() {
+    fn a_different_foo_command_does_not_count() {
         let settings = json!({ "hooks": { "Stop": [{ "hooks": [{ "type": "command", "command": "foo agent status" }] }] } });
         let merged = merge_hooks(settings).unwrap();
         assert!(names(&merged).contains(&"Stop"));

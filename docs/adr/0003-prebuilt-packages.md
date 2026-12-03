@@ -5,7 +5,7 @@
 
 ## Contexto
 
-El one-liner de Fu ([ADR 0044 de Fu](https://github.com/0x0ar/fu)) instala `rust` y compila en la máquina: baja cientos de MB de herramientas y tarda minutos, y en el live ISO además necesita memoria. Es lo que más preocupa del núcleo en Rust. El lenguaje no es el problema: con Go o C++ pasaría lo mismo. El problema es **dónde** se compila.
+Instalar compilando en la máquina (el camino de código fuente del one-liner) instala `rust` y compila en la máquina: baja cientos de MB de herramientas y tarda minutos, y en el live ISO además necesita memoria. Es lo que más preocupa del núcleo en Rust. El lenguaje no es el problema: con Go o C++ pasaría lo mismo. El problema es **dónde** se compila.
 
 ## Decisión
 
@@ -15,7 +15,7 @@ El one-liner de Fu ([ADR 0044 de Fu](https://github.com/0x0ar/fu)) instala `rust
   - Paquetes: `foo-shell` (los binarios `foo`, `food`, `fooos` y la UI), y más adelante uno por pieza si conviene.
   - Arquitectura: `x86_64` primero; `aarch64` cuando haga falta.
   - Dónde: cada release de [0x0ar/foo](https://github.com/0x0ar/foo/releases) lleva los paquetes y la base `foo.db`. En `pacman.conf`: `Server = https://github.com/0x0ar/foo/releases/latest/download` (la última versión; GitHub redirige y pacman lo sigue). Con `FOO_REF=vX.Y.Z`: `…/releases/download/vX.Y.Z`. **A comprobar** en la fase 1 que pacman siga bien la redirección.
-  - El one-liner: `https://0x0ar.github.io/foo/install.sh` (GitHub Pages, como Fu).
+  - El one-liner: `https://0x0ar.github.io/foo/install.sh` (GitHub Pages).
 - **El one-liner** (`get.sh`, script POSIX corto) solo prepara el terreno:
   1. importa y firma localmente la clave de foo (`pacman-key --recv-keys` + `--lsign-key`, con la **huella fija en el script**);
   2. agrega `[foo]` a `/etc/pacman.conf`;

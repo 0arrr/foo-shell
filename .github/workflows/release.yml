@@ -66,7 +66,7 @@ jobs:
           printf '%s' "$FOO_GPG_PRIVATE_KEY" | gpg --batch --import
           fpr="$(gpg --with-colons --list-secret-keys | awk -F: '$1=="fpr"{print $10; exit}')"
           mkdir -p dist
-          # Solo el paquete de verdad: makepkg deja también foo-shell-debug-… (lección de Fu).
+          # Solo el paquete de verdad: makepkg deja también foo-shell-debug-….
           cp packaging/arch/foo-shell-[0-9]*.pkg.tar.zst dist/
           cd dist
           for pkg in *.pkg.tar.zst; do

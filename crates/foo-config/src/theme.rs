@@ -907,7 +907,7 @@ mod tests {
     }
 
     #[test]
-    fn resolve_applies_overrides_and_falls_back_to_fu_with_the_reason() {
+    fn resolve_applies_overrides_and_falls_back_to_foo_with_the_reason() {
         let _lock = script_lock();
         let dir = temp_dir("resolve");
         let mut config = Config::default();
@@ -970,7 +970,7 @@ mod tests {
     }
 
     #[test]
-    fn material_colors_map_to_the_six_of_fu() {
+    fn material_colors_map_to_the_six_of_foo() {
         let dark = parse_matugen(MATUGEN_JSON, "dark").unwrap();
         assert_eq!(
             (dark.base.as_str(), dark.surface.as_str(), dark.accent.as_str()),

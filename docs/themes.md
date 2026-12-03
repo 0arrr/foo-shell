@@ -1,6 +1,6 @@
 # Temas
 
-foo pinta toda su UI (barra, lanzador, menús, notificaciones, OSD, agente de polkit) con los **roles de color de Material 3**. Un tema trae seis colores obligatorios y, si quiere, el resto de los roles; los que falten se calculan a partir de los seis. Decisiones: [ADR 0025 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0025-temas.md) y [ADR 0007](adr/0007-material-3-base.md).
+foo pinta toda su UI (barra, lanzador, menús, notificaciones, OSD, agente de polkit) con los **roles de color de Material 3**. Un tema trae seis colores obligatorios y, si quiere, el resto de los roles; los que falten se calculan a partir de los seis. Decisión: [ADR 0007](adr/0007-material-3-base.md).
 
 | Color | Para qué |
 |---|---|
@@ -51,7 +51,7 @@ Cómo se arman los seis colores a partir de la paleta Material de `matugen`: `ba
 
 ## Otras apps
 
-Cada vez que cambian los colores (un fondo nuevo, `foo theme set`, `foo theme color`...), foo escribe archivos para otras apps. Solo escribe lo que cambió. `foo theme export` lo hace ahora (`--json` para scripts; lo hace aunque `theme.apps` esté apagado, porque se pidió a mano, pero respeta `theme.targets`). Con `theme.apps` en `false` no escribe nada. Decisiones: [ADR 0046 de Fu](https://github.com/0x0ar/fu/blob/main/docs/adr/0046-colores-para-otras-apps.md) (niri y Zen) y [ADR 0010](adr/0010-colors-for-gtk-qt-and-terminals.md) (GTK, Qt y terminales).
+Cada vez que cambian los colores (un fondo nuevo, `foo theme set`, `foo theme color`...), foo escribe archivos para otras apps. Solo escribe lo que cambió. `foo theme export` lo hace ahora (`--json` para scripts; lo hace aunque `theme.apps` esté apagado, porque se pidió a mano, pero respeta `theme.targets`). Con `theme.apps` en `false` no escribe nada. Decisión: [ADR 0010](adr/0010-colors-for-gtk-qt-and-terminals.md) (GTK, Qt y terminales).
 
 En Ajustes › Temas, la tarjeta «Otras apps» tiene el interruptor general «Aplicar a GTK, Qt y terminal» (`theme.apps`) y uno por app (`theme.targets.*`, ver [config.md](config.md#tema)):
 

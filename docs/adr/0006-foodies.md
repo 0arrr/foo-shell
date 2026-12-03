@@ -2,23 +2,23 @@
 
 - Estado: aceptada
 - Fecha: 2026-11-30
-- Reemplaza: el modelo de Fugy de Fu ([ADR 0017 de Fu](https://github.com/0x0ar/fu))
+- Reemplaza: el modelo de un solo robot con estados globales
 
 ## Contexto
 
-Fu tenía a Fugy: un solo robot en la barra con 8 estados globales (`idle`, `thinking`, `searching`, `coding`, `building`, `permission`, `success`, `error`) y un `task` de texto libre armado por el hook. El canvas de diseño (artboard «Mascotas de IA — m3-pets») propone otra cosa: un foodie por agente, ocho especies, trece estados, globos al cambiar de estado, etiqueta al pasar el mouse, mini-foodies y panel de agentes en la barra, y los subagentes como crías. Robotín (la especie `robot`) es el principal.
+Antes había una sola mascota: un robot en la barra con 8 estados globales (`idle`, `thinking`, `searching`, `coding`, `building`, `permission`, `success`, `error`) y un `task` de texto libre armado por el hook. El canvas de diseño (artboard «Mascotas de IA — m3-pets») propone otra cosa: un foodie por agente, ocho especies, trece estados, globos al cambiar de estado, etiqueta al pasar el mouse, mini-foodies y panel de agentes en la barra, y los subagentes como crías. Robotín (la especie `robot`) es el principal.
 
 ## Decisión
 
-- **Estados (13, ids en inglés):** `hello`, `idle`, `sleeping`, `thinking`, `reading`, `building`, `running`, `browsing`, `delegating`, `waiting`, `done`, `error`, `bye`. Equivalencias con Fu: `searching` → `reading`, `coding` → `building`, `building` → `running`, `permission` → `waiting`, `success` → `done`.
+- **Estados (13, ids en inglés):** `hello`, `idle`, `sleeping`, `thinking`, `reading`, `building`, `running`, `browsing`, `delegating`, `waiting`, `done`, `error`, `bye`. Equivalencias con los ocho estados globales de antes: `searching` → `reading`, `coding` → `building`, `building` → `running`, `permission` → `waiting`, `success` → `done`.
 - **`sleeping` lo calcula `food`**: un agente quieto (`idle` o `done`) durante 5 minutos se duerme, y `food` avisa a la UI cuando pasa (la UI no mira el reloj).
 - **Especies:** `robot`, `drop`, `cat`, `owl`, `ghost`, `bunny`, `octopus`, `mushroom`, en ese orden. `food` le da a cada sesión nueva la primera especie libre: el primer agente trae a Robotín. La especie no cambia mientras vive la sesión.
 - **Crías:** un subagente es una sesión con `parent`. Con Claude Code: `SubagentStart` crea `<sesión>/<agent_id>` (el agente queda `delegating`), las herramientas que traen `agent_id` mueven a la cría y `SubagentStop` la borra. Borrar una sesión borra sus crías. La UI las dibuja al 72 %.
 - **`activity: { kind, target }` en vez de `task`:** `kind` es un id (`editing`, `reading`, `searching`, `running`, `browsing`, `delegating`, `permission`, `failed`) y `target` un dato corto (un archivo sin carpetas, un programa, un dominio, una herramienta). La UI lo traduce (`foodie-detail-<kind>`): así un cambio de idioma en vivo no espera a ningún agente, y el protocolo no lleva frases.
-- **Privacidad (como en Fu, más estricta):** nunca el pedido, el comando entero, lo que se busca ni la URL entera. De Bash solo el programa (la primera palabra, y solo si es un nombre simple); de una página, el dominio.
+- **Privacidad (más estricta que antes):** nunca el pedido, el comando entero, lo que se busca ni la URL entera. De Bash solo el programa (la primera palabra, y solo si es un nombre simple); de una página, el dominio.
 - **Contrato `--json` / protocolo de `food`:** cambia (`task` sale; entran `activity`, `species`, `parent`, `project`, `since_ms`, y los estados nuevos). foo es un repo nuevo sin versión publicada: no hay quien dependa del formato viejo. Desde acá, sumar campos sí; cambiar o quitar, con otro ADR.
 - **Dibujo:** el motor del diseño se portó tal cual a QML (`shell/foodies/FoodieDraw.js`, sobre `Canvas`), en las coordenadas del diseño (viewBox `0 −22 100 122`). Si diseño y código no coinciden, manda el diseño.
-- **Dónde viven:** sobre el dock, en una esquina (`FoodieStage`, ventana `FoodiesOverlay`), y en la barra (`FoodiesMini` + `AgentsPanel`). Configuración en `foodies.*`; la vieja `companion.*` de Fu se lee y se guarda como `foodies`.
+- **Dónde viven:** sobre el dock, en una esquina (`FoodieStage`, ventana `FoodiesOverlay`), y en la barra (`FoodiesMini` + `AgentsPanel`). Configuración en `foodies.*`; la vieja `companion.*` se lee y se guarda como `foodies`.
 
 ## Consecuencias
 
