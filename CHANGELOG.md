@@ -2,7 +2,7 @@
 
 ## Sin publicar
 
-- **La barra se apaga y va en cualquier borde**: en Ajustes › Barra, «Mostrar la barra» (`bar.enabled`, también en «Barra (antes)») y «Posición». La barra del diseño ya no queda solo arriba: abajo va espejada y a un costado con las cápsulas apiladas, solo con íconos y la hora en dos renglones; el notch abre los paneles hacia el centro de la pantalla. Si tenías `bar.position` en otro borde con el estilo modular o sólido, ahora ves la barra del diseño ahí (la de antes sigue con `fill` o `notch`). [ADR 0031](docs/adr/0037-bar-toggle-and-edges.md).
+- **La barra se apaga y va en cualquier borde**: en Ajustes › Barra, «Mostrar la barra» (`bar.enabled`) y «Posición». La barra del diseño ya no queda solo arriba: abajo va espejada y a un costado con las cápsulas apiladas, solo con íconos y la hora en dos renglones; el notch abre los paneles hacia el centro de la pantalla. Si tenías `bar.position` en otro borde con el estilo modular o sólido, ahora ves la barra del diseño ahí (la de antes sigue con `fill` o `notch`). [ADR 0031](docs/adr/0037-bar-toggle-and-edges.md).
 
 ## 0.2.0 — 2026-12-03
 
