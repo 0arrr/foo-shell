@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+## 0.6.1 — 2026-12-04
+
+- **Con la barra de antes (`bar.style` `fill` o `notch`), un clic en otra pastilla con un menú abierto ahora cierra ese menú y abre el nuevo al primer intento.** Antes, con el calendario abierto, un clic en Bluetooth lo abría encima del calendario o no abría nada (sobre todo si el clic llegaba mientras el menú anterior terminaba de cerrarse). Ahora hay un solo menú de la barra en pantalla a la vez: el que se reemplaza se va de golpe y el nuevo entra con su animación. Probado en un niri anidado con clics de un puntero virtual, antes y después; no en una sesión real, ni con dos monitores, la barra `notch` o los menús de la bandeja. Sigue igual: un clic en el fondo de pantalla o Esc no cierran el menú de esta barra. [ADR 0044](docs/adr/0044-one-bar-menu-at-a-time.md).
+
 ## 0.6.0 — 2026-12-04
 
 - **Los workspaces de la barra se animan al cambiar de uno a otro.** Ajustes › Animaciones › «Cambio de espacio de trabajo» (o `animations.workspace`) elige cómo: **explosión** (por defecto: el que se deja estalla en un destello, una onda y chispas de colores del tema, y el nuevo aparece con un rebote), **deslizar** (la pastilla de color viaja estirándose hasta el nuevo), **rebote** (el nuevo aparece con un salto) o ninguna. Respeta el interruptor general y la velocidad. Solo en la barra del diseño (la de por defecto). Probado con capturas de la hoja de la barra a mitad de cada animación; no en una sesión real. [ADR 0042](docs/adr/0042-workspace-switch-animations.md).
