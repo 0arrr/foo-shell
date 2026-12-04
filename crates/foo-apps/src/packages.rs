@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use foo_i18n::t;
 use serde::{Deserialize, Serialize};
@@ -189,6 +189,117 @@ pub fn rank(query: &str, packages: Vec<Package>) -> Vec<Package> {
     scored.into_iter().map(|(_, _, p)| p).collect()
 }
 
+/// Dónde guarda pacman sus bases (`DBPath` por defecto).
+const PACMAN_DB: &str = "/var/lib/pacman";
+
+/// Armar el índice lista todos los paquetes con `pacman -Ss .`, que tarda más que una búsqueda.
+const INDEX_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// Cuándo se tocaron por última vez las bases de pacman: la carpeta `local` (cambia al instalar o
+/// quitar algo) y cada `sync/*.db` (cambia con `pacman -Sy`). Si cambia, el índice quedó viejo.
+pub type DbStamp = Vec<(PathBuf, Option<SystemTime>)>;
+
+/// El [`DbStamp`] de las bases de pacman que están en `root`.
+pub fn db_stamp(root: &Path) -> DbStamp {
+    let modified = |path: &Path| std::fs::metadata(path).and_then(|m| m.modified()).ok();
+    let local = root.join("local");
+    let mut stamp = vec![(local.clone(), modified(&local))];
+    let mut dbs: Vec<PathBuf> = std::fs::read_dir(root.join("sync"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "db"))
+        .collect();
+    dbs.sort();
+    stamp.extend(dbs.into_iter().map(|path| {
+        let at = modified(&path);
+        (path, at)
+    }));
+    stamp
+}
+
+/// Un [`DbStamp`] sirve si se pudo leer `local` y hay al menos una base sincronizada.
+fn stamp_is_usable(stamp: &DbStamp) -> bool {
+    stamp.len() > 1 && stamp.iter().all(|(_, at)| at.is_some())
+}
+
+struct IndexEntry {
+    package: Package,
+    /// Nombre y descripción en minúsculas, para buscar sin rehacerlo. Solo minúsculas, sin sacar
+    /// los acentos: `pacman -Ss` tampoco lo hace, y así el índice da lo mismo que `pacman`.
+    name: String,
+    description: String,
+}
+
+/// Todos los paquetes de los repositorios de pacman, en memoria. Buscar `pacman -Ss` cuesta de
+/// 0,1 s a más de 1 s según la CPU (lee todas las bases y les pasa una expresión regular); con el
+/// índice, buscar es filtrar una lista y tarda milisegundos. Se arma una vez y se rehace cuando
+/// cambian las bases ([`RepoIndex::is_current`]).
+pub struct RepoIndex {
+    entries: Vec<IndexEntry>,
+    root: PathBuf,
+    stamp: DbStamp,
+}
+
+impl RepoIndex {
+    /// Arma el índice con `pacman`. `None` si no hay pacman o sus bases, o si falla.
+    pub fn build(path: &[PathBuf]) -> Option<RepoIndex> {
+        Self::build_in(Path::new(PACMAN_DB), path)
+    }
+
+    fn build_in(root: &Path, path: &[PathBuf]) -> Option<RepoIndex> {
+        // La marca se toma antes de leer: si las bases cambian mientras se lee, queda vieja y se rehace.
+        let stamp = db_stamp(root);
+        if !stamp_is_usable(&stamp) {
+            return None;
+        }
+        let argv = ["-Ss".to_string(), ".".to_string()];
+        let text = capture(path, "pacman", &argv, INDEX_TIMEOUT)?;
+        let packages: Vec<Package> = parse_listing(&text).into_iter().filter(|p| !p.is_aur()).collect();
+        (!packages.is_empty()).then(|| Self::from_packages(packages, root.to_path_buf(), stamp))
+    }
+
+    fn from_packages(packages: Vec<Package>, root: PathBuf, stamp: DbStamp) -> RepoIndex {
+        let entries = packages
+            .into_iter()
+            .map(|package| IndexEntry {
+                name: package.name.to_lowercase(),
+                description: package.description.to_lowercase(),
+                package,
+            })
+            .collect();
+        RepoIndex { entries, root, stamp }
+    }
+
+    /// Si las bases de pacman siguen como cuando se armó.
+    pub fn is_current(&self) -> bool {
+        db_stamp(&self.root) == self.stamp
+    }
+
+    /// Cuántos paquetes tiene.
+    pub fn len(&self) -> usize {
+        self.entries.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+    }
+
+    /// Los paquetes que traen todas las palabras en el nombre o en la descripción (sin distinguir
+    /// mayúsculas), como `pacman -Ss`. Sin ordenar: de eso se ocupa [`rank`].
+    pub fn search(&self, tokens: &[&str]) -> Vec<Package> {
+        let tokens: Vec<String> = tokens.iter().map(|t| t.to_lowercase()).collect();
+        self.entries
+            .iter()
+            .filter(|e| {
+                tokens.iter().all(|t| e.name.contains(t.as_str()) || e.description.contains(t.as_str()))
+            })
+            .map(|e| e.package.clone())
+            .collect()
+    }
+}
+
 /// Dónde buscar y desde cuántas letras: `launcher.packages.*` de la configuración.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SearchOptions {
@@ -215,6 +326,18 @@ pub fn search(query: &str, limit: usize, path: &[PathBuf]) -> Found {
 /// `options`, en el AUR (`yay` o `paru`, en Arch) y en Flatpak, todo a la vez. Con menos de
 /// `options.min_chars` letras no se busca (devolvería miles de paquetes).
 pub fn search_with(query: &str, limit: usize, path: &[PathBuf], options: &SearchOptions) -> Found {
+    search_with_index(query, limit, path, options, None)
+}
+
+/// Como [`search_with`], pero si hay un `index` (Arch) los repositorios se buscan ahí, en memoria,
+/// en vez de lanzar `pacman -Ss`.
+pub fn search_with_index(
+    query: &str,
+    limit: usize,
+    path: &[PathBuf],
+    options: &SearchOptions,
+    index: Option<&RepoIndex>,
+) -> Found {
     let tokens: Vec<&str> = query.split_whitespace().collect();
     let min = options.min_chars.max(1);
     if query.chars().filter(|c| !c.is_whitespace()).count() < min {
@@ -234,7 +357,13 @@ pub fn search_with(query: &str, limit: usize, path: &[PathBuf], options: &Search
     // Todas las consultas corren en paralelo: el AUR y Flatpak dependen de la red y tardan más.
     let (tx, rx) = mpsc::channel::<(&str, Option<Vec<Package>>)>();
     let owned: Vec<String> = tokens.iter().map(|t| t.to_string()).collect();
-    if let Some(manager) = manager {
+    let mut all = Vec::new();
+    // El índice en memoria responde al instante: no hace falta lanzar `pacman`.
+    let indexed = index.filter(|_| manager == Some(Manager::Pacman));
+    if let Some(index) = indexed {
+        all.extend(index.search(&tokens));
+    }
+    if let (Some(manager), None) = (manager, indexed) {
         let (tx, owned, path) = (tx.clone(), owned.clone(), path.to_vec());
         thread::spawn(move || {
             let found = if manager == Manager::Pacman {
@@ -267,7 +396,6 @@ pub fn search_with(query: &str, limit: usize, path: &[PathBuf], options: &Search
     }
     drop(tx);
 
-    let mut all = Vec::new();
     let mut notes = Vec::new();
     for (source, found) in rx {
         match (source, found) {
@@ -1025,6 +1153,147 @@ mod tests {
         for repo in ["core", "extra", "multilib", "aur", "chaotic-aur", "foo", "mycachyos", "cachyosfoo"] {
             assert!(!is_cachyos_repo(repo), "{repo}");
         }
+    }
+
+    fn indexed(items: &[(&str, &str, &str)]) -> RepoIndex {
+        let packages = items
+            .iter()
+            .map(|(name, repo, description)| Package {
+                name: (*name).into(),
+                repo: (*repo).into(),
+                version: "1".into(),
+                description: (*description).into(),
+                installed: false,
+                source: Source::Repo,
+            })
+            .collect();
+        RepoIndex::from_packages(packages, PathBuf::from("/nonexistent"), vec![])
+    }
+
+    #[test]
+    fn the_index_finds_what_pacman_ss_would_and_ranks_the_same() {
+        let index = indexed(&[
+            ("kitty", "extra", "A modern terminal emulator"),
+            ("hyperkitty", "extra", "A web interface to access GNU Mailman v3 archives"),
+            ("kitty-terminfo", "cachyos", "Terminfo for kitty"),
+            ("alacritty", "extra", "Terminal emulator, GPU accelerated"),
+            ("sin-relacion", "core", "otra cosa"),
+        ]);
+        assert_eq!(index.len(), 5);
+        let names = |tokens: &[&str]| {
+            let mut found: Vec<String> = index.search(tokens).into_iter().map(|p| p.name).collect();
+            found.sort();
+            found
+        };
+        // El nombre, la descripción y el medio de una palabra cuentan, sin distinguir mayúsculas.
+        assert_eq!(names(&["KITTY"]), ["hyperkitty", "kitty", "kitty-terminfo"]);
+        assert_eq!(names(&["terminal"]), ["alacritty", "kitty"]);
+        // Todas las palabras tienen que estar (en el nombre o en la descripción).
+        assert_eq!(names(&["kitty", "terminal"]), ["kitty"]);
+        assert_eq!(names(&["kitty", "zzz"]), Vec::<String>::new());
+        // Los acentos cuentan, como en `pacman -Ss`: `ótra` no encuentra «otra».
+        assert_eq!(names(&["ótra"]), Vec::<String>::new());
+        // Después del filtro, `rank` ordena igual que con la salida de `pacman -Ss`.
+        let ranked: Vec<String> =
+            rank("kitty", index.search(&["kitty"])).into_iter().map(|p| p.name).collect();
+        assert_eq!(ranked, ["kitty", "kitty-terminfo", "hyperkitty"]);
+    }
+
+    #[test]
+    fn a_search_through_the_index_does_not_run_pacman() {
+        let index = indexed(&[("kitty", "extra", "terminal"), ("firefox", "extra", "browser")]);
+        let options = SearchOptions { aur: false, flatpak: false, min_chars: 2 };
+        // Un `pacman` de mentira que anota cómo lo llamaron.
+        let (path, calls) = fake_bin("index-only", &["pacman"]);
+        let found = search_with_index("kitty", 10, std::slice::from_ref(&path), &options, Some(&index));
+        assert_eq!(names(&found.packages), ["kitty"]);
+        assert!(found.notes.is_empty());
+        // No se lanzó `pacman`: no quedó ninguna llamada anotada.
+        assert!(std::fs::read_to_string(&calls).unwrap_or_default().is_empty());
+        // Sin índice sí lo lanza (con `-Ss`), así que el control anda.
+        let _ = search_with_index("kitty", 10, &[path], &options, None);
+        assert!(std::fs::read_to_string(&calls).unwrap_or_default().contains("-Ss"));
+    }
+
+    /// Contra el `pacman` y las bases reales de esta máquina: lo que da el índice, ordenado con
+    /// `rank`, es igual a la salida de `pacman -Ss`, ordenada con `rank`. Se corre con
+    /// `cargo test -p foo-apps -- --ignored` (necesita Arch o derivadas).
+    #[test]
+    #[ignore = "necesita pacman y sus bases reales"]
+    fn the_index_gives_the_same_results_as_pacman_ss_on_this_machine() {
+        let path: Vec<PathBuf> = std::env::split_paths(&std::env::var_os("PATH").unwrap()).collect();
+        let index = RepoIndex::build(&path).expect("pacman y sus bases");
+        assert!(index.len() > 100);
+        let queries = [
+            "steam",
+            "firefox",
+            "kitty",
+            "vlc",
+            "gimp",
+            "telegram",
+            "neovim",
+            "python-numpy",
+            "lib32 gcc",
+            "terminal emulator",
+            "c++",
+            "gtk4.0",
+            "ab",
+            "lib",
+            "android",
+            "ñu",
+        ];
+        for query in queries {
+            let tokens: Vec<&str> = query.split_whitespace().collect();
+            let mut argv = vec!["-Ss".to_string()];
+            argv.extend(tokens.iter().map(|t| regex_escape(t)));
+            let from_pacman =
+                rank(query, parse_listing(&capture(&path, "pacman", &argv, INDEX_TIMEOUT).unwrap()));
+            let from_index = rank(query, index.search(&tokens));
+            let key = |packages: &[Package]| -> Vec<String> {
+                packages.iter().map(|p| format!("{}/{}", p.repo, p.name)).collect()
+            };
+            assert_eq!(key(&from_index), key(&from_pacman), "{query}");
+        }
+    }
+
+    #[test]
+    fn the_stamp_changes_with_the_databases_and_an_empty_folder_is_not_indexed() {
+        use std::time::Duration;
+        let root = std::env::temp_dir().join(format!("foo-index-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        // Sin `local` ni `sync` no hay con qué armar el índice.
+        std::fs::create_dir_all(&root).unwrap();
+        assert!(!stamp_is_usable(&db_stamp(&root)));
+        assert!(RepoIndex::build_in(&root, &[]).is_none());
+
+        std::fs::create_dir_all(root.join("local")).unwrap();
+        std::fs::create_dir_all(root.join("sync")).unwrap();
+        std::fs::write(root.join("sync/extra.db"), "x").unwrap();
+        std::fs::write(root.join("sync/readme.txt"), "x").unwrap();
+        let before = db_stamp(&root);
+        assert!(stamp_is_usable(&before));
+        // Solo las `.db` entran en la marca (más `local`).
+        assert_eq!(before.len(), 2);
+
+        let index = RepoIndex::from_packages(vec![], root.clone(), before.clone());
+        assert!(index.is_current());
+        assert!(index.is_empty());
+
+        // Instalar o quitar un paquete cambia la carpeta `local`; `pacman -Sy`, la `.db`.
+        let later = SystemTime::now() + Duration::from_secs(60);
+        std::fs::File::open(root.join("local")).unwrap().set_modified(later).unwrap();
+        assert!(!index.is_current());
+
+        let index = RepoIndex::from_packages(vec![], root.clone(), db_stamp(&root));
+        assert!(index.is_current());
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(root.join("sync/extra.db"))
+            .unwrap()
+            .set_modified(later)
+            .unwrap();
+        assert!(!index.is_current());
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

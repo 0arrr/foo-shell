@@ -37,7 +37,23 @@ type Subscribers = Arc<Mutex<Vec<UnixStream>>>;
 type SystemState = Arc<Mutex<System>>;
 type AppsState = Arc<Mutex<Vec<App>>>;
 type FilesIndex = Arc<Mutex<FilesCache>>;
-type PackageCache = Arc<Mutex<HashMap<String, (Instant, packages::Found)>>>;
+type PackageCache = Arc<PackageSearch>;
+
+/// Lo que `food` guarda para buscar paquetes: las búsquedas ya hechas y el índice de los
+/// repositorios de pacman en memoria.
+#[derive(Default)]
+struct PackageSearch {
+    results: Mutex<HashMap<String, (Instant, packages::Found)>>,
+    index: Mutex<RepoIndexState>,
+}
+
+/// El índice de los repositorios (`pacman -Ss .` una vez, en vez de `pacman -Ss <texto>` en cada
+/// búsqueda) y si se está armando uno.
+#[derive(Default)]
+struct RepoIndexState {
+    index: Option<Arc<packages::RepoIndex>>,
+    building: bool,
+}
 
 /// Cuánto se guarda una búsqueda de paquetes (el AUR depende de la red y la interfaz repite la
 /// búsqueda al borrar o corregir). Si hubo avisos (el AUR falló) se guarda poco, para reintentar.
@@ -88,6 +104,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let apps: AppsState = Arc::new(Mutex::new(desktop::load(&sources)));
     let files_cache: FilesIndex = Arc::default();
     let packages_cache: PackageCache = Arc::default();
+    // El índice de los repositorios se arma ahora, en otro hilo: la primera búsqueda ya lo encuentra.
+    let _ = repo_index(&packages_cache, &search_path());
 
     // Las skills y subagentes de foo en los agentes que ya se usan: así los que llegan con una actualización
     // aparecen solos (ADR 0049). En otro hilo y sin importar si falla: no frena el arranque.
@@ -620,8 +638,7 @@ fn launcher_search(
     let home = std::env::var_os("HOME").map(std::path::PathBuf::from);
     let history = History::load();
     let Ok(apps) = apps.lock() else { return launcher::Output::default() };
-    let path: Vec<PathBuf> =
-        std::env::var_os("PATH").map(|p| std::env::split_paths(&p).collect()).unwrap_or_default();
+    let path = search_path();
     // `launcher.packages.*`: dónde buscar paquetes y desde cuántas letras.
     let package_options = packages::SearchOptions {
         aur: config.launcher.packages.aur && !fast,
@@ -658,7 +675,35 @@ fn launcher_search(
     launcher::search_in(&ctx, query, limit, tab)
 }
 
+/// Los directorios del `PATH`, donde se buscan `pacman`, `paru`, `flatpak`...
+fn search_path() -> Vec<PathBuf> {
+    std::env::var_os("PATH").map(|p| std::env::split_paths(&p).collect()).unwrap_or_default()
+}
+
+/// El índice de los repositorios de pacman, si ya hay uno. Si falta o las bases cambiaron (se
+/// instaló algo, `pacman -Sy`), arma uno nuevo en otro hilo; mientras tanto sirve el viejo, y si no
+/// hay ninguno devuelve `None` y se busca con `pacman -Ss` como siempre. Sin pacman no hace nada.
+fn repo_index(cache: &PackageCache, path: &[PathBuf]) -> Option<Arc<packages::RepoIndex>> {
+    let mut state = cache.index.lock().ok()?;
+    let current = state.index.clone().filter(|index| index.is_current());
+    if current.is_none() && !state.building {
+        state.building = true;
+        let (cache, path) = (Arc::clone(cache), path.to_vec());
+        thread::spawn(move || {
+            let built = packages::RepoIndex::build(&path).map(Arc::new);
+            if let Ok(mut state) = cache.index.lock() {
+                state.building = false;
+                if built.is_some() {
+                    state.index = built;
+                }
+            }
+        });
+    }
+    current.or_else(|| state.index.clone())
+}
+
 /// Busca paquetes, guardando el resultado un rato: repetir la misma búsqueda no vuelve a gastar red.
+/// Los repositorios de pacman se buscan en el índice en memoria (milisegundos).
 fn search_packages(
     cache: &PackageCache,
     query: &str,
@@ -666,6 +711,9 @@ fn search_packages(
     path: &[PathBuf],
     options: &packages::SearchOptions,
 ) -> packages::Found {
+    let index = repo_index(cache, path);
+    // Solo repositorios con el índice: es instantáneo, y así «instalado» no queda viejo.
+    let bypass = index.is_some() && !options.aur && !options.flatpak;
     // La misma búsqueda con otras mayúsculas o espacios es la misma búsqueda (y con las mismas
     // opciones: cambiar `launcher.packages.*` no tiene que devolver lo de antes).
     let key = format!(
@@ -675,24 +723,28 @@ fn search_packages(
         options.min_chars,
         query.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
     );
-    if let Ok(cache) = cache.lock() {
-        if let Some((at, found)) = cache.get(&key) {
-            let ttl = if found.notes.is_empty() { PACKAGES_TTL } else { PACKAGES_TTL_WITH_NOTES };
-            if at.elapsed() < ttl {
-                return found.clone();
+    if !bypass {
+        if let Ok(cache) = cache.results.lock() {
+            if let Some((at, found)) = cache.get(&key) {
+                let ttl = if found.notes.is_empty() { PACKAGES_TTL } else { PACKAGES_TTL_WITH_NOTES };
+                if at.elapsed() < ttl {
+                    return found.clone();
+                }
             }
         }
     }
     // La búsqueda va fuera del candado: tarda y no tiene que frenar a las demás.
-    let found = packages::search_with(query, limit, path, options);
-    if let Ok(mut cache) = cache.lock() {
-        if cache.len() >= PACKAGES_CACHE_MAX {
-            // Se tira lo más viejo.
-            if let Some(oldest) = cache.iter().min_by_key(|(_, (at, _))| *at).map(|(k, _)| k.clone()) {
-                cache.remove(&oldest);
+    let found = packages::search_with_index(query, limit, path, options, index.as_deref());
+    if !bypass {
+        if let Ok(mut cache) = cache.results.lock() {
+            if cache.len() >= PACKAGES_CACHE_MAX {
+                // Se tira lo más viejo.
+                if let Some(oldest) = cache.iter().min_by_key(|(_, (at, _))| *at).map(|(k, _)| k.clone()) {
+                    cache.remove(&oldest);
+                }
             }
+            cache.insert(key, (Instant::now(), found.clone()));
         }
-        cache.insert(key, (Instant::now(), found.clone()));
     }
     found
 }
