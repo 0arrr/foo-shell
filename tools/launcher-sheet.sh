@@ -21,7 +21,7 @@ out="$(cd "$out" && pwd)"
 qml="$(command -v qml6 || echo /usr/lib/qt6/bin/qml)"
 
 for state in "${states[@]}"; do
-    QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 timeout 60 "$qml" "$root/shell/launcher/launcher-sheet.qml" -- \
+    QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 timeout 60 "$qml" "$root/shell/launcher/launcher-sheet.qml" -- "--STYLE=${FOO_STYLE:-material}" \
         "--LAUNCHER_OUT=$out/launcher-$state.png" "--LAUNCHER_STATE=$state" "--LAUNCHER_LANG=$lang" \
         2>&1 | grep -E 'LAUNCHER_DONE|rror|arning' || true
 done

@@ -2,6 +2,7 @@
 // separación 16; el ícono en un círculo de 40 (surfaceContainerHighest o, si está en uso,
 // secondaryContainer), el nombre (15) y el detalle (13), una barra opcional de 200×12 y un botón de 36.
 import QtQuick
+import "../../"
 
 Item {
     id: root
@@ -26,7 +27,7 @@ Item {
         anchors.left: parent.left
         anchors.leftMargin: 20
         anchors.verticalCenter: parent.verticalCenter
-        width: 40; height: 40; radius: 20
+        width: 40; height: 40; radius: Style.r(20)
         color: root.active ? root.a.sc : root.c.high
         PathIcon { anchors.centerIn: parent; path: root.icon; size: 20; color: root.active ? root.a.osc : root.c.onSurface }
     }
@@ -47,10 +48,12 @@ Item {
         anchors.right: btn.visible ? btn.left : parent.right
         anchors.rightMargin: 16
         anchors.verticalCenter: parent.verticalCenter
-        width: 200; height: 12; radius: 6
-        color: root.a.sc
+        width: 200; height: 12; radius: Style.r(6)
+        color: Style.pixel ? "transparent" : root.a.sc
         clip: true
-        Rectangle { width: Math.max(0, Math.min(1, root.bar)) * parent.width; height: 12; radius: 6; color: root.a.p }
+        // Pixel art: 20 bloques.
+        PixelBlocks { anchors.fill: parent; ratio: root.bar; on: root.a.p; off: root.c.high || root.a.sc }
+        Rectangle { visible: !Style.pixel; width: Math.max(0, Math.min(1, root.bar)) * parent.width; height: 12; radius: Style.r(6); color: root.a.p }
         MouseArea {
             anchors.fill: parent
             anchors.margins: -8

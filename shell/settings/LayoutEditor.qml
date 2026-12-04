@@ -222,7 +222,7 @@ Item {
                 required property var modelData
                 width: root.columnWidth
                 height: root.height
-                radius: 12
+                radius: Style.r(12)
                 color: "transparent"
                 border.width: 1
                 border.color: root.target && root.target.section === modelData.key ? root.palette_.accent : root.palette_.surface
@@ -259,7 +259,7 @@ Item {
                             readonly property bool picked: root.selectedId === modelData
                             width: parent.width
                             height: root.chipHeight
-                            radius: 8
+                            radius: Style.r(8)
                             color: root.palette_.surface
                             border.width: picked ? 2 : 0
                             border.color: root.palette_.accent
@@ -310,7 +310,7 @@ Item {
         visible: root.dragging && root.target !== null
         z: 50
         height: 3
-        radius: 1.5
+        radius: Style.r(1.5)
         color: root.palette_.accent
         width: root.columnWidth - 20
         x: root.target ? root.sections.findIndex(s => s.key === root.target.section) * (root.columnWidth + root.columnGap) + 10 : 0
@@ -323,7 +323,7 @@ Item {
         z: 100
         width: Math.min(160, root.columnWidth - 16)
         height: root.chipHeight
-        radius: 8
+        radius: Style.r(8)
         color: root.palette_.accent
         x: root.dragPoint.x - width / 2
         y: root.dragPoint.y - height / 2

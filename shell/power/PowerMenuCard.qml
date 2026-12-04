@@ -153,7 +153,12 @@ FocusScope {
         event.accepted = true;
     }
 
+    // La tarjeta, para que la ventana le pida a niri el desenfoque de lo de atrás (vidrio).
+    readonly property Item blurPanel: card
+
     RectangularShadow {
+        // En pixel art la sombra es dura (StyleShadow, adentro de la tarjeta).
+        visible: !Style.pixel
         anchors.fill: card
         radius: card.radius
         offset.y: 12
@@ -167,10 +172,14 @@ FocusScope {
         anchors.centerIn: parent
         width: 504
         height: column.implicitHeight + 48
-        radius: 28
-        color: root.c.surface   // surfaceContainerHigh
+        radius: Style.r(28)
+        color: Style.pixel ? "transparent" : (root.c.surface)   // surfaceContainerHigh
         Accessible.role: Accessible.Dialog
         Accessible.name: Tr.t("power-title")
+
+        // El borde y la sombra del estilo (`theme.style`).
+        StyleEdge { c: root.c }
+        StyleShadow { c: root.c; fill: root.c.surface }
 
         // Que un clic en la tarjeta no la cierre.
         MouseArea { anchors.fill: parent }
@@ -188,7 +197,7 @@ FocusScope {
                 Rectangle {
                     width: 48
                     height: 48
-                    radius: 16
+                    radius: Style.r(16)
                     color: root.c.primaryContainer
                     Icon { anchors.centerIn: parent; name: "power"; size: 24; color: root.c.onPrimaryContainer }
                 }
@@ -198,7 +207,7 @@ FocusScope {
                     Text {
                         text: Tr.t("power-title")
                         color: root.c.onSurface
-                        font { family: Fonts.family; pixelSize: 24 }
+                        font { family: Fonts.face(24); pixelSize: 24; features: Fonts.features(24) }
                         lineHeight: 32
                         lineHeightMode: Text.FixedHeight
                     }
@@ -239,7 +248,7 @@ FocusScope {
                 visible: root.phase === "confirm"
                 width: column.width
                 height: confirmColumn.implicitHeight + 48
-                radius: 20
+                radius: Style.r(20)
                 color: root.c.surfaceContainerHighest
                 Column {
                     id: confirmColumn
@@ -252,7 +261,7 @@ FocusScope {
                         text: root.action ? root.action.title || "" : ""
                         color: root.c.onSurface
                         wrapMode: Text.Wrap
-                        font { family: Fonts.family; pixelSize: 22 }
+                        font { family: Fonts.face(22); pixelSize: 22; features: Fonts.features(22) }
                         lineHeight: 28
                         lineHeightMode: Text.FixedHeight
                     }
@@ -269,14 +278,14 @@ FocusScope {
                     Rectangle {
                         width: parent.width
                         height: 4
-                        radius: 2
+                        radius: Style.r(2)
                         color: root.c.outlineVariant
                         Rectangle {
                             height: 4
-                            radius: 2
+                            radius: Style.r(2)
                             width: parent.width * (root.countdown - root.remaining) / root.countdown
                             color: root.action && root.action.danger ? root.c.error : root.c.primary
-                            Behavior on width { NumberAnimation { duration: Motion.enabled ? 300 : 0 } }
+                            Behavior on width { NumberAnimation { duration: Motion.enabled ? Motion.cap(300) : 0 } }
                         }
                     }
                     Row {
@@ -302,7 +311,7 @@ FocusScope {
                 visible: root.phase === "running"
                 width: column.width
                 height: runningColumn.implicitHeight + 64
-                radius: 20
+                radius: Style.r(20)
                 color: root.c.surfaceContainerHighest
                 Column {
                     id: runningColumn
@@ -355,15 +364,17 @@ FocusScope {
         readonly property bool danger: action.danger === true
 
         height: 120
-        radius: area.containsMouse && usable ? 32 : 20
+        radius: Style.r(area.containsMouse && usable ? 32 : 20)
         Behavior on radius {
-            NumberAnimation { duration: Motion.enabled ? 220 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized }
+            NumberAnimation { duration: Motion.enabled ? Motion.cap(220) : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized }
         }
         color: danger ? root.c.errorContainer : root.c.surfaceContainerHighest
         opacity: usable ? 1 : 0.38
         Accessible.role: Accessible.Button
         Accessible.name: action.label
         Accessible.description: usable ? "" : Tr.t("power-hibernate-unavailable")
+        // Pixel art: al apretar se hunde 2 px (artboard MainPixel).
+        transform: Translate { x: Style.press(area.pressed && tile.usable); y: Style.press(area.pressed && tile.usable) }
 
         // La capa de estado de M3: el color del texto al 8 % con el mouse, al 12 % al apretar.
         Rectangle {
@@ -376,9 +387,9 @@ FocusScope {
         // El anillo de foco: 3 px, separado 2 px.
         Rectangle {
             anchors { fill: parent; margins: -5 }
-            radius: parent.radius + 5
+            radius: Style.pixel ? 0 : parent.radius + 5
             color: "transparent"
-            border { width: 3; color: root.c.onSurfaceVariant }
+            border { width: Style.pixel ? Style.focusWidth : 3; color: Style.material ? root.c.onSurfaceVariant : Style.focusColor(root.c) }
             visible: tile.current
         }
 
@@ -389,7 +400,7 @@ FocusScope {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 56
                 height: 56
-                radius: 18
+                radius: Style.r(18)
                 color: tile.danger ? root.c.error : root.c.secondaryContainer
                 Icon {
                     anchors.centerIn: parent
@@ -419,6 +430,7 @@ FocusScope {
     // Botón de texto de M3 (40 de alto, radio 20) o relleno (`filled`).
     component TextButton: Rectangle {
         id: button
+        transform: Translate { x: Style.press(buttonArea.pressed); y: Style.press(buttonArea.pressed) }   // pixel art: se hunde al apretar
         property string label
         property bool filled: false
         property color fill: root.c.primary
@@ -429,7 +441,7 @@ FocusScope {
         implicitHeight: 40
         width: implicitWidth
         height: implicitHeight
-        radius: 20
+        radius: Style.r(20)
         color: filled ? fill : "transparent"
         Accessible.role: Accessible.Button
         Accessible.name: label

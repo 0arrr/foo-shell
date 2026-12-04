@@ -324,6 +324,8 @@ pub struct Info {
 pub struct Resolved {
     /// El tema que se está usando de verdad (`wallpaper` si los colores salen del fondo).
     pub name: String,
+    /// El estilo visual de la UI (`theme.style`: `material`, `glass` o `pixel`).
+    pub style: String,
     /// De dónde salen los colores: `theme` (un tema con nombre) o `wallpaper` (la imagen de fondo).
     pub source: String,
     /// La imagen de la que salieron los colores, si `source` es `wallpaper`.
@@ -639,7 +641,8 @@ pub fn resolve_with(env: &Env, config: &Config) -> Resolved {
         colors.roles = Roles::default();
     }
     colors.complete();
-    Resolved { name, source: source.to_string(), image, colors, overridden, error }
+    let style = config.theme.style.id().to_string();
+    Resolved { name, style, source: source.to_string(), image, colors, overridden, error }
 }
 
 // ---- colores que salen de una imagen ----

@@ -963,12 +963,47 @@ pub enum ThemeMode {
     Auto,
 }
 
+/// El estilo visual de toda la UI (`theme.style`): las formas, los bordes, la transparencia, la letra
+/// y el movimiento de todos los módulos a la vez. Los colores siguen saliendo del tema. ADR 0045.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ThemeStyle {
+    /// Material 3, el del diseño.
+    #[default]
+    Material,
+    /// Vidrio: paneles translúcidos sobre lo que hay detrás desenfocado, borde con brillo.
+    Glass,
+    /// Pixel art: esquinas rectas, bordes y sombras duras, letra de píxeles.
+    Pixel,
+}
+
+impl ThemeStyle {
+    /// Todos, en el orden en que se ofrecen.
+    pub const ALL: [ThemeStyle; 3] = [ThemeStyle::Material, ThemeStyle::Glass, ThemeStyle::Pixel];
+
+    /// El id que va en la configuración y en `--json`.
+    pub fn id(self) -> &'static str {
+        match self {
+            ThemeStyle::Material => "material",
+            ThemeStyle::Glass => "glass",
+            ThemeStyle::Pixel => "pixel",
+        }
+    }
+
+    /// El estilo con ese id, si existe.
+    pub fn from_id(id: &str) -> Option<ThemeStyle> {
+        ThemeStyle::ALL.into_iter().find(|s| s.id() == id)
+    }
+}
+
 /// El tema de colores: cuál se usa y, opcionalmente, colores sueltos que lo pisan.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct ThemeSettings {
     /// El nombre del tema (`foo`, `nord`... o uno propio de `~/.config/foo/themes/`).
     pub name: String,
+    /// El estilo visual de la UI (`material`, `glass` o `pixel`), aparte de los colores.
+    pub style: ThemeStyle,
     /// Sacar los colores del fondo de pantalla (con `matugen`) en vez de usar `name`.
     pub auto: bool,
     /// Claro u oscuro para los colores automáticos.
@@ -1003,6 +1038,7 @@ impl Default for ThemeSettings {
         let empty = String::new;
         Self {
             name: theme::DEFAULT.into(),
+            style: ThemeStyle::default(),
             auto: false,
             apps: true,
             targets: export::Targets::default(),
@@ -1729,6 +1765,16 @@ mod tests {
         assert_eq!(set_in(&file, "theme.mode", "auto").unwrap().theme.mode, ThemeMode::Auto);
         assert_eq!(set_in(&file, "theme.scheme", "vibrant").unwrap().theme.scheme, "vibrant");
         assert_eq!(set_in(&file, "theme.radius", "20").unwrap().theme.radius, 20);
+        assert_eq!(load_from(&temp("style-default")).unwrap().theme.style, ThemeStyle::Material);
+        assert_eq!(set_in(&file, "theme.style", r#""glass""#).unwrap().theme.style, ThemeStyle::Glass);
+        assert_eq!(set_in(&file, "theme.style", r#""pixel""#).unwrap().theme.style, ThemeStyle::Pixel);
+        assert!(set_in(&file, "theme.style", r#""neon""#).is_err(), "un estilo que no existe");
+        assert_eq!(load_from(&file).unwrap().theme.style, ThemeStyle::Pixel, "lo inválido no se guardó");
+        assert_eq!(load_from(&file).unwrap().get("theme.style"), Some(serde_json::json!("pixel")));
+        for style in ThemeStyle::ALL {
+            assert_eq!(ThemeStyle::from_id(style.id()), Some(style));
+            assert_eq!(serde_json::to_value(style).unwrap(), serde_json::json!(style.id()));
+        }
         assert_eq!(set_in(&file, "theme.radius", "0").unwrap().theme.radius, 0, "0 deja las esquinas rectas");
         assert!(set_in(&file, "theme.radius", "33").is_err() && set_in(&file, "theme.radius", "-1").is_err());
         assert_eq!(load_from(&file).unwrap().theme.radius, 0, "lo inválido no se guardó");

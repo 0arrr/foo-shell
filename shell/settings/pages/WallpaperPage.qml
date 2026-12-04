@@ -44,7 +44,7 @@ Column {
                     id: tile
                     required property var modelData
                     c: page.s.c
-                    radius: 16
+                    radius: Style.r(16)
                     width: grid.cell
                     height: 118
                     accessibleName: modelData.name
@@ -54,7 +54,7 @@ Column {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: 16
+                        radius: Style.r(16)
                         color: tile.modelData.tint || page.s.c.high
                         clip: true
                         Image {
@@ -69,7 +69,7 @@ Column {
                     }
                     Rectangle {
                         anchors.fill: parent
-                        radius: 16
+                        radius: Style.r(16)
                         color: "transparent"
                         border.width: 3
                         border.color: tile.modelData.current ? page.s.a.p : "transparent"
@@ -80,13 +80,13 @@ Column {
                         anchors.margins: 8
                         width: Math.min(nameLabel.implicitWidth + 16, parent.width - 16)
                         height: nameLabel.implicitHeight + 4
-                        radius: 8
+                        radius: Style.r(8)
                         color: Qt.rgba(0, 0, 0, 0.45)
                         Label { id: nameLabel; anchors.centerIn: parent; width: parent.width - 16; text: tile.modelData.name; size: 11; color: "white" }   // i18n: no (color)
                     }
                     Rectangle {
                         anchors.fill: parent
-                        radius: 16
+                        radius: Style.r(16)
                         color: Qt.rgba(1, 1, 1, tile.hovered ? 0.08 : 0)
                     }
                 }

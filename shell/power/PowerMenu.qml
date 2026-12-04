@@ -30,7 +30,7 @@ PanelWindow {
     // Cuánto se ve (0 a 1): entra y sale animado. La ventana sigue visible mientras sale.
     property real reveal: shown ? 1 : 0
     Behavior on reveal {
-        NumberAnimation { duration: Motion.pickerMs; easing.type: win.shown ? Motion.easeIn : Motion.easeOut }
+        NumberAnimation { duration: Motion.pickerMs; easing.type: win.shown ? Motion.easeIn : Motion.easeOut; easing.bezierCurve: Motion.curve }
     }
 
     visible: shown || reveal > 0.001
@@ -71,8 +71,16 @@ PanelWindow {
         }
     }
 
+    // En vidrio (`theme.style`), niri desenfoca lo que queda detrás de la tarjeta.
+    BackgroundEffect.blurRegion: Region {
+        // Recién cuando terminó de entrar (la región no sigue la animación de entrada).
+        item: Style.glass && win.reveal >= 1 && cardLoader.item ? cardLoader.item.blurPanel : null
+        radius: Style.r(28)
+    }
+
     // Todo el contenido existe solo mientras la ventana está abierta.
     Loader {
+        id: cardLoader
         LayoutMirroring.enabled: Tr.rtl
         LayoutMirroring.childrenInherit: true
         anchors.fill: parent

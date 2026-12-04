@@ -1,6 +1,6 @@
 //! El asistente de `fooos install`: una pantalla de texto (TUI) donde se elige el idioma, el teclado, el
-//! escritorio, la terminal, las apps, el usuario (con o sin `sudo`), las contraseñas y el disco. Decisiones:
-//! `docs/adr/0045-instalador-guiado.md` y, el idioma primero, `docs/adr/0002-i18n.md`.
+//! escritorio, la terminal, las apps, el usuario (con o sin `sudo`), las contraseñas y el disco. El idioma
+//! va primero por `docs/adr/0002-i18n.md`; el asistente no tiene un ADR propio en este repositorio.
 //!
 //! **Solo es una cara**: no instala ni escribe nada. Al terminar entrega las respuestas (`Answers`), que
 //! completan `install::Options` y entran por el mismo camino de siempre (`collect` valida todo, `plan`,

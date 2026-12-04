@@ -206,7 +206,7 @@ MenuPopup {
                             anchors.centerIn: parent
                             width: Math.min(parent.width, parent.height)
                             height: width
-                            radius: width / 2
+                            radius: Style.r(width / 2)
                             color: parent.modelData.today ? menu.palette_.accent : "transparent"
                             // El día elegido lleva un borde.
                             border.width: parent.modelData.date === menu.selectedDate ? 2 : 0
@@ -225,7 +225,7 @@ MenuPopup {
                                 Repeater {
                                     model: Math.min(3, menu.calendar ? menu.calendar.count(parent.parent.parent.modelData.date) : 0)
                                     delegate: Rectangle {
-                                        width: 3; height: 3; radius: 1.5
+                                        width: 3; height: 3; radius: Style.r(1.5)
                                         color: parent.parent.parent.modelData.today ? menu.palette_.base : menu.palette_.accent
                                     }
                                 }
@@ -360,7 +360,7 @@ MenuPopup {
         visible: menu.calendar !== null && !menu.agenda
         width: parent.width
         height: 30
-        radius: 15
+        radius: Style.r(15)
         color: menu.palette_.surface
         border.width: eventInput.activeFocus ? 1 : 0
         border.color: menu.palette_.accent

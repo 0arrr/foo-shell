@@ -9,7 +9,8 @@ pkgver=0.6.1
 pkgrel=1
 pkgdesc='Shell para Wayland (niri y Hyprland), pensada para personas y agentes de IA'
 arch=('x86_64' 'aarch64')
-license=('MIT')
+# La letra Pixelify Sans (packaging/fonts/) es OFL; el resto, MIT.
+license=('MIT' 'OFL-1.1')
 # Hace falta Quickshell (la UI), polkit (pedir contraseñas), Roboto (la letra si no está Roboto Flex)
 # y la fuente de íconos que todavía usan algunas pantallas. El
 # resto de los módulos (red, audio, Bluetooth...) se apaga solo si falta su herramienta.
@@ -124,4 +125,10 @@ package() {
   find "$pkgdir/usr/share/doc/$pkgname" -type d -exec chmod 755 {} +
   find "$pkgdir/usr/share/doc/$pkgname" -type f -exec chmod 644 {} +
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+  # Pixelify Sans, la letra del estilo pixel art (theme.style = pixel; ADR 0045). No está en los
+  # repositorios de Arch, así que viene con foo, de google/fonts (ofl/pixelifysans), con su licencia.
+  # El hook de fontconfig de pacman actualiza la caché de letras solo.
+  install -Dm644 packaging/fonts/pixelify-sans/PixelifySans.ttf "$pkgdir/usr/share/fonts/foo/PixelifySans.ttf"
+  install -Dm644 packaging/fonts/pixelify-sans/OFL.txt "$pkgdir/usr/share/licenses/$pkgname/OFL-PixelifySans.txt"
 }

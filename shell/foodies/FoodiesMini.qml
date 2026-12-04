@@ -41,7 +41,7 @@ Row {
         id: button
         height: 32
         width: minis.implicitWidth + 12
-        radius: 16
+        radius: Style.r(16)
         color: root.open ? root.openColor : "transparent"
         Accessible.role: Accessible.Button
         Accessible.name: Tr.t("foodie-bar-button")

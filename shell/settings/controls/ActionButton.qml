@@ -12,7 +12,7 @@ Rectangle {
 
     width: text.implicitWidth + 28
     height: 30
-    radius: 15
+    radius: Style.r(15)
     color: primary ? palette_.accent : (area.containsMouse ? palette_.surface : "transparent")
     border.width: primary ? 0 : 1
     border.color: palette_.surface

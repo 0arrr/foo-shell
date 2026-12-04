@@ -3,6 +3,7 @@
 // con `foo settings [página]` o desde los paneles de la barra, y se cierra con Esc. docs/settings.md.
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import "../"
 
 FloatingWindow {
@@ -19,6 +20,9 @@ FloatingWindow {
     implicitWidth: 1280
     implicitHeight: 800
     visible: true
+
+    // En vidrio (`theme.style`), niri desenfoca lo que queda detrás de toda la ventana.
+    BackgroundEffect.blurRegion: Region { item: Style.glass ? content : null }
 
     // Si el compositor cierra la ventana, el estado también se cierra.
     onVisibleChanged: if (!visible) foo.closeSettings()

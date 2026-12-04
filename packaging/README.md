@@ -5,6 +5,7 @@ Empaquetado por distro. Hoy solo **Arch Linux** (y derivadas, como CachyOS). Dec
 ```
 arch/PKGBUILD         el paquete `foo-shell`
 arch/foo-shell.install lo que se le dice a quien lo instala
+fonts/pixelify-sans/   la letra del estilo pixel art (OFL, de google/fonts) y su licencia
 bin/foo-shell          lanza la UI (Quickshell) desde donde esté instalada
 systemd/              las unidades del usuario: food.service, foo-shell.service y foo-clipboard.service (el historial del portapapeles con cliphist)
 ```
@@ -34,6 +35,7 @@ Lo que instala:
 | `/usr/lib/systemd/user/` | `food.service`, `foo-shell.service` y `foo-clipboard.service` |
 | `/etc/pam.d/foo-lock` | cómo comprueba la contraseña la pantalla de bloqueo (`auth include login`; ver [docs/lock.md](../docs/lock.md)) |
 | `/usr/share/doc/foo-shell/` | la documentación |
+| `/usr/share/fonts/foo/PixelifySans.ttf` | la letra del estilo pixel art (OFL; licencia en `/usr/share/licenses/foo-shell/`) |
 
 **`foo` tiene que estar en un lugar de root** (`/usr/bin`). Si estuviera en tu carpeta personal, cualquier programa tuyo podría reemplazarlo y el `pkexec` de un paquete del AUR lo correría como root, así que foo desconfía de ese `foo` y vuelve a pedir una contraseña por cada paso. Con el paquete instalado, un paquete del AUR pide 2 contraseñas.
 

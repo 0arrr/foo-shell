@@ -57,7 +57,7 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 52
                 height: 32
-                radius: 16
+                radius: Style.r(16)
                 color: on ? center.palette_.primary : center.trackColor
                 border.width: 2
                 border.color: on ? center.palette_.primary : center.palette_.outline
@@ -71,7 +71,7 @@ Column {
                     readonly property real knob: dnd.on ? 24 : 16
                     width: knob
                     height: knob
-                    radius: 12
+                    radius: Style.r(12)
                     anchors.verticalCenter: parent.verticalCenter
                     x: dnd.on ? dnd.width - 5 - knob : 5
                     color: dnd.on ? center.palette_.onPrimary : center.palette_.outline
@@ -79,7 +79,7 @@ Column {
                 Rectangle {
                     visible: dnd.activeFocus
                     anchors { fill: parent; margins: -4 }
-                    radius: height / 2
+                    radius: Style.r(height / 2)
                     color: "transparent"
                     border.width: 2
                     border.color: center.palette_.secondary

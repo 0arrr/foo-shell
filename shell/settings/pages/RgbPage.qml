@@ -153,7 +153,7 @@ Column {
                             required property string modelData
                             readonly property bool on: colorRow.color === modelData
                             c: page.s.c
-                            radius: 16
+                            radius: Style.r(16)
                             width: 32
                             height: 32
                             accessibleName: "#" + modelData
@@ -164,11 +164,11 @@ Column {
                                 anchors.centerIn: parent
                                 width: swatch.on ? 32 : (swatch.hovered ? 28 : 24)
                                 height: width
-                                radius: width / 2
+                                radius: Style.r(width / 2)
                                 color: "#" + swatch.modelData
                                 border.width: swatch.on ? 3 : 1
                                 border.color: swatch.on ? page.s.a.p : page.s.c.outlineVariant
-                                Behavior on width { NumberAnimation { duration: Motion.enabled ? 120 : 0 } }
+                                Behavior on width { NumberAnimation { duration: Motion.enabled ? Motion.cap(120) : 0 } }
                             }
                         }
                     }
@@ -177,14 +177,14 @@ Column {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 112
                         height: 36
-                        radius: 4
+                        radius: Style.r(4)
                         color: "transparent"
                         border.width: hex.activeFocus ? 2 : 1
                         border.color: hex.activeFocus ? page.s.a.p : page.s.c.outline
                         Rectangle {
                             x: 10
                             anchors.verticalCenter: parent.verticalCenter
-                            width: 16; height: 16; radius: 8
+                            width: 16; height: 16; radius: Style.r(8)
                             color: /^[0-9A-Fa-f]{6}$/.test(hex.text) ? "#" + hex.text : "transparent"
                             border.width: 1
                             border.color: page.s.c.outlineVariant

@@ -892,6 +892,7 @@ mod tests {
         config.theme.apps = false;
         let resolved = crate::theme::Resolved {
             name: "foo".into(),
+            style: "material".into(),
             source: "theme".into(),
             image: None,
             colors: foo_dark(),

@@ -67,7 +67,7 @@ MenuPopup {
             Rectangle {
                 visible: !entry.separator
                 anchors.fill: parent
-                radius: 8
+                radius: Style.r(8)
                 color: area.containsMouse && entry.modelData.enabled ? menu.palette_.surface : "transparent"
 
                 // Casilla o selector; si no hay, el ícono que mande la aplicación.

@@ -763,7 +763,7 @@ cli-skills-some-failed = no se pudieron enlazar todas las skills
 
 ## Temas (`foo theme`)
 
-cli-theme-usage = uso: foo theme [list | set <nombre> | color <color> <#rrggbb|reset> | auto [on|off] | mode dark|light|auto | font [<familia>|reset] | mono-font [list|<familia>|reset] | radius [<px>] | export | color-scheme | reset]
+cli-theme-usage = uso: foo theme [list | set <nombre> | color <color> <#rrggbb|reset> | auto [on|off] | mode dark|light|auto | font [<familia>|reset] | mono-font [list|<familia>|reset] | style [list|material|glass|pixel] | radius [<px>] | export | color-scheme | reset]
 cli-theme-color-invalid = «{ $key }» no es un color (los hay: { $keys })
 cli-theme-export-unchanged = sin cambios: los archivos ya tenían estos colores
 cli-theme-export-written = escrito { $file }
@@ -779,6 +779,11 @@ cli-theme-mono-font-unset = sin elegir: cada app usa la suya
 cli-theme-overridden = (pisado)
 cli-theme-fallback = se usa el tema de foo porque: { $error }
 cli-theme-custom = (propio)
+cli-theme-style = estilo { $style }
+cli-theme-style-material = Material 3, el del diseño
+cli-theme-style-glass = vidrio: paneles translúcidos con lo de atrás desenfocado
+cli-theme-style-pixel = pixel art: esquinas rectas, bordes duros y letra de píxeles
+cli-theme-style-invalid = «{ $value }» no es un estilo (los hay: { $styles })
 
 ## Fondo de pantalla (`foo wallpaper`)
 

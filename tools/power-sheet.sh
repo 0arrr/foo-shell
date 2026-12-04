@@ -16,7 +16,7 @@ out="$(cd "$out" && pwd)"
 qml="$(command -v qml6 || echo /usr/lib/qt6/bin/qml)"
 
 shot() { # shot <nombre> <fase> <acción> [hibernar: yes|no]
-    QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 timeout 60 "$qml" "$root/shell/power/sheet.qml" -- \
+    QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 timeout 60 "$qml" "$root/shell/power/sheet.qml" -- "--STYLE=${FOO_STYLE:-material}" \
         "--POWER_OUT=$out/$1.png" "--POWER_PHASE=$2" "--POWER_ACTION=$3" "--POWER_HIBERNATE=${4:-yes}" \
         "--POWER_LANG=$lang" 2>&1 | grep -E 'POWER_DONE|ACT|rror|arning' || true
 }

@@ -36,9 +36,9 @@ Rectangle {
     width: 400
     implicitHeight: column.implicitHeight + 32
     height: implicitHeight
-    radius: 28
-    topLeftRadius: 0
-    topRightRadius: 0
+    radius: Style.r(28)
+    topLeftRadius: Style.r(0)
+    topRightRadius: Style.r(0)
     color: root.panelColor
     Accessible.role: Accessible.Dialog
     Accessible.name: Tr.t("foodie-panel-title")
@@ -96,7 +96,7 @@ Rectangle {
                 x: modelData.parent ? 24 : 0
                 width: column.width - x
                 height: 46 + 16
-                radius: 16
+                radius: Style.r(16)
                 color: root.rowColor
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
@@ -114,7 +114,7 @@ Rectangle {
                     radius: parent.radius
                     color: root.textColor
                     opacity: rowArea.containsMouse ? 0.08 : (row.activeFocus ? 0.1 : 0)
-                    border.width: row.activeFocus ? 2 : 0
+                    border.width: row.activeFocus ? Style.focusWidth : 0
                     border.color: root.textColor
                 }
                 MouseArea {

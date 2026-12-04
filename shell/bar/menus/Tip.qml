@@ -32,7 +32,7 @@ PopupWindow {
         y: tip.edge === "top" ? tip.gap : 0
         width: tip.cardWidth
         height: 28
-        radius: 8
+        radius: Style.r(8)
         color: tip.palette_.base
         border.width: 1
         border.color: tip.palette_.surface

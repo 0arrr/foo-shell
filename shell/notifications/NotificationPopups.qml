@@ -59,6 +59,18 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     // Solo las tarjetas reciben clics; el resto de la franja es transparente a ellos.
     mask: Region { item: content.stack }
+    // En vidrio (`theme.style`), niri desenfoca lo que queda detrás de cada tarjeta.
+    Variants {
+        id: cardBlur
+        model: Style.glass ? content.cards : []
+        Region {
+            required property var modelData
+            // Recién cuando la tarjeta terminó de entrar (la región no sigue la animación).
+            item: modelData.appear >= 1 ? modelData.blurPanel : null
+            radius: Style.r(24)
+        }
+    }
+    BackgroundEffect.blurRegion: Region { regions: cardBlur.instances }
 
     NotificationPopupsContent {
         id: content

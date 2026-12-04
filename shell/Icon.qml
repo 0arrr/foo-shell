@@ -31,15 +31,18 @@ Item {
         height: 24
         scale: root.size / 24
         transformOrigin: Item.TopLeft
-        preferredRendererType: Shape.CurveRenderer
+        // En pixel art, sin suavizado: el trazo queda en escalones de píxel.
+        preferredRendererType: Style.crispIcons ? Shape.GeometryRenderer : Shape.CurveRenderer
+        antialiasing: !Style.crispIcons
         visible: root.path !== ""
 
         ShapePath {
             strokeColor: root.filled ? "transparent" : root.color
             strokeWidth: root.filled ? 0 : root.strokeWidth
             fillColor: root.filled ? root.color : "transparent"
-            capStyle: ShapePath.RoundCap
-            joinStyle: ShapePath.RoundJoin
+            // En pixel art (Style.qml) las puntas y las uniones son rectas.
+            capStyle: Style.crispIcons ? ShapePath.SquareCap : ShapePath.RoundCap
+            joinStyle: Style.crispIcons ? ShapePath.MiterJoin : ShapePath.RoundJoin
             PathSvg { path: root.path }
         }
     }

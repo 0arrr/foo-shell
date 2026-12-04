@@ -7,6 +7,8 @@ import "../"
 
 Rectangle {
     id: root
+    // Pixel art: al apretar se hunde 2 px (artboards `*Pixel`).
+    transform: Translate { x: Style.press(area.pressed); y: Style.press(area.pressed) }
 
     property string text: ""
     property real padding: 16
@@ -19,7 +21,7 @@ Rectangle {
     implicitHeight: 40
     width: implicitWidth
     height: implicitHeight
-    radius: height / 2
+    radius: Style.r(height / 2)
     color: area.containsMouse && enabled && bg.a > 0
         ? Qt.rgba(Math.min(1, bg.r * 1.1), Math.min(1, bg.g * 1.1), Math.min(1, bg.b * 1.1), bg.a) : bg
     activeFocusOnTab: true
@@ -40,9 +42,9 @@ Rectangle {
     Rectangle {
         visible: root.activeFocus
         anchors { fill: parent; margins: -5 }
-        radius: root.radius + 5
+        radius: Style.pixel ? 0 : root.radius + 5
         color: "transparent"
-        border.width: 3
+        border.width: Style.pixel ? Style.focusWidth : 3
         border.color: root.focusColor
     }
     MouseArea {

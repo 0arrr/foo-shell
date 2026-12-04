@@ -1,5 +1,6 @@
 // Un interruptor: apagado o prendido.
 import QtQuick
+import "../../"
 
 SettingRow {
     id: root
@@ -27,7 +28,7 @@ SettingRow {
             y: 3
             width: 44
             height: 24
-            radius: 12
+            radius: Style.r(12)
             color: root.on ? root.palette_.accent : root.palette_.surface
             Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -36,7 +37,7 @@ SettingRow {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 18
                 height: 18
-                radius: 9
+                radius: Style.r(9)
                 color: root.on ? root.palette_.base : root.palette_.dim
                 Behavior on x { NumberAnimation { duration: 120 } }
             }

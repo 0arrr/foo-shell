@@ -51,6 +51,11 @@ Scope {
             WlrLayershell.keyboardFocus: barShown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             // Abierta, recibe el mouse solo la barra; con el aviso solo, nada.
             mask: Region { item: panel.barShown ? content.bar : null }
+            // En vidrio (`theme.style`), niri desenfoca lo que queda detrás de la barra.
+            BackgroundEffect.blurRegion: Region {
+                item: Style.glass && panel.barShown ? content.blurPanel : null
+                radius: Style.r(28)
+            }
             onBarShownChanged: if (barShown) content.forceActiveFocus()
 
             ScreenshotContent {

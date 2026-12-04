@@ -7,6 +7,8 @@ import "../"
 
 Rectangle {
     id: button
+    // Pixel art: al apretar se hunde 2 px (artboards `*Pixel`).
+    transform: Translate { x: Style.press(area.pressed); y: Style.press(area.pressed) }
 
     required property var palette_
     property string icon: ""          // un ícono de IconPaths.js (la ✕: "close")
@@ -21,7 +23,7 @@ Rectangle {
 
     implicitHeight: 36
     implicitWidth: text !== "" ? textItem.implicitWidth + 2 * hpad : implicitHeight
-    radius: height / 2
+    radius: Style.r(height / 2)
     color: "transparent"
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
@@ -57,7 +59,7 @@ Rectangle {
         anchors.centerIn: parent
         text: button.text
         color: button.fg
-        font { family: Fonts.family; pixelSize: button.fontSize; weight: Fonts.weight(Font.Medium); styleName: Fonts.style(Font.Medium)}
+        font { family: Fonts.face(button.fontSize); pixelSize: button.fontSize; weight: Fonts.weight(Font.Medium, button.fontSize); styleName: Fonts.style(Font.Medium, button.fontSize); features: Fonts.features(button.fontSize) }
     }
 
     // brightness(1.15): una capa blanca muy suave encima.
@@ -66,13 +68,13 @@ Rectangle {
         radius: parent.radius
         color: button.palette_.onSurface
         opacity: area.containsMouse ? 0.08 : 0
-        Behavior on opacity { NumberAnimation { duration: Motion.enabled ? 150 : 0 } }
+        Behavior on opacity { NumberAnimation { duration: Motion.enabled ? Motion.cap(150) : 0 } }
     }
     // `.hov:focus-visible { outline: 2px solid secondary; outline-offset: 2px }`
     Rectangle {
         visible: button.activeFocus
         anchors { fill: parent; margins: -4 }
-        radius: height / 2
+        radius: Style.r(height / 2)
         color: "transparent"
         border.width: 2
         border.color: button.palette_.secondary

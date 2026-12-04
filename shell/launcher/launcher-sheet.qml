@@ -7,6 +7,8 @@ import "../"
 
 Rectangle {
     id: sheet
+    // El estilo (`--STYLE=`, de `FOO_STYLE`) y, en vidrio o pixel art, un fondo de mentira detrás.
+    SheetStyle {}
     readonly property var theme: Theme {}
 
     function arg(name) {

@@ -54,18 +54,29 @@ Item {
         id: area
         anchors { left: left.right; right: right.left; top: parent.top; bottom: parent.bottom; leftMargin: 6; rightMargin: 6 }
 
+        // Pixel art: 30 bloques de 8 px (artboard TopbarPixel).
+        PixelBlocks {
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width
+            height: 8
+            count: 30
+            ratio: root.ratio
+            on: root.seekable ? root.palette_.accent : root.palette_.dim
+            off: root.palette_.surface
+        }
         Rectangle {
             id: track
+            visible: !Style.pixel
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
             height: 6
-            radius: 3
+            radius: Style.r(3)
             color: root.palette_.surface
 
             Rectangle {
                 width: track.width * root.ratio
                 height: parent.height
-                radius: 3
+                radius: Style.r(3)
                 color: root.seekable ? root.palette_.accent : root.palette_.dim
             }
             Rectangle {
@@ -74,7 +85,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 12
                 height: 12
-                radius: 6
+                radius: Style.r(6)
                 color: root.palette_.text
             }
         }

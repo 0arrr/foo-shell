@@ -2,6 +2,7 @@
 // (14) y la elegida en secondaryContainer. Se dibuja sobre la ventana (`Overlay`), debajo del control.
 import QtQuick
 import QtQuick.Controls.Basic as QQC
+import "../../"
 
 QQC.Popup {
     id: root
@@ -24,7 +25,7 @@ QQC.Popup {
     closePolicy: QQC.Popup.CloseOnEscape | QQC.Popup.CloseOnPressOutside
 
     background: Rectangle {
-        radius: 4
+        radius: Style.r(4)
         color: root.c.card
         border.width: 0
         layer.enabled: true

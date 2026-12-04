@@ -94,9 +94,10 @@ FocusScope {
             verticalAlignment: Text.AlignVCenter
             text: Qt.formatTime(root.now, "HH:mm")
             color: root.c.onPrimaryContainer
-            font.family: Fonts.family
+            font.family: Fonts.face(96)
             font.pixelSize: 96
-            font.weight: Fonts.weight(Font.Light); font.styleName: Fonts.style(Font.Light)
+            font.weight: Fonts.weight(Font.Light, 96); font.styleName: Fonts.style(Font.Light, 96)
+            font.features: Fonts.features(96)
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -114,16 +115,17 @@ FocusScope {
             anchors.horizontalCenter: parent.horizontalCenter
             width: 64
             height: 64
-            radius: 32
+            radius: Style.r(32)
             color: root.c.secondaryContainer
             Accessible.ignored: true
             Text {
                 anchors.centerIn: parent
                 text: (root.userName || "?").charAt(0).toUpperCase()
                 color: root.c.onSecondaryContainer
-                font.family: Fonts.family
+                font.family: Fonts.face(24)
                 font.pixelSize: 24
-                font.weight: Fonts.weight(Font.Medium); font.styleName: Fonts.style(Font.Medium)
+                font.weight: Fonts.weight(Font.Medium, 24); font.styleName: Fonts.style(Font.Medium, 24)
+                font.features: Fonts.features(24)
             }
         }
         Item { width: 1; height: 4 }    // el margin-top: 10 del campo
@@ -135,11 +137,13 @@ FocusScope {
                 id: box
                 width: parent.width
                 height: parent.height
-                radius: 26
+                radius: Style.r(26)
                 readonly property color lowest: Qt.lighter(root.c.surfaceContainerLowest, 1)
                 color: Qt.rgba(lowest.r, lowest.g, lowest.b, 0.7)
                 border.width: 2
                 border.color: root.error ? root.c.error : root.c.primary
+                // La sombra dura del pixel art (`theme.style`).
+                StyleShadow { c: root.c; step: 0; offset: Style.smallShadow }
 
                 TextInput {
                     id: field
@@ -198,7 +202,7 @@ FocusScope {
             anchors.horizontalCenter: parent.horizontalCenter
             width: unlockText.implicitWidth + 32
             height: 36
-            radius: 18
+            radius: Style.r(18)
             readonly property bool hovered: unlockMouse.containsMouse
             color: root.lit(root.c.primary, hovered)
             opacity: root.busy ? 0.6 : 1

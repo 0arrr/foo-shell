@@ -12,6 +12,10 @@ import "../"
 
 Item {
     id: root
+    // El panel de afuera: la ventana le pide a niri el desenfoque de lo de atrás (vidrio).
+    readonly property Item blurPanel: card
+    // Solo mientras se ve y después de entrar (la región no sigue la animación).
+    readonly property bool blurReady: root.osd.shown && card.rise >= 1
 
     required property var osd        // OsdState (o uno de mentira en la hoja)
     required property var palette_
@@ -55,6 +59,9 @@ Item {
 
     Rectangle {
         id: card
+        // El borde y la sombra del estilo (`theme.style`, Style.qml).
+        StyleEdge { c: root.palette_ }
+        StyleShadow { c: root.palette_; fill: root.c.surfaceContainerHigh }
         property real rise: 1
         LayoutMirroring.enabled: Tr.rtl
         LayoutMirroring.childrenInherit: true
@@ -63,8 +70,8 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: Math.max(300, row.implicitWidth + 40)
         height: 56
-        radius: 28
-        color: root.c.surfaceContainerHigh
+        radius: Style.r(28)
+        color: Style.pixel ? "transparent" : (root.c.surfaceContainerHigh)
         opacity: rise
         transform: [
             Translate { y: (1 - card.rise) * 12 },
@@ -79,6 +86,7 @@ Item {
         Accessible.name: root.text
 
         RectangularShadow {
+            visible: !Style.pixel   // en pixel art, la sombra dura (StyleShadow)
             z: -1
             anchors.fill: parent
             radius: parent.radius
@@ -103,14 +111,22 @@ Item {
                 visible: root.hasBar
                 anchors.verticalCenter: parent.verticalCenter
                 width: 180
-                height: 8
-                radius: 4
-                color: root.c.secondaryContainer
+                height: Style.pixel ? 12 : 8
+                radius: Style.r(4)
+                color: Style.pixel ? "transparent" : root.c.secondaryContainer
                 clip: true
+                // Pixel art: 20 bloques.
+                PixelBlocks {
+                    anchors.fill: parent
+                    ratio: Math.max(0, Math.min(root.osd.value, 100)) / 100
+                    on: root.kind === "brightness" ? root.c.onTertiaryContainer : root.c.primary
+                    off: root.c.secondaryContainer
+                }
                 Rectangle {
+                    visible: !Style.pixel
                     width: parent.width * Math.max(0, Math.min(root.osd.value, 100)) / 100
                     height: 8
-                    radius: 4
+                    radius: Style.r(4)
                     color: root.kind === "brightness" ? root.c.onTertiaryContainer : root.c.primary
                 }
             }

@@ -6,6 +6,7 @@
 
 use foo_config::theme::{self, Resolved};
 use foo_config::Error as ConfigError;
+use foo_config::ThemeStyle;
 use foo_i18n::t;
 use serde_json::json;
 
@@ -60,6 +61,41 @@ fn run(args: &[&str], json: bool) -> Result<(), CliError> {
         }
         ["mode", mode @ ("dark" | "light" | "auto")] => {
             foo_config::set_in(&foo_config::path(), "theme.mode", &json!(mode).to_string())?;
+            done(json)
+        }
+        // El estilo visual de toda la UI (`theme.style`): material, glass o pixel. ADR 0045.
+        ["style"] => {
+            let style = foo_config::load()?.theme.style.id();
+            if json {
+                return print_json(&json!({ "style": style }));
+            }
+            println!("{style}");
+            Ok(())
+        }
+        ["style", "list"] => {
+            let current = foo_config::load()?.theme.style;
+            let styles: Vec<&str> = ThemeStyle::ALL.iter().map(|s| s.id()).collect();
+            if json {
+                return print_json(&json!({ "styles": styles, "current": current.id() }));
+            }
+            for style in ThemeStyle::ALL {
+                let mark = if style == current { "*" } else { " " };
+                let description = match style {
+                    ThemeStyle::Material => t!("cli-theme-style-material"),
+                    ThemeStyle::Glass => t!("cli-theme-style-glass"),
+                    ThemeStyle::Pixel => t!("cli-theme-style-pixel"),
+                };
+                println!("{mark} {:<10} {description}", style.id());
+            }
+            Ok(())
+        }
+        ["style", id] => {
+            let id = if *id == "reset" { ThemeStyle::default().id() } else { id };
+            let Some(style) = ThemeStyle::from_id(id) else {
+                let styles = ThemeStyle::ALL.map(|s| s.id()).join(", ");
+                return Err(invalid(t!("cli-theme-style-invalid", value = id, styles = styles)));
+            };
+            foo_config::modify_in(&foo_config::path(), |c| c.theme.style = style)?;
             done(json)
         }
         ["radius"] => {
@@ -201,6 +237,8 @@ fn show(json: bool) -> Result<(), CliError> {
         }
         _ => println!("{}", now.name),
     }
+    let style = foo_config::load().map(|c| c.theme.style).unwrap_or_default();
+    println!("  {}", t!("cli-theme-style", style = style.id()));
     println!(
         "  {}",
         t!("cli-theme-font", font = foo_config::load().map(|c| c.theme.font).unwrap_or_default())

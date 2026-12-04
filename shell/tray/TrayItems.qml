@@ -12,6 +12,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.SystemTray
 import "../bar/menus"
+import "../"
 
 Item {
     id: root
@@ -22,7 +23,7 @@ Item {
     // Medidas: las de la barra de antes por defecto; la del diseño usa botones de 28 con íconos de 16.
     property int itemSize: 24
     property int glyphSize: 18
-    property real itemRadius: 8
+    property real itemRadius: Style.r(8)
     property int gap: 4
 
     // Lo que se muestra: todo menos lo pasivo.
@@ -65,7 +66,7 @@ Item {
             anchors { top: parent.top; right: parent.right; topMargin: 1; rightMargin: 1 }
             width: 8
             height: 8
-            radius: 4
+            radius: Style.r(4)
             color: root.palette_.accent
             border.width: 1
             border.color: root.palette_.base

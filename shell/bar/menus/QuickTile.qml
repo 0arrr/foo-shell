@@ -4,6 +4,8 @@ import "../../"
 
 Rectangle {
     id: root
+    // Pixel art: al apretar se hunde 2 px (artboards `*Pixel`).
+    transform: Translate { x: Style.press(area.pressed); y: Style.press(area.pressed) }
 
     required property var palette_
     property string glyph: ""
@@ -13,7 +15,7 @@ Rectangle {
     signal clicked()
 
     height: 54
-    radius: 14
+    radius: Style.r(14)
     color: on ? palette_.accent : palette_.surface
     opacity: area.containsMouse ? 0.88 : 1
 

@@ -12,6 +12,8 @@ import "../"
 
 FocusScope {
     id: root
+    // El panel de afuera: la ventana le pide a niri el desenfoque de lo de atrás (vidrio).
+    readonly property Item blurPanel: toolbar
 
     required property var palette_
     // `region`, `window` o `screen`.
@@ -63,7 +65,8 @@ FocusScope {
     // La sombra del diseño: 0 8px 24px rgba(0,0,0,.35).
     RectangularShadow {
         anchors.fill: toolbar
-        visible: toolbar.visible
+        // En pixel art, la sombra dura (StyleShadow).
+        visible: toolbar.visible && !Style.pixel
         radius: toolbar.radius
         offset.y: 8
         blur: 24
@@ -71,14 +74,17 @@ FocusScope {
     }
     Rectangle {
         id: toolbar
+        // El borde y la sombra del estilo (`theme.style`, Style.qml).
+        StyleEdge { c: root.palette_ }
+        StyleShadow { c: root.palette_; fill: root.c.surfaceContainerHigh }
         visible: root.barVisible
         anchors.top: parent.top
         anchors.topMargin: 24
         anchors.horizontalCenter: parent.horizontalCenter
         width: line.width + 16
         height: line.height + 16
-        radius: 28
-        color: root.c.surfaceContainerHigh
+        radius: Style.r(28)
+        color: Style.pixel ? "transparent" : (root.c.surfaceContainerHigh)
 
         Row {
             id: line
@@ -168,7 +174,7 @@ FocusScope {
         anchors.horizontalCenter: parent.horizontalCenter
         width: toastText.implicitWidth + 32
         height: 40
-        radius: 12
+        radius: Style.r(12)
         color: root.c.inverseSurface
         Accessible.role: Accessible.StaticText
         Accessible.name: root.toast
@@ -206,8 +212,9 @@ FocusScope {
         signal picked()
 
         readonly property bool hovered: mouse.containsMouse || root.forcedHover === hoverId
-        readonly property color bg: selected ? root.c.secondaryContainer : "transparent"
-        readonly property color fg: selected ? root.c.onSecondaryContainer : root.c.onSurface
+        // Pixel art: lo elegido en `primary` lleno (artboards `*Pixel`).
+        readonly property color bg: selected ? (Style.pixel ? root.c.primary : root.c.secondaryContainer) : "transparent"
+        readonly property color fg: selected ? (Style.pixel ? root.c.onPrimary : root.c.onSecondaryContainer) : root.c.onSurface
         readonly property color edge: segmented ? root.c.outline
             : (selected ? root.c.secondaryContainer : root.c.outlineVariant)
         readonly property real r: segmented ? 20 : 8
@@ -227,11 +234,11 @@ FocusScope {
         Rectangle {
             anchors.fill: parent
             color: root.lit(pill.bg, pill.hovered)
-            radius: pill.r
-            topLeftRadius: pill.segmented ? (pill.first ? pill.r : 0) : pill.r
-            bottomLeftRadius: pill.segmented ? (pill.first ? pill.r : 0) : pill.r
-            topRightRadius: pill.segmented ? (pill.last ? pill.r : 0) : pill.r
-            bottomRightRadius: pill.segmented ? (pill.last ? pill.r : 0) : pill.r
+            radius: Style.r(pill.r)
+            topLeftRadius: Style.r(pill.segmented ? (pill.first ? pill.r : 0) : pill.r)
+            bottomLeftRadius: Style.r(pill.segmented ? (pill.first ? pill.r : 0) : pill.r)
+            topRightRadius: Style.r(pill.segmented ? (pill.last ? pill.r : 0) : pill.r)
+            bottomRightRadius: Style.r(pill.segmented ? (pill.last ? pill.r : 0) : pill.r)
             border.width: 1
             border.color: root.lit(pill.edge, pill.hovered)
             Behavior on color { ColorAnimation { duration: Motion.enabled ? Motion.ms(150) : 0 } }
@@ -251,12 +258,13 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 text: pill.text
                 color: root.lit(pill.fg, pill.hovered)
-                font.family: Fonts.family
+                font.family: Fonts.face(pill.fontSize)
                 font.pixelSize: pill.fontSize
-                font.weight: Fonts.weight(Font.Medium); font.styleName: Fonts.style(Font.Medium)
+                font.weight: Fonts.weight(Font.Medium, pill.fontSize); font.styleName: Fonts.style(Font.Medium, pill.fontSize)
+                font.features: Fonts.features(pill.fontSize)
             }
         }
-        FocusRing { radius: pill.r }
+        FocusRing { radius: Style.r(pill.r) }
         MouseArea {
             id: mouse
             anchors.fill: parent
@@ -291,7 +299,7 @@ FocusScope {
 
         Rectangle {
             anchors.fill: parent
-            radius: rb.size / 2
+            radius: Style.r(rb.size / 2)
             color: root.lit(rb.fill, rb.hovered)
             Behavior on color { ColorAnimation { duration: Motion.enabled ? Motion.ms(150) : 0 } }
         }
@@ -302,7 +310,7 @@ FocusScope {
             strokeWidth: rb.stroke
             color: root.lit(rb.iconColor, rb.hovered)
         }
-        FocusRing { radius: rb.size / 2 }
+        FocusRing { radius: Style.r(rb.size / 2) }
         MouseArea {
             id: mouse
             anchors.fill: parent
@@ -317,9 +325,9 @@ FocusScope {
         visible: parent.activeFocus
         anchors.fill: parent
         anchors.margins: -4
-        radius: 8
+        radius: Style.r(8)
         color: "transparent"
-        border.width: 2
-        border.color: root.c.secondary
+        border.width: Style.focusWidth
+        border.color: Style.focusColor(root.c)
     }
 }

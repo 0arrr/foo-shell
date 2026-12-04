@@ -72,7 +72,7 @@ PopupWindow {
     Behavior on menuReveal {
         NumberAnimation {
             duration: Motion.menusMs
-            easing.type: popup.menuShowing ? Motion.easeIn : Motion.easeOut
+            easing.type: popup.menuShowing ? Motion.easeIn : Motion.easeOut; easing.bezierCurve: Motion.curve
         }
     }
     // Hacia dónde está la barra (desde ahí sale la tarjeta y hacia ahí vuelve).
@@ -112,7 +112,7 @@ PopupWindow {
         y: edge === "top" ? popup.gap : 0
         width: popup.cardWidth
         height: column.implicitHeight + 2 * popup.pad
-        radius: 14
+        radius: Style.r(14)
         color: popup.palette_.base
         border.width: 1
         border.color: popup.palette_.surface

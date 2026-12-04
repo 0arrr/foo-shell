@@ -15,7 +15,7 @@ qml="$(command -v qml6 || echo /usr/lib/qt6/bin/qml)"
 shot() { # shot <nombre> <panel> <isla: yes|no> <estilo> [--TOPBAR_STYLES=… --TOPBAR_MODULES=… --TOPBAR_NOTCH=no --TOPBAR_HEIGHT=N]
     local name="$1" panel="$2" island="$3" style="$4"
     shift 4
-    QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 timeout 60 "$qml" "$root/shell/bar/topbar-sheet.qml" -- \
+    QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 timeout 60 "$qml" "$root/shell/bar/topbar-sheet.qml" -- "--STYLE=${FOO_STYLE:-material}" \
         "--TOPBAR_OUT=$out/$name.png" "--TOPBAR_PANEL=$panel" "--TOPBAR_ISLAND=$island" "--TOPBAR_STYLE=$style" \
         "--TOPBAR_LANG=$lang" "$@" 2>&1 | grep -E 'TOPBAR_DONE|ACT|rror|arning' || true
 }

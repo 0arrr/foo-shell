@@ -141,7 +141,7 @@ Rectangle {
                     Rectangle {
                         id: brandIcon
                         x: 16; y: 4
-                        width: 40; height: 40; radius: 14
+                        width: 40; height: 40; radius: Style.r(14)
                         color: root.a.pc
                         PathIcon { anchors.centerIn: parent; path: Icons.GEAR; size: 22; color: root.a.opc }
                     }
@@ -176,7 +176,7 @@ Rectangle {
                             id: navItem
                             readonly property bool current: root.page === navEntry.modelData
                             c: root.c
-                            radius: 24
+                            radius: Style.r(24)
                             width: parent.width
                             height: root.navItemHeight
                             accessibleName: root.title(navEntry.modelData)
@@ -186,16 +186,21 @@ Rectangle {
 
                             Rectangle {
                                 anchors.fill: parent
-                                radius: 24
-                                color: navItem.current ? (navItem.hovered ? Qt.lighter(root.a.sc, 1.15) : root.a.sc) : "transparent"
-                                Behavior on color { ColorAnimation { duration: Motion.enabled ? 160 : 0 } }
+                                radius: Style.r(24)
+                                // Pixel art (artboard SettingsPixel): la elegida en `primary` lleno, con borde.
+                                color: Style.pixel
+                                    ? (navItem.current ? root.a.p : (navItem.hovered ? root.a.sc : "transparent"))
+                                    : (navItem.current ? (navItem.hovered ? Qt.lighter(root.a.sc, 1.15) : root.a.sc) : "transparent")
+                                border.width: Style.pixel && navItem.current ? Style.edgeWidth : 0
+                                border.color: root.c.outline
+                                Behavior on color { ColorAnimation { duration: Motion.enabled ? Motion.cap(160) : 0 } }
                             }
                             Row {
                                 anchors.left: parent.left
                                 anchors.leftMargin: 16
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 14
-                                readonly property color fg: navItem.current ? root.a.osc : root.c.onSurface
+                                readonly property color fg: navItem.current ? (Style.pixel ? root.a.op : root.a.osc) : root.c.onSurface
                                 PathIcon {
                                     anchors.verticalCenter: parent.verticalCenter
                                     path: Icons.get(navEntry.modelData)

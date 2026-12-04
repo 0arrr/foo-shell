@@ -29,7 +29,7 @@ PanelWindow {
     // Cuánto se ve (0 a 1): entra y sale animado. La ventana sigue visible mientras sale.
     property real reveal: shown ? 1 : 0
     Behavior on reveal {
-        NumberAnimation { duration: Motion.launcherMs; easing.type: win.shown ? Motion.easeIn : Motion.easeOut }
+        NumberAnimation { duration: Motion.launcherMs; easing.type: win.shown ? Motion.easeIn : Motion.easeOut; easing.bezierCurve: Motion.curve }
     }
 
     visible: shown || reveal > 0.001
@@ -39,6 +39,14 @@ PanelWindow {
     WlrLayershell.namespace: "foo-launcher"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+    // En vidrio (`theme.style`), niri desenfoca lo que queda detrás del panel.
+    BackgroundEffect.blurRegion: Region {
+        // Recién cuando terminó de entrar: la región toma la posición del panel al ponerse y no sigue
+        // la animación de entrada.
+        item: Style.glass && win.reveal >= 1 ? content.blurPanel : null
+        radius: Style.r(28)
+    }
 
     // El ícono de una aplicación, una ventana o un archivo (solo se usa con `launcher.extras`).
     function iconFor(item) {

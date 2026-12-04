@@ -26,7 +26,7 @@ PanelWindow {
     // Cuánto se ve (0 a 1): entra y sale animado. La ventana sigue visible mientras sale.
     property real reveal: shown ? 1 : 0
     Behavior on reveal {
-        NumberAnimation { duration: Motion.pickerMs; easing.type: win.shown ? Motion.easeIn : Motion.easeOut }
+        NumberAnimation { duration: Motion.pickerMs; easing.type: win.shown ? Motion.easeIn : Motion.easeOut; easing.bezierCurve: Motion.curve }
     }
 
     visible: shown || reveal > 0.001
@@ -55,7 +55,14 @@ PanelWindow {
 
     // Todo el contenido existe solo mientras el visor está abierto (y solo en un monitor): así no se
     // cargan las miniaturas de más.
+    // En vidrio (`theme.style`), niri desenfoca lo que queda detrás de la tarjeta.
+    BackgroundEffect.blurRegion: Region {
+        item: Style.glass && win.reveal >= 1 && pickerLoader.item ? pickerLoader.item.blurPanel : null
+        radius: Style.r(18)
+    }
+
     Loader {
+        id: pickerLoader
         // Derecha a izquierda: los anclajes y las filas de adentro se espejan solos (el
         // atributo no anda en la ventana, solo en Items).
         LayoutMirroring.enabled: Tr.rtl
@@ -72,6 +79,8 @@ PanelWindow {
 
         Item {
             id: root
+            // La tarjeta, para el desenfoque del vidrio.
+            readonly property Item blurPanel: card
 
             readonly property var palette_: win.palette_
             // El fondo que muestra este monitor: el propio, o el de todos.
@@ -203,12 +212,15 @@ PanelWindow {
 
             Rectangle {
                 id: card
+                // El borde y la sombra del estilo (`theme.style`, Style.qml).
+                StyleEdge { c: root.palette_ }
+                StyleShadow { c: root.palette_; fill: root.palette_.base }
                 anchors.centerIn: parent
                 width: root.cardWidth
                 height: root.cardHeight
-                radius: 18
-                color: root.palette_.base
-                border.width: 1
+                radius: Style.r(18)
+                color: Style.pixel ? "transparent" : (root.palette_.base)
+                border.width: Style.pixel ? 0 : 1
                 border.color: root.palette_.surface
 
                 // Cabecera: título, filtro y «Al azar».
@@ -239,7 +251,7 @@ PanelWindow {
                         anchors { right: random.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
                         width: scopeLabel.implicitWidth + 28
                         height: 32
-                        radius: 16
+                        radius: Style.r(16)
                         color: root.onlyThis ? root.palette_.accent : (scopeArea.containsMouse ? root.palette_.surface : "transparent")
                         border.width: root.onlyThis ? 0 : 1
                         border.color: root.palette_.surface
@@ -264,7 +276,7 @@ PanelWindow {
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                         width: randomLabel.implicitWidth + 28
                         height: 32
-                        radius: 16
+                        radius: Style.r(16)
                         color: randomArea.containsMouse ? root.palette_.accent : root.palette_.surface
                         Text {
                             id: randomLabel
@@ -288,7 +300,7 @@ PanelWindow {
                         anchors { right: scope.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
                         width: favsLabel.implicitWidth + 28
                         height: 32
-                        radius: 16
+                        radius: Style.r(16)
                         color: root.onlyFavorites ? root.palette_.accent : (favsArea.containsMouse ? root.palette_.surface : "transparent")
                         border.width: root.onlyFavorites ? 0 : 1
                         border.color: root.palette_.surface
@@ -312,7 +324,7 @@ PanelWindow {
                         anchors { right: favs.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
                         width: Math.min(300, header.width - title.implicitWidth - random.width - scope.width - favs.width - 180)
                         height: 32
-                        radius: 16
+                        radius: Style.r(16)
                         color: root.palette_.surface
                         border.width: input.activeFocus ? 1 : 0
                         border.color: root.palette_.accent
@@ -386,7 +398,7 @@ PanelWindow {
                         model: root.tintsPresent
                         delegate: Rectangle {
                             required property string modelData
-                            width: 22; height: 22; radius: 11
+                            width: 22; height: 22; radius: Style.r(11)
                             anchors.verticalCenter: parent.verticalCenter
                             color: root.tintSwatch[modelData]
                             border.width: root.tint === modelData ? 3 : 1
@@ -432,7 +444,7 @@ PanelWindow {
                         Rectangle {
                             id: tile
                             anchors { fill: parent; margins: 6 }
-                            radius: 12
+                            radius: Style.r(12)
                             color: root.palette_.surface
                             clip: true
                             border.width: cell.isCurrent ? 3 : (cell.isSelected || area.containsMouse ? 2 : 0)
@@ -456,7 +468,7 @@ PanelWindow {
                                 anchors { left: parent.left; top: parent.top; margins: 8 }
                                 width: kindLabel.implicitWidth + 14
                                 height: 22
-                                radius: 11
+                                radius: Style.r(11)
                                 color: "#cc000000"
                                 Text {
                                     id: kindLabel
@@ -504,7 +516,7 @@ PanelWindow {
                                 anchors { right: parent.right; top: parent.top; margins: 8 }
                                 width: badge.implicitWidth + 14
                                 height: 22
-                                radius: 11
+                                radius: Style.r(11)
                                 color: root.palette_.accent
                                 Text {
                                     id: badge
@@ -538,7 +550,7 @@ PanelWindow {
                         visible: grid.contentHeight > grid.height
                         x: grid.width - 6
                         width: 4
-                        radius: 2
+                        radius: Style.r(2)
                         color: root.palette_.surface
                         y: grid.height * (grid.contentY / Math.max(1, grid.contentHeight))
                         height: Math.max(30, grid.height * grid.height / Math.max(1, grid.contentHeight))

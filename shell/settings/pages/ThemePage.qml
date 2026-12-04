@@ -18,6 +18,7 @@ Column {
 
     readonly property bool auto: s.writer.read("theme.auto", false) === true
     readonly property string mode: s.writer.read("theme.mode", "dark")
+    readonly property string style: s.writer.read("theme.style", "material")
     readonly property string name: String(s.writer.read("theme.name", "foo-green")).replace(/-light$/, "")
     // Los colores del diseño, en su orden, con el tema de foo de cada uno.
     readonly property var presets: [
@@ -87,7 +88,7 @@ Column {
                     readonly property bool on: modelData.id === "wallpaper" ? page.auto : (!page.auto && page.name === modelData.id)
                     readonly property var colors: page.swatch(modelData.id)
                     c: page.s.c
-                    radius: 20
+                    radius: Style.r(20)
                     width: presetGrid.cell
                     height: presetColumn.implicitHeight + 29
                     accessibleName: modelData.label
@@ -96,7 +97,7 @@ Column {
                     onClicked: page.pick(modelData.id)
                     Rectangle {
                         anchors.fill: parent
-                        radius: 20
+                        radius: Style.r(20)
                         color: preset.hovered ? Qt.lighter(page.s.c.low, 1.15) : page.s.c.low
                         border.width: 2
                         border.color: preset.on ? preset.colors[0] : "transparent"
@@ -110,7 +111,7 @@ Column {
                             spacing: 4
                             Repeater {
                                 model: preset.colors
-                                Rectangle { required property color modelData; width: 22; height: 22; radius: 11; color: modelData }
+                                Rectangle { required property color modelData; width: 22; height: 22; radius: Style.r(11); color: modelData }
                             }
                         }
                         Label { anchors.horizontalCenter: parent.horizontalCenter; text: preset.modelData.label; size: 12; color: page.s.c.onSurface }
@@ -122,7 +123,7 @@ Column {
         Rectangle {
             width: parent.width
             height: previewColumn.implicitHeight + 32
-            radius: 20
+            radius: Style.r(20)
             color: page.s.c.low
             Column {
                 id: previewColumn
@@ -137,17 +138,17 @@ Column {
                         id: previewButtons
                         spacing: 10
                         Rectangle {
-                            width: b1.implicitWidth + 48; height: 40; radius: 20; color: page.s.a.p
+                            width: b1.implicitWidth + 48; height: 40; radius: Style.r(20); color: page.s.a.p
                             Label { id: b1; anchors.centerIn: parent; text: Tr.t("settings-theme-preview-button"); size: 14; weight: Font.Medium; color: page.s.a.op }
                         }
                         Rectangle {
-                            width: b2.implicitWidth + 48; height: 40; radius: 20; color: page.s.a.sc
+                            width: b2.implicitWidth + 48; height: 40; radius: Style.r(20); color: page.s.a.sc
                             Label { id: b2; anchors.centerIn: parent; text: Tr.t("settings-theme-preview-tonal"); size: 14; weight: Font.Medium; color: page.s.a.osc }
                         }
                         Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
-                            width: 52; height: 32; radius: 16; color: page.s.a.p
-                            Rectangle { x: 24; anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24; radius: 12; color: page.s.a.op }
+                            width: 52; height: 32; radius: Style.r(16); color: page.s.a.p
+                            Rectangle { x: 24; anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24; radius: Style.r(12); color: page.s.a.op }
                         }
                     }
                     Rectangle {
@@ -155,8 +156,9 @@ Column {
                         anchors.leftMargin: 10
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        height: 16; radius: 8; color: page.s.a.sc; clip: true
-                        Rectangle { width: parent.width * 0.6; height: 16; radius: 8; color: page.s.a.p }
+                        height: 16; radius: Style.r(8); color: Style.pixel ? "transparent" : page.s.a.sc; clip: true
+                        PixelBlocks { anchors.fill: parent; ratio: 0.6; on: page.s.a.p; off: page.s.a.sc }
+                        Rectangle { visible: !Style.pixel; width: parent.width * 0.6; height: 16; radius: Style.r(8); color: page.s.a.p }
                     }
                 }
                 Row {
@@ -164,7 +166,7 @@ Column {
                     spacing: 6
                     Repeater {
                         model: [page.s.a.p, page.s.a.pc, page.s.a.sc, page.s.c.tc, page.s.c.notch]
-                        Rectangle { required property color modelData; width: (previewColumn.width - 24) / 5; height: 28; radius: 8; color: modelData }
+                        Rectangle { required property color modelData; width: (previewColumn.width - 24) / 5; height: 28; radius: Style.r(8); color: modelData }
                     }
                 }
             }
@@ -174,6 +176,20 @@ Column {
     Card {
         c: page.s.c
         title: Tr.t("settings-theme-appearance")
+        // El estilo de toda la UI (`theme.style`, docs/adr/0045-glass-and-pixel-styles.md): aparte de los
+        // colores. En pixel art avisa si falta la letra de píxeles.
+        SegRow {
+            s: page.s
+            label: Tr.t("settings-theme-style")
+            desc: page.style === "pixel" && Fonts.installed.indexOf(Style.pixelFamily) < 0
+                ? Tr.t("settings-theme-style-pixel-font-missing", { font: Style.pixelFamily })
+                : Tr.t("settings-theme-style-desc")
+            current: page.style
+            options: [{ value: "material", label: Tr.t("settings-theme-style-material") },
+                { value: "glass", label: Tr.t("settings-theme-style-glass") },
+                { value: "pixel", label: Tr.t("settings-theme-style-pixel") }]
+            onPicked: value => page.s.runner.run(["theme", "style", value], () => {})
+        }
         SegRow {
             s: page.s
             label: Tr.t("settings-theme-mode-label")

@@ -24,6 +24,8 @@ Item {
     property double now: Date.now()
 
     readonly property alias stack: stack
+    // Las tarjetas que se ven, para que la ventana pida el desenfoque del vidrio detrás de cada una.
+    property var cards: []
     readonly property string position: settings.position || "top-right"
     readonly property bool atTop: position.indexOf("top") === 0
     readonly property bool atRight: position.indexOf("right") !== -1
@@ -77,6 +79,7 @@ Item {
                     delegate: NotificationCard {
                         id: nc
                         required property var modelData
+                        Component.onDestruction: root.cards = root.cards.filter(x => x !== nc)
                         item: modelData
                         palette_: root.palette_
                         iconPath: root.notify.iconPath
@@ -99,6 +102,7 @@ Item {
                             easing.bezierCurve: Motion.emphasized
                         }
                         Component.onCompleted: {
+                            root.cards = root.cards.concat([nc]);
                             if (root.seen[item.id]) return;
                             root.seen[item.id] = true;
                             if (enter.duration > 0) enter.restart();
@@ -114,7 +118,7 @@ Item {
                     visible: group.extra > 0
                     width: parent.width
                     height: 32
-                    radius: 16
+                    radius: Style.r(16)
                     color: root.palette_.surfaceContainerHigh
                     Text {
                         anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }

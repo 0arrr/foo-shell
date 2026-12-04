@@ -9,6 +9,8 @@ import "../osd"
 
 Rectangle {
     id: sheet
+    // El estilo (`--STYLE=`, de `FOO_STYLE`) y, en vidrio o pixel art, un fondo de mentira detrás.
+    SheetStyle {}
     readonly property var theme: Theme {}
     readonly property var c: theme.colors
     width: 1440

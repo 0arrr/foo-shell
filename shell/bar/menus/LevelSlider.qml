@@ -68,18 +68,28 @@ Item {
             top: parent.top; bottom: parent.bottom
         }
 
+        // Pixel art: 20 bloques de 16 px de alto, sin tirador (artboard TopbarPixel).
+        PixelBlocks {
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width
+            height: 16
+            ratio: root.ratio
+            on: root.dimmed ? root.palette_.dim : root.palette_.accent
+            off: root.palette_.surface
+        }
         Rectangle {
             id: track
+            visible: !Style.pixel
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
             height: 8
-            radius: 4
+            radius: Style.r(4)
             color: root.palette_.surface
 
             Rectangle {
                 width: track.width * root.ratio
                 height: parent.height
-                radius: 4
+                radius: Style.r(4)
                 color: root.dimmed ? root.palette_.dim : root.palette_.accent
             }
             // El tirador.
@@ -88,7 +98,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 16
                 height: 16
-                radius: 8
+                radius: Style.r(8)
                 color: root.palette_.text
                 border.width: 2
                 border.color: root.dimmed ? root.palette_.dim : root.palette_.accent

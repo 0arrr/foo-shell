@@ -159,7 +159,7 @@ PanelWindow {
                 anchors.centerIn: parent
                 width: stage.radius * 2
                 height: width
-                radius: width / 2
+                radius: Style.r(width / 2)
             }
         }
 
