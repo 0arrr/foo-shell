@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+## 0.4.1 — 2026-12-03
+
+- **La rueda sobre el volumen de la barra del diseño ahora la recibe el botón mismo.** En la 0.4.0 la rueda se escuchaba con un `WheelHandler` aparte y en la sesión real no hacía nada; ahora se lee en el `MouseArea` de la pastilla, igual que la barra vieja. Sigue subiendo o bajando 5 por muesca y acumulando el touchpad. Probado con eventos de rueda simulados (muesca arriba y abajo, touchpad, tres muescas juntas y rueda horizontal); no probado en una sesión real, que es justo lo que se corrige.
+
 ## 0.4.0 — 2026-12-03
 
 - **Una segunda tipografía, monoespaciada, para las terminales y el código.** Ajustes › Tema suma «Tipografía de terminal y código» (también `foo theme mono-font [list|<familia>|reset]` y la clave `theme.mono_font`): una letra para kitty y para neovim, aparte de la de la UI, que es proporcional y no sirve en una terminal. Elegida, kitty la recibe en `foo-theme.conf` (`font_family`, y se recarga sola; el tamaño sigue siendo el de tu `kitty.conf`) y las interfaces gráficas de neovim (Neovide, nvim-qt) en `~/.config/foo/export/nvim.lua` (`guifont`, conserva el tamaño que ya tengas): cargalo una vez desde tu `init.lua` con `pcall(dofile, vim.fn.expand("~/.config/foo/export/nvim.lua"))`. Por defecto está **sin elegir** y foo no cambia nada. Nuevo destino `theme.targets.nvim` (prendido) y su interruptor «Neovim». Foot, GTK, Qt y Zen no reciben tipografía todavía. [ADR 0039](docs/adr/0039-monospace-font-for-terminals-and-code.md).

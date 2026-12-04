@@ -961,15 +961,19 @@ Item {
                 }
             }
             HoverLayer { target: pb }
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: pb.clicked() }
-            WheelHandler {
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
                 property real rest: 0
-                onWheel: event => {
-                    rest += event.angleDelta.y;
+                onClicked: pb.clicked()
+                onWheel: wheel => {
+                    rest += wheel.angleDelta.y;
                     const steps = Math.trunc(rest / 120);
-                    if (steps === 0) return;
-                    rest -= steps * 120;
-                    pb.scrolled(steps);
+                    if (steps !== 0) {
+                        rest -= steps * 120;
+                        pb.scrolled(steps);
+                    }
+                    wheel.accepted = wheel.angleDelta.y !== 0;
                 }
             }
         }
