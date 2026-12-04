@@ -102,3 +102,30 @@ En un niri anidado y aislado, barra `fill` arriba, dock sin autohide con kitty f
 - Una pasada corta más sobre la 0.7.0 (con la barra que sube al arrancar): el clic en el dock, Esc, el fondo y el cambio de calendario a Bluetooth, una vez cada uno, bien.
 
 **No se probó:** en la sesión real, con el dock escondido solo (`dock.autohide`), con dos monitores, con la barra abajo o a los costados, ni un clic en una notificación (sigue sin cerrar el menú).
+
+## Agregado (0.7.2): un clic en una notificación cierra el menú
+
+### Contexto
+
+Las tarjetas de notificación son otra ventana del mismo Quickshell, como el dock: niri no cierra el menú con un clic ahí, y Qt le pasa primero al menú esos clics con las coordenadas mal traducidas.
+
+### Decisión
+
+`NotificationPopups.qml` hace lo mismo que el dock: avisa `OpenMenu.pointerIn` desde un `HoverHandler` sobre las tarjetas, y con un menú en pantalla toma el primer clic y cierra el menú, sin descartar la tarjeta ni disparar su acción.
+
+### Consecuencias
+
+- Un clic en una tarjeta con un menú abierto cierra el menú y nada más; el siguiente ya actúa en la tarjeta.
+
+### Cómo se probó
+
+En un niri anidado y aislado, barra `fill` arriba, con notificaciones persistentes (`notify-send -t 0 -u critical`, con un botón de acción) contra el bus aislado:
+
+- Calendario abierto → clic en la tarjeta, 3 de 3: se cierra el menú, la tarjeta sigue, no se elige ningún día. Igual con Bluetooth.
+- Calendario abierto → clic en el botón de acción: se cierra el menú y la acción no se dispara.
+- Sin menú, el clic en la tarjeta y en su acción funcionan como antes. Pasar el puntero por la tarjeta y volver al calendario: el calendario responde normal.
+- El clic en el dock y el paso de calendario a Bluetooth siguen andando. Sin avisos QML nuevos.
+
+**No se probó:** en la sesión real, con dos monitores (`notifications.monitors`), con las notificaciones en otra posición que arriba a la derecha, ni con el centro de notificaciones.
+
+**Esc, aparte:** en una de las tandas, con el niri anidado muy lento, Esc dejó de cerrar los menús después de pasar de calendario a Bluetooth (6 de 6), también sin este cambio. En la tanda siguiente, la misma secuencia cerró 18 de 18 y los atajos de Esc nunca salieron ambiguos: no se pudo reproducir ni encontrar la causa. Un solo `Shortcut` en el singleton `OpenMenu`, en vez de uno por menú, no sirve: Qt no lo dispara (no tiene ventana).

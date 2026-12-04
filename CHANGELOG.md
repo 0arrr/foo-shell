@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+## 0.7.2 — 2026-12-04
+
+- **Con la barra de antes, un clic en una notificación cierra el menú abierto.** Antes no lo cerraba. Ahora el primer clic en una tarjeta solo cierra el menú (no la descarta ni dispara su acción); el siguiente ya actúa en la tarjeta. Probado en un niri anidado; no en una sesión real, con dos monitores ni con las notificaciones en otra posición. [ADR 0044](docs/adr/0044-one-bar-menu-at-a-time.md).
+
 ## 0.7.1 — 2026-12-04
 
 - **Con la barra de antes, un clic en el dock cierra el menú abierto.** Antes no lo cerraba, y con la barra arriba el clic podía caer sobre un botón del menú (por ejemplo, elegía un día del calendario). Ahora el primer clic en el dock solo cierra el menú; el siguiente ya actúa en el dock. Probado en un niri anidado; no en una sesión real, con el dock escondido solo, con dos monitores ni con la barra abajo o a los costados. Un clic en una notificación sigue sin cerrarlo. [ADR 0044](docs/adr/0044-one-bar-menu-at-a-time.md).

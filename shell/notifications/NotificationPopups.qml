@@ -81,5 +81,20 @@ PanelWindow {
         now: win.now
         topGap: win.barEdge === "top" ? win.barSize + 12 : 16
         bottomGap: win.barEdge === "bottom" ? win.barSize + 12 : 16
+
+        // El puntero sobre las tarjetas: con un menú de la barra abierto, Qt le pasa al menú los
+        // clics de esta ventana con las coordenadas mal (OpenMenu.pointerAway).
+        HoverHandler { onHoveredChanged: OpenMenu.pointerIn(win, hovered) }
     }
+
+    // Con un menú de la barra abierto, el primer clic en una tarjeta solo cierra el menú. niri no lo
+    // cierra porque las notificaciones son del mismo programa que el menú (ADR 0044).
+    MouseArea {
+        anchors.fill: parent
+        z: 10
+        enabled: OpenMenu.current !== null
+        acceptedButtons: Qt.AllButtons
+        onPressed: OpenMenu.dismissCurrent()
+    }
+    Component.onDestruction: OpenMenu.pointerIn(win, false)
 }
