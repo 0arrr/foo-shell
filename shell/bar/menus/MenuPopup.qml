@@ -139,7 +139,14 @@ PopupWindow {
             spacing: 8
         }
 
-        Keys.onEscapePressed: popup.dismissed()
-        focus: popup.menuShowing
+        // Esc lo cierra. niri le da el teclado a la ventana de la barra, no al menú, y Qt no le
+        // entrega la tecla a ningún ítem: va como atajo de toda la aplicación, solo con este menú
+        // en pantalla (hay uno solo a la vez, así que no se pisan). ADR 0044.
+        Shortcut {
+            sequence: "Escape"
+            context: Qt.ApplicationShortcut
+            enabled: popup.menuShowing
+            onActivated: popup.dismissed()
+        }
     }
 }

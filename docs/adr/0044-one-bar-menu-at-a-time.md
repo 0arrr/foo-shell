@@ -39,3 +39,38 @@ En un niri anidado y aislado (HOME, configuración, `XDG_RUNTIME_DIR` y bus prop
 - El error de niri `surface missing from known popups` no salió en el niri anidado ni antes ni después: no se pudo comprobar que desaparezca.
 - Con dos monitores, la barra `notch`, ni los menús de la bandeja.
 - Queda igual que antes (no lo toca este cambio): un clic en el fondo de pantalla de foo (otra capa del mismo Quickshell) no cierra el menú, y Esc tampoco, porque la barra vieja no pide el teclado; un clic en otra ventana sí lo cierra.
+
+## Agregado (0.6.2): Esc y un clic en el fondo cierran el menú
+
+### Contexto
+
+Con la barra de antes, Esc y un clic en el fondo de pantalla de foo no cerraban el menú abierto; un clic en otra ventana sí. En niri (`handlers/xdg_shell.rs`, `grab`), un popup con grab que cuelga de una capa recibe el teclado solo si esa capa acepta teclado (`keyboard_interactivity` distinto de `none`) en el momento del grab, y la ventana de la barra vieja no lo pedía nunca: Esc iba a la ventana enfocada. El grab del puntero, en cambio, deja pasar los clics a las superficies del mismo cliente sin cerrar el popup, y el fondo de pantalla es una capa del mismo Quickshell.
+
+### Decisión
+
+- `Bar.qml` pide el teclado (`WlrKeyboardFocus.OnDemand`) mientras el puntero está sobre la barra o hay un menú en pantalla (`OpenMenu.current`), y no lo pide fuera de eso. Pedirlo recién al abrir el menú no alcanza: Quickshell manda el cambio con el próximo cuadro de la barra, después del grab.
+- Aun así, niri le da el teclado a la ventana de la barra (la del clic) y no al menú, y Qt no le entrega la tecla a ningún ítem (ni de la barra ni del menú). `MenuPopup` atiende Esc con un `Shortcut` de toda la aplicación, habilitado solo mientras ese menú está en pantalla; como hay uno solo a la vez, los atajos de varios menús (o de varias barras) no se pisan.
+- `Wallpaper.qml`, con un menú en pantalla, toma el clic y llama a `OpenMenu.dismissCurrent()`, que cierra el menú con su animación.
+
+### Consecuencias
+
+- Esc cierra el menú; un clic en el fondo, también.
+- Un clic en la barra (en una pastilla con menú o sin él) le da el teclado a la barra mientras el puntero sigue encima; al salir de la barra sin menú abierto vuelve a la ventana enfocada.
+- Un clic en otra superficie de foo que no sea el fondo (el dock, una notificación) sigue sin cerrar el menú.
+
+### Cómo se probó
+
+En un niri anidado y aislado, con `bar.style fill`, kitty abierta y enfocada, clics con un puntero virtual y teclas con un teclado virtual (`wtype`), los dos solo contra el niri anidado, y la UI de esta versión (con los estilos nuevos):
+
+- Calendario abierto → Esc, 3 veces, y Bluetooth abierto → Esc, 3 veces: se cierran las 6; después de cada una, lo que se tipea con el puntero sobre kitty llega a kitty.
+- Calendario abierto → clic en el fondo: se cierra, y kitty recupera el teclado.
+- Clic en un número de workspace (sin menú) y puntero fuera de la barra: el teclado vuelve a kitty.
+- Esc sin ningún menú abierto: lo recibe kitty, foo no hace nada.
+- Clic dentro de un menú abierto: sigue abierto. Calendario → Bluetooth sigue abriendo Bluetooth al primer clic.
+- En el protocolo se vio que niri le da el teclado a la barra y no al menú, y que un `Item` con foco en la barra no recibía Esc (0 de 6); el `Shortcut` sí (6 de 6). Sin `topmost grabbing popup`, `surface missing from known popups` ni avisos QML nuevos.
+
+**No se probó:**
+
+- En la sesión real de la persona. El niri anidado a veces atendía la entrada en tandas (redibuja al ritmo del niri de afuera); con el movimiento y el clic en la misma tanda, la barra pedía el teclado tarde y el menú se abría sin teclado. En las pruebas se esperó a que la barra pidiera el teclado antes del clic; en una sesión normal el puntero pasa por la barra bastante antes.
+- Esc con el campo del PIN de Bluetooth a la vista, con dos monitores, la barra `notch` y los menús de la bandeja.
+- Un clic en el dock o en una notificación con un menú abierto (sigue sin cerrarlo).

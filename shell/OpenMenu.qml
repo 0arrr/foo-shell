@@ -10,4 +10,9 @@ QtObject {
 
     // Se fue el menú que estaba: el que esperaba ya puede mostrarse.
     signal released()
+
+    // Cierra el menú abierto, con su animación (un clic en el fondo de pantalla, por ejemplo).
+    function dismissCurrent() {
+        if (current && current.open) current.dismissed();
+    }
 }

@@ -222,4 +222,13 @@ PanelWindow {
             onStatusChanged: if (status === Image.Ready) stage.show(imageB)
         }
     }
+
+    // Con un menú de la barra abierto, un clic en el fondo lo cierra. niri no lo cierra solo porque
+    // el fondo es del mismo programa que el menú (ADR 0044).
+    MouseArea {
+        anchors.fill: parent
+        z: 10
+        enabled: OpenMenu.current !== null
+        onPressed: OpenMenu.dismissCurrent()
+    }
 }

@@ -134,6 +134,13 @@ PanelWindow {
     }
     implicitWidth: horizontal ? localW : localH
     implicitHeight: horizontal ? localH : localW
+    // El teclado. Los menús (MenuPopup) cuelgan de esta ventana, y niri les da el teclado solo si
+    // la ventana lo acepta en el momento en que se abren: lo acepta con el puntero encima (antes del
+    // clic que abre un menú) y mientras haya un menú abierto, así le llega Esc (MenuPopup). Fuera
+    // de eso no le saca el teclado a la ventana enfocada (ADR 0044).
+    WlrLayershell.keyboardFocus: barHover.hovered || OpenMenu.current !== null
+        ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    HoverHandler { id: barHover }
     // Solo la franja reserva espacio y recibe clics; el resto de la ventana es transparente.
     exclusiveZone: thickness
     color: "transparent"

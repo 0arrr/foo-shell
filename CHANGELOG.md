@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+## 0.6.2 — 2026-12-04
+
+- **Con la barra de antes (`bar.style` `fill` o `notch`), Esc y un clic en el fondo de pantalla cierran el menú abierto.** Antes los dos se ignoraban: Esc iba a la ventana enfocada y el clic en el fondo no hacía nada. Ahora la barra pide el teclado mientras el puntero está encima o hay un menú abierto, y lo devuelve al salir; al cerrar el menú el teclado vuelve a la ventana. Probado en un niri anidado con puntero y teclado virtuales; no en una sesión real, ni con dos monitores, la barra `notch` o los menús de la bandeja. Un clic en el dock o en una notificación sigue sin cerrarlo. [ADR 0044](docs/adr/0044-one-bar-menu-at-a-time.md).
+
 - **Dos estilos nuevos para toda la UI: vidrio y pixel art.** Ajustes › Tema › Estilo (o `foo theme style glass|pixel|material`, también con `--json`) cambia de una vez la barra, el lanzador, las notificaciones, el OSD, los ajustes, el menú de energía, el dock, las capturas, el bloqueo y el resto. Se combina con cualquier tema de colores. **Vidrio**: paneles translúcidos con lo de atrás desenfocado por niri, borde con brillo y esquinas más redondas; la transparencia se calcula para que el texto siga con contraste ≥ 4,5:1. **Pixel art**: esquinas escalonadas, barras en bloques, lo elegido en el color primario, botones que se hunden al apretar, movimiento a saltos, bordes y sombras duras, íconos sin suavizar y la letra Pixelify Sans (OFL) en los títulos, que instala el paquete. Probado con las hojas de prueba de cada módulo en los tres estilos; no en una sesión real. [ADR 0045](docs/adr/0045-glass-and-pixel-styles.md).
 
 ## 0.6.1 — 2026-12-04

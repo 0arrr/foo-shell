@@ -3,7 +3,7 @@ resolver = "2"
 members = ["install/fooos", "crates/foo-i18n", "crates/foo-compositor", "crates/foo-config", "crates/foo-system", "crates/foo-apps", "crates/foo-agent", "crates/foo-notify", "crates/foo-cli", "crates/food"]
 
 [workspace.package]
-version = "0.6.1"
+version = "0.6.2"
 edition = "2021"
 license = "MIT"
 rust-version = "1.75"
