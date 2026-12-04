@@ -85,11 +85,24 @@ PanelWindow {
 
         HoverHandler {
             onHoveredChanged: {
+                OpenMenu.pointerIn(win, hovered);
                 if (hovered) { leave.stop(); win.hovering = true; }
                 else if (win.autohide) leave.restart();
             }
         }
     }
+
+    // Con un menú de la barra abierto, el primer clic en el dock solo cierra el menú. niri no lo
+    // cierra porque el dock es del mismo programa que el menú (ADR 0044). Si Qt le pasa el clic al
+    // menú (ver OpenMenu.pointerAway), lo cierra el menú.
+    MouseArea {
+        anchors.fill: parent
+        z: 10
+        enabled: OpenMenu.current !== null
+        acceptedButtons: Qt.AllButtons
+        onPressed: OpenMenu.dismissCurrent()
+    }
+    Component.onDestruction: OpenMenu.pointerIn(win, false)
 
     // Cuánto bajó (escondido: todo el alto, el margen y la sombra), con la curva del diseño.
     property real hide: shown ? 0 : content.implicitHeight + gap + 40

@@ -149,4 +149,14 @@ PopupWindow {
             onActivated: popup.dismissed()
         }
     }
+
+    // Con el puntero en otra ventana de foo (el dock), los clics que Qt le pasa a este menú no son
+    // de acá (OpenMenu.pointerAway): el primero lo cierra sin tocar nada del menú.
+    MouseArea {
+        anchors.fill: parent
+        z: 100
+        enabled: popup.menuShowing && OpenMenu.pointerAway !== null
+        acceptedButtons: Qt.AllButtons
+        onPressed: OpenMenu.dismissCurrent()
+    }
 }

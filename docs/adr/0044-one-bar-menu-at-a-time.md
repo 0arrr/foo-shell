@@ -74,3 +74,31 @@ En un niri anidado y aislado, con `bar.style fill`, kitty abierta y enfocada, cl
 - En la sesión real de la persona. El niri anidado a veces atendía la entrada en tandas (redibuja al ritmo del niri de afuera); con el movimiento y el clic en la misma tanda, la barra pedía el teclado tarde y el menú se abría sin teclado. En las pruebas se esperó a que la barra pidiera el teclado antes del clic; en una sesión normal el puntero pasa por la barra bastante antes.
 - Esc con el campo del PIN de Bluetooth a la vista, con dos monitores, la barra `notch` y los menús de la bandeja.
 - Un clic en el dock o en una notificación con un menú abierto (sigue sin cerrarlo).
+
+## Agregado (0.7.1): un clic en el dock cierra el menú
+
+### Contexto
+
+Con un menú de la barra abierto, un clic en el dock no lo cerraba: el dock es del mismo Quickshell, así que niri no cierra el popup. Además, Qt (`QWindowPrivate::forwardToPopup`) le pasa primero al popup activo los eventos de puntero de las otras ventanas del programa, traducidos por coordenadas globales; en Wayland Qt no sabe dónde está cada capa (las cree a todas en el origen), así que un clic en el dock puede caer sobre un botón del menú (con la barra arriba, un ícono del dock caía sobre un día del calendario) y el dock nunca se entera.
+
+### Decisión
+
+- `Dock.qml`, con un menú en pantalla, toma el primer clic y cierra el menú (`OpenMenu.dismissCurrent()`); ese clic no hace nada más en el dock.
+- El dock avisa cuándo el puntero está de verdad encima (`OpenMenu.pointerIn`, desde su `HoverHandler`: la entrada a una ventana no se reenvía al popup). Mientras tanto, `MenuPopup` pone arriba de todo un `MouseArea` que, con el primer clic, cierra el menú sin tocar nada de adentro.
+
+### Consecuencias
+
+- Un clic en el dock con un menú abierto cierra el menú y nada más; el siguiente clic ya actúa en el dock.
+- Si otra ventana de foo (las notificaciones, por ejemplo) necesita lo mismo, alcanza con que avise `OpenMenu.pointerIn` y tome el clic como el dock.
+
+### Cómo se probó
+
+En un niri anidado y aislado, barra `fill` arriba, dock sin autohide con kitty fijada y dos ventanas de kitty, clics con un puntero virtual:
+
+- Sin este cambio (solo con un `MouseArea` en el dock), calendario abierto → clic en el ícono del dock: 0 de 4; el clic seleccionaba el jueves 10 del calendario.
+- Con el cambio: calendario abierto → clic en el dock, 3 de 3 se cierra, sin seleccionar ningún día y sin que el dock cambie de ventana. Igual con Bluetooth y con un clic derecho (no se abre el menú del dock). El clic siguiente en el dock sí cambia de ventana.
+- Pasar el puntero por el dock y volver al calendario sin clicar: el calendario responde normal (las flechas de mes andan).
+- Sin menú, el dock funciona como antes (clic, clic derecho, globo al pasar el puntero). Esc, el clic en el fondo y el cambio de calendario a Bluetooth siguen andando. Sin avisos QML nuevos ni errores de popups en los registros.
+- Una pasada corta más sobre la 0.7.0 (con la barra que sube al arrancar): el clic en el dock, Esc, el fondo y el cambio de calendario a Bluetooth, una vez cada uno, bien.
+
+**No se probó:** en la sesión real, con el dock escondido solo (`dock.autohide`), con dos monitores, con la barra abajo o a los costados, ni un clic en una notificación (sigue sin cerrar el menú).
