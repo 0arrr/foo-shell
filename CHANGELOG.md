@@ -2,10 +2,13 @@
 
 ## Sin publicar
 
+## 0.3.1 — 2026-12-03
+
 - **Paquetes del lanzador: los de los repositorios aparecen enseguida.** El AUR tarda 1 s o más (es la red del AUR, no `paru`), y hasta ahora la lista esperaba a todo. Ahora el lanzador pide primero una búsqueda rápida solo de repositorios (~0,1 s) y, en paralelo, la completa, que reemplaza a la rápida cuando llega con los del AUR y Flatpak. Además espera 180 ms (antes 350) después de escribir. `launcher_search` suma el campo opcional `fast`. Probado con un `food` de desarrollo aislado (121 ms la rápida y ~1,1 s la completa) y contra el `food` real ya instalado; el cambio de la interfaz (QML) no se vio a ojo en pantalla.
 - **Paquetes del lanzador: los nombres con guion (`android-studio`) ya aparecen del AUR.** Al AUR se le pasaba el texto escapado como regex (`android\-studio`), y `paru -Ssa` con eso no devuelve nada (`pacman -Ss` sí lo entiende). Ahora `yay` y `paru` reciben los términos tal cual, con `--` adelante.
 - **Paquetes del lanzador: primero CachyOS, después los repositorios oficiales y al final el AUR.** Antes el puntaje del nombre pasaba por encima de la fuente, y un paquete de CachyOS con el nombre unas letras más largo (`steamdeck-dsp`) salía detrás de todo el AUR. Ahora se agrupa por tipo de coincidencia (nombre exacto, empieza con, contiene, solo descripción) y dentro de cada grupo van CachyOS (`cachyos`, `cachyos-v3`...), el resto de los repositorios, el AUR y Flatpak. Probado con `cargo test` y con búsquedas reales (`steam`, `firefox`, `kitty`).
 - **`Mod+Esc` vuelve a abrir el menú de energía en niri**, además de `Mod+Supr` (que sigue igual). Si tu `config.kdl` tiene el `Mod+Esc` por defecto de niri (`toggle-keyboard-shortcuts-inhibit`), `fooos setup` lo comenta con `// foo:` y deja una copia en `config.kdl.foo-backup`.
+
 ## 0.3.0 — 2026-12-03
 
 - **Repositorio nuevo y clave de firma nueva**: foo vive en [0arrr/foo-shell](https://github.com/0arrr/foo-shell) y los paquetes de `[foo]` se bajan de sus Releases. La clave que los firma es otra (huella `C5DE6D8BB96F353509003FC01B5FCB974D21E640`, en `packaging/keys/foo.asc`): quien ya tenía `[foo]` de antes tiene que reinstalar con `curl -fsSL https://0arrr.github.io/foo-shell/install.sh | sh` para que pacman confíe en la clave nueva.
