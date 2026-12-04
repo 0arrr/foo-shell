@@ -807,6 +807,8 @@ Item {
                 active: bar.panel === "vol"
                 label: Tr.t("topbar-volume")
                 onClicked: bar.open("vol")
+                // Rueda: sube o baja de a 5, como los botones del panel y la barra de antes.
+                onScrolled: steps => bar.foo.changeVolume(steps * 5)
             }
         }
         // La batería: solo si hay (el artboard es de un equipo de escritorio y no la muestra).
@@ -891,6 +893,9 @@ Item {
             property string label: ""
             property bool inNotch: false
             signal clicked()
+            // La rueda sobre el botón: `steps` muescas, positivo hacia arriba. Un touchpad manda muchos
+            // eventos chicos por gesto: se acumulan hasta una muesca (120) para no pedir uno por evento.
+            signal scrolled(int steps)
             readonly property real thick: inNotch ? bar.notchBtnH : bar.pillH - 4
             readonly property real along: fixedWidth > 0 ? fixedWidth
                 : bar.vertical ? Math.max(thick, pbRow.implicitHeight + 12) : pbRow.implicitWidth + 2 * hpad
@@ -922,6 +927,16 @@ Item {
             }
             HoverLayer { target: pb }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: pb.clicked() }
+            WheelHandler {
+                property real rest: 0
+                onWheel: event => {
+                    rest += event.angleDelta.y;
+                    const steps = Math.trunc(rest / 120);
+                    if (steps === 0) return;
+                    rest -= steps * 120;
+                    pb.scrolled(steps);
+                }
+            }
         }
 
         // --- El notch ---

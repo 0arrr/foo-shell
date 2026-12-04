@@ -62,6 +62,8 @@ Rectangle {
             { ssid: "Invitados", in_use: false, security: "", known: false },   // i18n: no
             { ssid: "Oficina", in_use: false, security: "WPA2", known: false } ]   // i18n: no
         function act(args) { console.log("ACT (no se hace) " + args.join(" ")); }   // i18n: no
+        // Igual que FooClient.changeVolume: solo anota el pedido (los botones del panel y la rueda lo usan).
+        function changeVolume(points) { act(["volume", points >= 0 ? "up" : "down", String(Math.abs(points))]); }
         function requestWifiList() {}
         function toggleLauncher() {}
         function openPowerMenu() {}

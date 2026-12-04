@@ -68,7 +68,7 @@ Si hay agentes de código trabajando (y `foodies.bar` no está apagado), el notc
 ## El notch
 
 - Al pasar el mouse muestra la fecha larga y el clima.
-- Un clic en la hora, el clima, la música, el CPU, la red, el Bluetooth o el volumen lo despliega con su panel: calendario del mes con el pronóstico, reproductor, redes Wi-Fi, dispositivos Bluetooth, salida y micrófono, o CPU, memoria, temperatura y disco.
+- Un clic en la hora, el clima, la música, el CPU, la red, el Bluetooth o el volumen lo despliega con su panel: calendario del mes con el pronóstico, reproductor, redes Wi-Fi, dispositivos Bluetooth, salida y micrófono, o CPU, memoria, temperatura y disco. Sobre el **volumen**, además, la **rueda** del mouse (o dos dedos en el touchpad) sube o baja 5 puntos por muesca, sin abrir el panel; el touchpad suma sus movimientos chicos hasta completar una muesca.
 - Esc o un clic afuera lo pliega.
 
 ## Lo que no muestra
