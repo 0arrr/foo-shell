@@ -30,7 +30,7 @@ PanelWindow {
     // Cuánto se ve (0 a 1): entra y sale animado. La ventana sigue visible mientras sale.
     property real reveal: shown ? 1 : 0
     Behavior on reveal {
-        NumberAnimation { duration: Motion.pickerMs; easing.type: win.shown ? Motion.easeIn : Motion.easeOut }
+        NumberAnimation { duration: Motion.pickerMs; easing.type: win.shown ? Motion.easeIn : Motion.easeOut; easing.bezierCurve: Motion.curve }
     }
 
     visible: shown || reveal > 0.001

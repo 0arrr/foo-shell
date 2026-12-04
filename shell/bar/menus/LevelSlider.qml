@@ -68,8 +68,18 @@ Item {
             top: parent.top; bottom: parent.bottom
         }
 
+        // Pixel art: 20 bloques de 16 px de alto, sin tirador (artboard TopbarPixel).
+        PixelBlocks {
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width
+            height: 16
+            ratio: root.ratio
+            on: root.dimmed ? root.palette_.dim : root.palette_.accent
+            off: root.palette_.surface
+        }
         Rectangle {
             id: track
+            visible: !Style.pixel
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
             height: 8

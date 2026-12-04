@@ -83,13 +83,13 @@ Item {
         id: barRect
         // El borde y la sombra del estilo (`theme.style`, Style.qml).
         StyleEdge { c: root.palette_ }
-        StyleShadow { c: root.palette_ }
+        StyleShadow { c: root.palette_; fill: root.c.surfaceContainerHigh }
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         width: row.width + 20
         height: row.height + 16
         radius: Style.r(24)
-        color: root.c.surfaceContainerHigh
+        color: Style.pixel ? "transparent" : (root.c.surfaceContainerHigh)
     }
 
     Row {

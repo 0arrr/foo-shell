@@ -25,6 +25,8 @@ Item {
     Keys.onSpacePressed: if (enabled_) clicked()
     Keys.onReturnPressed: if (enabled_) clicked()
     Keys.onEnterPressed: if (enabled_) clicked()
+    // Pixel art: al apretar se hunde 2 px (artboards `*Pixel`).
+    transform: Translate { x: Style.press(root.pressed); y: Style.press(root.pressed) }
 
     MouseArea {
         id: area

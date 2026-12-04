@@ -185,6 +185,7 @@ Item {
         // Un botón redondo con un ícono.
         component RoundButton: Rectangle {
             id: rb
+            transform: Translate { x: Style.press(rbArea.pressed); y: Style.press(rbArea.pressed) }   // pixel art: se hunde al apretar
             property string icon: ""
             property real iconSize: 16
             property real stroke: 2.2
@@ -194,11 +195,16 @@ Item {
             implicitWidth: 32
             implicitHeight: 32
             radius: Style.r(height / 2)
+            // Pixel art: los rellenos (launcher, apagado…) con borde de 2 px y sombra de 2 que se va al
+            // apretar (artboard TopbarPixel).
+            border.width: Style.pixel && rb.color.a > 0 ? Style.edgeWidth : 0
+            border.color: bar.c.outline
+            StyleShadow { c: bar.c; visible: Style.pixel && rb.color.a > 0; step: 0; offset: rbArea.pressed ? 0 : Style.smallShadow }
             Accessible.role: Accessible.Button
             Accessible.name: label
             Icon { anchors.centerIn: parent; name: rb.icon; size: rb.iconSize; color: rb.fg; strokeWidth: rb.stroke }
             HoverLayer { target: rb }
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: rb.clicked() }
+            MouseArea { id: rbArea; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: rb.clicked() }
         }
 
         // El brillo al pasar el mouse (`.mod:hover { filter: brightness(1.2) }`).
@@ -208,7 +214,7 @@ Item {
             radius: parent.radius
             color: "white"
             opacity: hh.hovered ? 0.08 : 0
-            Behavior on opacity { NumberAnimation { duration: Motion.enabled ? 150 : 0 } }
+            Behavior on opacity { NumberAnimation { duration: Motion.enabled ? Motion.cap(150) : 0 } }
             HoverHandler { id: hh; cursorShape: Qt.PointingHandCursor }
         }
 
@@ -353,9 +359,9 @@ Item {
                         height: bar.vertical ? along : wsRow.side
                         radius: Style.r(wsRow.side / 2)
                         color: active && !wsRow.sliding ? bar.c.primary : idle
-                        Behavior on width { NumberAnimation { duration: Motion.enabled ? 260 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
-                        Behavior on height { NumberAnimation { duration: Motion.enabled ? 260 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
-                        Behavior on color { ColorAnimation { duration: Motion.enabled ? 200 : 0 } }
+                        Behavior on width { NumberAnimation { duration: Motion.enabled ? Motion.cap(260) : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
+                        Behavior on height { NumberAnimation { duration: Motion.enabled ? Motion.cap(260) : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
+                        Behavior on color { ColorAnimation { duration: Motion.enabled ? Motion.cap(200) : 0 } }
 
                         // Aparecer con un rebote (después de la explosión, si la hay).
                         function pop() { shatterAnim.stop(); opacity = 1; popAnim.restart(); }
@@ -509,8 +515,8 @@ Item {
             onCapsuleChanged: bar.track(grp, capsule)
             Component.onCompleted: bar.track(grp, capsule)
             Component.onDestruction: bar.track(grp, false)
-            StyleEdge { c: bar.c; visible: grp.capsule && (Style.glass || Style.pixel) }
-            StyleShadow { c: bar.c; visible: grp.capsule && Style.pixel }
+            StyleEdge { c: bar.c; visible: grp.capsule && (Style.glass || Style.pixel); step: 0 }
+            StyleShadow { c: bar.c; visible: grp.capsule && Style.pixel; step: 0; offset: Style.smallShadow }
             Grid {
                 id: grpRow
                 x: bar.vertical ? (grp.width - implicitWidth) / 2 : grp.lead
@@ -1148,7 +1154,9 @@ Item {
                 }
             }
             HoverLayer { target: pb }
+            transform: Translate { x: Style.press(pbArea.pressed); y: Style.press(pbArea.pressed) }   // pixel art: se hunde al apretar
             MouseArea {
+                id: pbArea
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
                 property real rest: 0
@@ -1201,21 +1209,26 @@ Item {
                 readonly property real radiusOut: Style.r(bar.panel === "agents" ? 28 : 26)
                 width: bar.vertical ? content.width + farPad : content.width + 2 * pad
                 height: bar.vertical ? content.height + 2 * pad : content.height
-                color: bar.notchOn ? bar.notch : "transparent"
+                color: Style.pixel ? "transparent" : (bar.notchOn ? bar.notch : "transparent")
                 // Redondeado del lado de la pantalla; recto contra el borde.
                 topLeftRadius: bar.edge === "bottom" || bar.edge === "right" ? radiusOut : 0
                 topRightRadius: bar.edge === "bottom" || bar.edge === "left" ? radiusOut : 0
                 bottomLeftRadius: bar.edge === "top" || bar.edge === "right" ? radiusOut : 0
                 bottomRightRadius: bar.edge === "top" || bar.edge === "left" ? radiusOut : 0
-                Behavior on pad { NumberAnimation { duration: Motion.enabled ? 320 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
+                Behavior on pad { NumberAnimation { duration: Motion.enabled ? Motion.cap(320) : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
                 // El borde y la sombra del estilo (`theme.style`), con las esquinas del notch.
                 StyleEdge {
                     c: bar.c
                     visible: bar.notchOn && (Style.glass || Style.pixel)
                     tl: notchBody.topLeftRadius; tr: notchBody.topRightRadius
                     bl: notchBody.bottomLeftRadius; br: notchBody.bottomRightRadius
+                    // En pixel art, sin escalón del lado pegado al borde de la pantalla.
+                    stepTop: bar.edge !== "top"; stepBottom: bar.edge !== "bottom"
                 }
-                StyleShadow { c: bar.c; visible: bar.notchOn && Style.pixel }
+                StyleShadow {
+                    c: bar.c; visible: bar.notchOn && Style.pixel; fill: bar.notchOn ? bar.notch : "transparent"
+                    stepTop: bar.edge !== "top"; stepBottom: bar.edge !== "bottom"
+                }
                 // La mitad del notch pegada al borde de la pantalla, recta: el desenfoque del vidrio la
                 // suma a la del notch redondeado, así las esquinas contra el borde no quedan sin desenfocar.
                 Item {
@@ -1341,9 +1354,9 @@ Item {
                         width: (panelLoader.item ? panelLoader.item.width : 0) + 2 * pad
                         height: (panelLoader.item ? panelLoader.item.height : 0) + (bar.notchOn ? 0 : 12)
                         radius: Style.r(bar.notchOn ? 0 : 26)
-                        color: bar.notchOn ? "transparent" : bar.notch
+                        color: Style.pixel ? "transparent" : (bar.notchOn ? "transparent" : bar.notch)
                         StyleEdge { c: bar.c; visible: !bar.notchOn && (Style.glass || Style.pixel) }
-                        StyleShadow { c: bar.c; visible: !bar.notchOn && Style.pixel }
+                        StyleShadow { c: bar.c; visible: !bar.notchOn && Style.pixel; fill: bar.notchOn ? "transparent" : bar.notch }
                         Loader {
                             id: panelLoader
                             x: panelCard.pad
@@ -1462,6 +1475,7 @@ Item {
         // Un botón ancho de 40 de alto al pie de un panel.
         component WideButton: Rectangle {
             id: wb
+            transform: Translate { x: Style.press(wbArea.pressed); y: Style.press(wbArea.pressed) }   // pixel art: se hunde al apretar
             property string text: ""
             signal clicked()
             width: parent.width
@@ -1472,7 +1486,7 @@ Item {
             Accessible.name: text
             Label { anchors.centerIn: parent; text: wb.text; size: 14; weight: Font.Medium; color: bar.notchText }
             HoverLayer { target: wb }
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: wb.clicked() }
+            MouseArea { id: wbArea; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: wb.clicked() }
         }
 
         // Una fila de una lista (redes, dispositivos).
@@ -1686,7 +1700,14 @@ Item {
                     readonly property real length: bar.player && bar.player.length_us ? bar.player.length_us / 1000000 : 0
                     readonly property real position: bar.player && bar.media ? bar.media.positionOf(bar.player) : 0
                     function clock(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+                    // Pixel art: 30 bloques de 8 px (artboard TopbarPixel).
+                    PixelBlocks {
+                        width: parent.width; height: 8; count: 30
+                        ratio: parent.length > 0 ? Math.min(1, parent.position / parent.length) : 0
+                        on: bar.c.primary; off: bar.c.outlineVariant
+                    }
                     Rectangle {
+                        visible: !Style.pixel
                         width: parent.width; height: 6; radius: Style.r(3); color: bar.notchTrack; clip: true
                         Rectangle {
                             height: 6; radius: Style.r(3); color: bar.c.primary
@@ -1832,9 +1853,11 @@ Item {
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - 2 * 32 - 8; height: 16; radius: Style.r(8)
-                    color: bar.c.secondaryContainer
+                    color: Style.pixel ? "transparent" : bar.c.secondaryContainer
                     clip: true
-                    Rectangle { height: 16; radius: Style.r(8); color: bar.c.primary; width: parent.width * Math.min(100, level.value) / 100 }
+                    // Pixel art: 20 bloques (artboard TopbarPixel).
+                    PixelBlocks { anchors.fill: parent; ratio: Math.min(100, level.value) / 100; on: bar.c.primary; off: bar.c.surfaceContainerHighest }
+                    Rectangle { visible: !Style.pixel; height: 16; radius: Style.r(8); color: bar.c.primary; width: parent.width * Math.min(100, level.value) / 100 }
                 }
                 RoundButton { color: "transparent"; fg: bar.notchText; icon: "plus"; iconSize: 16; label: level.up; onClicked: level.plus() }
             }
@@ -1900,7 +1923,14 @@ Item {
                             Label { text: modelData.label; size: 13; color: bar.notchText }
                             Label { anchors.right: parent.right; text: modelData.value; size: 13; color: bar.notchTextVariant }
                         }
+                        // Pixel art: 25 bloques de 8 px (artboard TopbarPixel).
+                        PixelBlocks {
+                            width: parent.width; height: 8; count: 25
+                            ratio: Math.max(0, Math.min(100, modelData.p)) / 100
+                            on: modelData.p > 85 ? bar.c.error : bar.c.primary; off: bar.c.outlineVariant
+                        }
                         Rectangle {
+                            visible: !Style.pixel
                             width: parent.width; height: 6; radius: Style.r(3); color: bar.notchTrack; clip: true
                             Rectangle { height: 6; radius: Style.r(3); width: parent.width * Math.max(0, Math.min(100, modelData.p)) / 100; color: modelData.p > 85 ? bar.c.error : bar.c.primary }
                         }

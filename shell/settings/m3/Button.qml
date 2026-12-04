@@ -21,12 +21,14 @@ Control {
     accessibleName: text
     opacity: enabled_ ? 1 : 0.38
 
+    // Pixel art: sombra dura de 2 px que se va al apretar (artboard SettingsPixel).
+    StyleShadow { c: ({ surfaceContainerLowest: root.c.notch }); step: 0; offset: root.pressed ? 0 : Style.smallShadow }
     Rectangle {
         anchors.fill: parent
         radius: root.radius
         color: root.hovered ? Qt.lighter(root.bg, 1.15) : root.bg
-        border.width: root.borderColor.a > 0 ? 1 : 0
-        border.color: root.borderColor
+        border.width: Style.pixel ? Style.edgeWidth : (root.borderColor.a > 0 ? 1 : 0)
+        border.color: Style.pixel ? (root.c.outline || root.borderColor) : root.borderColor
     }
     Label {
         id: label

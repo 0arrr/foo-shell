@@ -143,7 +143,7 @@ FocusScope {
                 border.width: 2
                 border.color: root.error ? root.c.error : root.c.primary
                 // La sombra dura del pixel art (`theme.style`).
-                StyleShadow { c: root.c }
+                StyleShadow { c: root.c; step: 0; offset: Style.smallShadow }
 
                 TextInput {
                     id: field

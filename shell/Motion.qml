@@ -12,7 +12,9 @@ QtObject {
     readonly property bool enabled: config.enabled !== false
     // 50 a 200 (100 es lo normal; más es más rápido).
     readonly property real speed: Math.max(50, Math.min(200, Number(config.speed) || 100))
-    function ms(base) { return Math.round(base * 100 / speed); }
+    function ms(base) { return Math.round(cap(base) * 100 / speed); }
+    // En pixel art (Style.qml) lo que pasa por ms() o cap() no dura más de 120 ms, como el `120ms steps(3)` de los artboards.
+    function cap(base) { return Style.pixel ? Math.min(base, 120) : base; }
     // ¿Está encendida la de ese componente?
     function on(kind) { return enabled && config[kind] !== false; }
 
@@ -37,12 +39,19 @@ QtObject {
 
     // La curva «emphasized» de Material 3, cubic-bezier(0.2, 0, 0, 1): la del diseño para cambios de
     // forma (el radio de un mosaico al pasar el mouse). Para `easing.bezierCurve`.
-    readonly property var emphasized: [0.2, 0, 0, 1, 1, 1]
+    // En pixel art es `steps(3)`: tres saltos parejos, sin nada en el medio (tramos casi verticales).
+    readonly property var emphasized: Style.pixel ? steps3 : [0.2, 0, 0, 1, 1, 1]
+    readonly property var steps3: [
+        0.333, 0, 0.333, 0, 0.333, 0,          0.334, 0.333, 0.334, 0.333, 0.334, 0.333,
+        0.666, 0.333, 0.666, 0.333, 0.666, 0.333, 0.667, 0.667, 0.667, 0.667, 0.667, 0.667,
+        0.999, 0.667, 0.999, 0.667, 0.999, 0.667, 1, 1, 1, 1, 1, 1]
 
     // La curva de lo que entra y de lo que sale. Según `theme.style` (Style.qml): el vidrio entra con un
-    // rebote corto (como el artboard «Liquid Glass») y el pixel art, parejo y sin suavizar.
-    readonly property int easeIn: Style.glass ? Easing.OutBack : (Style.pixel ? Easing.Linear : Easing.OutCubic)
-    readonly property int easeOut: Easing.InCubic
+    // rebote corto (como el artboard «Liquid Glass») y el pixel art, a saltos (`steps(3)`). Quien la usa
+    // pone también `easing.bezierCurve: Motion.curve` (solo cuenta con `Easing.BezierSpline`).
+    readonly property int easeIn: Style.glass ? Easing.OutBack : (Style.pixel ? Easing.BezierSpline : Easing.OutCubic)
+    readonly property int easeOut: Style.pixel ? Easing.BezierSpline : Easing.InCubic
+    readonly property var curve: steps3
     // Cuánto se desplaza (px) un menú al entrar y la escala de la que parte.
     readonly property real slide: 8
     readonly property real from: 0.96

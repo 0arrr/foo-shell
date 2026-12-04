@@ -7,6 +7,8 @@ import "../"
 
 Rectangle {
     id: button
+    // Pixel art: al apretar se hunde 2 px (artboards `*Pixel`).
+    transform: Translate { x: Style.press(area.pressed); y: Style.press(area.pressed) }
 
     required property var palette_
     property string icon: ""          // un ícono de IconPaths.js (la ✕: "close")
@@ -66,7 +68,7 @@ Rectangle {
         radius: parent.radius
         color: button.palette_.onSurface
         opacity: area.containsMouse ? 0.08 : 0
-        Behavior on opacity { NumberAnimation { duration: Motion.enabled ? 150 : 0 } }
+        Behavior on opacity { NumberAnimation { duration: Motion.enabled ? Motion.cap(150) : 0 } }
     }
     // `.hov:focus-visible { outline: 2px solid secondary; outline-offset: 2px }`
     Rectangle {

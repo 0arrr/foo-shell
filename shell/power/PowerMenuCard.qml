@@ -173,13 +173,13 @@ FocusScope {
         width: 504
         height: column.implicitHeight + 48
         radius: Style.r(28)
-        color: root.c.surface   // surfaceContainerHigh
+        color: Style.pixel ? "transparent" : (root.c.surface)   // surfaceContainerHigh
         Accessible.role: Accessible.Dialog
         Accessible.name: Tr.t("power-title")
 
         // El borde y la sombra del estilo (`theme.style`).
         StyleEdge { c: root.c }
-        StyleShadow { c: root.c }
+        StyleShadow { c: root.c; fill: root.c.surface }
 
         // Que un clic en la tarjeta no la cierre.
         MouseArea { anchors.fill: parent }
@@ -285,7 +285,7 @@ FocusScope {
                             radius: Style.r(2)
                             width: parent.width * (root.countdown - root.remaining) / root.countdown
                             color: root.action && root.action.danger ? root.c.error : root.c.primary
-                            Behavior on width { NumberAnimation { duration: Motion.enabled ? 300 : 0 } }
+                            Behavior on width { NumberAnimation { duration: Motion.enabled ? Motion.cap(300) : 0 } }
                         }
                     }
                     Row {
@@ -366,13 +366,15 @@ FocusScope {
         height: 120
         radius: Style.r(area.containsMouse && usable ? 32 : 20)
         Behavior on radius {
-            NumberAnimation { duration: Motion.enabled ? 220 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized }
+            NumberAnimation { duration: Motion.enabled ? Motion.cap(220) : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized }
         }
         color: danger ? root.c.errorContainer : root.c.surfaceContainerHighest
         opacity: usable ? 1 : 0.38
         Accessible.role: Accessible.Button
         Accessible.name: action.label
         Accessible.description: usable ? "" : Tr.t("power-hibernate-unavailable")
+        // Pixel art: al apretar se hunde 2 px (artboard MainPixel).
+        transform: Translate { x: Style.press(area.pressed && tile.usable); y: Style.press(area.pressed && tile.usable) }
 
         // La capa de estado de M3: el color del texto al 8 % con el mouse, al 12 % al apretar.
         Rectangle {
@@ -428,6 +430,7 @@ FocusScope {
     // Botón de texto de M3 (40 de alto, radio 20) o relleno (`filled`).
     component TextButton: Rectangle {
         id: button
+        transform: Translate { x: Style.press(buttonArea.pressed); y: Style.press(buttonArea.pressed) }   // pixel art: se hunde al apretar
         property string label
         property bool filled: false
         property color fill: root.c.primary

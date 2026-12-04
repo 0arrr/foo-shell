@@ -15,7 +15,7 @@ Control {
     c: s.c
     radius: Style.r(corner)
     property real corner: hovered ? 16 : 8
-    Behavior on corner { NumberAnimation { duration: Motion.enabled ? 200 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
+    Behavior on corner { NumberAnimation { duration: Motion.enabled ? Motion.cap(200) : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
     height: 32
     width: label.implicitWidth + hpad * 2
     accessibleName: text

@@ -7,6 +7,8 @@ import "../"
 
 Rectangle {
     id: root
+    // Pixel art: al apretar se hunde 2 px (artboards `*Pixel`).
+    transform: Translate { x: Style.press(area.pressed); y: Style.press(area.pressed) }
 
     property string text: ""
     property real padding: 16

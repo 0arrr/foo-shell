@@ -50,8 +50,17 @@ SettingRow {
         Item {
             width: 170
             height: 28
+            PixelBlocks {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width
+                height: 12
+                ratio: root.ratio
+                on: root.palette_.accent
+                off: root.palette_.surface
+            }
             Rectangle {
                 id: track
+                visible: !Style.pixel
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
                 height: 6

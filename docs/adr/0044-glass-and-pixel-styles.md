@@ -1,6 +1,6 @@
 # 0044 — Estilos visuales: vidrio y pixel art, aparte de los colores
 
-- Estado: aceptada (pixel art a la espera de que se aprueben sus artboards; ver «Pendiente»)
+- Estado: aceptada
 - Fecha: 2026-12-04
 
 ## Contexto
@@ -49,7 +49,12 @@ La persona aprobó esta propuesta (2026-12-04):
 - **Las hojas de prueba toman el estilo:**
   - `FOO_STYLE=glass tools/<x>-sheet.sh …` corre cualquier hoja en ese estilo; `tools/style-sheets.sh <carpeta>` corre todas en los tres.
   - En vidrio y pixel art dibujan detrás un fondo de mentira (`shell/SheetStyle.qml`), con una franja blanca para ver el peor caso del contraste.
-- **Pixel art en el canvas:** `MainPixel`, `LauncherPixel`, `TopbarPixel` y `SettingsPixel`, con los roles de `foo-green`, la grilla de 4 px, bordes de 2 px, sombra dura de 4 px, Pixelify Sans, barras segmentadas, lo seleccionado en `primary` y `steps(3)`.
+- **Pixel art en el canvas:** `MainPixel`, `LauncherPixel`, `TopbarPixel` y `SettingsPixel`, con los roles de `foo-green`, la grilla de 4 px, bordes de 2 px, sombra dura de 4 px, Pixelify Sans, barras segmentadas, lo seleccionado en `primary` y `steps(3)`. La persona los aprobó (2026-12-04) y la UI los sigue:
+  - **Esquinas escalonadas** en los paneles grandes: un escalón de 4 px en cada esquina (`Style.stepped()`), con el borde de 2 px y la sombra de 4 px siguiendo la misma forma. Un Rectangle no puede recortar sus esquinas, así que en pixel art el panel queda transparente y su fondo lo dibuja `StyleShadow` (`fill`), con un `Shape` sin suavizado. Van así las tarjetas de Ajustes, el launcher, el menú de energía, las notificaciones, el OSD, el dock, la barra de capturas, los menús contextuales, el visor de fondos, la bienvenida, el polkit y el notch (este sin escalón del lado de la pantalla). Las cápsulas de la barra y los botones quedan rectos, con sombra de 2 px.
+  - **Barras en bloques** (`PixelBlocks`): bloques separados por 2 px en el volumen y el micrófono (20), el uso del sistema (25), el progreso de la música (30), los deslizadores de Ajustes, la barra de cada aplicación en Sonido, la vista previa de Temas y el OSD. Sin tirador.
+  - **Lo elegido en `primary` lleno**, con su texto en `onPrimary`: la fila, la celda y la pestaña del launcher, la página de Ajustes y los botones segmentados. Con el mouse encima, lo no elegido pasa a `secondaryContainer` en Ajustes y en los segmentados; en el launcher sigue transparente.
+  - **El hundido al apretar** (`Style.press()`): los botones de Ajustes (`m3/Control`, con sombra de 2 px que se va al apretar), los del launcher, la barra, las notificaciones, los mosaicos y botones del menú de energía y los mosaicos rápidos se corren 2 px abajo y a la derecha mientras se aprietan.
+  - **`steps(3)` y 120 ms**: en pixel art, `Motion.emphasized` y `Motion.curve` son una curva de tres saltos (tramos casi verticales de `Easing.BezierSpline`) y `Motion.cap()` topea en 120 ms lo que pasa por `Motion` (con `animations.speed` por debajo de 100, `Motion.ms()` lo estira igual que siempre). Lo que entra y sale (launcher, menús, polkit, menú de energía, visor, bienvenida) usa esa curva. Excepción: la bienvenida entra en `Motion.welcomeMs * 2` (240 ms a velocidad normal) y su cambio de página sigue con `InCubic`/`OutCubic`, sin saltos.
 
 ## Consecuencias
 
@@ -80,12 +85,17 @@ La persona aprobó esta propuesta (2026-12-04):
   - **En todos los textos, la letra se leía mal en chico.** En el niri anidado, a los tamaños de la barra y de los paneles (11 a 15 px), el 2 y el 5 se leían como 8 y la C como O: el reloj «14:43» parecía «14:48», el OSD «62 %», «68 %», y «CPU», «OPU». Con el negrito que inventa Qt era peor, y bajar el peso a Medium no alcanzó. Recién desde unos 20 px se distinguen: por eso va solo en los títulos.
   - En las hojas, con el cambio: «Configuración» y «Temas» en Pixelify Sans, sin la ligadura, y el resto en Roboto Flex.
   - En el niri anidado, con el cambio: el reloj, el calendario, la campana, el OSD, «CPU» y «Ctrl+1/2/3» se leen bien; «Configuración» y «Temas» van en Pixelify Sans. Esas capturas de pixel art se sacaron con el bus del sistema cortado (para que el agente de polkit de la shell anidada no intente registrarse en el de la sesión real), así que su barra no muestra la red ni el Bluetooth.
+- **Los artboards de pixel art en la UI:**
+  - Las hojas en los tres estilos: 90 por estilo, sin errores ni advertencias de QML (también los binding loops). Las de Material dan las mismas imágenes que antes, píxel por píxel (menos el reloj, que avanza).
+  - En el niri anidado: escalones de 4 px con borde y sombra que los siguen en el launcher, las notificaciones, el OSD, el dock, la barra de capturas, el notch (sin escalón del lado de la pantalla) y las tarjetas de Ajustes; las cápsulas rectas con sombra de 2 px; lo elegido en `primary` con texto legible; el OSD en bloques de 2 px de separación. Con un puntero virtual, el botón del launcher apretado se corre exactamente 2 px abajo y a la derecha.
 - Las seis hojas de prueba (menú de energía, launcher, barra, notificaciones y OSD, dock/capturas/bloqueo y ajustes), offscreen con `qml6`, en los tres estilos (`tools/style-sheets.sh`): 90 capturas por estilo, sin errores ni advertencias de QML.
 - **Contraste del vidrio:** una copia en Python de `glassy` sobre los 17 temas que vienen con foo, para los seis roles translúcidos, con blanco o negro puro detrás.
   - Todos los temas de foo dan ≥ 4,6:1 para `dim` y para el acento.
   - Los cinco temas de terceros quedan opacos, por lo de «Consecuencias».
 
 **No se probó:**
+- Con capturas, el salto de `steps(3)`: es movimiento, y las capturas son quietas.
+- En el niri anidado, el volumen y el micrófono del notch, el menú de uso del sistema, el progreso de la música y los menús contextuales en pixel art (en las hojas sí).
 - El desenfoque en la sesión real (solo en el niri anidado) y lo que cuesta en GPU sin «xray».
 - El bloqueo en vidrio dentro de niri (se ve con la hoja offscreen).
 - Pixelify Sans instalada por el paquete en una máquina: se probó con las hojas, que la leen de `packaging/fonts/`, y con `makepkg` (que el paquete la trae), no con `pacman -U`.
@@ -95,9 +105,5 @@ La persona aprobó esta propuesta (2026-12-04):
 
 ## Pendiente
 
-- Que la persona apruebe los artboards de pixel art. Después, pasar al QML lo que tienen y la UI todavía no:
-  - esquinas escalonadas en los paneles grandes;
-  - barras y sliders segmentados;
-  - lo seleccionado en `primary`;
-  - el hundido al apretar;
-  - `steps()` en el movimiento.
+- En pixel art, las animaciones con una duración escrita a mano (`duration: 200`, unas 30, sobre todo cambios de color al pasar el mouse y los foodies) no pasan por `Motion.cap()`: las que usan otra curva siguen suaves, y las que usan `Motion.emphasized` van a saltos pero con su duración de siempre (el launcher, 380 y 200 ms; la barra, 320 ms; el cambio de fondo de pantalla en `Wallpaper.qml`, 650 ms).
+- El escalón del notch cuando la barra va a la izquierda o a la derecha: hoy se escalonan todas sus esquinas, también las del lado de la pantalla.

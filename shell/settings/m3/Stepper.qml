@@ -39,9 +39,17 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         height: 16
         radius: Style.r(8)
-        color: root.a.sc
+        color: Style.pixel ? "transparent" : root.a.sc
         clip: true
+        // Pixel art: 20 bloques (artboard SettingsPixel).
+        PixelBlocks {
+            anchors.fill: parent
+            ratio: root.fraction
+            on: root.a.p
+            off: root.c.high || root.a.sc
+        }
         Rectangle {
+            visible: !Style.pixel
             width: Math.max(0, Math.min(1, root.fraction)) * parent.width
             height: 16
             radius: Style.r(8)

@@ -168,7 +168,7 @@ Column {
                                 color: "#" + swatch.modelData
                                 border.width: swatch.on ? 3 : 1
                                 border.color: swatch.on ? page.s.a.p : page.s.c.outlineVariant
-                                Behavior on width { NumberAnimation { duration: Motion.enabled ? 120 : 0 } }
+                                Behavior on width { NumberAnimation { duration: Motion.enabled ? Motion.cap(120) : 0 } }
                             }
                         }
                     }

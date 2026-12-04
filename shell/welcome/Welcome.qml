@@ -30,7 +30,7 @@ PanelWindow {
     // Cuánto se ve (0 a 1): entra y sale animado. La ventana sigue visible mientras sale.
     property real reveal: shown ? 1 : 0
     Behavior on reveal {
-        NumberAnimation { duration: Motion.welcomeMs * 2; easing.type: win.shown ? Motion.easeIn : Motion.easeOut }
+        NumberAnimation { duration: Motion.welcomeMs * 2; easing.type: win.shown ? Motion.easeIn : Motion.easeOut; easing.bezierCurve: Motion.curve }
     }
 
     visible: shown || reveal > 0.001
@@ -168,13 +168,13 @@ PanelWindow {
         id: card
         // El borde y la sombra del estilo (`theme.style`, Style.qml).
         StyleEdge { c: win.palette_ }
-        StyleShadow { c: win.palette_ }
+        StyleShadow { c: win.palette_; fill: win.palette_.surface }
         width: Math.min(760, win.width - 48)
         height: Math.min(500, win.height - 48)
         anchors.centerIn: parent
         radius: Style.r(22)
-        color: win.palette_.surface
-        border { width: 1; color: Qt.alpha(win.palette_.accent, 0.35) }
+        color: Style.pixel ? "transparent" : (win.palette_.surface)
+        border { width: Style.pixel ? 0 : 1; color: Qt.alpha(win.palette_.accent, 0.35) }
         opacity: win.reveal
         scale: Motion.from + (1 - Motion.from) * win.reveal
         transform: Translate { y: (1 - win.reveal) * 14 }

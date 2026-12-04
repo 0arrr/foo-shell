@@ -37,7 +37,7 @@ PopupWindow {
     Behavior on shown {
         NumberAnimation {
             duration: Motion.menusMs
-            easing.type: popup.open ? Motion.easeIn : Motion.easeOut
+            easing.type: popup.open ? Motion.easeIn : Motion.easeOut; easing.bezierCurve: Motion.curve
         }
     }
     // Hacia dónde está la barra (desde ahí sale la tarjeta y hacia ahí vuelve).

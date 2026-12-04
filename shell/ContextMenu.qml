@@ -37,10 +37,10 @@ Item {
         id: card
         // El borde y la sombra del estilo (`theme.style`, Style.qml).
         StyleEdge { c: menu.palette_ }
-        StyleShadow { c: menu.palette_ }
+        StyleShadow { c: menu.palette_; fill: menu.palette_.surfaceContainer }
         anchors.fill: parent
         radius: Style.r(4)
-        color: menu.palette_.surfaceContainer
+        color: Style.pixel ? "transparent" : (menu.palette_.surfaceContainer)
     }
 
     Column {

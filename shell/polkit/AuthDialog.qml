@@ -49,7 +49,7 @@ Scope {
             // Cuánto se ve (0 a 1): entra y sale animado. La ventana sigue visible mientras sale.
             property real reveal: shown ? 1 : 0
             Behavior on reveal {
-                NumberAnimation { duration: Motion.polkitMs; easing.type: win.shown ? Motion.easeIn : Motion.easeOut }
+                NumberAnimation { duration: Motion.polkitMs; easing.type: win.shown ? Motion.easeIn : Motion.easeOut; easing.bezierCurve: Motion.curve }
             }
             visible: shown || reveal > 0.001
             anchors { top: true; bottom: true; left: true; right: true }
@@ -109,13 +109,13 @@ Scope {
                 id: card
                 // El borde y la sombra del estilo (`theme.style`, Style.qml).
                 StyleEdge { c: root.palette_ }
-                StyleShadow { c: root.palette_ }
+                StyleShadow { c: root.palette_; fill: root.palette_.base }
                 anchors.centerIn: parent
                 width: Math.min(440, parent.width - 40)
                 height: column.implicitHeight + 36
                 radius: Style.r(16)
-                color: root.palette_.base
-                border.width: 1
+                color: Style.pixel ? "transparent" : (root.palette_.base)
+                border.width: Style.pixel ? 0 : 1
                 border.color: root.palette_.accent
                 opacity: win.reveal
                 transform: [

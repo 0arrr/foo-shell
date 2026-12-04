@@ -4,6 +4,8 @@ import "../../"
 
 Rectangle {
     id: root
+    // Pixel art: al apretar se hunde 2 px (artboards `*Pixel`).
+    transform: Translate { x: Style.press(area.pressed); y: Style.press(area.pressed) }
 
     required property var palette_
     property string glyph: ""

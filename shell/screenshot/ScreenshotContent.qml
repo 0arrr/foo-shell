@@ -76,7 +76,7 @@ FocusScope {
         id: toolbar
         // El borde y la sombra del estilo (`theme.style`, Style.qml).
         StyleEdge { c: root.palette_ }
-        StyleShadow { c: root.palette_ }
+        StyleShadow { c: root.palette_; fill: root.c.surfaceContainerHigh }
         visible: root.barVisible
         anchors.top: parent.top
         anchors.topMargin: 24
@@ -84,7 +84,7 @@ FocusScope {
         width: line.width + 16
         height: line.height + 16
         radius: Style.r(28)
-        color: root.c.surfaceContainerHigh
+        color: Style.pixel ? "transparent" : (root.c.surfaceContainerHigh)
 
         Row {
             id: line
@@ -212,8 +212,9 @@ FocusScope {
         signal picked()
 
         readonly property bool hovered: mouse.containsMouse || root.forcedHover === hoverId
-        readonly property color bg: selected ? root.c.secondaryContainer : "transparent"
-        readonly property color fg: selected ? root.c.onSecondaryContainer : root.c.onSurface
+        // Pixel art: lo elegido en `primary` lleno (artboards `*Pixel`).
+        readonly property color bg: selected ? (Style.pixel ? root.c.primary : root.c.secondaryContainer) : "transparent"
+        readonly property color fg: selected ? (Style.pixel ? root.c.onPrimary : root.c.onSecondaryContainer) : root.c.onSurface
         readonly property color edge: segmented ? root.c.outline
             : (selected ? root.c.secondaryContainer : root.c.outlineVariant)
         readonly property real r: segmented ? 20 : 8

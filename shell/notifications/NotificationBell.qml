@@ -72,7 +72,7 @@ Rectangle {
         radius: parent.radius
         color: bell.palette_.onSurface
         opacity: area.containsMouse ? 0.08 : 0
-        Behavior on opacity { NumberAnimation { duration: Motion.enabled ? 150 : 0 } }
+        Behavior on opacity { NumberAnimation { duration: Motion.enabled ? Motion.cap(150) : 0 } }
     }
     Rectangle {
         visible: bell.activeFocus

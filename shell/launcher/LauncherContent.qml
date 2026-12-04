@@ -48,6 +48,10 @@ Item {
     property alias query: input.text
 
     // Los colores con los nombres del artboard (`palette()`).
+    // Lo elegido (la fila, la celda, la pestaña): `secondaryContainer`; en pixel art, `primary` lleno
+    // con su texto encima (artboard LauncherPixel).
+    readonly property color selBg: Style.pixel ? c.primary : c.secondaryContainer
+    function selFg(sel, normal) { return Style.pixel && sel ? c.onPrimary : normal; }
     readonly property var c: ({
         container: colors.surfaceContainerHigh, tile: colors.surfaceContainerHighest,
         outlineVariant: colors.outlineVariant, outline: colors.outline,
@@ -212,11 +216,11 @@ Item {
         id: card
         // El borde y la sombra del estilo (`theme.style`, Style.qml).
         StyleEdge { c: root.colors }
-        StyleShadow { c: root.colors }
+        StyleShadow { c: root.colors; fill: root.c.container }
         width: 640
         height: root.cardHeight
         radius: Style.r(28)
-        color: root.c.container
+        color: Style.pixel ? "transparent" : (root.c.container)
         Accessible.role: Accessible.Dialog
         Accessible.name: Tr.t("launcher-tab-apps")
         Behavior on height {
@@ -360,7 +364,7 @@ Item {
                     required property string modelData
                     required property int index
                     readonly property bool selected: modelData === root.tab
-                    readonly property color fg: selected ? root.c.primary : root.c.onSurfaceVariant
+                    readonly property color fg: Style.pixel ? root.selFg(selected, root.c.onSurfaceVariant) : (selected ? root.c.primary : root.c.onSurfaceVariant)
                     x: index * (tabBar.width / root.tabs.length)
                     width: tabBar.width / root.tabs.length
                     height: root.tabHeight
@@ -368,6 +372,12 @@ Item {
                     Accessible.name: tabText.text
                     Accessible.selected: selected
 
+                    // Pixel art: la pestaña elegida es un bloque `primary` lleno.
+                    Rectangle {
+                        visible: Style.pixel && tabItem.selected
+                        anchors { fill: parent; leftMargin: 4; rightMargin: 4; topMargin: 2; bottomMargin: 6 }
+                        color: root.c.primary
+                    }
                     Column {
                         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom }
                         spacing: 4
@@ -390,7 +400,7 @@ Item {
                             height: 3
                             topLeftRadius: Style.r(3)
                             topRightRadius: Style.r(3)
-                            color: tabItem.selected ? root.c.primary : "transparent"
+                            color: tabItem.selected && !Style.pixel ? root.c.primary : "transparent"
                         }
                     }
                     MouseArea {
@@ -456,7 +466,7 @@ Item {
                         height: 56
                         radius: Style.r(cellArea.containsMouse ? 24 : 16)
                         color: cell.index === root.current
-                            ? (cellArea.containsMouse ? root.bright(root.c.secondaryContainer, 1.15) : root.c.secondaryContainer)
+                            ? (cellArea.containsMouse ? root.bright(root.selBg, 1.15) : root.selBg)
                             : "transparent"
                         Behavior on radius {
                             enabled: Motion.enabled
@@ -591,7 +601,7 @@ Item {
             width: parent ? parent.width : 0
             height: 64
             radius: Style.r(16)
-            color: selected ? (rowArea.containsMouse ? root.bright(root.c.secondaryContainer, 1.12) : root.c.secondaryContainer) : "transparent"
+            color: selected ? (rowArea.containsMouse ? root.bright(root.selBg, 1.12) : root.selBg) : "transparent"
             Accessible.role: Accessible.ListItem
             Accessible.name: name
 
@@ -630,7 +640,7 @@ Item {
                     width: parent.width
                     text: row.name
                     elide: Text.ElideRight
-                    color: root.c.onSurface
+                    color: root.selFg(row.selected, root.c.onSurface)
                     font { family: Fonts.family; pixelSize: 16 }
                     height: 24
                     verticalAlignment: Text.AlignVCenter
@@ -639,7 +649,7 @@ Item {
                     width: parent.width
                     text: row.item.subtitle || ""
                     elide: Text.ElideRight
-                    color: root.c.onSurfaceVariant
+                    color: root.selFg(row.selected, root.c.onSurfaceVariant)
                     font { family: Fonts.family; pixelSize: 14 }
                     height: 20
                     verticalAlignment: Text.AlignVCenter
@@ -650,7 +660,7 @@ Item {
                 visible: row.selected
                 anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
                 text: Tr.t("launcher-enter")
-                color: root.c.onSurfaceVariant
+                color: root.selFg(row.selected, root.c.onSurfaceVariant)
                 font { family: Fonts.family; pixelSize: 12 }
             }
             MouseArea {
@@ -823,7 +833,7 @@ Item {
             height: Math.max(56, ctexts.implicitHeight + 16)
             radius: Style.r(16)
             color: index === root.current
-                ? (clipArea.containsMouse ? root.bright(root.c.secondaryContainer, 1.12) : root.c.secondaryContainer)
+                ? (clipArea.containsMouse ? root.bright(root.selBg, 1.12) : root.selBg)
                 : "transparent"
             Accessible.role: Accessible.ListItem
             Accessible.name: item.title || ""
@@ -857,7 +867,7 @@ Item {
                     text: crow.item.title || ""
                     elide: Text.ElideRight
                     maximumLineCount: 1
-                    color: root.c.onSurface
+                    color: root.selFg(crow.index === root.current, root.c.onSurface)
                     font {
                         family: crow.kind === "code" || crow.kind === "color" ? root.mono : Fonts.family
                         pixelSize: 14
@@ -866,7 +876,7 @@ Item {
                 Text {
                     width: parent.width
                     text: crow.item.subtitle || ""
-                    color: root.c.onSurfaceVariant
+                    color: root.selFg(crow.index === root.current, root.c.onSurfaceVariant)
                     font { family: Fonts.family; pixelSize: 12 }
                 }
             }

@@ -36,7 +36,18 @@ Item {
             font { family: Fonts.family; pixelSize: 11; bold: true }
         }
     }
+    // Pixel art: 25 bloques (artboard TopbarPixel).
+    PixelBlocks {
+        y: header.height + 4
+        width: parent.width
+        height: root.barHeight
+        count: 25
+        ratio: Math.max(0, Math.min(100, root.percent)) / 100
+        on: root.warning ? root.palette_.danger : root.palette_.accent
+        off: root.palette_.surface
+    }
     Rectangle {
+        visible: !Style.pixel
         y: header.height + 4
         width: parent.width
         height: root.barHeight

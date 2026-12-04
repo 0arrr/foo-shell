@@ -156,8 +156,9 @@ Column {
                         anchors.leftMargin: 10
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        height: 16; radius: Style.r(8); color: page.s.a.sc; clip: true
-                        Rectangle { width: parent.width * 0.6; height: 16; radius: Style.r(8); color: page.s.a.p }
+                        height: 16; radius: Style.r(8); color: Style.pixel ? "transparent" : page.s.a.sc; clip: true
+                        PixelBlocks { anchors.fill: parent; ratio: 0.6; on: page.s.a.p; off: page.s.a.sc }
+                        Rectangle { visible: !Style.pixel; width: parent.width * 0.6; height: 16; radius: Style.r(8); color: page.s.a.p }
                     }
                 }
                 Row {

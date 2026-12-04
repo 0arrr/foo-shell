@@ -49,9 +49,11 @@ Item {
         anchors.rightMargin: 16
         anchors.verticalCenter: parent.verticalCenter
         width: 200; height: 12; radius: Style.r(6)
-        color: root.a.sc
+        color: Style.pixel ? "transparent" : root.a.sc
         clip: true
-        Rectangle { width: Math.max(0, Math.min(1, root.bar)) * parent.width; height: 12; radius: Style.r(6); color: root.a.p }
+        // Pixel art: 20 bloques.
+        PixelBlocks { anchors.fill: parent; ratio: root.bar; on: root.a.p; off: root.c.high || root.a.sc }
+        Rectangle { visible: !Style.pixel; width: Math.max(0, Math.min(1, root.bar)) * parent.width; height: 12; radius: Style.r(6); color: root.a.p }
         MouseArea {
             anchors.fill: parent
             anchors.margins: -8

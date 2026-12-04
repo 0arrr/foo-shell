@@ -61,7 +61,7 @@ Item {
         id: card
         // El borde y la sombra del estilo (`theme.style`, Style.qml).
         StyleEdge { c: root.palette_ }
-        StyleShadow { c: root.palette_ }
+        StyleShadow { c: root.palette_; fill: root.c.surfaceContainerHigh }
         property real rise: 1
         LayoutMirroring.enabled: Tr.rtl
         LayoutMirroring.childrenInherit: true
@@ -71,7 +71,7 @@ Item {
         width: Math.max(300, row.implicitWidth + 40)
         height: 56
         radius: Style.r(28)
-        color: root.c.surfaceContainerHigh
+        color: Style.pixel ? "transparent" : (root.c.surfaceContainerHigh)
         opacity: rise
         transform: [
             Translate { y: (1 - card.rise) * 12 },
@@ -111,11 +111,19 @@ Item {
                 visible: root.hasBar
                 anchors.verticalCenter: parent.verticalCenter
                 width: 180
-                height: 8
+                height: Style.pixel ? 12 : 8
                 radius: Style.r(4)
-                color: root.c.secondaryContainer
+                color: Style.pixel ? "transparent" : root.c.secondaryContainer
                 clip: true
+                // Pixel art: 20 bloques.
+                PixelBlocks {
+                    anchors.fill: parent
+                    ratio: Math.max(0, Math.min(root.osd.value, 100)) / 100
+                    on: root.kind === "brightness" ? root.c.onTertiaryContainer : root.c.primary
+                    off: root.c.secondaryContainer
+                }
                 Rectangle {
+                    visible: !Style.pixel
                     width: parent.width * Math.max(0, Math.min(root.osd.value, 100)) / 100
                     height: 8
                     radius: Style.r(4)

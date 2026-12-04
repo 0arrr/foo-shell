@@ -187,15 +187,20 @@ Rectangle {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: Style.r(24)
-                                color: navItem.current ? (navItem.hovered ? Qt.lighter(root.a.sc, 1.15) : root.a.sc) : "transparent"
-                                Behavior on color { ColorAnimation { duration: Motion.enabled ? 160 : 0 } }
+                                // Pixel art (artboard SettingsPixel): la elegida en `primary` lleno, con borde.
+                                color: Style.pixel
+                                    ? (navItem.current ? root.a.p : (navItem.hovered ? root.a.sc : "transparent"))
+                                    : (navItem.current ? (navItem.hovered ? Qt.lighter(root.a.sc, 1.15) : root.a.sc) : "transparent")
+                                border.width: Style.pixel && navItem.current ? Style.edgeWidth : 0
+                                border.color: root.c.outline
+                                Behavior on color { ColorAnimation { duration: Motion.enabled ? Motion.cap(160) : 0 } }
                             }
                             Row {
                                 anchors.left: parent.left
                                 anchors.leftMargin: 16
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 14
-                                readonly property color fg: navItem.current ? root.a.osc : root.c.onSurface
+                                readonly property color fg: navItem.current ? (Style.pixel ? root.a.op : root.a.osc) : root.c.onSurface
                                 PathIcon {
                                     anchors.verticalCenter: parent.verticalCenter
                                     path: Icons.get(navEntry.modelData)

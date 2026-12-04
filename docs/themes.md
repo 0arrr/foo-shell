@@ -51,7 +51,7 @@ O en Ajustes › Tema › Apariencia › Estilo. Se combina con cualquier tema d
 
 - **Material** (por defecto): el del diseño.
 - **Vidrio**: los paneles son translúcidos y niri desenfoca lo que queda detrás (hace falta niri 26.04 o más nuevo). Tienen un borde fino con brillo y las esquinas un poco más redondas, y lo que entra lo hace con un rebote corto. La transparencia se calcula para que el texto se lea siempre (contraste ≥ 4,5:1 aunque atrás haya blanco puro), así que con un tema claro el vidrio es casi opaco.
-- **Pixel art**: esquinas rectas, bordes de 2 px, sombras duras sin desenfoque, íconos sin suavizar y la letra **Pixelify Sans** en los títulos y los números grandes (desde 20 px; en chico sus dígitos se confunden, así que el resto sigue con tu letra). Viene con el paquete de foo, en `/usr/share/fonts/foo/` (OFL); si falta se usa la de siempre y Ajustes lo avisa.
+- **Pixel art** (artboards `*Pixel` del canvas): esquinas escalonadas en los paneles y rectas en el resto, bordes de 2 px, sombras duras sin desenfoque, barras en bloques, lo elegido en el color primario, botones que se hunden al apretarlos, movimiento a saltos (casi todo en 120 ms), íconos sin suavizar y la letra **Pixelify Sans** en los títulos y los números grandes (desde 20 px; en chico sus dígitos se confunden, así que el resto sigue con tu letra). Viene con el paquete de foo, en `/usr/share/fonts/foo/` (OFL); si falta se usa la de siempre y Ajustes lo avisa.
 
 El greeter (SDDM) y los foodies no cambian con el estilo.
 

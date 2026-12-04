@@ -55,10 +55,10 @@ Item {
         id: body
         // El borde y la sombra del estilo (`theme.style`, Style.qml).
         StyleEdge { c: card.palette_ }
-        StyleShadow { c: card.palette_ }
+        StyleShadow { c: card.palette_; fill: card.c.surfaceContainerHigh }
         anchors.fill: parent
         radius: Style.r(24)
-        color: card.c.surfaceContainerHigh
+        color: Style.pixel ? "transparent" : (card.c.surfaceContainerHigh)
     }
 
     // El mouse encima, aunque esté sobre un botón: una tarjeta que se está leyendo no se va.
@@ -156,16 +156,19 @@ Item {
         Rectangle {
             visible: card.hasProgress
             width: parent.width
-            height: 6
+            height: Style.pixel ? 8 : 6
             radius: Style.r(3)
-            color: card.c.surfaceContainerHighest
+            color: Style.pixel ? "transparent" : card.c.surfaceContainerHighest
             clip: true
+            // Pixel art: 25 bloques.
+            PixelBlocks { anchors.fill: parent; count: 25; ratio: card.progress / 100; on: card.c.primary; off: card.c.surfaceContainerHighest }
             Rectangle {
+                visible: !Style.pixel
                 width: parent.width * card.progress / 100
                 height: 6
                 radius: Style.r(3)
                 color: card.c.primary
-                Behavior on width { NumberAnimation { duration: Motion.enabled ? 150 : 0 } }
+                Behavior on width { NumberAnimation { duration: Motion.enabled ? Motion.cap(150) : 0 } }
             }
         }
 

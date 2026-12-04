@@ -43,8 +43,22 @@ QtObject {
     // El brillo del borde del vidrio (blanco translúcido) y del reflejo de arriba.
     readonly property color glassEdge: Qt.rgba(1, 1, 1, 0.32)
     readonly property color glassSheen: Qt.rgba(1, 1, 1, 0.10)
-    // La sombra dura del pixel art: cuánto se corre (px), sin desenfoque.
+    // La sombra dura del pixel art: cuánto se corre (px), sin desenfoque. Los botones y las cápsulas
+    // llevan una más chica (`smallShadow`).
     readonly property int hardShadow: pixel ? 4 : 0
+    readonly property int smallShadow: pixel ? 2 : 0
+    // Las esquinas escalonadas de los paneles grandes del pixel art: un escalón de `grid` px en cada
+    // esquina (`top`/`bottom` en false la dejan recta, como el notch contra el borde de la pantalla).
+    // Da los puntos del contorno, para un `PathPolyline` (StyleEdge, StyleShadow).
+    function stepped(x, y, w, h, step, top, bottom) {
+        const t = top === false ? 0 : step, b = bottom === false ? 0 : step;
+        return [Qt.point(x, y + t), Qt.point(x + t, y + t), Qt.point(x + t, y), Qt.point(x + w - t, y),
+                Qt.point(x + w - t, y + t), Qt.point(x + w, y + t), Qt.point(x + w, y + h - b),
+                Qt.point(x + w - b, y + h - b), Qt.point(x + w - b, y + h), Qt.point(x + b, y + h),
+                Qt.point(x + b, y + h - b), Qt.point(x, y + h - b), Qt.point(x, y + t)];
+    }
+    // El hundido del pixel art al apretar un botón: se corre 2 px abajo y a la derecha y pierde la sombra.
+    function press(down) { return pixel && down ? 2 : 0; }
 
     // ---- foco ----
     // Material: 2 px del color secundario (el del diseño). Vidrio: 3 px, del color del texto (se ve sobre
