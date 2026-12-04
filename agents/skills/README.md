@@ -10,6 +10,7 @@ Skills de foo para agentes de IA. Cada carpeta con un `SKILL.md` se enlaza en lo
 | `foo` | Usar y personalizar foo con su CLI |
 | `foo-install` | Instalar o actualizar (one-liner, `fooos`) |
 | `foo-release` | Publicar una versión: paquetes firmados en el repositorio de pacman `[foo]`, sin compilar al instalar |
+| `foo-ship-change` | Cerrar un cambio: commit, push, versión y etiqueta nuevas, paquete compilado e instalado en la máquina |
 | `foo-diagnose` | Cuando algo de foo no anda |
 | `foo-add-agent` | Un agente de IA completo: instalación, engram, skills y hooks |
 | `foo-niri-config` | Atajos, reglas de ventanas y layout de niri (también traerlos de una máquina) |

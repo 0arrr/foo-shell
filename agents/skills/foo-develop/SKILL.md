@@ -46,4 +46,4 @@ Un subagente nuevo es igual, en `agents/subagents/<name>.md` (encabezado con `na
 
 ## Commits
 
-Solo cuando la persona los pide. **Sin ninguna referencia a Claude ni a agentes de IA**: nada de `Co-Authored-By`, «Generated with Claude Code» ni parecidos, en commits ni en pull requests (ver AGENTS.md). Push nunca sin que lo pida.
+Solo cuando la persona los pide. **Sin ninguna referencia a Claude ni a agentes de IA**: nada de `Co-Authored-By`, «Generated with Claude Code» ni parecidos, en commits ni en pull requests (ver AGENTS.md). Push nunca sin que lo pida. **Excepción permanente:** `foo-ship-change` (commit, push, etiqueta, paquete e instalación al terminar un cambio), que la persona autorizó de antemano.

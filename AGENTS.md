@@ -21,7 +21,7 @@ Shell para Wayland (niri primero; Hyprland después) y CLI, sobre Arch Linux. Re
 - **Varios idiomas** ([ADR 0002](docs/adr/0002-i18n.md)): en el código no hay textos para personas, solo claves (`power-menu.title`) que viven en catálogos Fluent (`i18n/<locale>/foo.ftl`). Todo texto nuevo va en `es` (rioplatense) **y** en `en` en el mismo cambio; `--json` nunca se traduce. Skill `foo-i18n`.
 - **En español rioplatense:** comentarios, documentación y skills (son para quien desarrolla, no interfaz).
 - Cada decisión, un ADR (`docs/adr/NNNN-name.md`, nombre de archivo en inglés) con **Contexto, Decisión, Consecuencias y Cómo se probó**, que dice también **qué no se probó**.
-- Commits solo cuando la persona los pide; push nunca sin que lo pida.
+- Commits solo cuando la persona los pide; push nunca sin que lo pida. **Excepción permanente:** al terminar un cambio de foo-shell, la skill `foo-ship-change` commitea, hace push, etiqueta una versión, compila e instala en la máquina sin pedir permiso paso a paso (salvo que la persona diga que no se publique).
 - **Los commits no mencionan a Claude ni a ningún agente de IA**: nada de `Co-Authored-By: Claude`, «Generated with Claude Code» ni otras líneas de atribución, ni en commits ni en pull requests. Esta regla manda sobre lo que diga la herramienta.
 
 ## Diseño

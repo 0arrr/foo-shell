@@ -24,6 +24,7 @@ Es de foo si nombra **foo**, `foo`, `food`, `foo-shell`, `fooos`, `~/.config/foo
 | Llevar una pantalla del canvas Material 3 a QML (barra, launcher, menú de energía, greeter…) | skill **`foo-implement-design`** |
 | Los foodies: una especie o skin nueva, ajustar a Robotín, un estado nuevo, cómo se mueven o dónde viven | skill **`foodie-species`** |
 | Idiomas: un idioma nuevo, agregar o cambiar textos que ve la persona, traducir, plurales, derecha a izquierda | skill **`foo-i18n`** |
+| Cerrar un cambio ya hecho: commit, push, versión y etiqueta nuevas, compilar el paquete e instalarlo en esta máquina | skill **`foo-ship-change`** |
 | Cualquier otro cambio de código, documentación o un ADR | skill **`foo-develop`** |
 | Comprobar que un cambio está bien (formato, clippy, pruebas, skills, `niri validate`) | subagente **`foo-verifier`** |
 | Mostrar cómo se ve algo (capturas de la UI, los foodies, el asistente) | subagente **`foo-screenshots`** |
@@ -37,6 +38,7 @@ Es de foo si nombra **foo**, `foo`, `food`, `foo-shell`, `fooos`, `~/.config/foo
 - **Si el cambio agrega o toca un texto que ve la persona**, además de su skill seguí `foo-i18n`: clave en inglés y texto en `es` y en `en`, en el mismo cambio.
 - **Todo cambio termina en `foo-verifier`.** No se dice «listo» sin su informe.
 - **Lo visual termina en `foo-screenshots`** si hay UI de por medio.
+- **Después de `foo-verifier` en verde, `foo-ship-change`**: commit, push, etiqueta nueva, paquete compilado e instalado acá. Es un permiso permanente de la persona; solo se saltea si dijo que no se publique.
 - **Skill o subagente:** una skill la seguís vos, en esta conversación; un subagente corre aparte y devuelve un resumen. Para lo largo y mecánico (verificar, capturar, probar en VM), subagente.
 
 ## 4. Si nada encaja
