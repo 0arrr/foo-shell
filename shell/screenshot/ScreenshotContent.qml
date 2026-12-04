@@ -257,9 +257,10 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 text: pill.text
                 color: root.lit(pill.fg, pill.hovered)
-                font.family: Fonts.family
+                font.family: Fonts.face(pill.fontSize)
                 font.pixelSize: pill.fontSize
-                font.weight: Fonts.weight(Font.Medium); font.styleName: Fonts.style(Font.Medium)
+                font.weight: Fonts.weight(Font.Medium, pill.fontSize); font.styleName: Fonts.style(Font.Medium, pill.fontSize)
+                font.features: Fonts.features(pill.fontSize)
             }
         }
         FocusRing { radius: Style.r(pill.r) }

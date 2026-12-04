@@ -168,9 +168,10 @@ Item {
                                 visible: icon.status !== Image.Ready
                                 text: button.item.letter || (button.item.name || "?").charAt(0).toUpperCase()
                                 color: button.item.fg || root.c.onSecondaryContainer
-                                font.family: Fonts.family
+                                font.family: Fonts.face(Math.round(root.size * 20 / 48))
                                 font.pixelSize: Math.round(root.size * 20 / 48)
-                                font.weight: Fonts.weight(Font.DemiBold); font.styleName: Fonts.style(Font.DemiBold)
+                                font.weight: Fonts.weight(Font.DemiBold, Math.round(root.size * 20 / 48)); font.styleName: Fonts.style(Font.DemiBold, Math.round(root.size * 20 / 48))
+                                font.features: Fonts.features(Math.round(root.size * 20 / 48))
                             }
                             Image {
                                 id: icon

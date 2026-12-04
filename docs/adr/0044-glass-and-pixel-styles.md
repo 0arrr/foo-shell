@@ -33,7 +33,12 @@ La persona aprobó esta propuesta (2026-12-04):
   - **Bordes y sombras:** el panel de afuera de cada módulo lleva `StyleEdge` y `StyleShadow`, y las sombras suaves se apagan en pixel art.
     - `StyleEdge` dibuja, en vidrio, 1 px blanco al 32 % y un reflejo arriba; en pixel art, 2 px de `outline`.
     - `StyleShadow` es la sombra dura del pixel art: la misma forma corrida 4 px, color `surfaceContainerLowest`, sin desenfoque.
-  - **Letra:** en pixel art, **Pixelify Sans** (OFL, de Google Fonts) si está instalada. Si no, `Fonts.qml` sigue con la de siempre y Ajustes lo avisa.
+  - **Letra:** en pixel art, **Pixelify Sans** (OFL, de google/fonts). No está en los repositorios de Arch, así que viene con foo: `packaging/fonts/pixelify-sans/` (la letra variable y su `OFL.txt`), y el paquete la instala en `/usr/share/fonts/foo/` con la licencia en `/usr/share/licenses/foo-shell/`. El `license` del PKGBUILD suma `OFL-1.1`. Si igual falta, `Fonts.qml` sigue con la de siempre y Ajustes lo avisa.
+    - **Solo en los títulos y los números grandes, desde 20 px** (decisión de la persona, 2026-12-04). En chico sus dígitos se confunden (ver «Cómo se probó»), así que el resto del texto sigue con la letra de siempre (`theme.font`). Un texto que puede ser grande pide la letra por tamaño, `Fonts.face(px)`: los títulos de Ajustes (`m3/Label`), el reloj del bloqueo, los del menú de energía y la bienvenida, las letras de los íconos que faltan y el texto de la barra cuando es grande.
+    - **El peso no pasa de Medium.** Es una letra variable y Qt 6.12 no elige su peso por número: de 600 para arriba la engrosa a la fuerza y le tapa los huecos. Con ella, `Fonts.weight(w, px)`/`Fonts.style(w, px)` usan sus estilos con nombre (Regular o Medium), y un `bold` grande pasa por `Fonts.strong(px)`/`Fonts.strongStyle(px)`.
+    - **Sin ligaduras** (`Fonts.features(px)`): su «fi» es un solo dibujo que parece una «Ä».
+    - Con cualquier otro estilo no cambia nada: las 90 hojas de Material dan las mismas imágenes, píxel por píxel (menos el reloj, que avanza).
+    - `tools/style-sheets.sh` la lee de `packaging/fonts/` (con `tools/with-fonts.sh`), así las hojas la dibujan aunque foo no esté instalado.
   - **Íconos:** en pixel art, puntas y uniones rectas y sin suavizado.
   - **Movimiento:** lo que entra usa `Motion.easeIn`. En vidrio es un rebote corto (`OutBack`, como el artboard); en pixel art, lineal.
   - **Foco visible:**
@@ -71,6 +76,10 @@ La persona aprobó esta propuesta (2026-12-04):
   - No hubo errores de QML en el log, tampoco al cambiar de estilo con el launcher abierto.
   - Las capturas de cada módulo en los tres estilos están en `docs/media/styles/<estilo>/`. El menú de energía y el bloqueo salen de las hojas offscreen: el de la sesión muestra el usuario y la máquina de verdad, y niri no guarda capturas con la sesión bloqueada.
 - `niri validate` y `tools/check-niri.py` con la regla nueva.
+- Pixelify Sans en las hojas de pixel art y en el niri anidado: se dibuja en todos los módulos, con tildes, «ñ», «¿» y «¡», sin textos cortados.
+  - **En todos los textos, la letra se leía mal en chico.** En el niri anidado, a los tamaños de la barra y de los paneles (11 a 15 px), el 2 y el 5 se leían como 8 y la C como O: el reloj «14:43» parecía «14:48», el OSD «62 %», «68 %», y «CPU», «OPU». Con el negrito que inventa Qt era peor, y bajar el peso a Medium no alcanzó. Recién desde unos 20 px se distinguen: por eso va solo en los títulos.
+  - En las hojas, con el cambio: «Configuración» y «Temas» en Pixelify Sans, sin la ligadura, y el resto en Roboto Flex.
+  - En el niri anidado, con el cambio: el reloj, el calendario, la campana, el OSD, «CPU» y «Ctrl+1/2/3» se leen bien; «Configuración» y «Temas» van en Pixelify Sans. Esas capturas de pixel art se sacaron con el bus del sistema cortado (para que el agente de polkit de la shell anidada no intente registrarse en el de la sesión real), así que su barra no muestra la red ni el Bluetooth.
 - Las seis hojas de prueba (menú de energía, launcher, barra, notificaciones y OSD, dock/capturas/bloqueo y ajustes), offscreen con `qml6`, en los tres estilos (`tools/style-sheets.sh`): 90 capturas por estilo, sin errores ni advertencias de QML.
 - **Contraste del vidrio:** una copia en Python de `glassy` sobre los 17 temas que vienen con foo, para los seis roles translúcidos, con blanco o negro puro detrás.
   - Todos los temas de foo dan ≥ 4,6:1 para `dim` y para el acento.
@@ -79,7 +88,7 @@ La persona aprobó esta propuesta (2026-12-04):
 **No se probó:**
 - El desenfoque en la sesión real (solo en el niri anidado) y lo que cuesta en GPU sin «xray».
 - El bloqueo en vidrio dentro de niri (se ve con la hoja offscreen).
-- Pixelify Sans dibujada: no está instalada en la máquina de desarrollo y las capturas de pixel art usan Roboto.
+- Pixelify Sans instalada por el paquete en una máquina: se probó con las hojas, que la leen de `packaging/fonts/`, y con `makepkg` (que el paquete la trae), no con `pacman -U`.
 - La transición en vivo de un estilo a otro con la UI abierta.
 - Un monitor con escala fraccionaria (los bordes de 2 px y la grilla de 4 en pixel art pueden quedar borrosos).
 - Que la región siga bien cuando el launcher cambia de alto al cambiar de pestaña.
@@ -92,4 +101,3 @@ La persona aprobó esta propuesta (2026-12-04):
   - lo seleccionado en `primary`;
   - el hundido al apretar;
   - `steps()` en el movimiento.
-- Instalar Pixelify Sans con foo (el paquete o `fooos`).

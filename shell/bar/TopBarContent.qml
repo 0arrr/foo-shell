@@ -218,7 +218,7 @@ Item {
             property int size: 12
             property int weight: Font.Normal
             property real letterSpacing: 0
-            font { family: Fonts.family; pixelSize: lbl.size; weight: Fonts.weight(lbl.weight); styleName: Fonts.style(lbl.weight); letterSpacing: lbl.letterSpacing }
+            font { family: Fonts.face(lbl.size); pixelSize: lbl.size; weight: Fonts.weight(lbl.weight, lbl.size); styleName: Fonts.style(lbl.weight, lbl.size); letterSpacing: lbl.letterSpacing; features: Fonts.features(lbl.size) }
             color: bar.c.onSurface
         }
 

@@ -94,9 +94,10 @@ FocusScope {
             verticalAlignment: Text.AlignVCenter
             text: Qt.formatTime(root.now, "HH:mm")
             color: root.c.onPrimaryContainer
-            font.family: Fonts.family
+            font.family: Fonts.face(96)
             font.pixelSize: 96
-            font.weight: Fonts.weight(Font.Light); font.styleName: Fonts.style(Font.Light)
+            font.weight: Fonts.weight(Font.Light, 96); font.styleName: Fonts.style(Font.Light, 96)
+            font.features: Fonts.features(96)
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -121,9 +122,10 @@ FocusScope {
                 anchors.centerIn: parent
                 text: (root.userName || "?").charAt(0).toUpperCase()
                 color: root.c.onSecondaryContainer
-                font.family: Fonts.family
+                font.family: Fonts.face(24)
                 font.pixelSize: 24
-                font.weight: Fonts.weight(Font.Medium); font.styleName: Fonts.style(Font.Medium)
+                font.weight: Fonts.weight(Font.Medium, 24); font.styleName: Fonts.style(Font.Medium, 24)
+                font.features: Fonts.features(24)
             }
         }
         Item { width: 1; height: 4 }    // el margin-top: 10 del campo

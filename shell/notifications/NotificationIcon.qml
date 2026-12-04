@@ -50,7 +50,7 @@ Rectangle {
         anchors.centerIn: parent
         text: (tile.item.app || "?").charAt(0)
         color: tile.tint[1]
-        font { family: Fonts.family; pixelSize: tile.letterSize; weight: Fonts.weight(Font.DemiBold); styleName: Fonts.style(Font.DemiBold)}
+        font { family: Fonts.face(tile.letterSize); pixelSize: tile.letterSize; weight: Fonts.weight(Font.DemiBold, tile.letterSize); styleName: Fonts.style(Font.DemiBold, tile.letterSize); features: Fonts.features(tile.letterSize) }
     }
 
     Image {

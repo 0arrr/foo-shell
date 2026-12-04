@@ -231,7 +231,7 @@ PanelWindow {
                     horizontalAlignment: Text.AlignHCenter
                     text: body.current.title
                     color: win.palette_.text
-                    font { family: Fonts.family; pixelSize: 26; bold: true }
+                    font { family: Fonts.face(26); pixelSize: 26; bold: Fonts.strong(26); styleName: Fonts.strongStyle(26); features: Fonts.features(26) }
                     wrapMode: Text.WordWrap
                 }
                 Text {
@@ -365,7 +365,7 @@ PanelWindow {
                         required property int index
                         text: modelData
                         color: win.palette_.accent
-                        font { family: Fonts.family; pixelSize: 96; bold: true }
+                        font { family: Fonts.face(96); pixelSize: 96; bold: Fonts.strong(96); styleName: Fonts.strongStyle(96); features: Fonts.features(96) }
                         property real wave: 0
                         transform: Translate { y: Math.sin(letter.wave + letter.index * 1.1) * 8 }
                         NumberAnimation on wave {

@@ -57,7 +57,7 @@ Rectangle {
         anchors.centerIn: parent
         text: button.text
         color: button.fg
-        font { family: Fonts.family; pixelSize: button.fontSize; weight: Fonts.weight(Font.Medium); styleName: Fonts.style(Font.Medium)}
+        font { family: Fonts.face(button.fontSize); pixelSize: button.fontSize; weight: Fonts.weight(Font.Medium, button.fontSize); styleName: Fonts.style(Font.Medium, button.fontSize); features: Fonts.features(button.fontSize) }
     }
 
     // brightness(1.15): una capa blanca muy suave encima.

@@ -58,7 +58,8 @@ QtObject {
     }
 
     // ---- letra ----
-    // La del pixel art (Pixelify Sans, OFL; la instala foo). Si falta, Fonts.qml sigue con la de siempre.
+    // La del pixel art (Pixelify Sans, OFL; la instala el paquete), solo en los textos grandes
+    // (`Fonts.face(px)`). Si falta, Fonts.qml sigue con la de siempre.
     readonly property string pixelFamily: "Pixelify Sans"
 
     // ---- íconos ----

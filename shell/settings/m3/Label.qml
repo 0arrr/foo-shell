@@ -5,9 +5,10 @@ import "../.."
 Text {
     property int size: 14
     property int weight: Font.Normal
-    font.family: Fonts.family
+    font.family: Fonts.face(size)
     font.pixelSize: size
-    font.weight: Fonts.weight(weight); font.styleName: Fonts.style(weight)
+    font.weight: Fonts.weight(weight, size); font.styleName: Fonts.style(weight, size)
+    font.features: Fonts.features(size)
     verticalAlignment: Text.AlignVCenter
     elide: Text.ElideRight
     Accessible.ignored: true

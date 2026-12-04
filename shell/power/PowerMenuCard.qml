@@ -207,7 +207,7 @@ FocusScope {
                     Text {
                         text: Tr.t("power-title")
                         color: root.c.onSurface
-                        font { family: Fonts.family; pixelSize: 24 }
+                        font { family: Fonts.face(24); pixelSize: 24; features: Fonts.features(24) }
                         lineHeight: 32
                         lineHeightMode: Text.FixedHeight
                     }
@@ -261,7 +261,7 @@ FocusScope {
                         text: root.action ? root.action.title || "" : ""
                         color: root.c.onSurface
                         wrapMode: Text.Wrap
-                        font { family: Fonts.family; pixelSize: 22 }
+                        font { family: Fonts.face(22); pixelSize: 22; features: Fonts.features(22) }
                         lineHeight: 28
                         lineHeightMode: Text.FixedHeight
                     }

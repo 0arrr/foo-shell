@@ -1,0 +1,2 @@
+# La licencia de una letra de terceros va tal cual viene de upstream (CRLF y espacios al final).
+packaging/fonts/**/OFL.txt -whitespace
