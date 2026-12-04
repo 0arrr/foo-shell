@@ -30,6 +30,10 @@ QtObject {
     readonly property int notificationsMs: on("notifications") ? slow : 0
     readonly property int polkitMs: on("polkit") ? slow : 0
     readonly property int welcomeMs: on("welcome") ? slow : 0
+    // El cambio de workspace en la barra (`animations.workspace`): "slide", "pop", "explode" u "off"
+    // (también "off" con el interruptor general apagado).
+    readonly property string workspace: !enabled ? "off"
+        : (["slide", "pop", "explode", "off"].indexOf(config.workspace) >= 0 ? config.workspace : "explode")
 
     // La curva «emphasized» de Material 3, cubic-bezier(0.2, 0, 0, 1): la del diseño para cambios de
     // forma (el radio de un mosaico al pasar el mouse). Para `easing.bezierCurve`.

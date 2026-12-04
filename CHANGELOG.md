@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+## 0.6.0 — 2026-12-04
+
+- **Los workspaces de la barra se animan al cambiar de uno a otro.** Ajustes › Animaciones › «Cambio de espacio de trabajo» (o `animations.workspace`) elige cómo: **explosión** (por defecto: el que se deja estalla en un destello, una onda y chispas de colores del tema, y el nuevo aparece con un rebote), **deslizar** (la pastilla de color viaja estirándose hasta el nuevo), **rebote** (el nuevo aparece con un salto) o ninguna. Respeta el interruptor general y la velocidad. Solo en la barra del diseño (la de por defecto). Probado con capturas de la hoja de la barra a mitad de cada animación; no en una sesión real. [ADR 0042](docs/adr/0042-workspace-switch-animations.md).
+
 ## 0.5.2 — 2026-12-04
 
 - **Una sola ventana en niri va centrada en el medio de la pantalla.** Con `always-center-single-column` en el layout de foo (niri 26.04): si hay una sola ventana en una workspace, esta queda centrada en el medio al abrirla o enfocarla; con varias columnas no cambia nada. Probado con `niri validate` y `tools/check-niri.py`. [ADR 0041](docs/adr/0041-single-window-centered.md).

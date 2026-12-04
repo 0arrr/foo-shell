@@ -98,6 +98,7 @@ Las transiciones de la interfaz (se cambian en Ajustes › Animaciones).
 | `animations.notifications` | `true` \| `false` | `true` | Las tarjetas de notificación. |
 | `animations.polkit` | `true` \| `false` | `true` | El diálogo de autorización. |
 | `animations.welcome` | `true` \| `false` | `true` | La bienvenida del primer inicio (apagada, las páginas cambian de golpe). |
+| `animations.workspace` | `slide` \| `pop` \| `explode` \| `off` | `explode` | El cambio de workspace en la barra: la pastilla viaja estirándose (`slide`), el nuevo aparece con un rebote (`pop`), el que se deja estalla en chispas (`explode`) o cambia de golpe (`off`). |
 
 ### Bandeja del sistema
 

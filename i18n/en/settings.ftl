@@ -164,13 +164,17 @@ settings-animations-polkit = Authorization request
 settings-animations-polkit-hint = The password dialog (polkit) fades in and shrinks as it closes.
 settings-animations-welcome = Welcome
 settings-animations-welcome-hint = The first-run guide: each page enters with a fade and a slide.
+settings-animations-workspace = Workspace switch
+settings-animations-workspace-hint = How the bar's highlight moves from one workspace to the next.
+settings-animations-workspace-slide = Slide
+settings-animations-workspace-pop = Pop
+settings-animations-workspace-explode = Explode
+settings-animations-workspace-off = None
 settings-animations-section-ideas = Could be added
 settings-animations-idea-tabs = Tab switching
 settings-animations-idea-tabs-hint = A short fade when switching tabs in the launcher and in settings.
 settings-animations-idea-rows = Rows that come and go
 settings-animations-idea-rows-hint = Networks, devices and events that enter or leave a list slide instead of jumping.
-settings-animations-idea-workspace = Active workspace
-settings-animations-idea-workspace-hint = The colored pill slides from one workspace to the next.
 settings-animations-idea-notifications-exit = Notification exit
 settings-animations-idea-notifications-exit-hint = Cards slide off toward the edge instead of just vanishing.
 settings-animations-idea-bar-startup = The bar at startup
@@ -287,11 +291,11 @@ settings-search-animations-welcome = welcome guide first run tutorial get starte
 # @dynamic
 settings-search-animations-polkit = polkit password dialog permission transition
 # @dynamic
+settings-search-animations-workspace = workspaces desktops bar pill slide pop bounce explode explosion sparks transition
+# @dynamic
 settings-search-animations-idea-tabs = ideas soon future fade launcher settings tabs
 # @dynamic
 settings-search-animations-idea-rows = ideas soon future lists networks devices events
-# @dynamic
-settings-search-animations-idea-workspace = ideas soon future workspaces pill slide
 # @dynamic
 settings-search-animations-idea-notifications-exit = ideas soon future cards exit
 # @dynamic

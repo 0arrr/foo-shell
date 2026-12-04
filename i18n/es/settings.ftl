@@ -164,13 +164,17 @@ settings-animations-polkit = Pedido de autorización
 settings-animations-polkit-hint = El diálogo de contraseña (polkit) entra con un fundido y se achica al cerrarse.
 settings-animations-welcome = Bienvenida
 settings-animations-welcome-hint = La guía del primer inicio: cada página entra con un fundido y un deslizamiento.
+settings-animations-workspace = Cambio de espacio de trabajo
+settings-animations-workspace-hint = Cómo pasa el resaltado de la barra de un espacio de trabajo al siguiente.
+settings-animations-workspace-slide = Deslizar
+settings-animations-workspace-pop = Rebote
+settings-animations-workspace-explode = Explosión
+settings-animations-workspace-off = Ninguna
 settings-animations-section-ideas = Se pueden agregar
 settings-animations-idea-tabs = Cambio de pestaña
 settings-animations-idea-tabs-hint = Un fundido corto al pasar de una pestaña a otra en el lanzador y en los ajustes.
 settings-animations-idea-rows = Filas que aparecen y se van
 settings-animations-idea-rows-hint = Las redes, dispositivos y eventos que entran o salen de una lista se deslizan en vez de saltar.
-settings-animations-idea-workspace = Espacio de trabajo activo
-settings-animations-idea-workspace-hint = La pastilla de color se desliza de un espacio al siguiente.
 settings-animations-idea-notifications-exit = Salida de las notificaciones
 settings-animations-idea-notifications-exit-hint = Las tarjetas se van deslizándose hacia el borde en vez de desaparecer.
 settings-animations-idea-bar-startup = La barra al arrancar
@@ -287,11 +291,11 @@ settings-search-animations-welcome = guía inicio tutorial primer inicio get sta
 # @dynamic
 settings-search-animations-polkit = polkit contraseña diálogo permiso transición
 # @dynamic
+settings-search-animations-workspace = workspaces escritorios barra pastilla deslizar rebote explosión chispas transición
+# @dynamic
 settings-search-animations-idea-tabs = ideas pronto futuro fundido lanzador ajustes
 # @dynamic
 settings-search-animations-idea-rows = ideas pronto futuro listas redes dispositivos eventos
-# @dynamic
-settings-search-animations-idea-workspace = ideas pronto futuro workspaces pastilla deslizar
 # @dynamic
 settings-search-animations-idea-notifications-exit = ideas pronto futuro tarjetas salir
 # @dynamic

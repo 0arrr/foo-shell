@@ -858,6 +858,23 @@ pub struct Animations {
     pub polkit: bool,
     /// La bienvenida del primer inicio.
     pub welcome: bool,
+    /// Cómo pasa el resaltado de un workspace al siguiente en la barra.
+    pub workspace: WorkspaceAnimation,
+}
+
+/// La animación del módulo de workspaces de la barra al cambiar de workspace.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum WorkspaceAnimation {
+    /// La pastilla de color viaja estirándose hasta el workspace nuevo.
+    Slide,
+    /// El workspace nuevo aparece con un rebote.
+    Pop,
+    /// El workspace que se deja estalla en chispas y el nuevo aparece con un rebote.
+    #[default]
+    Explode,
+    /// Sin animación: cambia de golpe.
+    Off,
 }
 
 impl Default for Animations {
@@ -871,6 +888,7 @@ impl Default for Animations {
             notifications: true,
             polkit: true,
             welcome: true,
+            workspace: WorkspaceAnimation::Explode,
         }
     }
 }
@@ -1848,6 +1866,29 @@ mod tests {
             assert!(set_in(&file, "animations.speed", bad).is_err(), "animations.speed={bad}");
         }
         assert_eq!(load_from(&file).unwrap().animations.speed, 150, "lo inválido no se guardó");
+    }
+
+    #[test]
+    fn the_workspace_animation_can_be_chosen() {
+        assert_eq!(
+            load_from(&temp("ws-anim-default")).unwrap().animations.workspace,
+            WorkspaceAnimation::Explode
+        );
+        let file = temp("ws-anim-set");
+        for (raw, want) in [
+            ("explode", WorkspaceAnimation::Explode),
+            ("pop", WorkspaceAnimation::Pop),
+            ("off", WorkspaceAnimation::Off),
+            ("slide", WorkspaceAnimation::Slide),
+        ] {
+            assert_eq!(set_in(&file, "animations.workspace", raw).unwrap().animations.workspace, want);
+        }
+        assert!(set_in(&file, "animations.workspace", "boom").is_err());
+        assert_eq!(
+            load_from(&file).unwrap().animations.workspace,
+            WorkspaceAnimation::Slide,
+            "lo inválido no se guardó"
+        );
     }
 
     #[test]

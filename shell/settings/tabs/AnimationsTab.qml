@@ -75,6 +75,17 @@ Column {
         demoLabel: Tr.t("settings-animations-try")
         demo: ["welcome", "open"]
     }
+    SettingChoice {
+        palette_: root.palette_; writer: root.writer; key: "animations.workspace"; fallback: "explode"; dimmed: !root.all
+        title: Tr.t("settings-animations-workspace")
+        hint: Tr.t("settings-animations-workspace-hint")
+        options: [
+            { value: "slide", label: Tr.t("settings-animations-workspace-slide") },
+            { value: "pop", label: Tr.t("settings-animations-workspace-pop") },
+            { value: "explode", label: Tr.t("settings-animations-workspace-explode") },
+            { value: "off", label: Tr.t("settings-animations-workspace-off") }
+        ]
+    }
 
     SectionTitle { palette_: root.palette_; text: Tr.t("settings-animations-section-ideas") }
     Idea {
@@ -86,11 +97,6 @@ Column {
         palette_: root.palette_
         title: Tr.t("settings-animations-idea-rows")
         hint: Tr.t("settings-animations-idea-rows-hint")
-    }
-    Idea {
-        palette_: root.palette_
-        title: Tr.t("settings-animations-idea-workspace")
-        hint: Tr.t("settings-animations-idea-workspace-hint")
     }
     Idea {
         palette_: root.palette_

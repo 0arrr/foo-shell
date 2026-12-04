@@ -37,8 +37,17 @@ Rectangle {
     readonly property string artUrl: arg("TOPBAR_ART")
     // `--TOPBAR_PAUSED=yes`: el reproductor en pausa (por defecto, sonando).
     readonly property bool paused: arg("TOPBAR_PAUSED") === "yes"
+    // `--TOPBAR_WS_ANIM=explode --TOPBAR_WS_AT=120`: la animación de workspaces (`animations.workspace`)
+    // a mitad de camino: a los 600 ms pasa del workspace 2 al 6 y captura `TOPBAR_WS_AT` ms después.
+    readonly property string wsAnim: arg("TOPBAR_WS_ANIM")
+    readonly property int wsAt: arg("TOPBAR_WS_AT") ? parseInt(arg("TOPBAR_WS_AT")) : 0
+    property int activeWs: 2
 
-    Component.onCompleted: { const lang = arg("TOPBAR_LANG"); if (lang) Tr.setting = lang; }
+    Component.onCompleted: {
+        const lang = arg("TOPBAR_LANG");
+        if (lang) Tr.setting = lang;
+        Motion.config = sheet.wsAnim ? { workspace: sheet.wsAnim } : {};
+    }
 
     // i18n: no (todo lo de abajo son datos de ejemplo del artboard)
     QtObject {
@@ -46,7 +55,7 @@ Rectangle {
         property var config: ({ bar: { style: sheet.barStyle, island: sheet.island, notch: sheet.barNotch, height: sheet.barHeight, position: sheet.barPosition,
             styles: sheet.barStyles, modules: sheet.barModules } })
         property var snapshot: ({
-            workspaces: [1, 2, 3, 4, 5, 6, 7, 8].map(n => ({ id: n, idx: n, active: n === 2, windows: [1, 2, 3, 5].indexOf(n) >= 0 ? 1 : 0 })),
+            workspaces: [1, 2, 3, 4, 5, 6, 7, 8].map(n => ({ id: n, idx: n, active: n === sheet.activeWs, windows: [1, 2, 3, 5].indexOf(n) >= 0 ? 1 : 0 })),
             keyboard: { short: "ES" }
         })
         property var system: ({
@@ -137,7 +146,12 @@ Rectangle {
     }
 
     Timer {
-        interval: 900
+        interval: 600
+        running: sheet.wsAnim !== ""
+        onTriggered: sheet.activeWs = 6
+    }
+    Timer {
+        interval: sheet.wsAnim !== "" ? 600 + sheet.wsAt : 900
         running: sheet.out !== ""
         onTriggered: sheet.grabToImage(result => {
             result.saveToFile(sheet.out);

@@ -226,52 +226,222 @@ Item {
 
         // Los workspaces (`bar.styles.workspaces`): píldoras (el activo se estira), puntos o números. A un
         // costado, uno debajo del otro (el activo se estira hacia abajo).
-        component Workspaces: Grid {
+        //
+        // Al cambiar de workspace se anima según `animations.workspace` (Motion.workspace):
+        //  - slide: la pastilla de color (`marker`) viaja hasta el nuevo estirándose: el borde que va
+        //    adelante llega antes que el de atrás.
+        //  - pop: el nuevo aparece con un rebote.
+        //  - explode: el que se deja estalla (un destello, una onda y chispas que salen volando), vuelve a
+        //    armarse apagado, y el nuevo aparece con un rebote.
+        // El modelo es la cantidad de workspaces y no la lista (que llega nueva con cada instantánea de
+        // food): así los delegados no se rehacen en cada cambio y sus animaciones llegan a verse.
+        component Workspaces: Item {
             id: wsRow
             property bool inNotch: false
             readonly property string style: bar.styles.workspaces
-            // Todas las filas de la barra son Grid: una columna a un costado, una fila (64 columnas, más
-            // de las que hay) si no. Solo `columns`: con `rows` también, al cambiar de borde en vivo hay
-            // un momento en que valen 1 las dos.
-            columns: bar.vertical ? 1 : 64
-            horizontalItemAlignment: Grid.AlignHCenter
-            verticalItemAlignment: Grid.AlignVCenter
-            spacing: style === "numbers" ? 2 : (inNotch ? 5 : 6)
-            Repeater {
-                model: bar.workspaces
-                delegate: Rectangle {
-                    required property var modelData
-                    readonly property bool active: modelData.active
-                    readonly property bool occupied: modelData.windows > 0
-                    readonly property bool numbers: wsRow.style === "numbers"
-                    readonly property real side: numbers ? (wsRow.inNotch ? 18 : 22) : (wsRow.inNotch ? 8 : 10)
-                    // El largo en el sentido de la barra: el activo se estira.
-                    readonly property real along: active && numbers ? (wsRow.inNotch ? 24 : 30)
-                        : active && wsRow.style === "pills" ? (wsRow.inNotch ? 22 : 28)
-                        : side
-                    width: bar.vertical ? side : along
-                    height: bar.vertical ? along : side
-                    radius: side / 2
-                    color: active ? bar.c.primary
-                        : numbers ? "transparent"
-                        : (occupied ? (wsRow.inNotch ? bar.notchTextVariant : bar.c.onSurfaceVariant)
-                                    : (wsRow.inNotch ? bar.notchTrack : bar.c.outlineVariant))
-                    Behavior on width { NumberAnimation { duration: Motion.enabled ? 260 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
-                    Behavior on height { NumberAnimation { duration: Motion.enabled ? 260 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
-                    Behavior on color { ColorAnimation { duration: Motion.enabled ? 200 : 0 } }
-                    Label {
-                        visible: parent.numbers
-                        anchors.centerIn: parent
-                        text: parent.modelData.idx || parent.modelData.id
-                        size: wsRow.inNotch ? 11 : 12; weight: Font.Medium
-                        color: parent.active ? bar.c.onPrimary
-                            : wsRow.inNotch ? bar.notchText
-                            : (parent.occupied ? bar.c.onSurface : bar.c.outline)
+            readonly property string anim: Motion.workspace
+            readonly property bool numbers: style === "numbers"
+            // El grosor de cada uno y el largo del activo (en el sentido de la barra).
+            readonly property real side: numbers ? (inNotch ? 18 : 22) : (inNotch ? 8 : 10)
+            readonly property real activeAlong: numbers ? (inNotch ? 24 : 30) : style === "pills" ? (inNotch ? 22 : 28) : side
+            readonly property real gap: numbers ? 2 : (inNotch ? 5 : 6)
+            readonly property int count: bar.workspaces.length
+            readonly property int activeIndex: bar.workspaces.findIndex(w => w.active)
+            // Con `slide`, el color del activo lo pone la pastilla que viaja y no el delegado.
+            readonly property bool sliding: anim === "slide" && activeIndex >= 0
+            implicitWidth: grid.implicitWidth
+            implicitHeight: grid.implicitHeight
+
+            // El último activo que se acomodó, para saber de dónde viene el cambio.
+            property int shownIndex: -1
+            Component.onCompleted: { shownIndex = activeIndex; place(false, true); }
+            onActiveIndexChanged: switched()
+            // Si cambian las medidas o la cantidad sin cambiar de workspace, la pastilla se acomoda sin viajar.
+            onCountChanged: place(false, true)
+            onSideChanged: place(false, true)
+            onActiveAlongChanged: place(false, true)
+            onGapChanged: place(false, true)
+
+            // Dónde empieza el workspace `i` (en el sentido de la barra) cuando todo ya se acomodó.
+            function startOf(i) {
+                let at = 0;
+                for (let j = 0; j < i; j++) at += (j === activeIndex ? activeAlong : side) + gap;
+                return at;
+            }
+            // Lleva la pastilla al activo: con `animated`, el borde que va adelante (`forward`: hacia el
+            // final de la barra) llega primero y el de atrás lo alcanza después.
+            function place(animated, forward) {
+                if (activeIndex < 0) return;
+                marker.animate = animated;
+                marker.startMs = forward ? Motion.ms(380) : Motion.ms(200);
+                marker.endMs = forward ? Motion.ms(200) : Motion.ms(380);
+                const a = startOf(activeIndex);
+                marker.start = a;
+                marker.end = a + activeAlong;
+            }
+            function switched() {
+                const from = shownIndex, to = activeIndex;
+                shownIndex = to;
+                if (from < 0 || to < 0 || from === to || anim === "off") { place(false, true); return; }
+                place(anim === "slide", to > from);
+                if (anim === "explode") burst(from);
+                if (anim === "pop" || anim === "explode") {
+                    const d = rep.itemAt(to);
+                    if (d) d.pop();
+                }
+            }
+            // La explosión en el workspace `i`: el delegado se rompe y las chispas salen de su centro.
+            function burst(i) {
+                const d = rep.itemAt(i);
+                if (!d) return;
+                d.shatter();
+                burstFx.createObject(fx, { x: d.x + d.width / 2, y: d.y + d.height / 2, size: side });
+            }
+
+            // La pastilla que viaja (solo con `slide`). Con números va debajo, para que se lean.
+            Rectangle {
+                id: marker
+                property real start: 0
+                property real end: 0
+                property bool animate: false
+                property int startMs: 0
+                property int endMs: 0
+                visible: wsRow.sliding
+                z: wsRow.numbers ? -1 : 1
+                x: bar.vertical ? 0 : start
+                y: bar.vertical ? start : 0
+                width: bar.vertical ? wsRow.side : end - start
+                height: bar.vertical ? end - start : wsRow.side
+                radius: wsRow.side / 2
+                color: bar.c.primary
+                Behavior on start { enabled: marker.animate; NumberAnimation { duration: marker.startMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
+                Behavior on end { enabled: marker.animate; NumberAnimation { duration: marker.endMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
+            }
+
+            Grid {
+                id: grid
+                // Todas las filas de la barra son Grid: una columna a un costado, una fila (64 columnas, más
+                // de las que hay) si no. Solo `columns`: con `rows` también, al cambiar de borde en vivo hay
+                // un momento en que valen 1 las dos.
+                columns: bar.vertical ? 1 : 64
+                horizontalItemAlignment: Grid.AlignHCenter
+                verticalItemAlignment: Grid.AlignVCenter
+                spacing: wsRow.gap
+                Repeater {
+                    id: rep
+                    model: wsRow.count
+                    delegate: Rectangle {
+                        id: pill
+                        required property int index
+                        readonly property var ws: bar.workspaces[index] || ({})
+                        readonly property bool active: ws.active === true
+                        readonly property bool occupied: ws.windows > 0
+                        readonly property real along: active ? wsRow.activeAlong : wsRow.side
+                        readonly property color idle: wsRow.numbers ? "transparent"
+                            : (occupied ? (wsRow.inNotch ? bar.notchTextVariant : bar.c.onSurfaceVariant)
+                                        : (wsRow.inNotch ? bar.notchTrack : bar.c.outlineVariant))
+                        width: bar.vertical ? wsRow.side : along
+                        height: bar.vertical ? along : wsRow.side
+                        radius: wsRow.side / 2
+                        color: active && !wsRow.sliding ? bar.c.primary : idle
+                        Behavior on width { NumberAnimation { duration: Motion.enabled ? 260 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
+                        Behavior on height { NumberAnimation { duration: Motion.enabled ? 260 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
+                        Behavior on color { ColorAnimation { duration: Motion.enabled ? 200 : 0 } }
+
+                        // Aparecer con un rebote (después de la explosión, si la hay).
+                        function pop() { shatterAnim.stop(); opacity = 1; popAnim.restart(); }
+                        // Romperse: se infla, desaparece y se vuelve a armar, ya apagado.
+                        function shatter() { popAnim.stop(); shatterAnim.restart(); }
+                        SequentialAnimation {
+                            id: popAnim
+                            PropertyAction { target: pill; property: "scale"; value: 0.2 }
+                            PauseAnimation { duration: wsRow.anim === "explode" ? Motion.ms(140) : 0 }
+                            NumberAnimation { target: pill; property: "scale"; to: 1; duration: Motion.ms(420); easing.type: Easing.OutBack; easing.overshoot: 3 }
+                        }
+                        SequentialAnimation {
+                            id: shatterAnim
+                            NumberAnimation { target: pill; property: "scale"; to: 1.6; duration: Motion.ms(80); easing.type: Easing.OutQuad }
+                            PropertyAction { target: pill; property: "opacity"; value: 0 }
+                            PropertyAction { target: pill; property: "scale"; value: 0.3 }
+                            PauseAnimation { duration: Motion.ms(300) }
+                            ParallelAnimation {
+                                NumberAnimation { target: pill; property: "opacity"; to: 1; duration: Motion.ms(220) }
+                                NumberAnimation { target: pill; property: "scale"; to: 1; duration: Motion.ms(320); easing.type: Easing.OutBack }
+                            }
+                        }
+
+                        Label {
+                            visible: wsRow.numbers
+                            anchors.centerIn: parent
+                            text: pill.ws.idx || pill.ws.id || ""
+                            size: wsRow.inNotch ? 11 : 12; weight: Font.Medium
+                            color: pill.active ? bar.c.onPrimary
+                                : wsRow.inNotch ? bar.notchText
+                                : (pill.occupied ? bar.c.onSurface : bar.c.outline)
+                            Behavior on color { ColorAnimation { duration: wsRow.sliding ? Motion.ms(300) : 0 } }
+                        }
+                        Accessible.role: Accessible.Button
+                        Accessible.name: active ? Tr.t("topbar-workspace-active", { n: ws.idx || ws.id })
+                                                : Tr.t("topbar-workspace", { n: ws.idx || ws.id })
+                        MouseArea { anchors.fill: parent; anchors.margins: -3; cursorShape: Qt.PointingHandCursor; onClicked: bar.foo.focusWorkspace(pill.ws) }
                     }
-                    Accessible.role: Accessible.Button
-                    Accessible.name: active ? Tr.t("topbar-workspace-active", { n: modelData.idx || modelData.id })
-                                            : Tr.t("topbar-workspace", { n: modelData.idx || modelData.id })
-                    MouseArea { anchors.fill: parent; anchors.margins: -3; cursorShape: Qt.PointingHandCursor; onClicked: bar.foo.focusWorkspace(parent.modelData) }
+                }
+            }
+
+            // Las explosiones van arriba de todo y no reciben clics.
+            Item { id: fx; anchors.fill: parent; z: 2 }
+            Component {
+                id: burstFx
+                // Una explosión centrada en (x, y): un destello, una onda que se abre y chispas que salen
+                // volando (más lejos en el sentido de la barra, donde hay lugar) y caen un poco. Se borra
+                // sola al terminar.
+                Item {
+                    id: boom
+                    property real size: 10
+                    property real t: 0
+                    readonly property real alongStretch: 1.7
+                    readonly property var tints: [bar.c.primary, bar.c.onPrimaryContainer, bar.c.onTertiaryContainer]
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: boom.size * (0.6 + 1.6 * boom.t); height: width; radius: width / 2
+                        color: bar.c.primary
+                        opacity: Math.max(0, 0.9 - boom.t * 3)
+                    }
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: bar.vertical ? boom.size * (1 + 2.2 * boom.t) : boom.size * (1 + 2.2 * boom.t) * boom.alongStretch
+                        height: bar.vertical ? boom.size * (1 + 2.2 * boom.t) * boom.alongStretch : boom.size * (1 + 2.2 * boom.t)
+                        radius: Math.min(width, height) / 2
+                        color: "transparent"
+                        border.width: Math.max(0.5, 2 * (1 - boom.t))
+                        border.color: bar.c.primary
+                        opacity: 0.8 * (1 - boom.t)
+                    }
+                    Repeater {
+                        model: 18
+                        Rectangle {
+                            required property int index
+                            readonly property real angle: index * Math.PI * 2 / 18 + (Math.random() - 0.5) * 0.6
+                            readonly property real reach: boom.size * (0.9 + Math.random() * 0.8)
+                            readonly property real speed: 0.8 + Math.random() * 0.4
+                            readonly property real k: Math.min(1, boom.t * speed)
+                            readonly property real dist: boom.size * 0.3 + reach * k
+                            readonly property real dx: Math.cos(angle) * dist * (bar.vertical ? 1 : boom.alongStretch)
+                            readonly property real dy: Math.sin(angle) * dist * (bar.vertical ? boom.alongStretch : 1)
+                            // Un poco de gravedad (solo en la barra horizontal: a un costado no hay «abajo» que se vea).
+                            readonly property real fall: bar.vertical ? 0 : boom.size * 0.5 * boom.t * boom.t
+                            width: Math.max(1, (index % 3 === 0 ? 4 : 3) * (1 - 0.6 * k)); height: width; radius: width / 2
+                            x: dx - width / 2
+                            y: dy + fall - height / 2
+                            color: boom.tints[index % 3]
+                            opacity: 1 - boom.t
+                        }
+                    }
+                    ParallelAnimation {
+                        running: true
+                        NumberAnimation { target: boom; property: "t"; from: 0; to: 1; duration: Motion.ms(560); easing.type: Easing.OutCubic }
+                        onFinished: boom.destroy()
+                    }
                 }
             }
         }
