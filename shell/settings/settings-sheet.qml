@@ -97,6 +97,17 @@ Item {
                 { id: "kitty.desktop", name: "Terminal" }, { id: "code.desktop", name: "Visual Studio Code" }],
             "power profile": { available: true, current: "balanced", profiles: ["power-saver", "balanced", "performance"] },
             "greeter": { installed: true, active: true },
+            // Los componentes de la máquina de desarrollo, como los vería OpenRGB (página RGB).
+            "rgb": { backend: { program: "openrgb", installed: true, error: null, i2c: false }, devices: [
+                { id: "openrgb:ASRock Polychrome USB", name: "ASRock Polychrome USB", kind: "motherboard", source: "openrgb", controllable: true,
+                    index: 0, modes: [{ name: "Off", colors: false }, { name: "Static", colors: true }, { name: "Breathing", colors: true },
+                        { name: "Spectrum Cycle", colors: false }, { name: "Rainbow", colors: false }],
+                    active_mode: "Static", zones: ["RGB LED 1 Header", "Addressable Header 1", "Addressable Header 2"], leds: 3, color: null, brightness: null },
+                { id: "openrgb:Corsair iCUE LINK System Hub", name: "Corsair iCUE LINK System Hub", kind: "cooler", source: "openrgb", controllable: true,
+                    index: 1, modes: [{ name: "Direct", colors: true }, { name: "Rainbow Wave", colors: false }],
+                    active_mode: "Direct", zones: ["Fans"], leds: 34, color: null, brightness: null },
+                { id: "usb:3434:d030", name: "Keychron Link", kind: "keyboard", source: "usb", controllable: false, blocked: "not-listed",
+                    modes: [], active_mode: null, zones: [], leds: 0, color: null, brightness: null }] },
             "keys": [
                 { group: "modules", label: "Launcher", combo: "Super + Espacio" }, { group: "modules", label: "Emojis", combo: "Super + ." },
                 { group: "modules", label: "Portapapeles", combo: "Super + V" }, { group: "modules", label: "Menú de energía", combo: "Super + Shift + E" },

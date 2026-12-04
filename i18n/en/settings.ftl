@@ -10,6 +10,7 @@ settings-window-title = { -brand } · Settings
 settings-tab-foodies = Foodies
 settings-tab-system = System
 settings-tab-animations = Animations
+settings-tab-rgb = RGB
 
 ## The controls
 
@@ -362,6 +363,7 @@ settings-page-keys = Shortcuts
 settings-page-keys-subtitle = Key combinations for every module
 settings-page-about = About
 settings-page-about-subtitle = About this computer
+settings-page-rgb-subtitle = The lighting of this computer's components
 settings-bar-general = Overall layout
 settings-bar-enabled = Show the bar
 settings-bar-enabled-desc = When off, there is no bar and windows use the whole screen
@@ -727,3 +729,83 @@ settings-about-compositor = Compositor
 settings-about-uptime = Uptime
 settings-about-uptime-hm = { $hours } h { $minutes } min
 settings-about-uptime-m = { $minutes } min
+
+## RGB page (extra: not in the design)
+
+settings-rgb-backend = Lighting control
+settings-rgb-openrgb-missing = OpenRGB is missing
+settings-rgb-openrgb-missing-desc = Detected components are shown, but changing their lighting needs OpenRGB. After installing it, restart so its permissions apply.
+settings-rgb-install = Install
+settings-rgb-searching = Looking for components…
+settings-rgb-found = { $count ->
+    [0] No components with lighting
+    [one] 1 component with lighting
+   *[other] { $count } components with lighting
+}
+settings-rgb-rescan = Search again
+settings-rgb-rescan-hint = Right after startup, OpenRGB takes a few seconds to find everything
+settings-rgb-openrgb-failed = OpenRGB couldn't list them: { $error }
+settings-rgb-i2c = No access to RAM or the graphics card
+settings-rgb-i2c-desc = Their lighting goes through the I2C bus: load the i2c-dev module so OpenRGB can see it
+settings-rgb-applying = Applying…
+settings-rgb-mode = Mode
+settings-rgb-mode-unknown = Choose
+settings-rgb-color = Color
+settings-rgb-color-hex = RRGGBB
+settings-rgb-brightness = Brightness
+settings-rgb-leds = { $count ->
+    [one] 1 LED
+   *[other] { $count } LEDs
+}
+settings-rgb-source-openrgb = { $zones ->
+    [one] OpenRGB · 1 zone · { $leds }
+   *[other] OpenRGB · { $zones } zones · { $leds }
+}
+settings-rgb-source-kernel = Kernel · { $leds }
+settings-rgb-detected-only = Detected, not controllable
+settings-rgb-blocked-backend-missing = { $kind } · OpenRGB missing
+settings-rgb-blocked-not-listed = { $kind } · OpenRGB doesn't recognize it
+settings-rgb-none = No components with RGB lighting were found.
+settings-rgb-failed-list = Couldn't look for components: { $error }
+settings-rgb-failed = Couldn't change the lighting
+settings-rgb-dismiss = Close
+
+# @dynamic: the id is built from the kind (`settings-rgb-kind-` + kind from `foo rgb`).
+# @dynamic
+settings-rgb-kind-motherboard = Motherboard
+# @dynamic
+settings-rgb-kind-dram = RAM
+# @dynamic
+settings-rgb-kind-gpu = Graphics card
+# @dynamic
+settings-rgb-kind-cooler = Cooling
+# @dynamic
+settings-rgb-kind-led-strip = LED strip
+# @dynamic
+settings-rgb-kind-keyboard = Keyboard
+# @dynamic
+settings-rgb-kind-keypad = Keypad
+# @dynamic
+settings-rgb-kind-mouse = Mouse
+# @dynamic
+settings-rgb-kind-mouse-mat = Mouse pad
+# @dynamic
+settings-rgb-kind-headset = Headset
+# @dynamic
+settings-rgb-kind-headset-stand = Headset stand
+# @dynamic
+settings-rgb-kind-gamepad = Gamepad
+# @dynamic
+settings-rgb-kind-light = Light
+# @dynamic
+settings-rgb-kind-speaker = Speaker
+# @dynamic
+settings-rgb-kind-case = Case
+# @dynamic
+settings-rgb-kind-storage = Storage
+# @dynamic
+settings-rgb-kind-microphone = Microphone
+# @dynamic
+settings-rgb-kind-accessory = Accessory
+# @dynamic
+settings-rgb-kind-other = Other component

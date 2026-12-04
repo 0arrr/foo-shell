@@ -53,7 +53,7 @@ Rectangle {
     ]
     // Lo que el diseño no tiene: solo con `settings.extra_pages`.
     readonly property bool extras: writer.read("settings.extra_pages", false) === true
-    readonly property var extraPages: ["foodies", "animations", "system"]
+    readonly property var extraPages: ["foodies", "animations", "system", "rgb"]
     readonly property var pages: extras ? designPages.concat(extraPages) : designPages
 
     function title(id) {
@@ -75,6 +75,7 @@ Rectangle {
         case "foodies": return Tr.t("settings-tab-foodies");
         case "animations": return Tr.t("settings-tab-animations");
         case "system": return Tr.t("settings-tab-system");
+        case "rgb": return Tr.t("settings-tab-rgb");
         }
         return id;
     }
@@ -94,6 +95,7 @@ Rectangle {
         case "lock": return Tr.t("settings-page-lock-subtitle");
         case "keys": return Tr.t("settings-page-keys-subtitle");
         case "about": return Tr.t("settings-page-about-subtitle");
+        case "rgb": return Tr.t("settings-page-rgb-subtitle");
         }
         return "";
     }
@@ -279,6 +281,8 @@ Rectangle {
                     case "lock": return lockPage;
                     case "keys": return keysPage;
                     case "about": return aboutPage;
+                    // RGB es extra pero va como las del diseño: necesita `runner` (foo rgb).
+                    case "rgb": return rgbPage;
                     }
                     return root.extraFiles[root.page] ? extraPage : barPage;
                 }
@@ -313,6 +317,7 @@ Rectangle {
     Component { id: lockPage; LockPage { s: root } }
     Component { id: keysPage; KeysPage { s: root } }
     Component { id: aboutPage; AboutPage { s: root } }
+    Component { id: rgbPage; RgbPage { s: root } }
     // Las páginas extra, en una tarjeta (solo con settings.extra_pages). Se cargan por ruta: usan
     // Quickshell y así la hoja de pruebas no las necesita.
     readonly property var extraFiles: ({

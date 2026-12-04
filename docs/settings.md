@@ -31,7 +31,7 @@ También se abre desde los paneles de la barra («Configuración de red», «…
 
 ## Lo que no está en el diseño
 
-Por defecto se ve solo lo del diseño. Con `foo config set settings.extra_pages true` aparecen, después de un separador, las páginas que no están en el diseño: foodies, animaciones y sistema (donde está el idioma). Las versiones avanzadas de barra, tema, fondo, launcher y notificaciones se sacaron ([ADR 0031](adr/0031-remove-legacy-settings-tabs.md)). La búsqueda de ajustes de la ventana anterior ya no está.
+Por defecto se ve solo lo del diseño. Con `foo config set settings.extra_pages true` aparecen, después de un separador, las páginas que no están en el diseño: foodies, animaciones, sistema (donde está el idioma) y RGB (las luces de la máquina, con `foo rgb`: [rgb.md](rgb.md)). Las versiones avanzadas de barra, tema, fondo, launcher y notificaciones se sacaron ([ADR 0031](adr/0031-remove-legacy-settings-tabs.md)). La búsqueda de ajustes de la ventana anterior ya no está.
 
 ## Pruebas
 

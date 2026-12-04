@@ -231,6 +231,15 @@ cli-help-brightness-displays =
 cli-help-brightness-display =
     brightness set|up|down ... --display <n>
     The same, on an external monitor (the number from `brightness displays`)
+cli-help-rgb =
+    rgb
+    Components with RGB lighting: the controllable ones (OpenRGB, the kernel) and the detected-only ones
+cli-help-rgb-set =
+    rgb set <id> [--mode <mode>] [--color RRGGBB[,…]] [--brightness 0-100]
+    Changes a component's lighting (the id from `rgb`) and saves it for the next start
+cli-help-rgb-apply =
+    rgb apply | rgb forget
+    Applies what was saved again, or deletes it so it's no longer applied
 cli-help-mic =
     mic
     Microphone volume and mute (the default input)
@@ -938,3 +947,17 @@ cli-greeter-sync-failed = I couldn't copy the theme to SDDM ({ $error })
 cli-greeter-synced = done: the login screen now uses foo's colors and wallpaper
 cli-terminals-installed = installed
 cli-terminals-missing = not installed
+
+## RGB lighting (`foo rgb`)
+
+cli-rgb-usage = usage: foo rgb | rgb set <id> [--mode <mode>] [--color RRGGBB[,RRGGBB…]] [--brightness 0-100] | rgb apply | rgb forget
+cli-rgb-backend-missing = OpenRGB isn't installed: detected components are shown, but changing the lighting needs it (openrgb package)
+cli-rgb-backend-failed = OpenRGB couldn't list the components: { $error }
+cli-rgb-none = no components with RGB lighting were found
+cli-rgb-blocked-backend-missing = detected (OpenRGB missing)
+cli-rgb-blocked-not-listed = detected (OpenRGB doesn't recognize it)
+cli-rgb-applied = { $count ->
+    [0] nothing was saved for the current components
+    [one] done: applied the saved lighting to 1 component
+   *[other] done: applied the saved lighting to { $count } components
+}

@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+## 0.5.0 — 2026-12-03
+
+- **Luces RGB en Ajustes.** Una página nueva, «RGB» (con las extra, `settings.extra_pages`), detecta los componentes con luces de la máquina y deja cambiarles el modo, el color y el brillo: placa madre, RAM, placa de video, ventiladores y AIO, tiras, teclados y mouses que reconoce **OpenRGB**, y los LEDs multicolor del kernel (el teclado de muchas notebooks). Lo que OpenRGB no maneja (o si no está instalado) aparece igual, detectado por USB, con el motivo y un botón para instalar OpenRGB. Lo elegido se guarda en `~/.config/foo/rgb.json` y `food` lo vuelve a poner al arrancar. Con OpenRGB instalado, `food` deja corriendo su servidor: cada cambio es inmediato (sin él, 25 s en una máquina con RAM RGB). También por terminal: `foo rgb`, `foo rgb set <id> --mode … --color RRGGBB --brightness 0-100`, `foo rgb apply` y `foo rgb forget`. Probado con OpenRGB 1.1 de verdad: lista la RAM, el hub Corsair y la placa ASRock, y cambió el color de un módulo de RAM; no se probó el servidor manejado por `food` en una sesión real ni cambiar la placa o los ventiladores. [ADR 0040](docs/adr/0040-rgb-lighting.md).
+
 ## 0.4.1 — 2026-12-03
 
 - **La rueda sobre el volumen de la barra del diseño ahora la recibe el botón mismo.** En la 0.4.0 la rueda se escuchaba con un `WheelHandler` aparte y en la sesión real no hacía nada; ahora se lee en el `MouseArea` de la pastilla, igual que la barra vieja. Sigue subiendo o bajando 5 por muesca y acumulando el touchpad. Probado con eventos de rueda simulados (muesca arriba y abajo, touchpad, tres muescas juntas y rueda horizontal); no probado en una sesión real, que es justo lo que se corrige.

@@ -32,6 +32,7 @@ pub mod night;
 pub mod pairing;
 pub mod power_profile;
 pub mod processes;
+pub mod rgb;
 pub mod stats;
 pub mod weather;
 

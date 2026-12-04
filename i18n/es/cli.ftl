@@ -231,6 +231,15 @@ cli-help-brightness-displays =
 cli-help-brightness-display =
     brightness set|up|down ... --display <n>
     Lo mismo, sobre un monitor externo (el número de `brightness displays`)
+cli-help-rgb =
+    rgb
+    Los componentes con luces RGB: los que se controlan (OpenRGB, el kernel) y los que solo se detectan
+cli-help-rgb-set =
+    rgb set <id> [--mode <modo>] [--color RRGGBB[,…]] [--brightness 0-100]
+    Cambia las luces de un componente (el id de `rgb`) y lo guarda para el próximo arranque
+cli-help-rgb-apply =
+    rgb apply | rgb forget
+    Vuelve a aplicar lo guardado, o lo borra para que no se aplique más
 cli-help-mic =
     mic
     Volumen y silencio del micrófono (la entrada predeterminada)
@@ -938,3 +947,17 @@ cli-greeter-sync-failed = no pude copiar el tema a SDDM ({ $error })
 cli-greeter-synced = listo: el inicio de sesión usa ahora los colores y el fondo de foo
 cli-terminals-installed = instalado
 cli-terminals-missing = no instalado
+
+## Luces RGB (`foo rgb`)
+
+cli-rgb-usage = uso: foo rgb | rgb set <id> [--mode <modo>] [--color RRGGBB[,RRGGBB…]] [--brightness 0-100] | rgb apply | rgb forget
+cli-rgb-backend-missing = OpenRGB no está instalado: se ve lo detectado, pero para cambiar las luces hace falta (paquete openrgb)
+cli-rgb-backend-failed = OpenRGB no pudo listar los componentes: { $error }
+cli-rgb-none = no se encontró ningún componente con luces RGB
+cli-rgb-blocked-backend-missing = detectado (falta OpenRGB)
+cli-rgb-blocked-not-listed = detectado (OpenRGB no lo reconoce)
+cli-rgb-applied = { $count ->
+    [0] no había nada guardado para los componentes de ahora
+    [one] listo: se aplicó lo guardado a 1 componente
+   *[other] listo: se aplicó lo guardado a { $count } componentes
+}

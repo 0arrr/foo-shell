@@ -23,7 +23,16 @@ const ICON = {
     // Las páginas que no están en el diseño (settings.extra_pages), en el mismo estilo.
     foodies: "M8 4h8a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4zM9 10h.01M15 10h.01M9 14h6M12 4V2",
     animations: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",
-    system: "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"
+    system: "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
+    // RGB: tres círculos que se cruzan, y los tipos de componente de la página RGB (`rgb-<kind>`).
+    rgb: "M16.5 8a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zM13 14a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zM20 14a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0z",
+    "rgb-keyboard": "M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10",
+    "rgb-motherboard": "M7 7h10v10H7zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4",
+    "rgb-cooler": "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM12 10c0-3 1-5 4-5M14 12c3 0 5 1 5 4M12 14c0 3-1 5-4 5M10 12c-3 0-5-1-5-4",
+    "rgb-mouse": "M12 3a6 6 0 0 0-6 6v6a6 6 0 0 0 12 0V9a6 6 0 0 0-6-6zM12 7v4",
+    "rgb-dram": "M3 8h18v8H3zM7 8v8M11 8v8M15 8v8M5 16v3M19 16v3",
+    "rgb-gpu": "M2 7h20v10H2zM10 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM18 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM5 17v3",
+    "rgb-led-strip": "M3 12h18M6 9v6M10 9v6M14 9v6M18 9v6"
 };
 
 function get(name) { return ICON[name] || ""; }

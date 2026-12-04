@@ -1,0 +1,51 @@
+0: ENE DRAM
+  Type:           DRAM
+  Description:    ENE SMBus Device
+  Version:        AUDA0-E6K5-0101
+  Location:       I2C: SMBus PIIX4 adapter port 0 at 0b00 (/dev/i2c-18), address 0x70
+  Modes: Direct Off Static Breathing Flashing 'Spectrum Cycle' [Rainbow] 'Chase Fade' Chase 'Random Flicker'
+  Zones: DRAM
+  LEDs: 'DRAM LED 1' 'DRAM LED 2' 'DRAM LED 3' 'DRAM LED 4' 'DRAM LED 5' 'DRAM LED 6' 'DRAM LED 7' 'DRAM LED 8'
+
+1: ENE DRAM
+  Type:           DRAM
+  Description:    ENE SMBus Device
+  Version:        AUDA0-E6K5-0101
+  Location:       I2C: SMBus PIIX4 adapter port 0 at 0b00 (/dev/i2c-18), address 0x71
+  Modes: Direct Off Static Breathing Flashing 'Spectrum Cycle' [Rainbow] 'Chase Fade' Chase 'Random Flicker'
+  Zones: DRAM
+  LEDs: 'DRAM LED 1' 'DRAM LED 2' 'DRAM LED 3' 'DRAM LED 4' 'DRAM LED 5' 'DRAM LED 6' 'DRAM LED 7' 'DRAM LED 8'
+
+2: ENE DRAM
+  Type:           DRAM
+  Description:    ENE SMBus Device
+  Version:        AUDA0-E6K5-0101
+  Location:       I2C: SMBus PIIX4 adapter port 0 at 0b00 (/dev/i2c-18), address 0x72
+  Modes: Direct Off Static Breathing Flashing 'Spectrum Cycle' [Rainbow] 'Chase Fade' Chase 'Random Flicker'
+  Zones: DRAM
+  LEDs: 'DRAM LED 1' 'DRAM LED 2' 'DRAM LED 3' 'DRAM LED 4' 'DRAM LED 5' 'DRAM LED 6' 'DRAM LED 7' 'DRAM LED 8'
+
+3: ENE DRAM
+  Type:           DRAM
+  Description:    ENE SMBus Device
+  Version:        AUDA0-E6K5-0101
+  Location:       I2C: SMBus PIIX4 adapter port 0 at 0b00 (/dev/i2c-18), address 0x73
+  Modes: Direct Off Static Breathing Flashing 'Spectrum Cycle' [Rainbow] 'Chase Fade' Chase 'Random Flicker'
+  Zones: DRAM
+  LEDs: 'DRAM LED 1' 'DRAM LED 2' 'DRAM LED 3' 'DRAM LED 4' 'DRAM LED 5' 'DRAM LED 6' 'DRAM LED 7' 'DRAM LED 8'
+
+4: Corsair iCUE Link System Hub
+  Type:           Cooler
+  Description:    iCUE Link Device
+  Version:        v3.10.636
+  Location:       HID: /dev/hidraw10
+  Modes: [Direct]
+
+5: ASRock B850M Pro RS WiFi
+  Type:           Motherboard
+  Description:    ASRock Polychrome USB Device
+  Location:       HID: /dev/hidraw0
+  Modes: [Off] Static Breathing Strobe 'Spectrum Cycle' Random Music Wave Spring Stack Cram Scan Neon Water Rainbow Direct
+  Zones: 'RGB LED 1 Header' 'Addressable Header 1' 'Addressable Header 2' PCB 'Addressable Header 3/Audio'
+  LEDs: 'RGB LED 1 Header, LED 1' 'Addressable Header 1, LED 1' 'Addressable Header 1, LED 2' 'Addressable Header 1, LED 3' 'Addressable Header 1, LED 4' 'Addressable Header 1, LED 5' 'Addressable Header 1, LED 6' 'Addressable Header 1, LED 7' 'Addressable Header 1, LED 8' 'Addressable Header 1, LED 9' 'Addressable Header 1, LED 10' 'Addressable Header 1, LED 11' 'Addressable Header 1, LED 12' 'Addressable Header 1, LED 13' 'Addressable Header 1, LED 14' 'Addressable Header 1, LED 15' 'Addressable Header 1, LED 16' 'Addressable Header 1, LED 17' 'Addressable Header 1, LED 18' 'Addressable Header 1, LED 19' 'Addressable Header 1, LED 20' 'Addressable Header 1, LED 21' 'Addressable Header 1, LED 22' 'Addressable Header 1, LED 23' 'Addressable Header 1, LED 24' 'Addressable Header 1, LED 25' 'Addressable Header 1, LED 26' 'Addressable Header 1, LED 27' 'Addressable Header 1, LED 28' 'Addressable Header 1, LED 29' 'Addressable Header 1, LED 30' 'Addressable Header 1, LED 31' 'Addressable Header 1, LED 32' 'Addressable Header 1, LED 33' 'Addressable Header 1, LED 34' 'Addressable Header 1, LED 35' 'Addressable Header 1, LED 36' 'Addressable Header 1, LED 37' 'Addressable Header 1, LED 38' 'Addressable Header 1, LED 39' 'Addressable Header 1, LED 40' 'Addressable Header 1, LED 41' 'Addressable Header 1, LED 42' 'Addressable Header 1, LED 43' 'Addressable Header 1, LED 44' 'Addressable Header 1, LED 45' 'Addressable Header 1, LED 46' 'Addressable Header 1, LED 47' 'Addressable Header 1, LED 48' 'Addressable Header 1, LED 49' 'Addressable Header 1, LED 50' 'Addressable Header 1, LED 51' 'Addressable Header 1, LED 52' 'Addressable Header 1, LED 53' 'Addressable Header 1, LED 54' 'Addressable Header 1, LED 55' 'Addressable Header 1, LED 56' 'Addressable Header 1, LED 57' 'Addressable Header 1, LED 58' 'Addressable Header 1, LED 59' 'Addressable Header 1, LED 60' 'Addressable Header 1, LED 61' 'Addressable Header 1, LED 62' 'Addressable Header 1, LED 63' 'Addressable Header 1, LED 64' 'Addressable Header 1, LED 65' 'Addressable Header 1, LED 66' 'Addressable Header 1, LED 67' 'Addressable Header 1, LED 68' 'Addressable Header 1, LED 69' 'Addressable Header 1, LED 70' 'Addressable Header 1, LED 71' 'Addressable Header 1, LED 72' 'Addressable Header 1, LED 73' 'Addressable Header 1, LED 74' 'Addressable Header 1, LED 75' 'Addressable Header 1, LED 76' 'Addressable Header 1, LED 77' 'Addressable Header 1, LED 78' 'Addressable Header 1, LED 79' 'Addressable Header 1, LED 80' 'Addressable Header 2, LED 1' 'Addressable Header 2, LED 2' 'Addressable Header 2, LED 3' 'Addressable Header 2, LED 4' 'Addressable Header 2, LED 5' 'Addressable Header 2, LED 6' 'Addressable Header 2, LED 7' 'Addressable Header 2, LED 8' 'Addressable Header 2, LED 9' 'Addressable Header 2, LED 10' 'Addressable Header 2, LED 11' 'Addressable Header 2, LED 12' 'Addressable Header 2, LED 13' 'Addressable Header 2, LED 14' 'Addressable Header 2, LED 15' 'Addressable Header 2, LED 16' 'Addressable Header 2, LED 17' 'Addressable Header 2, LED 18' 'Addressable Header 2, LED 19' 'Addressable Header 2, LED 20' 'Addressable Header 2, LED 21' 'Addressable Header 2, LED 22' 'Addressable Header 2, LED 23' 'Addressable Header 2, LED 24' 'Addressable Header 2, LED 25' 'Addressable Header 2, LED 26' 'Addressable Header 2, LED 27' 'Addressable Header 2, LED 28' 'Addressable Header 2, LED 29' 'Addressable Header 2, LED 30' 'Addressable Header 2, LED 31' 'Addressable Header 2, LED 32' 'Addressable Header 2, LED 33' 'Addressable Header 2, LED 34' 'Addressable Header 2, LED 35' 'Addressable Header 2, LED 36' 'Addressable Header 2, LED 37' 'Addressable Header 2, LED 38' 'Addressable Header 2, LED 39' 'Addressable Header 2, LED 40' 'Addressable Header 2, LED 41' 'Addressable Header 2, LED 42' 'Addressable Header 2, LED 43' 'Addressable Header 2, LED 44' 'Addressable Header 2, LED 45' 'Addressable Header 2, LED 46' 'Addressable Header 2, LED 47' 'Addressable Header 2, LED 48' 'Addressable Header 2, LED 49' 'Addressable Header 2, LED 50' 'Addressable Header 2, LED 51' 'Addressable Header 2, LED 52' 'Addressable Header 2, LED 53' 'Addressable Header 2, LED 54' 'Addressable Header 2, LED 55' 'Addressable Header 2, LED 56' 'Addressable Header 2, LED 57' 'Addressable Header 2, LED 58' 'Addressable Header 2, LED 59' 'Addressable Header 2, LED 60' 'Addressable Header 2, LED 61' 'Addressable Header 2, LED 62' 'Addressable Header 2, LED 63' 'Addressable Header 2, LED 64' 'Addressable Header 2, LED 65' 'Addressable Header 2, LED 66' 'Addressable Header 2, LED 67' 'Addressable Header 2, LED 68' 'Addressable Header 2, LED 69' 'Addressable Header 2, LED 70' 'Addressable Header 2, LED 71' 'Addressable Header 2, LED 72' 'Addressable Header 2, LED 73' 'Addressable Header 2, LED 74' 'Addressable Header 2, LED 75' 'Addressable Header 2, LED 76' 'Addressable Header 2, LED 77' 'Addressable Header 2, LED 78' 'Addressable Header 2, LED 79' 'Addressable Header 2, LED 80' 'PCB, LED 1' 'PCB, LED 2' 'PCB, LED 3' 'PCB, LED 4' 'Addressable Header 3/Audio, LED 1' 'Addressable Header 3/Audio, LED 2' 'Addressable Header 3/Audio, LED 3' 'Addressable Header 3/Audio, LED 4' 'Addressable Header 3/Audio, LED 5' 'Addressable Header 3/Audio, LED 6' 'Addressable Header 3/Audio, LED 7' 'Addressable Header 3/Audio, LED 8' 'Addressable Header 3/Audio, LED 9' 'Addressable Header 3/Audio, LED 10' 'Addressable Header 3/Audio, LED 11' 'Addressable Header 3/Audio, LED 12' 'Addressable Header 3/Audio, LED 13' 'Addressable Header 3/Audio, LED 14' 'Addressable Header 3/Audio, LED 15' 'Addressable Header 3/Audio, LED 16' 'Addressable Header 3/Audio, LED 17' 'Addressable Header 3/Audio, LED 18' 'Addressable Header 3/Audio, LED 19' 'Addressable Header 3/Audio, LED 20' 'Addressable Header 3/Audio, LED 21' 'Addressable Header 3/Audio, LED 22' 'Addressable Header 3/Audio, LED 23' 'Addressable Header 3/Audio, LED 24' 'Addressable Header 3/Audio, LED 25' 'Addressable Header 3/Audio, LED 26' 'Addressable Header 3/Audio, LED 27' 'Addressable Header 3/Audio, LED 28' 'Addressable Header 3/Audio, LED 29' 'Addressable Header 3/Audio, LED 30' 'Addressable Header 3/Audio, LED 31' 'Addressable Header 3/Audio, LED 32' 'Addressable Header 3/Audio, LED 33' 'Addressable Header 3/Audio, LED 34' 'Addressable Header 3/Audio, LED 35' 'Addressable Header 3/Audio, LED 36' 'Addressable Header 3/Audio, LED 37' 'Addressable Header 3/Audio, LED 38' 'Addressable Header 3/Audio, LED 39' 'Addressable Header 3/Audio, LED 40' 'Addressable Header 3/Audio, LED 41' 'Addressable Header 3/Audio, LED 42' 'Addressable Header 3/Audio, LED 43' 'Addressable Header 3/Audio, LED 44' 'Addressable Header 3/Audio, LED 45' 'Addressable Header 3/Audio, LED 46' 'Addressable Header 3/Audio, LED 47' 'Addressable Header 3/Audio, LED 48' 'Addressable Header 3/Audio, LED 49' 'Addressable Header 3/Audio, LED 50' 'Addressable Header 3/Audio, LED 51' 'Addressable Header 3/Audio, LED 52' 'Addressable Header 3/Audio, LED 53' 'Addressable Header 3/Audio, LED 54' 'Addressable Header 3/Audio, LED 55' 'Addressable Header 3/Audio, LED 56' 'Addressable Header 3/Audio, LED 57' 'Addressable Header 3/Audio, LED 58' 'Addressable Header 3/Audio, LED 59' 'Addressable Header 3/Audio, LED 60' 'Addressable Header 3/Audio, LED 61' 'Addressable Header 3/Audio, LED 62' 'Addressable Header 3/Audio, LED 63' 'Addressable Header 3/Audio, LED 64' 'Addressable Header 3/Audio, LED 65' 'Addressable Header 3/Audio, LED 66' 'Addressable Header 3/Audio, LED 67' 'Addressable Header 3/Audio, LED 68' 'Addressable Header 3/Audio, LED 69' 'Addressable Header 3/Audio, LED 70' 'Addressable Header 3/Audio, LED 71' 'Addressable Header 3/Audio, LED 72' 'Addressable Header 3/Audio, LED 73' 'Addressable Header 3/Audio, LED 74' 'Addressable Header 3/Audio, LED 75' 'Addressable Header 3/Audio, LED 76' 'Addressable Header 3/Audio, LED 77' 'Addressable Header 3/Audio, LED 78' 'Addressable Header 3/Audio, LED 79' 'Addressable Header 3/Audio, LED 80'
+

@@ -19,6 +19,7 @@ mod night;
 mod notify;
 mod power;
 mod profile;
+mod rgb;
 mod screenshot;
 mod skills;
 mod sound;
@@ -126,6 +127,9 @@ fn help() -> String {
         t!("cli-help-brightness-step"),
         t!("cli-help-brightness-displays"),
         t!("cli-help-brightness-display"),
+        t!("cli-help-rgb"),
+        t!("cli-help-rgb-set"),
+        t!("cli-help-rgb-apply"),
         t!("cli-help-mic"),
         t!("cli-help-mic-set"),
         t!("cli-help-mic-step"),
@@ -417,6 +421,10 @@ fn run(words: &[&str], json: bool) -> Result<(), CliError> {
         return result;
     }
     if let Some(result) = night::command(words, json) {
+        return result;
+    }
+    // Las luces RGB (OpenRGB y los LEDs del kernel): la página «RGB» de Ajustes.
+    if let Some(result) = rgb::command(words, json) {
         return result;
     }
 
@@ -727,8 +735,8 @@ fn apps_command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
         ["launch", ..] => Err(CliError::Usage(t!("cli-launch-usage"))),
         ["settings", rest @ ..] if rest.len() <= 2 => {
             // foo settings [open|close|toggle] [pestaña]  (o solo la pestaña, que abre la ventana ahí)
-            // Las páginas del diseño y, con `settings.extra_pages`, foodies, animaciones y sistema.
-            const TABS: [&str; 17] = [
+            // Las páginas del diseño y, con `settings.extra_pages`, foodies, animaciones, sistema y RGB.
+            const TABS: [&str; 18] = [
                 "bar",
                 "display",
                 "theme",
@@ -746,6 +754,7 @@ fn apps_command(words: &[&str], json: bool) -> Option<Result<(), CliError>> {
                 "foodies",
                 "animations",
                 "system",
+                "rgb",
             ];
             let (action, tab) = match rest {
                 [] => ("open", None),

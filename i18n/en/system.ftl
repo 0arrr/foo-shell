@@ -127,3 +127,13 @@ system-weather-search-invalid = type a city name (up to { $max } characters, on 
 
 system-power-profile-invalid = the profile is { $valid } (got “{ $value }”)
 system-power-profile-unsupported = this machine doesn't offer the { $value } profile
+
+## RGB lighting
+
+system-rgb-requirement = RGB lighting: install the openrgb package
+system-rgb-invalid-color = the color must be hexadecimal RRGGBB (got “{ $value }”)
+system-rgb-invalid-brightness = brightness is a number from 0 to 100 (got “{ $value }”)
+system-rgb-not-found = there is no lighting component “{ $device }” (see `foo rgb`)
+system-rgb-not-controllable = “{ $device }” was detected but can't be controlled: OpenRGB doesn't recognize it
+system-rgb-unknown-mode = “{ $device }” has no “{ $mode }” mode; it has: { $modes }
+system-rgb-no-permission = no permission to write { $path }

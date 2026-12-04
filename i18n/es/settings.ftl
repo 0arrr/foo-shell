@@ -10,6 +10,7 @@ settings-window-title = { -brand } · Ajustes
 settings-tab-foodies = Foodies
 settings-tab-system = Sistema
 settings-tab-animations = Animaciones
+settings-tab-rgb = RGB
 
 ## Los controles
 
@@ -362,6 +363,7 @@ settings-page-keys = Atajos
 settings-page-keys-subtitle = Combinaciones de teclas para todos los módulos
 settings-page-about = Acerca de
 settings-page-about-subtitle = Información del equipo
+settings-page-rgb-subtitle = Las luces de los componentes de la máquina
 settings-bar-general = Diseño general
 settings-bar-enabled = Mostrar la barra
 settings-bar-enabled-desc = Apagada, no hay barra y las ventanas usan toda la pantalla
@@ -727,3 +729,83 @@ settings-about-compositor = Compositor
 settings-about-uptime = Encendido
 settings-about-uptime-hm = hace { $hours } h { $minutes } min
 settings-about-uptime-m = hace { $minutes } min
+
+## Página RGB (extra: no está en el diseño)
+
+settings-rgb-backend = Control de luces
+settings-rgb-openrgb-missing = Falta OpenRGB
+settings-rgb-openrgb-missing-desc = Se ven los componentes detectados, pero para cambiar sus luces hace falta OpenRGB. Después de instalarlo, reiniciá para que tome los permisos.
+settings-rgb-install = Instalar
+settings-rgb-searching = Buscando componentes…
+settings-rgb-found = { $count ->
+    [0] Ningún componente con luces
+    [one] 1 componente con luces
+   *[other] { $count } componentes con luces
+}
+settings-rgb-rescan = Buscar de nuevo
+settings-rgb-rescan-hint = Recién encendida la máquina, OpenRGB tarda unos segundos en encontrar todo
+settings-rgb-openrgb-failed = OpenRGB no pudo listarlos: { $error }
+settings-rgb-i2c = Sin acceso a la RAM ni a la placa de video
+settings-rgb-i2c-desc = Sus luces van por el bus I2C: cargá el módulo i2c-dev para que OpenRGB las vea
+settings-rgb-applying = Aplicando…
+settings-rgb-mode = Modo
+settings-rgb-mode-unknown = Elegir
+settings-rgb-color = Color
+settings-rgb-color-hex = RRGGBB
+settings-rgb-brightness = Brillo
+settings-rgb-leds = { $count ->
+    [one] 1 LED
+   *[other] { $count } LEDs
+}
+settings-rgb-source-openrgb = { $zones ->
+    [one] OpenRGB · 1 zona · { $leds }
+   *[other] OpenRGB · { $zones } zonas · { $leds }
+}
+settings-rgb-source-kernel = Kernel · { $leds }
+settings-rgb-detected-only = Detectados, sin control
+settings-rgb-blocked-backend-missing = { $kind } · falta OpenRGB
+settings-rgb-blocked-not-listed = { $kind } · OpenRGB no lo reconoce
+settings-rgb-none = No se encontró ningún componente con luces RGB.
+settings-rgb-failed-list = No se pudieron buscar los componentes: { $error }
+settings-rgb-failed = No se pudieron cambiar las luces
+settings-rgb-dismiss = Cerrar
+
+# @dynamic: el id se arma con el tipo (`settings-rgb-kind-` + kind de `foo rgb`).
+# @dynamic
+settings-rgb-kind-motherboard = Placa madre
+# @dynamic
+settings-rgb-kind-dram = Memoria RAM
+# @dynamic
+settings-rgb-kind-gpu = Placa de video
+# @dynamic
+settings-rgb-kind-cooler = Refrigeración
+# @dynamic
+settings-rgb-kind-led-strip = Tira de LEDs
+# @dynamic
+settings-rgb-kind-keyboard = Teclado
+# @dynamic
+settings-rgb-kind-keypad = Teclado numérico
+# @dynamic
+settings-rgb-kind-mouse = Mouse
+# @dynamic
+settings-rgb-kind-mouse-mat = Pad de mouse
+# @dynamic
+settings-rgb-kind-headset = Auriculares
+# @dynamic
+settings-rgb-kind-headset-stand = Soporte de auriculares
+# @dynamic
+settings-rgb-kind-gamepad = Joystick
+# @dynamic
+settings-rgb-kind-light = Luz
+# @dynamic
+settings-rgb-kind-speaker = Parlante
+# @dynamic
+settings-rgb-kind-case = Gabinete
+# @dynamic
+settings-rgb-kind-storage = Disco
+# @dynamic
+settings-rgb-kind-microphone = Micrófono
+# @dynamic
+settings-rgb-kind-accessory = Accesorio
+# @dynamic
+settings-rgb-kind-other = Otro componente

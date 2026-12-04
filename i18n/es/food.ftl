@@ -56,3 +56,7 @@ food-reminder-soon-at-place = Hoy a las { $time } (en { $minutes } min) · { $pl
 
 food-night-exited = la luz nocturna: { $tool } se cerró ({ $status })
 food-night-failed = la luz nocturna: no se pudo arrancar { $tool }: { $reason }
+
+food-rgb-restore-failed = las luces RGB: no se pudo volver a aplicar lo guardado: { $error }
+food-rgb-server-exited = las luces RGB: el servidor de OpenRGB se cerró
+food-rgb-server-failed = las luces RGB: no se pudo arrancar el servidor de OpenRGB: { $reason }

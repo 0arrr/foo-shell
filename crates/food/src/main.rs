@@ -13,6 +13,7 @@ mod media;
 mod night;
 mod notify;
 mod reminders;
+mod rgb;
 mod slideshow;
 mod weather;
 
@@ -120,6 +121,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             let _ = foo_agent::connect::connect(&foo_agent::skills::Env::system());
         }
     });
+
+    // Las luces RGB: el servidor de OpenRGB (así cada cambio es inmediato) y lo que se eligió en
+    // Ajustes › RGB, que muchas controladoras olvidan al apagarse (ADR 0040).
+    rgb::start();
 
     // En niri sin config propia (la de sistema de foo, ADR 0022), se crea una que también incluye los
     // colores del tema, así el borde de la ventana activa sigue al fondo (ADR 0026). Antes se escriben
