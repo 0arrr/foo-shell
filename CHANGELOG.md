@@ -2,7 +2,7 @@
 
 ## Sin publicar
 
-## 0.5.1 — 2026-12-04
+## 0.5.2 — 2026-12-04
 
 - **Una sola ventana en niri va centrada en el medio de la pantalla.** Con `always-center-single-column` en el layout de foo (niri 26.04): si hay una sola ventana en una workspace, esta queda centrada en el medio al abrirla o enfocarla; con varias columnas no cambia nada. Probado con `niri validate` y `tools/check-niri.py`. [ADR 0041](docs/adr/0041-single-window-centered.md).
 
