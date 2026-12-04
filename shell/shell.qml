@@ -39,7 +39,7 @@ ShellRoot {
         target: notifyClient
         function onOsdRequested(kind, value, on) { osdState.request(kind, value, on); }
     }
-    Theme { id: fooTheme; palette: client.theme }
+    Theme { id: fooTheme; palette: client.theme; ready: client.themeLoaded }
     // La tipografía de toda la UI (`theme.font`): se copia al singleton `Fonts`.
     Binding {
         target: Fonts

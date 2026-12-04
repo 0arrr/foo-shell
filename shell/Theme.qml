@@ -29,10 +29,55 @@ QtObject {
         cyan_container: "#0f4c5c", on_cyan_container: "#b8eaff",
         olive_container: "#4c4c1f", on_olive_container: "#e6e6a8", success: "#b7f397"
     })
-    function raw(key) {
-        const c = palette && palette.colors ? palette.colors : null;
-        return c && c[key] ? c[key] : fallback[key];
+    // El cambio de tema o de fondo se funde (`animations.theme`): cada color pasa del que se veía
+    // (`from`) al nuevo (`to`) mientras `t` va de 0 a 1. El primer tema que llega (al arrancar) no se
+    // funde: cambia de golpe desde el de reserva.
+    property var from: fallback
+    property var to: fallback
+    property real t: 1
+    property bool arrived: false
+    // `false` mientras food no mandó el tema (rige uno de reserva): hasta ahí, y el primero que llega,
+    // cambian de golpe. Sin quien lo diga (las hojas de prueba), el primer `palette` ya es el real.
+    property bool ready: true
+    onReadyChanged: if (ready && palette !== null) arrived = true
+    property string lastKey: ""
+    function resolved(p) {
+        const c = p && p.colors ? p.colors : null;
+        const out = {};
+        for (const k in fallback) out[k] = c && c[k] ? c[k] : fallback[k];
+        return out;
     }
+    function mix(a, b, f) {
+        if (f >= 1 || a === b) return b;
+        if (f <= 0) return a;
+        const c = Qt.darker(b, 1.0);
+        return Qt.tint(a, Qt.rgba(c.r, c.g, c.b, f));
+    }
+    onPaletteChanged: {
+        const next = resolved(palette);
+        const key = JSON.stringify(next);
+        if (key === lastKey) return;
+        lastKey = key;
+        if (!arrived || Motion.themeMs <= 0) {
+            fade.stop();
+            from = next; to = next; t = 1;
+            arrived = ready && palette !== null;
+            return;
+        }
+        // Desde lo que se ve ahora (puede estar a mitad de otro fundido).
+        const now = {};
+        for (const k in next) now[k] = String(mix(from[k], to[k], t));
+        fade.stop();
+        from = now; to = next; t = 0;
+        fade.duration = Motion.themeMs;
+        fade.start();
+    }
+    property NumberAnimation fade: NumberAnimation {
+        target: root; property: "t"; from: 0; to: 1; easing.type: Easing.InOutQuad
+    }
+    // El color del tema en este momento (a mitad del fundido, si hay uno), antes del vidrio.
+    function raw(key) { return mix(from[key], to[key], t); }
+
     // En el estilo vidrio (`theme.style`, Style.qml) las superficies son translúcidas: lo de atrás se ve
     // desenfocado. Los colores de texto, el acento y los containers de color quedan opacos.
     readonly property var translucent: ["base", "surface", "surface_container_lowest", "surface_container_low",
@@ -56,7 +101,7 @@ QtObject {
     // la superficie es oscura, negro puro si es clara. Se busca la opacidad más baja (desde 0,6) con la
     // que el texto secundario (`dim`) y el acento siguen con contraste ≥ 4,5:1 sobre esa mezcla.
     function glassy(color) {
-        const k = Qt.color(color), dim = Qt.color(raw("dim")), accent = Qt.color(raw("accent"));
+        const k = Qt.darker(color, 1.0), dim = Qt.darker(raw("dim"), 1.0), accent = Qt.darker(raw("accent"), 1.0);
         const worst = lum(k) < 0.18 ? 1 : 0;
         const over = a => Qt.rgba(k.r * a + worst * (1 - a), k.g * a + worst * (1 - a), k.b * a + worst * (1 - a), 1);
         const ok = a => contrast(dim, over(a)) >= 4.6 && contrast(accent, over(a)) >= 4.6;

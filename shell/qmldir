@@ -12,3 +12,5 @@ SheetStyle 1.0 SheetStyle.qml
 singleton OpenMenu 1.0 OpenMenu.qml
 Icon 1.0 Icon.qml
 ContextMenu 1.0 ContextMenu.qml
+KeyedModel 1.0 KeyedModel.qml
+ListRow 1.0 ListRow.qml

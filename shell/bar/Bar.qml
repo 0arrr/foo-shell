@@ -144,7 +144,10 @@ PanelWindow {
     // Solo la franja reserva espacio y recibe clics; el resto de la ventana es transparente.
     exclusiveZone: thickness
     color: "transparent"
-    mask: Region { item: strip }
+    // Mientras sube al arrancar, nada recibe clics (ver BarRise.done).
+    mask: rise.done ? clickable : nothing
+    property Region clickable: Region { item: strip }
+    property Region nothing: Region {}
 
     // Paleta que reciben los componentes de la barra.
     readonly property var colors: ({
@@ -169,6 +172,15 @@ PanelWindow {
         running: true
         repeat: true
         onTriggered: bar.now = new Date()
+    }
+
+    // Al arrancar la sesión sube desde su borde (`animations.bar`).
+    BarRise {
+        id: rise
+        foo: bar.foo
+        target: bar.contentItem
+        edge: bar.edge
+        distance: bar.localH + 8
     }
 
     // Fondo: la forma completa de la barra.

@@ -1,5 +1,4 @@
-// Ajustes de las animaciones: el interruptor general, la velocidad, cuál se anima y qué más se podría
-// animar.
+// Ajustes de las animaciones: el interruptor general, la velocidad y cuál se anima.
 import QtQuick
 import "../controls"
 import "../../"
@@ -11,15 +10,6 @@ Column {
     width: parent ? parent.width : 0
 
     readonly property bool all: writer.read("animations.enabled", true) === true
-
-    // Una idea que todavía no está hecha.
-    component Idea: SettingRow {
-        Text {
-            text: Tr.t("settings-animations-soon")
-            color: root.palette_.dim
-            font { family: Fonts.family; pixelSize: 11; italic: true }
-        }
-    }
 
     SectionTitle { palette_: root.palette_; text: Tr.t("settings-animations-section-general") }
     SettingToggle {
@@ -75,6 +65,26 @@ Column {
         demoLabel: Tr.t("settings-animations-try")
         demo: ["welcome", "open"]
     }
+    SettingToggle {
+        palette_: root.palette_; writer: root.writer; key: "animations.tabs"; fallback: true; dimmed: !root.all
+        title: Tr.t("settings-animations-tabs")
+        hint: Tr.t("settings-animations-tabs-hint")
+    }
+    SettingToggle {
+        palette_: root.palette_; writer: root.writer; key: "animations.lists"; fallback: true; dimmed: !root.all
+        title: Tr.t("settings-animations-lists")
+        hint: Tr.t("settings-animations-lists-hint")
+    }
+    SettingToggle {
+        palette_: root.palette_; writer: root.writer; key: "animations.bar"; fallback: true; dimmed: !root.all
+        title: Tr.t("settings-animations-bar")
+        hint: Tr.t("settings-animations-bar-hint")
+    }
+    SettingToggle {
+        palette_: root.palette_; writer: root.writer; key: "animations.theme"; fallback: true; dimmed: !root.all
+        title: Tr.t("settings-animations-theme")
+        hint: Tr.t("settings-animations-theme-hint")
+    }
     SettingChoice {
         palette_: root.palette_; writer: root.writer; key: "animations.workspace"; fallback: "explode"; dimmed: !root.all
         title: Tr.t("settings-animations-workspace")
@@ -85,32 +95,5 @@ Column {
             { value: "explode", label: Tr.t("settings-animations-workspace-explode") },
             { value: "off", label: Tr.t("settings-animations-workspace-off") }
         ]
-    }
-
-    SectionTitle { palette_: root.palette_; text: Tr.t("settings-animations-section-ideas") }
-    Idea {
-        palette_: root.palette_
-        title: Tr.t("settings-animations-idea-tabs")
-        hint: Tr.t("settings-animations-idea-tabs-hint")
-    }
-    Idea {
-        palette_: root.palette_
-        title: Tr.t("settings-animations-idea-rows")
-        hint: Tr.t("settings-animations-idea-rows-hint")
-    }
-    Idea {
-        palette_: root.palette_
-        title: Tr.t("settings-animations-idea-notifications-exit")
-        hint: Tr.t("settings-animations-idea-notifications-exit-hint")
-    }
-    Idea {
-        palette_: root.palette_
-        title: Tr.t("settings-animations-idea-bar-startup")
-        hint: Tr.t("settings-animations-idea-bar-startup-hint")
-    }
-    Idea {
-        palette_: root.palette_
-        title: Tr.t("settings-animations-idea-theme-change")
-        hint: Tr.t("settings-animations-idea-theme-change-hint")
     }
 }

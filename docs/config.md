@@ -95,9 +95,13 @@ Las transiciones de la interfaz (se cambian en Ajustes › Animaciones).
 | `animations.menus` | `true` \| `false` | `true` | Los menús de la barra (calendario, Wi-Fi, Bluetooth, música...). |
 | `animations.launcher` | `true` \| `false` | `true` | El lanzador. |
 | `animations.wallpaper_picker` | `true` \| `false` | `true` | El visor de fondos. |
-| `animations.notifications` | `true` \| `false` | `true` | Las tarjetas de notificación. |
+| `animations.notifications` | `true` \| `false` | `true` | Las tarjetas de notificación: entran desde el borde y, al irse, vuelven hacia él y se achican. |
 | `animations.polkit` | `true` \| `false` | `true` | El diálogo de autorización. |
 | `animations.welcome` | `true` \| `false` | `true` | La bienvenida del primer inicio (apagada, las páginas cambian de golpe). |
+| `animations.tabs` | `true` \| `false` | `true` | El cambio de pestaña en el lanzador y de página en los ajustes: un fundido corto. |
+| `animations.lists` | `true` \| `false` | `true` | Las filas que entran o salen de una lista (redes, dispositivos Bluetooth, eventos del día) crecen o se achican en vez de saltar. |
+| `animations.bar` | `true` \| `false` | `true` | La barra al arrancar: sube desde su borde. |
+| `animations.theme` | `true` \| `false` | `true` | El cambio de tema o de fondo: los colores se funden. |
 | `animations.workspace` | `slide` \| `pop` \| `explode` \| `off` | `explode` | El cambio de workspace en la barra: la pastilla viaja estirándose (`slide`), el nuevo aparece con un rebote (`pop`), el que se deja estalla en chispas (`explode`) o cambia de golpe (`off`). |
 
 ### Bandeja del sistema

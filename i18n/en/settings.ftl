@@ -142,7 +142,6 @@ settings-system-stats-warn-hint = Percentage from which the pill turns red.
 
 ## Animations
 
-settings-animations-soon = soon
 settings-animations-try = Try it
 settings-animations-section-general = General
 settings-animations-enabled = Animations
@@ -157,30 +156,27 @@ settings-animations-launcher-hint = The card slides down and grows a little when
 settings-animations-wallpaper-picker = Wallpaper picker
 settings-animations-wallpaper-picker-hint = It enters with a fade and a slight slide.
 settings-animations-notifications = Notifications
-settings-animations-notifications-hint = Each new card slides in from the edge; the others shift to make room.
+settings-animations-notifications-hint = Each new card slides in from the edge and slides back out when it leaves; the others shift to make room.
 settings-animations-notifications-demo-title = This is how a card enters
 settings-animations-notifications-demo-body = A test notification.
 settings-animations-polkit = Authorization request
 settings-animations-polkit-hint = The password dialog (polkit) fades in and shrinks as it closes.
 settings-animations-welcome = Welcome
 settings-animations-welcome-hint = The first-run guide: each page enters with a fade and a slide.
+settings-animations-tabs = Tab switching
+settings-animations-tabs-hint = A short fade when switching tabs in the launcher and pages in settings.
+settings-animations-lists = Rows that come and go
+settings-animations-lists-hint = Networks, devices and events that enter or leave a list grow or shrink instead of jumping.
+settings-animations-bar = The bar at startup
+settings-animations-bar-hint = It rises from its screen edge when the session starts.
+settings-animations-theme = Theme change
+settings-animations-theme-hint = Colors cross-fade when the theme or wallpaper changes.
 settings-animations-workspace = Workspace switch
 settings-animations-workspace-hint = How the bar's highlight moves from one workspace to the next.
 settings-animations-workspace-slide = Slide
 settings-animations-workspace-pop = Pop
 settings-animations-workspace-explode = Explode
 settings-animations-workspace-off = None
-settings-animations-section-ideas = Could be added
-settings-animations-idea-tabs = Tab switching
-settings-animations-idea-tabs-hint = A short fade when switching tabs in the launcher and in settings.
-settings-animations-idea-rows = Rows that come and go
-settings-animations-idea-rows-hint = Networks, devices and events that enter or leave a list slide instead of jumping.
-settings-animations-idea-notifications-exit = Notification exit
-settings-animations-idea-notifications-exit-hint = Cards slide off toward the edge instead of just vanishing.
-settings-animations-idea-bar-startup = The bar at startup
-settings-animations-idea-bar-startup-hint = It rises from the screen edge when the session starts.
-settings-animations-idea-theme-change = Theme change
-settings-animations-idea-theme-change-hint = Colors cross-fade when the theme or wallpaper changes.
 
 ## Search words
 ## Other words that also find each setting (SearchIndex.js, `words` field). They are searched in
@@ -285,7 +281,7 @@ settings-search-animations-launcher = applications open transition launcher
 # @dynamic
 settings-search-animations-wallpaper-picker = wallpaper picker thumbnails transition
 # @dynamic
-settings-search-animations-notifications = cards alerts entrance transition
+settings-search-animations-notifications = cards alerts entrance exit transition
 # @dynamic
 settings-search-animations-welcome = welcome guide first run tutorial get started transition
 # @dynamic
@@ -293,15 +289,13 @@ settings-search-animations-polkit = polkit password dialog permission transition
 # @dynamic
 settings-search-animations-workspace = workspaces desktops bar pill slide pop bounce explode explosion sparks transition
 # @dynamic
-settings-search-animations-idea-tabs = ideas soon future fade launcher settings tabs
+settings-search-animations-tabs = fade launcher settings tabs pages switch transition
 # @dynamic
-settings-search-animations-idea-rows = ideas soon future lists networks devices events
+settings-search-animations-lists = lists rows networks devices events wifi bluetooth transition
 # @dynamic
-settings-search-animations-idea-notifications-exit = ideas soon future cards exit
+settings-search-animations-bar = bar startup login session rise transition
 # @dynamic
-settings-search-animations-idea-bar-startup = ideas soon future startup login rise
-# @dynamic
-settings-search-animations-idea-theme-change = ideas soon future colors fade wallpaper
+settings-search-animations-theme = theme colors fade wallpaper cross-fade transition
 # @dynamic
 settings-search-system-language = language locale english spanish español translation
 # @dynamic

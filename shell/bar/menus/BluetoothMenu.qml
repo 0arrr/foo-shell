@@ -74,36 +74,39 @@ MenuPopup {
         height: Math.min(contentHeight, 176)
         clip: true
         spacing: 2
-        model: menu.foo.system.bluetooth.paired
+        model: KeyedModel { id: pairedRows; values: menu.foo.system.bluetooth.paired || []; field: "address" }
 
-        delegate: MenuRow {
-            required property var modelData
-            palette_: menu.palette_
-            glyph: menu.glyphFor(modelData.icon)
-            label: modelData.name
-            highlighted: modelData.connected
-            busy: menu.foo.btBusy !== ""
-            actionGlyph: menu.icon("trash")   // papelera
-            status: menu.confirming === modelData.address ? Tr.t("bar-bluetooth-forget")
-                : (menu.foo.btBusy === modelData.address
-                    ? (modelData.connected ? Tr.t("bar-bluetooth-disconnecting") : Tr.t("bar-bluetooth-connecting"))
-                    : (modelData.connected
-                        ? (modelData.battery !== null && modelData.battery !== undefined
-                            ? modelData.battery + "%" : Tr.t("bar-bluetooth-status-connected"))
-                        : ""))
-            onClicked: {
-                menu.confirming = "";
-                if (modelData.connected) menu.foo.disconnectBluetooth(modelData.address);
-                else menu.foo.connectBluetooth(modelData.address);
-            }
-            // Olvidar pide confirmar con un segundo clic.
-            onActionClicked: {
-                if (menu.confirming === modelData.address) {
+        delegate: ListRow {
+            id: dev
+            source: pairedRows
+            MenuRow {
+                palette_: menu.palette_
+                glyph: menu.glyphFor(dev.modelData.icon)
+                label: dev.modelData.name
+                highlighted: dev.modelData.connected
+                busy: menu.foo.btBusy !== ""
+                actionGlyph: menu.icon("trash")   // papelera
+                status: menu.confirming === dev.modelData.address ? Tr.t("bar-bluetooth-forget")
+                    : (menu.foo.btBusy === dev.modelData.address
+                        ? (dev.modelData.connected ? Tr.t("bar-bluetooth-disconnecting") : Tr.t("bar-bluetooth-connecting"))
+                        : (dev.modelData.connected
+                            ? (dev.modelData.battery !== null && dev.modelData.battery !== undefined
+                                ? dev.modelData.battery + "%" : Tr.t("bar-bluetooth-status-connected"))
+                            : ""))
+                onClicked: {
                     menu.confirming = "";
-                    menu.foo.forgetBluetooth(modelData.address);
-                } else {
-                    menu.confirming = modelData.address;
-                    confirmTimer.restart();
+                    if (dev.modelData.connected) menu.foo.disconnectBluetooth(dev.modelData.address);
+                    else menu.foo.connectBluetooth(dev.modelData.address);
+                }
+                // Olvidar pide confirmar con un segundo clic.
+                onActionClicked: {
+                    if (menu.confirming === dev.modelData.address) {
+                        menu.confirming = "";
+                        menu.foo.forgetBluetooth(dev.modelData.address);
+                    } else {
+                        menu.confirming = dev.modelData.address;
+                        confirmTimer.restart();
+                    }
                 }
             }
         }
@@ -133,17 +136,20 @@ MenuPopup {
         height: Math.min(contentHeight, 176)
         clip: true
         spacing: 2
-        model: menu.foo.system.bluetooth.discovered
+        model: KeyedModel { id: nearbyRows; values: menu.foo.system.bluetooth.discovered || []; field: "address" }
 
-        delegate: MenuRow {
-            required property var modelData
-            palette_: menu.palette_
-            glyph: menu.glyphFor(modelData.icon)
-            label: modelData.name
-            busy: menu.foo.btPairing !== "" || menu.foo.btBusy !== ""
-            status: menu.foo.btPairing === modelData.address ? Tr.t("bar-bluetooth-pairing")
-                : menu.proximity(modelData.rssi)
-            onClicked: menu.foo.pairBluetooth(modelData.address, "")
+        delegate: ListRow {
+            id: found
+            source: nearbyRows
+            MenuRow {
+                palette_: menu.palette_
+                glyph: menu.glyphFor(found.modelData.icon)
+                label: found.modelData.name
+                busy: menu.foo.btPairing !== "" || menu.foo.btBusy !== ""
+                status: menu.foo.btPairing === found.modelData.address ? Tr.t("bar-bluetooth-pairing")
+                    : menu.proximity(found.modelData.rssi)
+                onClicked: menu.foo.pairBluetooth(found.modelData.address, "")
+            }
         }
     }
 

@@ -50,17 +50,20 @@ Column {
         visible: page.bt.powered === true && (page.bt.paired || []).length > 0
         title: Tr.t("settings-bt-mine")
         Repeater {
-            model: page.bt.paired || []
-            ListItem {
-                required property var modelData
-                c: page.s.c; a: page.s.a
-                icon: Icons.get("bluetooth")
-                active: modelData.connected
-                name: modelData.name
-                meta: page.meta(modelData)
-                button: modelData.connected ? Tr.t("settings-bt-disconnect") : Tr.t("settings-bt-connect")
-                buttonEnabled: (page.s.foo.btBusy || "") === ""
-                onPressed: modelData.connected ? page.s.foo.disconnectBluetooth(modelData.address) : page.s.foo.connectBluetooth(modelData.address)
+            model: KeyedModel { id: pairedRows; values: page.bt.paired || []; field: "address" }
+            ListRow {
+                id: dev
+                source: pairedRows
+                ListItem {
+                    c: page.s.c; a: page.s.a
+                    icon: Icons.get("bluetooth")
+                    active: dev.modelData.connected
+                    name: dev.modelData.name
+                    meta: page.meta(dev.modelData)
+                    button: dev.modelData.connected ? Tr.t("settings-bt-disconnect") : Tr.t("settings-bt-connect")
+                    buttonEnabled: (page.s.foo.btBusy || "") === ""
+                    onPressed: dev.modelData.connected ? page.s.foo.disconnectBluetooth(dev.modelData.address) : page.s.foo.connectBluetooth(dev.modelData.address)
+                }
             }
         }
     }
@@ -70,17 +73,20 @@ Column {
         visible: page.bt.powered === true && page.scanning && (page.bt.discovered || []).length > 0
         title: Tr.t("settings-bt-nearby")
         Repeater {
-            model: page.bt.discovered || []
-            ListItem {
-                required property var modelData
-                c: page.s.c; a: page.s.a
-                icon: Icons.get("bluetooth")
-                name: modelData.name
-                meta: Tr.t("settings-bt-available")
-                button: Tr.t("settings-bt-pair")
-                buttonFilled: true
-                buttonEnabled: (page.s.foo.btPairing || "") === ""
-                onPressed: page.s.foo.pairBluetooth(modelData.address, "")
+            model: KeyedModel { id: nearbyRows; values: page.bt.discovered || []; field: "address" }
+            ListRow {
+                id: found
+                source: nearbyRows
+                ListItem {
+                    c: page.s.c; a: page.s.a
+                    icon: Icons.get("bluetooth")
+                    name: found.modelData.name
+                    meta: Tr.t("settings-bt-available")
+                    button: Tr.t("settings-bt-pair")
+                    buttonFilled: true
+                    buttonEnabled: (page.s.foo.btPairing || "") === ""
+                    onPressed: page.s.foo.pairBluetooth(found.modelData.address, "")
+                }
             }
         }
     }

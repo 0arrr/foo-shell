@@ -37,7 +37,8 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: content.panel !== "" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-    mask: Region {
+    mask: rise.done ? clickable : nothing
+    property Region clickable: Region {
         item: content.panel !== "" ? content : null
         Region { item: content.stripItem.visible ? content.stripItem : null }
         Region { item: content.leftItem }
@@ -55,12 +56,25 @@ PanelWindow {
         }
     }
     BackgroundEffect.blurRegion: Region {
-        regions: Style.glass ? capsuleBlur.instances.concat([stripBlur, notchBlur, notchEdgeBlur, panelBlur]) : []
+        // Recién cuando terminó de subir (BarRise): mientras sube, el desenfoque quedaría en su lugar final.
+        regions: Style.glass && rise.done ? capsuleBlur.instances.concat([stripBlur, notchBlur, notchEdgeBlur, panelBlur]) : []
     }
     Region { id: stripBlur; item: content.stripItem.visible ? content.stripItem : null }
     Region { id: notchBlur; item: content.notchBodyItem.color.a > 0 ? content.notchBodyItem : null; radius: content.notchBodyItem.radiusOut }
     Region { id: notchEdgeBlur; item: content.notchBodyItem.color.a > 0 ? content.notchEdgeItem : null }
     Region { id: panelBlur; item: content.panelCardItem.visible && content.panelCardItem.color.a > 0 ? content.panelCardItem : null; radius: content.panelCardItem.radius }
+
+    // Mientras sube al arrancar: nada recibe clics (ver BarRise.done).
+    property Region nothing: Region {}
+
+    // Al arrancar la sesión sube desde su borde (`animations.bar`).
+    BarRise {
+        id: rise
+        foo: win.foo
+        target: content
+        edge: win.edge
+        distance: content.stripH + 12
+    }
 
     TopBarContent {
         id: content

@@ -142,7 +142,6 @@ settings-system-stats-warn-hint = Porcentaje desde el que la pastilla se pone en
 
 ## Animaciones
 
-settings-animations-soon = pronto
 settings-animations-try = Probar
 settings-animations-section-general = General
 settings-animations-enabled = Animaciones
@@ -157,30 +156,27 @@ settings-animations-launcher-hint = La tarjeta baja y crece un poco al abrir; el
 settings-animations-wallpaper-picker = Visor de fondos
 settings-animations-wallpaper-picker-hint = Entra con un fundido y un leve deslizamiento.
 settings-animations-notifications = Notificaciones
-settings-animations-notifications-hint = Cada tarjeta nueva entra deslizándose desde el borde; las demás se acomodan.
+settings-animations-notifications-hint = Cada tarjeta nueva entra deslizándose desde el borde y vuelve hacia él al irse; las demás se acomodan.
 settings-animations-notifications-demo-title = Así entra una tarjeta
 settings-animations-notifications-demo-body = Una notificación de prueba.
 settings-animations-polkit = Pedido de autorización
 settings-animations-polkit-hint = El diálogo de contraseña (polkit) entra con un fundido y se achica al cerrarse.
 settings-animations-welcome = Bienvenida
 settings-animations-welcome-hint = La guía del primer inicio: cada página entra con un fundido y un deslizamiento.
+settings-animations-tabs = Cambio de pestaña
+settings-animations-tabs-hint = Un fundido corto al pasar de una pestaña a otra en el lanzador y de una página a otra en los ajustes.
+settings-animations-lists = Filas que aparecen y se van
+settings-animations-lists-hint = Las redes, dispositivos y eventos que entran o salen de una lista crecen o se achican en vez de saltar.
+settings-animations-bar = La barra al arrancar
+settings-animations-bar-hint = Sube desde su borde de la pantalla al iniciar la sesión.
+settings-animations-theme = Cambio de tema
+settings-animations-theme-hint = Los colores se funden cuando cambia el tema o el fondo de pantalla.
 settings-animations-workspace = Cambio de espacio de trabajo
 settings-animations-workspace-hint = Cómo pasa el resaltado de la barra de un espacio de trabajo al siguiente.
 settings-animations-workspace-slide = Deslizar
 settings-animations-workspace-pop = Rebote
 settings-animations-workspace-explode = Explosión
 settings-animations-workspace-off = Ninguna
-settings-animations-section-ideas = Se pueden agregar
-settings-animations-idea-tabs = Cambio de pestaña
-settings-animations-idea-tabs-hint = Un fundido corto al pasar de una pestaña a otra en el lanzador y en los ajustes.
-settings-animations-idea-rows = Filas que aparecen y se van
-settings-animations-idea-rows-hint = Las redes, dispositivos y eventos que entran o salen de una lista se deslizan en vez de saltar.
-settings-animations-idea-notifications-exit = Salida de las notificaciones
-settings-animations-idea-notifications-exit-hint = Las tarjetas se van deslizándose hacia el borde en vez de desaparecer.
-settings-animations-idea-bar-startup = La barra al arrancar
-settings-animations-idea-bar-startup-hint = Sube desde el borde de la pantalla cuando se inicia la sesión.
-settings-animations-idea-theme-change = Cambio de tema
-settings-animations-idea-theme-change-hint = Los colores pasan de uno a otro en un fundido al cambiar de tema o de fondo.
 
 ## Palabras de la búsqueda
 ## Otras palabras que también encuentran cada ajuste (SearchIndex.js, campo `words`). Se buscan en
@@ -285,7 +281,7 @@ settings-search-animations-launcher = aplicaciones abrir transición
 # @dynamic
 settings-search-animations-wallpaper-picker = wallpaper miniaturas transición
 # @dynamic
-settings-search-animations-notifications = tarjetas avisos entrada transición
+settings-search-animations-notifications = tarjetas avisos entrada transición salida
 # @dynamic
 settings-search-animations-welcome = guía inicio tutorial primer inicio get started transición
 # @dynamic
@@ -293,15 +289,13 @@ settings-search-animations-polkit = polkit contraseña diálogo permiso transici
 # @dynamic
 settings-search-animations-workspace = workspaces escritorios barra pastilla deslizar rebote explosión chispas transición
 # @dynamic
-settings-search-animations-idea-tabs = ideas pronto futuro fundido lanzador ajustes
+settings-search-animations-tabs = fundido lanzador ajustes pestañas páginas cambiar transición
 # @dynamic
-settings-search-animations-idea-rows = ideas pronto futuro listas redes dispositivos eventos
+settings-search-animations-lists = listas filas redes dispositivos eventos wifi bluetooth transición
 # @dynamic
-settings-search-animations-idea-notifications-exit = ideas pronto futuro tarjetas salir
+settings-search-animations-bar = barra inicio sesión arrancar subir transición
 # @dynamic
-settings-search-animations-idea-bar-startup = ideas pronto futuro inicio sesión subir
-# @dynamic
-settings-search-animations-idea-theme-change = ideas pronto futuro colores fundido fondo
+settings-search-animations-theme = tema colores fundido fondo transición
 # @dynamic
 settings-search-system-language = language locale inglés español english spanish traducción sistema
 # @dynamic

@@ -32,6 +32,14 @@ QtObject {
     readonly property int notificationsMs: on("notifications") ? slow : 0
     readonly property int polkitMs: on("polkit") ? slow : 0
     readonly property int welcomeMs: on("welcome") ? slow : 0
+    // El cambio de pestaña (lanzador y ajustes): un fundido corto.
+    readonly property int tabsMs: on("tabs") ? normal : 0
+    // Las filas que entran o salen de una lista (redes, dispositivos, eventos).
+    readonly property int listsMs: on("lists") ? normal : 0
+    // La barra al arrancar: sube desde su borde.
+    readonly property int barMs: on("bar") ? ms(420) : 0
+    // El cambio de tema o de fondo: los colores se funden de los viejos a los nuevos.
+    readonly property int themeMs: on("theme") ? ms(450) : 0
     // El cambio de workspace en la barra (`animations.workspace`): "slide", "pop", "explode" u "off"
     // (también "off" con el interruptor general apagado).
     readonly property string workspace: !enabled ? "off"

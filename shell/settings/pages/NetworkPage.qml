@@ -80,51 +80,57 @@ Column {
         visible: page.wifiOn && !page.airplane && (page.s.foo.wifiList || []).length > 0
         title: Tr.t("settings-network-available")
         Repeater {
-            model: (page.s.foo.wifiList || []).slice(0, 12)
-            Column {
+            model: KeyedModel { id: networks; values: (page.s.foo.wifiList || []).slice(0, 12); field: "ssid" }
+            ListRow {
                 id: ap
-                required property var modelData
-                width: parent.width
-                ListItem {
-                    c: page.s.c; a: page.s.a
-                    icon: Icons.get("network")
-                    active: ap.modelData.in_use
-                    name: ap.modelData.ssid
-                    meta: (ap.modelData.in_use ? [Tr.t("settings-network-connected-f")] : [])
-                        .concat([ap.modelData.security || Tr.t("settings-network-open"), page.quality(ap.modelData.signal)]).join(" · ")
-                    button: ap.modelData.in_use ? Tr.t("settings-network-disconnect") : Tr.t("settings-network-connect")
-                    buttonFilled: !ap.modelData.in_use
-                    buttonEnabled: (page.s.foo.wifiBusy || "") === ""
-                    onPressed: {
-                        if (ap.modelData.in_use) page.s.foo.disconnectWifi();
-                        else if (ap.modelData.known || !ap.modelData.security) page.s.foo.connectWifi(ap.modelData.ssid, "");
-                        else page.asking = page.asking === ap.modelData.ssid ? "" : ap.modelData.ssid;
+                source: networks
+                Column {
+                    width: parent.width
+                    ListItem {
+                        c: page.s.c; a: page.s.a
+                        icon: Icons.get("network")
+                        active: ap.modelData.in_use
+                        name: ap.modelData.ssid
+                        meta: (ap.modelData.in_use ? [Tr.t("settings-network-connected-f")] : [])
+                            .concat([ap.modelData.security || Tr.t("settings-network-open"), page.quality(ap.modelData.signal)]).join(" · ")
+                        button: ap.modelData.in_use ? Tr.t("settings-network-disconnect") : Tr.t("settings-network-connect")
+                        buttonFilled: !ap.modelData.in_use
+                        buttonEnabled: (page.s.foo.wifiBusy || "") === ""
+                        onPressed: {
+                            if (ap.modelData.in_use) page.s.foo.disconnectWifi();
+                            else if (ap.modelData.known || !ap.modelData.security) page.s.foo.connectWifi(ap.modelData.ssid, "");
+                            else page.asking = page.asking === ap.modelData.ssid ? "" : ap.modelData.ssid;
+                        }
                     }
-                }
-                PasswordField {
-                    visible: page.asking === ap.modelData.ssid
-                    s: page.s
-                    onSubmitted: password => { page.s.foo.connectWifi(ap.modelData.ssid, password); page.asking = ""; }
+                    PasswordField {
+                        visible: page.asking === ap.modelData.ssid
+                        s: page.s
+                        onSubmitted: password => { page.s.foo.connectWifi(ap.modelData.ssid, password); page.asking = ""; }
+                    }
                 }
             }
         }
     }
 
     ListCard {
+        id: savedCard
         s: page.s
         readonly property var items: (saved.value || []).filter(n => !n.type || n.type === "wifi" || String(n.type).indexOf("wireless") >= 0)
         visible: items.length > 0
         title: Tr.t("settings-network-saved")
         Repeater {
-            model: parent.parent.items
-            ListItem {
-                required property var modelData
-                c: page.s.c; a: page.s.a
-                icon: Icons.get("network")
-                name: modelData.name
-                meta: modelData.autoconnect ? Tr.t("settings-network-autoconnect") : Tr.t("settings-network-saved-one")
-                button: Tr.t("settings-network-forget")
-                onPressed: page.s.runner.run(["network", "forget", modelData.name], () => saved.refresh())
+            model: KeyedModel { id: savedRows; values: savedCard.items; field: "name" }
+            ListRow {
+                id: known
+                source: savedRows
+                ListItem {
+                    c: page.s.c; a: page.s.a
+                    icon: Icons.get("network")
+                    name: known.modelData.name
+                    meta: known.modelData.autoconnect ? Tr.t("settings-network-autoconnect") : Tr.t("settings-network-saved-one")
+                    button: Tr.t("settings-network-forget")
+                    onPressed: page.s.runner.run(["network", "forget", known.modelData.name], () => saved.refresh())
+                }
             }
         }
     }

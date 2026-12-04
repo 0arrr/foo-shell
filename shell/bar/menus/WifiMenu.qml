@@ -55,23 +55,26 @@ MenuPopup {
         height: Math.min(contentHeight, 232)
         clip: true
         spacing: 2
-        model: menu.foo.wifiList
+        model: KeyedModel { id: networks; values: menu.foo.wifiList || []; field: "ssid" }
 
-        delegate: MenuRow {
-            required property var modelData
-            palette_: menu.palette_
-            glyph: menu.signalGlyph(modelData.signal)
-            label: modelData.ssid
-            highlighted: modelData.in_use
-            busy: menu.foo.wifiBusy !== ""
-            status: menu.foo.wifiBusy === modelData.ssid ? Tr.t("bar-wifi-connecting")
-                : (modelData.in_use ? Tr.t("bar-wifi-status-connected")
-                : (modelData.security !== "" ? (modelData.known ? Tr.t("bar-wifi-status-saved") : Tr.t("bar-wifi-status-secured")) : ""))
-            onClicked: {
-                menu.foo.wifiError = "";
-                if (modelData.in_use) menu.foo.disconnectWifi();
-                else if (modelData.security !== "" && !modelData.known) menu.asking = modelData.ssid;
-                else menu.foo.connectWifi(modelData.ssid, "");
+        delegate: ListRow {
+            id: net
+            source: networks
+            MenuRow {
+                palette_: menu.palette_
+                glyph: menu.signalGlyph(net.modelData.signal)
+                label: net.modelData.ssid
+                highlighted: net.modelData.in_use
+                busy: menu.foo.wifiBusy !== ""
+                status: menu.foo.wifiBusy === net.modelData.ssid ? Tr.t("bar-wifi-connecting")
+                    : (net.modelData.in_use ? Tr.t("bar-wifi-status-connected")
+                    : (net.modelData.security !== "" ? (net.modelData.known ? Tr.t("bar-wifi-status-saved") : Tr.t("bar-wifi-status-secured")) : ""))
+                onClicked: {
+                    menu.foo.wifiError = "";
+                    if (net.modelData.in_use) menu.foo.disconnectWifi();
+                    else if (net.modelData.security !== "" && !net.modelData.known) menu.asking = net.modelData.ssid;
+                    else menu.foo.connectWifi(net.modelData.ssid, "");
+                }
             }
         }
     }

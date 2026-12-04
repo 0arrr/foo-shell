@@ -852,12 +852,20 @@ pub struct Animations {
     pub launcher: bool,
     /// El visor de fondos de pantalla.
     pub wallpaper_picker: bool,
-    /// Las tarjetas de notificación.
+    /// Las tarjetas de notificación: cómo entran y cómo se van.
     pub notifications: bool,
     /// El diálogo de autorización (polkit).
     pub polkit: bool,
     /// La bienvenida del primer inicio.
     pub welcome: bool,
+    /// El cambio de pestaña en el lanzador y en los ajustes.
+    pub tabs: bool,
+    /// Las filas que entran o salen de una lista (redes, dispositivos, eventos).
+    pub lists: bool,
+    /// La barra al arrancar la sesión: sube desde el borde.
+    pub bar: bool,
+    /// El cambio de tema o de fondo: los colores se funden.
+    pub theme: bool,
     /// Cómo pasa el resaltado de un workspace al siguiente en la barra.
     pub workspace: WorkspaceAnimation,
 }
@@ -888,6 +896,10 @@ impl Default for Animations {
             notifications: true,
             polkit: true,
             welcome: true,
+            tabs: true,
+            lists: true,
+            bar: true,
+            theme: true,
             workspace: WorkspaceAnimation::Explode,
         }
     }
@@ -1906,8 +1918,15 @@ mod tests {
         let a = load_from(&temp("anim-defaults")).unwrap().animations;
         assert_eq!(a.speed, 100);
         assert!(a.menus && a.launcher && a.wallpaper_picker && a.notifications && a.polkit && a.welcome);
+        assert!(a.tabs && a.lists && a.bar && a.theme);
         assert_eq!(set_in(&file, "animations.speed", "150").unwrap().animations.speed, 150);
         assert!(!set_in(&file, "animations.launcher", "false").unwrap().animations.launcher);
+        for key in ["tabs", "lists", "bar", "theme"] {
+            set_in(&file, &format!("animations.{key}"), "false").unwrap();
+            assert!(set_in(&file, &format!("animations.{key}"), "quizás").is_err(), "animations.{key}");
+        }
+        let a = load_from(&file).unwrap().animations;
+        assert!(!a.tabs && !a.lists && !a.bar && !a.theme);
         for bad in ["10", "49", "201", "fast"] {
             assert!(set_in(&file, "animations.speed", bad).is_err(), "animations.speed={bad}");
         }

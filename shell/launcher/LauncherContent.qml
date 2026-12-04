@@ -127,6 +127,11 @@ Item {
         if (phase === "auth" && showJob) jobView.focusPassword();
         else input.forceActiveFocus();
     }
+    ParallelAnimation {
+        id: tabFade
+        NumberAnimation { target: body; property: "opacity"; from: 0; to: 1; duration: Motion.tabsMs; easing.type: Motion.easeIn; easing.bezierCurve: Motion.curve }
+        NumberAnimation { target: bodyShift; property: "y"; from: Motion.slide / 2; to: 0; duration: Motion.tabsMs; easing.type: Motion.easeIn; easing.bezierCurve: Motion.curve }
+    }
     function selectTab(id) {
         if (tabs.indexOf(id) < 0) return;
         foo.launcherTab = id;
@@ -176,8 +181,40 @@ Item {
         refresh.restart();
     }
 
-    onItemsChanged: { current = Math.min(current, Math.max(0, items.length - 1)); menuApp = null; }
-    onTabChanged: { current = 0; debounce.restart(); }
+    onItemsChanged: {
+        current = Math.min(current, Math.max(0, items.length - 1));
+        menuApp = null;
+        if (tabArmed) tabArrived();
+    }
+    onTabChanged: {
+        current = 0;
+        debounce.restart();
+        // Los resultados de la pestaña nueva entran con un fundido (`animations.tabs`), recién cuando
+        // llegan: hasta ahí el cuerpo queda vacío, así no se ve la lista de la pestaña anterior.
+        if (Motion.tabsMs > 0) {
+            tabFade.stop();
+            body.opacity = 0;
+            tabWaiting = true;
+            tabArmed = false;
+            tabGiveUp.restart();
+        }
+    }
+    // Cambió la pestaña y el cuerpo espera los resultados nuevos (`tabArmed`: ya se pidieron).
+    property bool tabWaiting: false
+    property bool tabArmed: false
+    function tabArrived() {
+        if (!tabWaiting) return;
+        tabWaiting = false;
+        tabArmed = false;
+        tabGiveUp.stop();
+        tabFade.restart();
+    }
+    // Si food no contesta, el cuerpo vuelve igual.
+    Timer {
+        id: tabGiveUp
+        interval: 1200
+        onTriggered: root.tabArrived()
+    }
     // Al terminar una instalación se anota, así la fila muestra «Instalado» sin esperar a food.
     onPhaseChanged: {
         if (phase === "done" && job) {
@@ -194,7 +231,10 @@ Item {
     Timer {
         id: debounce
         interval: root.tab === "packages" ? 180 : 40
-        onTriggered: root.foo.searchLauncher(input.text)
+        onTriggered: {
+            if (root.tabWaiting) root.tabArmed = true;
+            root.foo.searchLauncher(input.text);
+        }
     }
     // Después de borrar una entrada del portapapeles, la lista otra vez.
     Timer {
@@ -401,6 +441,7 @@ Item {
                             topLeftRadius: Style.r(3)
                             topRightRadius: Style.r(3)
                             color: tabItem.selected && !Style.pixel ? root.c.primary : "transparent"
+                            Behavior on color { ColorAnimation { duration: Motion.tabsMs; easing.type: Motion.easeIn; easing.bezierCurve: Motion.curve } }
                         }
                     }
                     MouseArea {
@@ -420,6 +461,8 @@ Item {
             width: 608
             height: root.bodyHeight
             clip: true
+            // Al cambiar de pestaña, los resultados entran con un fundido corto (`animations.tabs`).
+            transform: Translate { id: bodyShift }
 
             // Aplicaciones, paquetes y portapapeles: una lista con 2 entre filas.
             ListView {

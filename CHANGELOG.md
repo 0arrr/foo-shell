@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+## 0.7.0 — 2026-12-04
+
+- **Las cinco animaciones que estaban como «pronto» en Ajustes › Animaciones ya andan**, cada una con su interruptor: el **cambio de pestaña** en el lanzador y de página en los ajustes (un fundido corto, `animations.tabs`), las **filas que entran o salen** de una lista —redes Wi-Fi, dispositivos Bluetooth y eventos del día, en la barra y en los ajustes— crecen o se achican en vez de saltar (`animations.lists`), las **notificaciones al irse** vuelven hacia el borde y se achican, y las demás se acomodan (con `animations.notifications`), la **barra al arrancar** sube desde su borde (`animations.bar`) y el **cambio de tema o de fondo** funde los colores (`animations.theme`). Respetan el interruptor general y la velocidad. Siguen el estilo elegido (`theme.style`): en vidrio entran con un rebote corto y en pixel art van a saltos. Probado con un banco de pruebas offscreen, las hojas en los tres estilos y un niri anidado (la barra subiendo y recibiendo clics, el desenfoque del vidrio, notificaciones, fundido del tema y pestañas del lanzador); no en una sesión real, ni con redes o dispositivos Bluetooth reales, ni el rendimiento del fundido del tema en una máquina lenta. [ADR 0043](docs/adr/0043-pending-animations.md).
+
 ## 0.6.2 — 2026-12-04
 
 - **Con la barra de antes (`bar.style` `fill` o `notch`), Esc y un clic en el fondo de pantalla cierran el menú abierto.** Antes los dos se ignoraban: Esc iba a la ventana enfocada y el clic en el fondo no hacía nada. Ahora la barra pide el teclado mientras el puntero está encima o hay un menú abierto, y lo devuelve al salir; al cerrar el menú el teclado vuelve a la ventana. Probado en un niri anidado con puntero y teclado virtuales; no en una sesión real, ni con dos monitores, la barra `notch` o los menús de la bandeja. Un clic en el dock o en una notificación sigue sin cerrarlo. [ADR 0044](docs/adr/0044-one-bar-menu-at-a-time.md).

@@ -239,6 +239,9 @@ Rectangle {
             y: 28
             width: main.width - 80
             spacing: 20
+            // Al cambiar de página, la nueva entra con un fundido corto y sube unos píxeles
+            // (`animations.tabs`).
+            transform: Translate { id: pageShift }
 
             Item {
                 width: parent.width
@@ -293,6 +296,13 @@ Rectangle {
                 }
             }
         }
+    }
+
+    onPageChanged: if (Motion.tabsMs > 0) pageFade.restart()
+    ParallelAnimation {
+        id: pageFade
+        NumberAnimation { target: pageColumn; property: "opacity"; from: 0; to: 1; duration: Motion.tabsMs; easing.type: Motion.easeIn; easing.bezierCurve: Motion.curve }
+        NumberAnimation { target: pageShift; property: "y"; from: Motion.slide; to: 0; duration: Motion.tabsMs; easing.type: Motion.easeIn; easing.bezierCurve: Motion.curve }
     }
 
     // El aviso de abajo (el de «¿Mantener esta configuración?» de la pantalla), pegado al borde.

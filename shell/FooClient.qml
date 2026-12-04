@@ -82,6 +82,8 @@ Item {
     property string btPinFor: ""      // dirección que pidió un PIN
 
     // Configuración de foo (docs/config.md). Valores por defecto hasta que food responda.
+    // La configuración ya llegó de food (hasta entonces `config` tiene los valores por defecto).
+    property bool configLoaded: false
     property var config: ({
         bar: {
             style: "modular", position: "top", height: 40, width: 34, island: false,
@@ -101,6 +103,8 @@ Item {
         wallpaper: { enabled: true, image: "", dir: "", fit: "fill" }
     })
     // El tema de colores ya resuelto (docs/themes.md). El de por defecto (`foo-green`) hasta que food responda.
+    // Ya llegó el tema de food (el primero no se funde: Theme.qml).
+    property bool themeLoaded: false
     property var theme: ({
         name: "foo-green",
         colors: { base: "#141218", surface: "#2b2930", accent: "#9cd67d", text: "#e6e0e9", dim: "#cac4d0", danger: "#f2b8b5" }
@@ -461,8 +465,8 @@ Item {
                     const reply = JSON.parse(line);
                     // Las respuestas llegan en orden; se distinguen por su contenido.
                     if (reply.ok && reply.ok.workspaces) root.snapshot = reply.ok;
-                    else if (reply.ok && reply.ok.bar) root.config = reply.ok;
-                    else if (reply.ok && reply.ok.colors) root.theme = reply.ok;
+                    else if (reply.ok && reply.ok.bar) { root.config = reply.ok; root.configLoaded = true; }
+                    else if (reply.ok && reply.ok.colors) { root.theme = reply.ok; root.themeLoaded = true; }
                     else if (reply.ok && reply.ok.audio) root.system = reply.ok;
                 } catch (e) {
                     console.warn("foo: respuesta inválida de food:", e);

@@ -297,54 +297,56 @@ MenuPopup {
         font { family: Fonts.family; pixelSize: 12; bold: true }
     }
     Repeater {
-        model: menu.agenda ? [] : menu.dayEvents.slice(0, 5)
-        delegate: Item {
+        model: KeyedModel { id: dayRows; values: menu.agenda ? [] : menu.dayEvents.slice(0, 5); field: "id" }
+        delegate: ListRow {
             id: row
-            required property var modelData
-            width: parent ? parent.width : 0
-            height: 20
-            Text {
-                id: when
-                anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                width: 44
-                text: row.modelData.time || Tr.t("calendar-all-day")
-                color: menu.palette_.dim
-                font { family: Fonts.family; pixelSize: 11 }
-            }
-            Text {
-                anchors { left: when.right; right: remove.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
-                text: row.modelData.title + (row.modelData.end ? "  –" + row.modelData.end : "")
-                    + (row.modelData.place ? "  @ " + row.modelData.place : "")
-                    + (row.modelData.repeat !== "none" ? "  ↻" : "")
-                elide: Text.ElideRight
-                color: menu.editing && menu.editing.id === row.modelData.id ? menu.palette_.accent : menu.palette_.text
-                font { family: Fonts.family; pixelSize: 12 }
-                // Un clic en un evento propio lo pasa al campo para editarlo.
-                MouseArea {
-                    anchors.fill: parent
-                    enabled: row.modelData.source === "local"
-                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    onClicked: {
-                        menu.editing = row.modelData;
-                        eventInput.text = menu.calendar.textOf(row.modelData);
-                        eventInput.forceActiveFocus();
+            source: dayRows
+            Item {
+                width: parent.width
+                height: 20
+                Text {
+                    id: when
+                    anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                    width: 44
+                    text: row.modelData.time || Tr.t("calendar-all-day")
+                    color: menu.palette_.dim
+                    font { family: Fonts.family; pixelSize: 11 }
+                }
+                Text {
+                    anchors { left: when.right; right: remove.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                    text: row.modelData.title + (row.modelData.end ? "  –" + row.modelData.end : "")
+                        + (row.modelData.place ? "  @ " + row.modelData.place : "")
+                        + (row.modelData.repeat !== "none" ? "  ↻" : "")
+                    elide: Text.ElideRight
+                    color: menu.editing && menu.editing.id === row.modelData.id ? menu.palette_.accent : menu.palette_.text
+                    font { family: Fonts.family; pixelSize: 12 }
+                    // Un clic en un evento propio lo pasa al campo para editarlo.
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: row.modelData.source === "local"
+                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: {
+                            menu.editing = row.modelData;
+                            eventInput.text = menu.calendar.textOf(row.modelData);
+                            eventInput.forceActiveFocus();
+                        }
                     }
                 }
-            }
-            // Solo los propios se pueden quitar (los de un .ics se borran donde se crearon).
-            Text {
-                id: remove
-                visible: row.modelData.source === "local"
-                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                text: "✕"
-                color: removeArea.containsMouse ? menu.palette_.danger : menu.palette_.dim
-                font { family: Fonts.family; pixelSize: 12 }
-                MouseArea {
-                    id: removeArea
-                    anchors { fill: parent; margins: -4 }
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: menu.calendar.remove(row.modelData.id)
+                // Solo los propios se pueden quitar (los de un .ics se borran donde se crearon).
+                Text {
+                    id: remove
+                    visible: row.modelData.source === "local"
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    text: "✕"
+                    color: removeArea.containsMouse ? menu.palette_.danger : menu.palette_.dim
+                    font { family: Fonts.family; pixelSize: 12 }
+                    MouseArea {
+                        id: removeArea
+                        anchors { fill: parent; margins: -4 }
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: menu.calendar.remove(row.modelData.id)
+                    }
                 }
             }
         }
