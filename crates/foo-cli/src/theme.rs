@@ -63,7 +63,7 @@ fn run(args: &[&str], json: bool) -> Result<(), CliError> {
             foo_config::set_in(&foo_config::path(), "theme.mode", &json!(mode).to_string())?;
             done(json)
         }
-        // El estilo visual de toda la UI (`theme.style`): material, glass o pixel. ADR 0044.
+        // El estilo visual de toda la UI (`theme.style`): material, glass o pixel. ADR 0045.
         ["style"] => {
             let style = foo_config::load()?.theme.style.id();
             if json {

@@ -5,7 +5,7 @@
 # con la etiqueta) y quien desarrolla. Cómo se usa: packaging/README.md y docs/release.md.
 
 pkgname=foo-shell
-pkgver=0.6.0
+pkgver=0.6.1
 pkgrel=1
 pkgdesc='Shell para Wayland (niri y Hyprland), pensada para personas y agentes de IA'
 arch=('x86_64' 'aarch64')
@@ -126,7 +126,7 @@ package() {
   find "$pkgdir/usr/share/doc/$pkgname" -type f -exec chmod 644 {} +
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 
-  # Pixelify Sans, la letra del estilo pixel art (theme.style = pixel; ADR 0044). No está en los
+  # Pixelify Sans, la letra del estilo pixel art (theme.style = pixel; ADR 0045). No está en los
   # repositorios de Arch, así que viene con foo, de google/fonts (ofl/pixelifysans), con su licencia.
   # El hook de fontconfig de pacman actualiza la caché de letras solo.
   install -Dm644 packaging/fonts/pixelify-sans/PixelifySans.ttf "$pkgdir/usr/share/fonts/foo/PixelifySans.ttf"

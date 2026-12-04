@@ -19,7 +19,7 @@ QtObject {
         return "sans-serif";
     }
 
-    // ---- pixel art (`theme.style` = pixel; ADR 0044) ----
+    // ---- pixel art (`theme.style` = pixel; ADR 0045) ----
     // Pixelify Sans va solo en los títulos y los números grandes (desde `titleSize` px): en chico sus
     // dígitos se confunden (el 2 y el 5 parecen 8, la C parece O). El resto sigue con `family`.
     // Un texto que puede ser grande pide la letra por tamaño: `family: Fonts.face(px)`, y pasa el mismo

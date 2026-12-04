@@ -964,7 +964,7 @@ pub enum ThemeMode {
 }
 
 /// El estilo visual de toda la UI (`theme.style`): las formas, los bordes, la transparencia, la letra
-/// y el movimiento de todos los módulos a la vez. Los colores siguen saliendo del tema. ADR 0044.
+/// y el movimiento de todos los módulos a la vez. Los colores siguen saliendo del tema. ADR 0045.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ThemeStyle {

@@ -5,7 +5,7 @@
 #
 #   tools/style-sheets.sh <carpeta> [idioma] [estilos…]
 #
-# Deja <carpeta>/<estilo>/<módulo>/*.png. ADR 0044.
+# Deja <carpeta>/<estilo>/<módulo>/*.png. ADR 0045.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

@@ -48,7 +48,7 @@ ShellRoot {
     }
 
     // El estilo visual de toda la UI (`theme.style`: material, glass o pixel): se copia al singleton
-    // `Style` (docs/adr/0044-glass-and-pixel-styles.md).
+    // `Style` (docs/adr/0045-glass-and-pixel-styles.md).
     Binding {
         target: Style
         property: "kind"

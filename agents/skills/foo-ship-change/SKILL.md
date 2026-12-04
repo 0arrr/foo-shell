@@ -7,7 +7,7 @@ description: Cerrar cualquier modificación del repositorio foo-shell - commit, 
 
 **Autorización permanente de la persona** (dada al crear esta skill): al terminar un cambio de foo-shell se commitea, se hace push, se etiqueta una versión y se instala en su máquina, **sin pedir permiso paso a paso**. Esto reemplaza, solo para este flujo, las reglas «commits solo cuando la persona los pide» y «push nunca sin que lo pida» de `AGENTS.md` y `foo-develop`. Vale hasta que la persona la revoque; si dice «no publiques», «solo commit» o «no etiquetes», se frena en ese paso.
 
-El repo es `/home/arao/Projects/foo-shell` (remoto `origin`, `0arrr/foo-shell`). Cómo se publica y por qué: [foo-release](../foo-release/SKILL.md) y [docs/release.md](../../../docs/release.md).
+El repo es `/home/arao/Project/foo-workspace/foo-shell` (remoto `origin`, `0arrr/foo-shell`). Cómo se publica y por qué: [foo-release](../foo-release/SKILL.md) y [docs/release.md](../../../docs/release.md).
 
 ## Orden (no lo cambies)
 

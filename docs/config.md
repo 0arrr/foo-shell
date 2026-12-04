@@ -176,7 +176,7 @@ Los colores de toda la UI (ver [themes.md](themes.md)). Se manejan con `foo them
 | Clave | Tipo | Por defecto | Significado |
 |---|---|---|---|
 | `theme.name` | texto | `"foo-green"` | El tema: uno de los que vienen con foo o un archivo propio de `~/.config/foo/themes/`. Si no existe se usa `foo-green` (el verde, [ADR 0024](adr/0024-green-by-default.md)). |
-| `theme.style` | `"material"` \| `"glass"` \| `"pixel"` | `"material"` | El estilo visual de toda la UI, aparte de los colores: Material 3, vidrio (paneles translúcidos con lo de atrás desenfocado por niri) o pixel art (esquinas rectas, bordes y sombras duras, letra de píxeles). También en Ajustes › Tema › Estilo y con `foo theme style`. [ADR 0044](adr/0044-glass-and-pixel-styles.md). |
+| `theme.style` | `"material"` \| `"glass"` \| `"pixel"` | `"material"` | El estilo visual de toda la UI, aparte de los colores: Material 3, vidrio (paneles translúcidos con lo de atrás desenfocado por niri) o pixel art (esquinas rectas, bordes y sombras duras, letra de píxeles). También en Ajustes › Tema › Estilo y con `foo theme style`. [ADR 0045](adr/0045-glass-and-pixel-styles.md). |
 | `theme.auto` | `true` \| `false` | `false` | Sacar los colores del fondo de pantalla (con `matugen`) en vez de usar `theme.name`. |
 | `theme.mode` | `"dark"` \| `"light"` \| `"auto"` | `"dark"` | Claro u oscuro para los colores del fondo. `auto`: según qué tan clara es la imagen. |
 | `theme.font` | texto | `"Roboto Flex"` | La tipografía de la UI: el nombre de una familia instalada (si no está: Roboto Flex, Roboto o la sans-serif del sistema). |

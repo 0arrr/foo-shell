@@ -32,26 +32,75 @@ PopupWindow {
     anchor.gravity: anchor.edges
     anchor.adjustment: PopupAdjustment.Slide | PopupAdjustment.Flip
 
+    // Un solo menú en pantalla a la vez (OpenMenu, ADR 0044). Si hay otro mostrado (abierto o
+    // saliendo), este espera a que se vaya; el otro se cierra de golpe, sin la animación de
+    // salida, para que el clic abra este al primer intento.
+    property bool menuWaiting: false
+    // Se cerró de golpe porque se abrió otro: la ventana se va sin esperar a que salga la tarjeta.
+    property bool menuCut: false
+    readonly property bool menuShowing: open && !menuWaiting
+
+    onOpenChanged: {
+        if (!open) {
+            menuWaiting = false;
+            return;
+        }
+        menuCut = false;
+        const other = OpenMenu.current;
+        if (other && other !== popup && other.visible) {
+            menuWaiting = true;
+            other.closeNow();
+        }
+    }
+
+    // Lo cierra otro menú que se abre: avisa a su dueño y saca la ventana ya.
+    function closeNow() {
+        menuCut = true;
+        if (open) dismissed();
+    }
+
+    Connections {
+        target: OpenMenu
+        // Un tic después: que el popup del otro termine de irse antes de pedir el nuevo.
+        function onReleased() { if (popup.menuWaiting) Qt.callLater(() => popup.menuWaiting = false); }
+    }
+
     // Cuánto se ve la tarjeta (0 a 1): entra y sale animada. La ventana sigue visible mientras sale.
-    property real shown: open ? 1 : 0
-    Behavior on shown {
+    // Los nombres van con `menu` adelante: un menú que declare `shown` (el calendario tiene uno)
+    // taparía el de acá.
+    property real menuReveal: menuShowing ? 1 : 0
+    Behavior on menuReveal {
         NumberAnimation {
             duration: Motion.menusMs
-            easing.type: popup.open ? Motion.easeIn : Motion.easeOut; easing.bezierCurve: Motion.curve
+            easing.type: popup.menuShowing ? Motion.easeIn : Motion.easeOut; easing.bezierCurve: Motion.curve
         }
     }
     // Hacia dónde está la barra (desde ahí sale la tarjeta y hacia ahí vuelve).
     readonly property real towardX: edge === "left" ? -1 : edge === "right" ? 1 : 0
     readonly property real towardY: edge === "top" ? -1 : edge === "bottom" ? 1 : 0
 
-    visible: open || shown > 0.001
+    visible: menuShowing || (menuReveal > 0.001 && !menuCut)
     grabFocus: true
     color: "transparent"
     implicitWidth: cardWidth + (horizontalBar ? 0 : gap)
     implicitHeight: card.height + (horizontalBar ? gap : 0)
 
-    // El compositor cierra el menú con un clic afuera.
-    onVisibleChanged: if (!visible && open) dismissed()
+    onVisibleChanged: {
+        if (visible) {
+            OpenMenu.current = popup;
+            return;
+        }
+        // El compositor cierra el menú con un clic afuera.
+        if (open) dismissed();
+        if (OpenMenu.current === popup) {
+            OpenMenu.current = null;
+            OpenMenu.released();
+        }
+    }
+    Component.onDestruction: if (OpenMenu.current === popup) {
+        OpenMenu.current = null;
+        OpenMenu.released();
+    }
 
     Rectangle {
         // Derecha a izquierda: los anclajes y las filas de adentro se espejan solos (el
@@ -67,18 +116,18 @@ PopupWindow {
         color: popup.palette_.base
         border.width: 1
         border.color: popup.palette_.surface
-        opacity: popup.shown
+        opacity: popup.menuReveal
         transform: [
             Translate {
-                x: popup.towardX * (1 - popup.shown) * Motion.slide
-                y: popup.towardY * (1 - popup.shown) * Motion.slide
+                x: popup.towardX * (1 - popup.menuReveal) * Motion.slide
+                y: popup.towardY * (1 - popup.menuReveal) * Motion.slide
             },
             Scale {
                 // Crece desde el lado de la barra.
                 origin.x: popup.towardX < 0 ? 0 : (popup.towardX > 0 ? card.width : card.width / 2)
                 origin.y: popup.towardY < 0 ? 0 : (popup.towardY > 0 ? card.height : card.height / 2)
-                xScale: Motion.from + (1 - Motion.from) * popup.shown
-                yScale: Motion.from + (1 - Motion.from) * popup.shown
+                xScale: Motion.from + (1 - Motion.from) * popup.menuReveal
+                yScale: Motion.from + (1 - Motion.from) * popup.menuReveal
             }
         ]
 
@@ -91,6 +140,6 @@ PopupWindow {
         }
 
         Keys.onEscapePressed: popup.dismissed()
-        focus: popup.open
+        focus: popup.menuShowing
     }
 }

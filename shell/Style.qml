@@ -1,7 +1,7 @@
 // El estilo visual de toda la UI (`theme.style`): `material` (el del diseño), `glass` (vidrio) o
 // `pixel` (pixel art). Cambia las formas, los bordes, la transparencia, la letra y el movimiento de
 // todos los módulos a la vez; los colores siguen saliendo del tema (Theme.qml). shell.qml copia
-// `theme.style` a `kind`. Decisión: docs/adr/0044-glass-and-pixel-styles.md.
+// `theme.style` a `kind`. Decisión: docs/adr/0045-glass-and-pixel-styles.md.
 //
 // Cómo lo usa un módulo:
 // - las esquinas, siempre con `Style.r(px)` (en pixel art quedan rectas; en vidrio, más redondas);

@@ -1,4 +1,4 @@
-# 0044 — Estilos visuales: vidrio y pixel art, aparte de los colores
+# 0045 — Estilos visuales: vidrio y pixel art, aparte de los colores
 
 - Estado: aceptada
 - Fecha: 2026-12-04

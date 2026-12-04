@@ -30,7 +30,7 @@ window-rule {
     block-out-from "screen-capture"
 }
 
-// El estilo vidrio (`theme.style glass`, ADR 0044): los paneles de foo piden el desenfoque de lo de atrás
+// El estilo vidrio (`theme.style glass`, ADR 0045): los paneles de foo piden el desenfoque de lo de atrás
 // (ext-background-effect). Sin esto niri usa «xray» y desenfoca solo el fondo de pantalla; así se
 // desenfocan también las ventanas que quedan detrás. Con los otros estilos foo no pide desenfoque y esto
 // no hace nada.

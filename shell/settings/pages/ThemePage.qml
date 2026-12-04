@@ -176,7 +176,7 @@ Column {
     Card {
         c: page.s.c
         title: Tr.t("settings-theme-appearance")
-        // El estilo de toda la UI (`theme.style`, docs/adr/0044-glass-and-pixel-styles.md): aparte de los
+        // El estilo de toda la UI (`theme.style`, docs/adr/0045-glass-and-pixel-styles.md): aparte de los
         // colores. En pixel art avisa si falta la letra de píxeles.
         SegRow {
             s: page.s

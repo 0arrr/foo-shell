@@ -37,7 +37,7 @@ Vienen:
 
 ## Estilos: Material, vidrio y pixel art
 
-Aparte de los colores, toda la UI (la barra y sus paneles, el lanzador, las notificaciones y el OSD, los ajustes, el menú de energía, el dock, las capturas, el bloqueo, el visor de fondos, la bienvenida y polkit) cambia de **estilo** de una vez. Decisión: [ADR 0044](adr/0044-glass-and-pixel-styles.md).
+Aparte de los colores, toda la UI (la barra y sus paneles, el lanzador, las notificaciones y el OSD, los ajustes, el menú de energía, el dock, las capturas, el bloqueo, el visor de fondos, la bienvenida y polkit) cambia de **estilo** de una vez. Decisión: [ADR 0045](adr/0045-glass-and-pixel-styles.md).
 
 ```
 foo theme style                 el estilo en uso (--json para scripts)
