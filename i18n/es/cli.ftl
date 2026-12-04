@@ -294,6 +294,9 @@ cli-help-theme-mode =
 cli-help-theme-font =
     theme font [<familia>|reset]
     La tipografía de la UI (Roboto Flex por defecto)
+cli-help-theme-mono-font =
+    theme mono-font [list|<familia>|reset]
+    La tipografía monoespaciada de las terminales y el código (kitty, neovim); list muestra las instaladas
 cli-help-theme-reset =
     theme reset
     Vuelve al tema de foo sin colores pisados
@@ -751,7 +754,7 @@ cli-skills-some-failed = no se pudieron enlazar todas las skills
 
 ## Temas (`foo theme`)
 
-cli-theme-usage = uso: foo theme [list | set <nombre> | color <color> <#rrggbb|reset> | auto [on|off] | mode dark|light|auto | font [<familia>|reset] | radius [<px>] | export | color-scheme | reset]
+cli-theme-usage = uso: foo theme [list | set <nombre> | color <color> <#rrggbb|reset> | auto [on|off] | mode dark|light|auto | font [<familia>|reset] | mono-font [list|<familia>|reset] | radius [<px>] | export | color-scheme | reset]
 cli-theme-color-invalid = «{ $key }» no es un color (los hay: { $keys })
 cli-theme-export-unchanged = sin cambios: los archivos ya tenían estos colores
 cli-theme-export-written = escrito { $file }
@@ -762,6 +765,8 @@ cli-theme-color-scheme-set = esquema de GNOME: { $scheme }
 cli-theme-color-scheme-failed = no pude cambiar el esquema de GNOME con gsettings: { $error }
 cli-theme-from-wallpaper = { $name } (colores de { $image })
 cli-theme-font = tipografía { $font }
+cli-theme-mono-font = tipografía monoespaciada { $font }
+cli-theme-mono-font-unset = sin elegir: cada app usa la suya
 cli-theme-overridden = (pisado)
 cli-theme-fallback = se usa el tema de foo porque: { $error }
 cli-theme-custom = (propio)

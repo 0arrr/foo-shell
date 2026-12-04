@@ -967,6 +967,10 @@ pub struct ThemeSettings {
     /// La tipografía de la UI (el nombre de una familia instalada). Si no está instalada, Qt usa la
     /// de por defecto del sistema.
     pub font: String,
+    /// La tipografía monoespaciada, la de las terminales y el código (kitty, neovim...): el nombre de una
+    /// familia instalada. Vacío: foo no opina y cada app sigue con la suya. La UI no la usa: es la de
+    /// `font`. La escribe `export::sync` para las apps de `theme.targets` (kitty, neovim).
+    pub mono_font: String,
     /// Colores que pisan a los del tema, `#rrggbb`. Vacío: el del tema.
     pub base: String,
     pub surface: String,
@@ -988,6 +992,7 @@ impl Default for ThemeSettings {
             mode: ThemeMode::Dark,
             scheme: theme::DEFAULT_SCHEME.into(),
             font: theme::DEFAULT_FONT.into(),
+            mono_font: theme::DEFAULT_MONO_FONT.into(),
             base: empty(),
             surface: empty(),
             accent: empty(),
@@ -1230,6 +1235,10 @@ impl Config {
         if !theme::valid_font(&self.theme.font) {
             let value = format!("{:?}", self.theme.font);
             return Err(Error::Invalid(t!("config-theme-font-invalid", value = value)));
+        }
+        if !theme::valid_mono_font(&self.theme.mono_font) {
+            let value = format!("{:?}", self.theme.mono_font);
+            return Err(Error::Invalid(t!("config-theme-mono-font-invalid", value = value)));
         }
         check_range("theme.radius", self.theme.radius, 0, theme::MAX_RADIUS)?;
         if !theme::SCHEMES.contains(&self.theme.scheme.as_str()) {
@@ -1711,6 +1720,27 @@ mod tests {
             assert!(set_in(&file, "theme.font", bad).is_err(), "theme.font={bad}");
         }
         assert!(set_in(&file, "theme.font", &format!("\"{}\"", "x".repeat(65))).is_err());
+        assert_eq!(defaults.theme.mono_font, "", "por defecto foo no opina sobre la monoespaciada");
+        assert_eq!(
+            set_in(&file, "theme.mono_font", "JetBrains Mono").unwrap().theme.mono_font,
+            "JetBrains Mono"
+        );
+        assert_eq!(
+            set_in(&file, "theme.mono_font", "\"\"").unwrap().theme.mono_font,
+            "",
+            "vacío vuelve a no opinar"
+        );
+        for bad in ["\"a;b\"", "\"x\\ny\"", "5", "\"   \""] {
+            assert!(set_in(&file, "theme.mono_font", bad).is_err(), "theme.mono_font={bad}");
+        }
+        assert!(set_in(&file, "theme.mono_font", &format!("\"{}\"", "x".repeat(65))).is_err());
+        let config = set_in(&file, "theme.mono_font", "Hack").unwrap();
+        assert_eq!((config.theme.font.as_str(), config.theme.mono_font.as_str()), ("JetBrains Mono", "Hack"));
+        assert_eq!(
+            config.get("theme.mono_font"),
+            Some(serde_json::json!("Hack")),
+            "es una clave de `foo config`"
+        );
         for (key, value) in [
             ("wallpaper.fit", "diagonal"),
             ("wallpaper.enabled", "quizás"),

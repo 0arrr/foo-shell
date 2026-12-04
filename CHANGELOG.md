@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- **Una segunda tipografía, monoespaciada, para las terminales y el código.** Ajustes › Tema suma «Tipografía de terminal y código» (también `foo theme mono-font [list|<familia>|reset]` y la clave `theme.mono_font`): una letra para kitty y para neovim, aparte de la de la UI, que es proporcional y no sirve en una terminal. Elegida, kitty la recibe en `foo-theme.conf` (`font_family`, y se recarga sola; el tamaño sigue siendo el de tu `kitty.conf`) y las interfaces gráficas de neovim (Neovide, nvim-qt) en `~/.config/foo/export/nvim.lua` (`guifont`, conserva el tamaño que ya tengas): cargalo una vez desde tu `init.lua` con `pcall(dofile, vim.fn.expand("~/.config/foo/export/nvim.lua"))`. Por defecto está **sin elegir** y foo no cambia nada. Nuevo destino `theme.targets.nvim` (prendido) y su interruptor «Neovim». Foot, GTK, Qt y Zen no reciben tipografía todavía. [ADR 0039](docs/adr/0039-monospace-font-for-terminals-and-code.md).
+
 ## 0.3.1 — 2026-12-03
 
 - **Paquetes del lanzador: los de los repositorios se buscan en memoria (20 a 30 ms).** `pacman -Ss` tarda más de un segundo cuando la CPU está lenta (a 600 MHz se midió 1,07 s) y la búsqueda rápida del cambio anterior no se notaba. Ahora `food` arma al arrancar un índice con todos los paquetes de los repositorios de pacman (~16 000, ~7 MB de memoria) y filtra ahí; se rehace solo en segundo plano cuando cambian las bases de pacman (instalar o quitar un paquete, `pacman -Sy`) y, hasta que está listo, se usa `pacman -Ss` como antes. El resultado es el mismo que el de `pacman -Ss` (hay un test contra el `pacman` real: `cargo test -p foo-apps -- --ignored`). El CLI `foo package search` no cambia.

@@ -87,6 +87,16 @@ foo theme font reset
 
 Cambia al instante en toda la interfaz. Si la familia no está instalada, foo usa Adwaita Mono y, si tampoco está, la monoespaciada del sistema. En la ventana de ajustes (**Tema**) hay un campo y las familias monoespaciadas que tengas.
 
+Para las terminales y el código hay una **segunda tipografía, monoespaciada**, que se elige aparte (en Ajustes › Tema o con la terminal) y llega a kitty y a las interfaces gráficas de neovim:
+
+```sh
+foo theme mono-font list                 # las monoespaciadas instaladas
+foo theme mono-font JetBrains Mono       # elige una
+foo theme mono-font reset                # sin elegir: cada app sigue con la suya
+```
+
+Para neovim con interfaz gráfica (Neovide, nvim-qt), cargá una vez el archivo de foo desde tu `init.lua`: `pcall(dofile, vim.fn.expand("~/.config/foo/export/nvim.lua"))`.
+
 ## Más detalle
 
 [Fondo de pantalla](../../docs/wallpaper.md) · [Temas](../../docs/themes.md) · [Todas las claves](../../docs/config.md)

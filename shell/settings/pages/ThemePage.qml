@@ -1,6 +1,6 @@
-// Página «Temas»: los 12 colores del diseño (con la vista previa), el modo, el tipo de esquema, la letra,
-// y a qué otras aplicaciones se les pasan los colores. Cada color es un tema de foo (`foo theme list`);
-// «Del fondo» es `theme.auto`.
+// Página «Temas»: los 12 colores del diseño (con la vista previa), el modo, el tipo de esquema, las letras
+// (la de la UI y la monoespaciada de terminal y código) y a qué otras aplicaciones se les pasan los
+// colores. Cada color es un tema de foo (`foo theme list`); «Del fondo» es `theme.auto`.
 import QtQuick
 import "../m3"
 import "../../"
@@ -13,6 +13,8 @@ Column {
 
     Query { id: themes; s: page.s; args: ["theme", "list"] }
     Query { id: walls; s: page.s; args: page.auto ? [] : ["wallpaper", "list", "--colors"] }
+    // Las familias monoespaciadas instaladas (`foo theme mono-font list`).
+    Query { id: monoQuery; s: page.s; args: ["theme", "mono-font", "list"] }
 
     readonly property bool auto: s.writer.read("theme.auto", false) === true
     readonly property string mode: s.writer.read("theme.mode", "dark")
@@ -56,6 +58,14 @@ Column {
         const list = wanted.filter(f => Fonts.installed.indexOf(f) >= 0 || f === current);
         if (list.indexOf(current) < 0) list.unshift(current);
         return list.map(f => ({ value: f, label: f }));
+    }
+    // La letra de las terminales y el código: «Sin elegir» (foo no opina) y las monoespaciadas instaladas.
+    readonly property var monoFonts: {
+        const current = String(s.writer.read("theme.mono_font", ""));
+        const list = ((monoQuery.value && monoQuery.value.fonts) || []).slice();
+        if (current !== "" && list.indexOf(current) < 0) list.unshift(current);
+        return [{ value: "", label: Tr.t("settings-theme-mono-typeface-default") }]
+            .concat(list.map(f => ({ value: f, label: f })));
     }
 
     Card {
@@ -188,6 +198,12 @@ Column {
             options: page.fonts
             onPicked: value => page.s.runner.run(["theme", "font", value], () => {})
         }
+        ValueRow {
+            s: page.s; key: "theme.mono_font"; fallback: ""
+            label: Tr.t("settings-theme-mono-typeface"); desc: Tr.t("settings-theme-mono-typeface-desc")
+            options: page.monoFonts
+            onPicked: value => page.s.runner.run(["theme", "mono-font", value === "" ? "reset" : value], () => {})
+        }
         SwitchRow {
             s: page.s; key: "theme.apps"; fallback: true
             label: Tr.t("settings-theme-apps"); desc: Tr.t("settings-theme-apps-desc")
@@ -201,6 +217,7 @@ Column {
         SwitchRow { s: page.s; key: "theme.targets.qt"; fallback: true; label: Tr.t("settings-theme-qt"); desc: Tr.t("settings-theme-qt-desc") }
         SwitchRow { s: page.s; key: "theme.targets.kitty"; fallback: true; label: Tr.t("settings-theme-kitty"); desc: Tr.t("settings-theme-kitty-desc") }
         SwitchRow { s: page.s; key: "theme.targets.foot"; fallback: false; label: Tr.t("settings-theme-foot") }
+        SwitchRow { s: page.s; key: "theme.targets.nvim"; fallback: true; label: Tr.t("settings-theme-nvim"); desc: Tr.t("settings-theme-nvim-desc") }
         SwitchRow {
             s: page.s; key: "theme.targets.borders"; fallback: true
             label: Tr.t("settings-theme-borders", { compositor: page.s.compositorName })

@@ -158,6 +158,7 @@ fn help() -> String {
         t!("cli-help-theme-auto"),
         t!("cli-help-theme-mode"),
         t!("cli-help-theme-font"),
+        t!("cli-help-theme-mono-font"),
         t!("cli-help-theme-reset"),
         t!("cli-help-theme-radius"),
         t!("cli-help-theme-export"),

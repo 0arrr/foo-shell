@@ -26,8 +26,8 @@ Item {
         id: fakeFoo
         property var config: ({
             bar: { style: "modular", island: false, notch: true, expand: true, height: 40, monitors: [] },
-            theme: { name: "foo", auto: false, mode: "dark", scheme: "tonal-spot", font: "Roboto Flex", apps: true,
-                targets: { gtk: true, qt: true, kitty: true, foot: false, borders: true } },
+            theme: { name: "foo", auto: false, mode: "dark", scheme: "tonal-spot", font: "Roboto Flex", mono_font: "", apps: true,
+                targets: { gtk: true, qt: true, kitty: true, foot: false, nvim: true, borders: true } },
             dock: { enabled: true, autohide: false, exclusive: false, running: true, size: 48,
                 pinned: ["firefox.desktop", "org.gnome.Nautilus.desktop", "kitty.desktop", "code.desktop"] },
             launcher: { tab: "apps", results: 60, emoji: "copy", terminal: "", packages: { aur: true, flatpak: true, min_chars: 2 } },

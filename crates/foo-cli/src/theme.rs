@@ -90,6 +90,33 @@ fn run(args: &[&str], json: bool) -> Result<(), CliError> {
             foo_config::set_in(&foo_config::path(), "theme.font", &json!(family).to_string())?;
             done(json)
         }
+        // La tipografía monoespaciada de las terminales y el código. Vacía: foo no opina (`reset`).
+        ["mono-font"] => {
+            let font = foo_config::load()?.theme.mono_font;
+            if json {
+                return print_json(&json!({ "mono_font": font }));
+            }
+            println!("{}", if font.is_empty() { t!("cli-theme-mono-font-unset") } else { font });
+            Ok(())
+        }
+        // Las familias monoespaciadas que hay instaladas (las que ve `fc-list`), para elegir una.
+        ["mono-font", "list"] => {
+            let fonts = theme::installed_mono_fonts();
+            if json {
+                return print_json(&json!({ "fonts": fonts }));
+            }
+            for font in fonts {
+                println!("{font}");
+            }
+            Ok(())
+        }
+        ["mono-font", family @ ..] if !family.is_empty() => {
+            // `foo theme mono-font JetBrains Mono` (sin comillas) también vale; `reset` la deja sin elegir.
+            let family = family.join(" ");
+            let family = if family == "reset" { theme::DEFAULT_MONO_FONT.to_string() } else { family };
+            foo_config::set_in(&foo_config::path(), "theme.mono_font", &json!(family).to_string())?;
+            done(json)
+        }
         ["reset"] => {
             foo_config::modify_in(&foo_config::path(), |c| c.theme = Default::default())?;
             done(json)
@@ -178,6 +205,9 @@ fn show(json: bool) -> Result<(), CliError> {
         "  {}",
         t!("cli-theme-font", font = foo_config::load().map(|c| c.theme.font).unwrap_or_default())
     );
+    let mono = foo_config::load().map(|c| c.theme.mono_font).unwrap_or_default();
+    let mono = if mono.is_empty() { t!("cli-theme-mono-font-unset") } else { mono };
+    println!("  {}", t!("cli-theme-mono-font", font = mono));
     for key in theme::KEYS {
         let mark = if now.overridden.iter().any(|k| k == key) {
             format!(" {}", t!("cli-theme-overridden"))

@@ -178,11 +178,13 @@ Los colores de toda la UI (ver [themes.md](themes.md)). Se manejan con `foo them
 | `theme.auto` | `true` \| `false` | `false` | Sacar los colores del fondo de pantalla (con `matugen`) en vez de usar `theme.name`. |
 | `theme.mode` | `"dark"` \| `"light"` \| `"auto"` | `"dark"` | Claro u oscuro para los colores del fondo. `auto`: según qué tan clara es la imagen. |
 | `theme.font` | texto | `"Roboto Flex"` | La tipografía de la UI: el nombre de una familia instalada (si no está: Roboto Flex, Roboto o la sans-serif del sistema). |
+| `theme.mono_font` | texto | `""` | La tipografía monoespaciada, la de las terminales y el código: el nombre de una familia instalada. Vacío: foo no opina y cada app sigue con la suya. Elegida, va a kitty (`font_family`) y a neovim (`guifont`, ver [themes.md](themes.md#tipografía-de-terminal-y-código)). La UI no la usa: es `theme.font`. También en Ajustes › Tema y con `foo theme mono-font`. |
 | `theme.apps` | booleano | `true` | Escribir los colores también para otras apps (niri, Zen Browser, GTK, Qt y las terminales, ver [themes.md](themes.md#otras-apps)). Es el interruptor «Aplicar a GTK, Qt y terminal» de Ajustes › Temas. Apagado, foo no toca nada fuera de su carpeta y no escribe ninguno de `theme.targets`. |
 | `theme.targets.gtk` | booleano | `true` | GTK 3 y 4 (libadwaita): escribe `~/.config/gtk-3.0/foo.css` y `~/.config/gtk-4.0/foo.css`. |
 | `theme.targets.qt` | booleano | `true` | Qt 5 y 6: escribe el esquema `foo` de qt5ct y qt6ct (`~/.config/qt5ct/colors/foo.conf`, `~/.config/qt6ct/colors/foo.conf`). |
 | `theme.targets.kitty` | booleano | `true` | Kitty: escribe `~/.config/kitty/foo-theme.conf` y recarga las kitty abiertas. |
 | `theme.targets.foot` | booleano | `false` | Foot: escribe `~/.config/foot/foo-theme.ini`. |
+| `theme.targets.nvim` | booleano | `true` | Neovim: escribe `~/.config/foo/export/nvim.lua` con la tipografía monoespaciada para sus interfaces gráficas (Neovide, nvim-qt). Es un archivo de la carpeta de foo: no toca tu configuración de neovim hasta que lo cargás. |
 | `theme.targets.borders` | booleano | `true` | El borde de 1 px de la ventana activa en niri, con el color primario. Apagado, `niri.kdl` sigue con la separación y las esquinas pero no dice nada de bordes (quedan los de tu configuración de niri). |
 | `theme.radius` | entero | `12` | El redondeo de las esquinas de las ventanas de niri, en píxeles (0 a 32; 0 las deja rectas). También en Ajustes › Tema › Ventanas y con `foo theme radius <px>`. |
 | `theme.scheme` | texto | `"tonal-spot"` | El esquema de `matugen`: `tonal-spot`, `content`, `expressive`, `fidelity`, `fruit-salad`, `monochrome`, `neutral`, `rainbow`, `vibrant` o `smart`. |

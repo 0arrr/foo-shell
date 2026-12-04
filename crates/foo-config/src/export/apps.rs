@@ -296,15 +296,19 @@ pub fn qt_conf(colors: &Colors, qt6: bool) -> String {
     )
 }
 
-/// `~/.config/kitty/foo-theme.conf`: los colores de kitty, que `kitty.conf` incluye
-/// (`include foo-theme.conf`).
-pub fn kitty_conf(colors: &Colors) -> String {
+/// `~/.config/kitty/foo-theme.conf`: los colores de kitty y, si `mono_font` no está vacía, su tipografía
+/// (`font_family`; el tamaño `font_size` y los pesos quedan como los tenga tu `kitty.conf`). El archivo lo
+/// incluye `kitty.conf` (`include foo-theme.conf`).
+pub fn kitty_conf(colors: &Colors, mono_font: &str) -> String {
     let c = full(colors);
     let r = &c.roles;
     let mut out = String::from(
         "# foo: generado por `foo` cada vez que cambian los colores. No lo edites: se reescribe.\n\
          # Para usarlo, tu kitty.conf tiene que incluirlo: include foo-theme.conf\n",
     );
+    if !mono_font.is_empty() {
+        out.push_str(&format!("font_family {mono_font}\n"));
+    }
     let rows = [
         ("foreground", &c.text),
         ("background", &c.base),
@@ -329,6 +333,27 @@ pub fn kitty_conf(colors: &Colors) -> String {
     }
     for (i, color) in ansi(&c).iter().enumerate() {
         out.push_str(&format!("color{i} {color}\n"));
+    }
+    out
+}
+
+/// `~/.config/foo/export/nvim.lua`: la tipografía monoespaciada para las interfaces gráficas de neovim
+/// (Neovide, nvim-qt...), que leen `guifont`. Neovim dentro de una terminal no la usa: se ve con la de la
+/// terminal (`kitty_conf`). El tamaño que ya tenga `guifont` (`:h14`) se conserva; si no hay, 12. Con
+/// `mono_font` vacía el archivo no hace nada, así que el `dofile` del `init.lua` puede quedar siempre.
+/// El nombre ya viene validado (`theme::valid_mono_font`): sin comillas, barras ni saltos de línea.
+pub fn nvim_lua(mono_font: &str) -> String {
+    let mut out = String::from(
+        "-- foo: generado por `foo` cada vez que cambia la fuente. No lo edites: se reescribe.\n\
+         -- Para usarlo, tu init.lua tiene que cargarlo:\n\
+         --   pcall(dofile, vim.fn.expand(\"~/.config/foo/export/nvim.lua\"))\n\
+         -- Solo cambia la letra de las interfaces gráficas (Neovide, nvim-qt...); en una terminal manda la de la terminal.\n",
+    );
+    if !mono_font.is_empty() {
+        out.push_str(&format!(
+            "local size = (vim.o.guifont or \"\"):match(\":h([%d%.]+)\") or \"12\"\n\
+             vim.o.guifont = \"{mono_font}:h\" .. size\n"
+        ));
     }
     out
 }

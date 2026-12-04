@@ -366,6 +366,44 @@ pub fn valid_font(name: &str) -> bool {
         && name.chars().all(|c| c.is_alphanumeric() || matches!(c, ' ' | '-' | '_' | '.' | '+'))
 }
 
+/// La tipografía monoespaciada por defecto: ninguna. Vacío quiere decir que foo no opina y cada app
+/// (kitty, neovim...) sigue con la que tenga en su configuración.
+pub const DEFAULT_MONO_FONT: &str = "";
+
+/// ¿Sirve como `theme.mono_font`? Vacío (no opinar) o el nombre de una familia razonable.
+pub fn valid_mono_font(name: &str) -> bool {
+    name.is_empty() || valid_font(name)
+}
+
+/// De la salida de `fc-list --format '%{family[0]}\n' :spacing=100` saca las familias monoespaciadas
+/// que sirven de letra principal: sin repetidas, ordenadas, con un nombre válido y sin las de emoji ni
+/// las de símbolos sueltos (`Symbols Nerd Font`), que son monoespaciadas pero no se pueden leer.
+pub fn parse_mono_families(fc_list: &str) -> Vec<String> {
+    let mut families: Vec<String> = fc_list
+        .lines()
+        .map(str::trim)
+        .filter(|name| valid_font(name))
+        .filter(|name| {
+            let lower = name.to_lowercase();
+            !lower.contains("emoji") && !lower.contains("symbols")
+        })
+        .map(str::to_string)
+        .collect();
+    families.sort_by_key(|name| name.to_lowercase());
+    families.dedup();
+    families
+}
+
+/// Las familias monoespaciadas instaladas (las ve `fc-list`). Vacío si `fc-list` no está o falla.
+pub fn installed_mono_fonts() -> Vec<String> {
+    let output =
+        std::process::Command::new("fc-list").args(["--format", "%{family[0]}\\n", ":spacing=100"]).output();
+    match output {
+        Ok(out) if out.status.success() => parse_mono_families(&String::from_utf8_lossy(&out.stdout)),
+        _ => Vec::new(),
+    }
+}
+
 /// Lo que hace falta del sistema para resolver un tema.
 #[derive(Debug, Clone)]
 pub struct Env {
@@ -825,6 +863,24 @@ mod tests {
         for bad in ["", "   ", "a;b", "a\nb", "a{b}", "a\"b", &"x".repeat(65)] {
             assert!(!valid_font(bad), "{bad:?}");
         }
+    }
+
+    #[test]
+    fn the_monospace_font_may_be_empty_but_never_odd() {
+        assert!(valid_mono_font(""), "vacío es no opinar");
+        assert!(valid_mono_font("JetBrains Mono") && valid_mono_font("FiraCode Nerd Font Mono"));
+        for bad in ["   ", "a;b", "a\"b", "a\\b", "x\ny", &"x".repeat(65)] {
+            assert!(!valid_mono_font(bad), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn the_installed_monospace_list_is_clean_sorted_and_without_emoji_or_symbols() {
+        let raw =
+            "Noto Color Emoji\nJetBrains Mono\nadwaita Mono\nSymbols Nerd Font Mono\n\nJetBrains Mono\n\
+                   FreeMono\nnombre;raro\n  Hack  \n";
+        assert_eq!(parse_mono_families(raw), ["adwaita Mono", "FreeMono", "Hack", "JetBrains Mono"]);
+        assert!(parse_mono_families("").is_empty());
     }
 
     #[test]

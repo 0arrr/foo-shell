@@ -15,6 +15,10 @@
 //!   `gtk-4.0/foo.css`, `qt5ct/colors/foo.conf`, `qt6ct/colors/foo.conf`, `kitty/foo-theme.conf`,
 //!   `foot/foo-theme.ini`) que la configuración de cada app incluye. El contenido sale de [`apps`].
 //!
+//! * **La tipografía monoespaciada** (`theme.mono_font`): va en el archivo de kitty (`font_family`) y en
+//!   `~/.config/foo/export/nvim.lua`, que fija `guifont` para las interfaces gráficas de neovim (Neovide,
+//!   nvim-qt...). Neovim dentro de una terminal usa la de la terminal. Vacía, no se escribe ninguna.
+//!
 //! Todo es idempotente: si el contenido no cambió, no se escribe. Un error en una app no impide las otras.
 
 mod apps;
@@ -26,7 +30,7 @@ use std::process::Command;
 
 use serde::{Deserialize, Serialize};
 
-pub use apps::{ansi, foot_ini, gtk_css, kitty_conf, kitty_pids, qt_conf};
+pub use apps::{ansi, foot_ini, gtk_css, kitty_conf, kitty_pids, nvim_lua, qt_conf};
 
 use crate::theme::Colors;
 
@@ -77,6 +81,11 @@ impl Env {
     pub fn foot_file(&self) -> PathBuf {
         self.config_home.join("foot/foo-theme.ini")
     }
+
+    /// La tipografía para neovim: un archivo de la carpeta de foo, que el `init.lua` carga.
+    pub fn nvim_file(&self) -> PathBuf {
+        self.export_dir().join("nvim.lua")
+    }
 }
 
 /// A qué apps (además de los prompts y Zen) se les escriben los colores: `theme.targets`. Son los
@@ -92,6 +101,9 @@ pub struct Targets {
     pub kitty: bool,
     /// Foot: `~/.config/foot/foo-theme.ini`.
     pub foot: bool,
+    /// Neovim: `~/.config/foo/export/nvim.lua`, con la tipografía monoespaciada (`theme.mono_font`) para
+    /// sus interfaces gráficas. Es un archivo de la carpeta de foo, así que viene prendido: no ensucia nada.
+    pub nvim: bool,
     /// El borde de la ventana activa en niri, con el color primario. Apagado, `niri.kdl` deja los
     /// bordes como los tenga la configuración de niri (la separación y las esquinas siguen).
     pub borders: bool,
@@ -99,7 +111,7 @@ pub struct Targets {
 
 impl Default for Targets {
     fn default() -> Self {
-        Self { gtk: true, qt: true, kitty: true, foot: false, borders: true }
+        Self { gtk: true, qt: true, kitty: true, foot: false, nvim: true, borders: true }
     }
 }
 
@@ -491,10 +503,13 @@ pub fn sync(env: &Env, colors: &Colors, theme: &crate::ThemeSettings) -> Report 
         files.push((qt6, qt_conf(colors, true)));
     }
     if targets.kitty {
-        files.push((env.kitty_file(), kitty_conf(colors)));
+        files.push((env.kitty_file(), kitty_conf(colors, &theme.mono_font)));
     }
     if targets.foot {
         files.push((env.foot_file(), foot_ini(colors)));
+    }
+    if targets.nvim {
+        files.push((env.nvim_file(), nvim_lua(&theme.mono_font)));
     }
     for (path, content) in files {
         note(&path, write_if_changed(&path, &content));
@@ -598,7 +613,8 @@ mod tests {
 
     /// La configuración de antes de `theme.targets`: solo niri (con el anillo), los prompts y Zen.
     fn plain(radius: u32) -> crate::ThemeSettings {
-        let targets = Targets { gtk: false, qt: false, kitty: false, foot: false, borders: true };
+        let targets =
+            Targets { gtk: false, qt: false, kitty: false, foot: false, nvim: false, borders: true };
         crate::ThemeSettings { radius, targets, ..Default::default() }
     }
 
@@ -849,7 +865,10 @@ mod tests {
     #[test]
     fn targets_default_to_everything_but_foot_and_are_config_keys() {
         let targets = crate::Config::default().theme.targets;
-        assert_eq!(targets, Targets { gtk: true, qt: true, kitty: true, foot: false, borders: true });
+        assert_eq!(
+            targets,
+            Targets { gtk: true, qt: true, kitty: true, foot: false, nvim: true, borders: true }
+        );
         let dir = env("config-keys");
         let file = dir.home.join("config.json");
         let config = crate::set_in(&file, "theme.targets.foot", "true").unwrap();
@@ -890,10 +909,19 @@ mod tests {
         assert!(first.errors.is_empty(), "{first:?}");
         let [gtk3, gtk4] = env.gtk_files();
         let [qt5, qt6] = env.qt_files();
-        for file in [&gtk3, &gtk4, &qt5, &qt6, &env.kitty_file(), &env.foot_file(), &env.niri_file()] {
+        for file in [
+            &gtk3,
+            &gtk4,
+            &qt5,
+            &qt6,
+            &env.kitty_file(),
+            &env.foot_file(),
+            &env.nvim_file(),
+            &env.niri_file(),
+        ] {
             assert!(written(&first, file), "{} en {first:?}", file.display());
         }
-        assert_eq!(first.written.len(), 11, "niri, los 4 prompts y las 6 de las apps: {first:?}");
+        assert_eq!(first.written.len(), 12, "niri, los 4 prompts y las 7 de las apps: {first:?}");
         assert!(first.reloaded.is_empty(), "sync nunca recarga nada");
         // Solo archivos de foo: ninguno de la configuración de la persona.
         for theirs in
@@ -902,10 +930,68 @@ mod tests {
             assert!(!env.config_home.join(theirs).exists(), "{theirs}");
         }
         assert_eq!(sync(&env, &foo_dark(), &every_target()), Report::default(), "idempotente");
-        // Con otro acento se reescriben todos.
+        // Con otro acento se reescriben todos menos `nvim.lua`, que no lleva colores.
         let other = Colors { accent: "#ff8800".into(), ..foo_dark() };
-        assert_eq!(sync(&env, &other, &every_target()).written.len(), 11);
+        let again = sync(&env, &other, &every_target());
+        assert_eq!(again.written.len(), 11, "{again:?}");
+        assert!(!written(&again, &env.nvim_file()));
         assert!(fs::read_to_string(env.kitty_file()).unwrap().contains("#ff8800"));
+    }
+
+    #[test]
+    fn the_monospace_font_goes_to_kitty_and_neovim_and_only_when_it_is_set() {
+        let env = env("mono-font");
+        // Sin tipografía elegida foo no opina: ni `font_family` en kitty ni `guifont` en neovim.
+        sync(&env, &foo_dark(), &every_target());
+        let kitty = fs::read_to_string(env.kitty_file()).unwrap();
+        let nvim = fs::read_to_string(env.nvim_file()).unwrap();
+        assert!(!kitty.contains("font_family") && !nvim.contains("guifont ="), "{kitty}{nvim}");
+        // Elegida: kitty la recibe como `font_family` (sin tocar `font_size`) y neovim como `guifont`.
+        let mut theme = every_target();
+        theme.mono_font = "JetBrains Mono".into();
+        let report = sync(&env, &foo_dark(), &theme);
+        assert!(written(&report, &env.kitty_file()) && written(&report, &env.nvim_file()), "{report:?}");
+        let kitty = fs::read_to_string(env.kitty_file()).unwrap();
+        assert!(kitty.contains("\nfont_family JetBrains Mono\n") && !kitty.contains("font_size"), "{kitty}");
+        let nvim = fs::read_to_string(env.nvim_file()).unwrap();
+        assert!(nvim.contains("vim.o.guifont = \"JetBrains Mono:h\" .. size"), "{nvim}");
+        // Idempotente, y volver a vaciarla saca la tipografía de los dos archivos.
+        assert_eq!(sync(&env, &foo_dark(), &theme), Report::default());
+        theme.mono_font.clear();
+        let report = sync(&env, &foo_dark(), &theme);
+        assert!(written(&report, &env.kitty_file()) && written(&report, &env.nvim_file()), "{report:?}");
+        assert!(!fs::read_to_string(env.kitty_file()).unwrap().contains("font_family"));
+        assert!(!fs::read_to_string(env.nvim_file()).unwrap().contains("guifont ="));
+    }
+
+    #[test]
+    fn the_neovim_file_keeps_the_size_and_says_how_to_load_it() {
+        let lua = nvim_lua("Hack Nerd Font");
+        assert!(lua.contains("pcall(dofile, vim.fn.expand(\"~/.config/foo/export/nvim.lua\"))"), "{lua}");
+        // El tamaño que ya tenga `guifont` se conserva; sin tamaño, 12.
+        assert!(lua.contains("match(\":h([%d%.]+)\") or \"12\""), "{lua}");
+        assert!(lua.contains("vim.o.guifont = \"Hack Nerd Font:h\" .. size"), "{lua}");
+        // Sin tipografía solo quedan los comentarios: cargarlo no hace nada.
+        assert!(nvim_lua("").lines().all(|l| l.starts_with("--")), "{}", nvim_lua(""));
+    }
+
+    #[test]
+    fn each_app_gets_the_font_only_if_its_own_target_is_on() {
+        let mut theme = every_target();
+        theme.mono_font = "Hack".into();
+        // Kitty apagado: la tipografía no llega a kitty, pero neovim la sigue recibiendo.
+        theme.targets.kitty = false;
+        let no_kitty = env("mono-font-no-kitty");
+        sync(&no_kitty, &foo_dark(), &theme);
+        assert!(!no_kitty.kitty_file().exists());
+        assert!(fs::read_to_string(no_kitty.nvim_file()).unwrap().contains("\"Hack:h\""));
+        // Neovim apagado: no se crea su archivo.
+        theme.targets.kitty = true;
+        theme.targets.nvim = false;
+        let no_nvim = env("mono-font-no-nvim");
+        sync(&no_nvim, &foo_dark(), &theme);
+        assert!(!no_nvim.nvim_file().exists());
+        assert!(fs::read_to_string(no_nvim.kitty_file()).unwrap().contains("font_family Hack\n"));
     }
 
     #[test]
@@ -935,7 +1021,8 @@ mod tests {
         let report = sync(&some, &foo_dark(), &crate::ThemeSettings::default());
         assert!(!some.foot_file().exists(), "foot viene apagado: {report:?}");
         assert!(some.kitty_file().exists() && some.gtk_files()[1].exists() && some.qt_files()[0].exists());
-        let targets = Targets { gtk: false, qt: false, kitty: false, foot: false, borders: true };
+        let targets =
+            Targets { gtk: false, qt: false, kitty: false, foot: false, nvim: false, borders: true };
         let theme = crate::ThemeSettings { targets, ..Default::default() };
         let none = env("targets-none");
         let report = sync(&none, &foo_dark(), &theme);
@@ -1038,7 +1125,7 @@ mod tests {
     #[test]
     fn kitty_and_foot_get_the_terminal_colors() {
         let c = foo_dark();
-        let kitty = kitty_conf(&c);
+        let kitty = kitty_conf(&c, "");
         for line in
             ["foreground #e6e0e9\n", "background #141218\n", "cursor #d0bcff\n", "url_color #d0bcff\n"]
         {

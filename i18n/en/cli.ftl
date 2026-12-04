@@ -294,6 +294,9 @@ cli-help-theme-mode =
 cli-help-theme-font =
     theme font [<family>|reset]
     The UI font (Roboto Flex by default)
+cli-help-theme-mono-font =
+    theme mono-font [list|<family>|reset]
+    The monospace font for terminals and code (kitty, neovim); list shows the installed ones
 cli-help-theme-reset =
     theme reset
     Goes back to foo's theme with no overridden colors
@@ -751,7 +754,7 @@ cli-skills-some-failed = not all the skills could be linked
 
 ## Themes (`foo theme`)
 
-cli-theme-usage = usage: foo theme [list | set <name> | color <color> <#rrggbb|reset> | auto [on|off] | mode dark|light|auto | font [<family>|reset] | radius [<px>] | export | color-scheme | reset]
+cli-theme-usage = usage: foo theme [list | set <name> | color <color> <#rrggbb|reset> | auto [on|off] | mode dark|light|auto | font [<family>|reset] | mono-font [list|<family>|reset] | radius [<px>] | export | color-scheme | reset]
 cli-theme-color-invalid = «{ $key }» is not a color (there are: { $keys })
 cli-theme-export-unchanged = no changes: the files already had these colors
 cli-theme-export-written = wrote { $file }
@@ -762,6 +765,8 @@ cli-theme-color-scheme-set = GNOME color scheme: { $scheme }
 cli-theme-color-scheme-failed = couldn't change GNOME's color scheme with gsettings: { $error }
 cli-theme-from-wallpaper = { $name } (colors from { $image })
 cli-theme-font = font { $font }
+cli-theme-mono-font = monospace font { $font }
+cli-theme-mono-font-unset = not chosen: each app keeps its own
 cli-theme-overridden = (overridden)
 cli-theme-fallback = using foo's theme because: { $error }
 cli-theme-custom = (custom)

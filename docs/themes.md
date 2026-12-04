@@ -58,7 +58,7 @@ En Ajustes › Temas, la tarjeta «Otras apps» tiene el interruptor general «A
 ```sh
 foo config set theme.targets.foot true      # prender foot (viene apagado)
 foo config set theme.targets.borders false  # sin el borde de la ventana activa
-foo config get theme.targets                # cómo están los cinco
+foo config get theme.targets                # cómo están los seis
 ```
 
 **foo solo escribe archivos suyos.** Nunca toca `gtk.css`, `qt5ct.conf`, `kitty.conf`, `foot.ini` ni la configuración de niri: vos los incluís **una vez** (abajo) y desde ahí cada cambio de colores llega solo.
@@ -68,8 +68,9 @@ foo config get theme.targets                # cómo están los cinco
 | **niri** | `theme.targets.borders` (el borde) | `~/.config/foo/export/niri.kdl`: separación de 4 px entre ventanas, las **esquinas redondeadas** (`theme.radius`, 12 px por defecto; `foo theme radius <px>` o Ajustes › Tema › Ventanas) y, con `borders` prendido, sin borde fijo y un **borde de 1 px en la ventana activa** con el color `accent` (la inactiva no tiene). Con `borders` apagado no dice nada de bordes: quedan los de tu configuración | `include "/home/<vos>/.config/foo/export/niri.kdl"` al final de la configuración de niri (con la ruta completa; `fooos install` ya lo hace) | Niri recarga solo. |
 | **GTK 3 y 4** (Archivos, Configuración de GNOME, apps GTK y libadwaita) | `theme.targets.gtk` | `~/.config/gtk-3.0/foo.css` y `~/.config/gtk-4.0/foo.css`: los colores con nombre de libadwaita (`window_bg_color`, `view_bg_color`, `headerbar_bg_color`, `card_bg_color`, `popover_bg_color`, `accent_bg_color`, `destructive_bg_color`…) con `@define-color`; el de GTK 4 también como variables de CSS (`--window-bg-color`…), que es lo que lee libadwaita desde la 1.6; el de GTK 3 suma los nombres viejos de Adwaita (`theme_bg_color`…) | Una línea `@import 'foo.css';` al principio de `~/.config/gtk-3.0/gtk.css` y de `~/.config/gtk-4.0/gtk.css` (si no existen, crealos con esa sola línea) | Al abrir la app de nuevo. En GTK 3, el tema `adw-gtk3` es el que usa esos nombres en todos los controles. |
 | **Qt 5 y 6** | `theme.targets.qt` | El esquema de colores `foo` de qt5ct y qt6ct: `~/.config/qt5ct/colors/foo.conf` y `~/.config/qt6ct/colors/foo.conf` (un color por rol de la paleta de Qt) | Necesita `qt5ct` / `qt6ct` y `QT_QPA_PLATFORMTHEME=qt5ct` (o `qt6ct`) en el entorno. En qt5ct y qt6ct: Apariencia › Paleta › Personalizada › `foo` | Al abrir la app de nuevo. |
-| **Kitty** | `theme.targets.kitty` | `~/.config/kitty/foo-theme.conf`: fondo, texto, selección, cursor, enlaces, pestañas, bordes y los 16 colores (`color0`–`color15`) | `include foo-theme.conf` en `~/.config/kitty/kitty.conf` (al final, para que mande sobre otro tema) | **Al instante**: foo le manda `SIGUSR1` a las kitty abiertas que leen esa configuración, y kitty la relee. |
+| **Kitty** | `theme.targets.kitty` | `~/.config/kitty/foo-theme.conf`: fondo, texto, selección, cursor, enlaces, pestañas, bordes y los 16 colores (`color0`–`color15`) y, si elegiste una [tipografía monoespaciada](#tipografía-de-terminal-y-código), su `font_family` | `include foo-theme.conf` en `~/.config/kitty/kitty.conf` (al final, para que mande sobre otro tema) | **Al instante**: foo le manda `SIGUSR1` a las kitty abiertas que leen esa configuración, y kitty la relee. |
 | **Foot** | `theme.targets.foot` (apagado por defecto) | `~/.config/foot/foo-theme.ini`: la sección `[colors]` (fondo, texto, selección, enlaces y `regular0`–`7`, `bright0`–`7`) | `include=~/.config/foot/foo-theme.ini` en la sección `[main]` de `~/.config/foot/foot.ini` | En la próxima ventana de foot. |
+| **Neovim** (interfaces gráficas) | `theme.targets.nvim` | `~/.config/foo/export/nvim.lua`: fija `guifont` con la [tipografía monoespaciada](#tipografía-de-terminal-y-código) (conserva el tamaño que ya tengas, o 12). Sin tipografía elegida no hace nada | `pcall(dofile, vim.fn.expand("~/.config/foo/export/nvim.lua"))` en tu `init.lua`, **después** de tu propio `guifont` si querés que mande foo | Al abrir Neovide o nvim-qt de nuevo. Neovim dentro de una terminal usa la letra de la terminal. |
 | **Zen Browser** | (siempre, con `theme.apps`) | `chrome/foo.css` en cada perfil de Zen (`~/.zen/*`, `~/.config/zen/*` o el de Flatpak), que `userChrome.css` importa; y en `user.js` la preferencia `toolkit.legacyUserProfileCustomizations.stylesheets` y el esquema (claro u oscuro, según el color base) de la interfaz y las páginas: sin eso, con el sistema en claro Zen pone el texto negro sobre el fondo oscuro de foo | Lo hace foo: agrega su línea `@import` al principio de `userChrome.css` y conserva lo que tenías ahí y en `user.js` | Al **reiniciar Zen**. Si Zen no está instalado o todavía no abriste el navegador (no hay perfil), no se toca nada. |
 
 Los 16 colores de las terminales salen del tema: los grises de las superficies y el texto, el rojo es `danger` y los demás (verde, amarillo, azul, magenta, cian) son los tonos de siempre, para que `ls` o `git` signifiquen lo mismo, con la saturación del acento y un poco de su color; todos se leen con contraste 4.5 sobre el fondo. Los brillantes, un paso más claros (u oscuros en un tema claro).
@@ -102,7 +103,7 @@ Los colores son `#rrggbb` (o `#rgb`). El nombre del archivo es el nombre del tem
 
 ## Qué no cubre
 
-Los foodies y la carátula de la música tienen sus propios colores. Nada cambia el redondeo ni la transparencia. La tipografía no es parte de un tema: se elige aparte (abajo).
+Los foodies y la carátula de la música tienen sus propios colores. Nada cambia el redondeo ni la transparencia. La tipografía no es parte de un tema: se elige aparte (abajo), una para la UI y otra monoespaciada para terminales y código.
 
 ## Tipografía
 
@@ -114,4 +115,29 @@ foo theme font JetBrains Mono   # otra (el nombre de una familia instalada; sin 
 foo theme font reset            # vuelve a Roboto Flex
 ```
 
-En Ajustes › Tema hay un campo y, para elegir con un clic, las sans-serif comunes que tengas instaladas (Roboto Flex, Roboto, Inter, Noto Sans…) y algunas monoespaciadas (las ve `fc-list`). Los íconos no son letras: son dibujos de trazo (`shell/Icon.qml`) y no cambian con la tipografía.
+En Ajustes › Tema hay un selector con las sans-serif comunes que tengas instaladas (Roboto Flex, Roboto, Inter, Noto Sans…). Los íconos no son letras: son dibujos de trazo (`shell/Icon.qml`) y no cambian con la tipografía.
+
+### Tipografía de terminal y código
+
+La letra de la UI es proporcional y no sirve en una terminal. Por eso hay **una segunda tipografía, monoespaciada**, que se elige aparte y se escribe para las apps de terminal y código. Decisión: [ADR 0039](adr/0039-monospace-font-for-terminals-and-code.md).
+
+```sh
+foo theme mono-font                      # la actual (o «sin elegir»)
+foo theme mono-font list                 # las monoespaciadas instaladas (las ve fc-list)
+foo theme mono-font JetBrains Mono       # elige una (sin comillas vale)
+foo theme mono-font reset                # sin elegir: foo vuelve a no opinar
+```
+
+En Ajustes › Tema, «Tipografía de terminal y código» lista las que tengas instaladas. **Sin elegir** es el valor por defecto: foo no escribe ninguna tipografía y cada app sigue con la suya. Elegida:
+
+- **Kitty**: `font_family` en `foo-theme.conf`, y las kitty abiertas se recargan solas. El tamaño (`font_size`) lo sigue mandando tu `kitty.conf`.
+- **Neovim dentro de una terminal**: usa la letra de la terminal, o sea la de kitty. No hace falta nada más.
+- **Neovim con interfaz gráfica** (Neovide, nvim-qt): `~/.config/foo/export/nvim.lua` fija `guifont`. Cargalo **una vez** desde tu `init.lua`; si ya tenés un `guifont` con tamaño (`:h14`) lo conserva:
+
+  ```lua
+  pcall(dofile, vim.fn.expand("~/.config/foo/export/nvim.lua"))
+  ```
+
+- **Foot, GTK, Qt y Zen** no reciben tipografía todavía: foot y la letra de la UI de GTK y Qt quedan para otro cambio (foot guarda el tamaño dentro de `font=`, que foo no maneja).
+
+Para que se vean los íconos de los plugins de neovim hace falta una fuente **Nerd Font** (por ejemplo `ttf-jetbrains-mono-nerd`); foo no la instala.

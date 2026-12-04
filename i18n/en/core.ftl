@@ -62,6 +62,7 @@ config-default-sound-invalid = notifications.default_sound must be the name of a
 config-muted-apps-invalid = notifications.muted_apps is a list of up to { $max } application names, none empty or longer than { $max_length } characters
 config-theme-name-invalid = theme.name must be a theme name (lowercase letters, digits, - and _; up to 32 characters), got { $value }
 config-theme-font-invalid = theme.font must be the name of a font family (up to 64 characters, no odd symbols), got { $value }
+config-theme-mono-font-invalid = theme.mono_font must be empty or the name of a font family (up to 64 characters, no odd symbols), got { $value }
 config-theme-scheme-invalid = theme.scheme must be one of: { $schemes } (got { $value })
 config-theme-color-invalid = { $key } must be a #rrggbb color (or empty to use the theme's), got { $value }
 
