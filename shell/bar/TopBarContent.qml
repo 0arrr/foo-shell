@@ -18,6 +18,7 @@
 // las cápsulas van una debajo de la otra, solo con íconos (la hora en dos renglones) y el notch, en el
 // medio del costado, abre los paneles hacia el centro de la pantalla.
 import QtQuick
+import QtQuick.Effects
 import "../"
 import "../foodies"
 import "../notifications"
@@ -422,6 +423,37 @@ Item {
                 color: "transparent"
                 Accessible.role: Accessible.Button
                 Accessible.name: Tr.t("topbar-media")
+                // La portada de fondo, recortada con las esquinas de la pastilla y oscurecida para que se lea el
+                // texto (más si está en pausa). Sin portada, o hasta que carga, la pastilla queda como siempre.
+                readonly property bool hasArt: bar.player !== null && !!bar.player.art_url && coverImg.status === Image.Ready
+                Item {
+                    anchors.fill: parent
+                    visible: mm.hasArt
+                    layer.enabled: true
+                    layer.effect: MultiEffect {
+                        maskEnabled: true
+                        maskSource: coverMask
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1.0
+                    }
+                    Image {
+                        id: coverImg
+                        anchors.fill: parent
+                        source: bar.player && bar.player.art_url ? bar.player.art_url : ""
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        sourceSize: Qt.size(240, 240)
+                    }
+                    Rectangle { anchors.fill: parent; color: "black"; opacity: bar.playing ? 0.5 : 0.7 }
+                }
+                Item {
+                    id: coverMask
+                    anchors.fill: parent
+                    visible: false
+                    layer.enabled: true
+                    layer.smooth: true
+                    Rectangle { anchors.fill: parent; radius: mm.radius; color: "black" }
+                }
                 Row {
                     id: mmRow
                     x: bar.vertical ? (mm.width - implicitWidth) / 2 : (mm.inNotch ? 2 : 4)
@@ -444,10 +476,12 @@ Item {
                         Label {
                             width: parent.width; elide: Text.ElideRight; size: 12; weight: Font.Medium
                             lineHeight: 14; lineHeightMode: Text.FixedHeight
+                            color: mm.hasArt ? "white" : bar.c.onSurface
                             text: bar.player ? (bar.player.title || bar.player.name) : ""
                         }
                         Label {
-                            width: parent.width; elide: Text.ElideRight; size: 11; color: bar.c.onSurfaceVariant
+                            width: parent.width; elide: Text.ElideRight; size: 11
+                            color: mm.hasArt ? Qt.rgba(1, 1, 1, 0.78) : bar.c.onSurfaceVariant
                             lineHeight: 13; lineHeightMode: Text.FixedHeight
                             text: !bar.player ? ""
                                 : bar.playing ? Tr.t("topbar-media-playing", { artist: bar.player.artist || bar.player.name })
@@ -458,7 +492,8 @@ Item {
                         visible: bar.player !== null && !mm.twoLines && !bar.vertical
                         anchors.verticalCenter: parent.verticalCenter
                         width: Math.min(implicitWidth, mm.inNotch ? 110 : 132); elide: Text.ElideRight
-                        size: 12; weight: Font.Medium; color: mm.inNotch ? bar.notchText : bar.c.onSurface
+                        size: 12; weight: Font.Medium
+                        color: mm.hasArt ? "white" : (mm.inNotch ? bar.notchText : bar.c.onSurface)
                         text: bar.player ? (bar.player.title || bar.player.name) : ""
                     }
                 }

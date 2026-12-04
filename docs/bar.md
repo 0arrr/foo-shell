@@ -50,6 +50,8 @@ Módulos: `launcher`, `workspaces`, `media`, `clock`, `weather`, `tray`, `sysmon
 
 Sin música, `classic` y `compact` dejan solo la carátula.
 
+Con música que trae portada, la **portada va de fondo de la pastilla** (también dentro del notch y a un costado), recortada con sus esquinas redondas y oscurecida para que se lea el texto, que pasa a blanco: un 50 % si suena y un 70 % si está en pausa. Mientras carga, o si el reproductor no manda portada, la pastilla queda como siempre.
+
 ## La campana
 
 Si hay notificaciones guardadas (o «no molestar» está prendido), la campana del artboard «NotifyOSD» va primera a la derecha, con el contador; un clic despliega el centro de notificaciones desde el notch ([notifications.md](notifications.md)). `foo notify center open|close|toggle` hace lo mismo. Sin notificaciones no se muestra, como en el artboard «Topbar».

@@ -33,6 +33,10 @@ Rectangle {
     readonly property bool withAgents: arg("TOPBAR_AGENTS") === "yes"
     // `--TOPBAR_NOTIF=yes`: cuatro notificaciones guardadas, como el artboard «NotifyOSD».
     readonly property bool withNotes: arg("TOPBAR_NOTIF") === "yes"
+    // `--TOPBAR_ART=file:///…/tapa.png`: la portada del reproductor (por defecto, sin portada).
+    readonly property string artUrl: arg("TOPBAR_ART")
+    // `--TOPBAR_PAUSED=yes`: el reproductor en pausa (por defecto, sonando).
+    readonly property bool paused: arg("TOPBAR_PAUSED") === "yes"
 
     Component.onCompleted: { const lang = arg("TOPBAR_LANG"); if (lang) Tr.setting = lang; }
 
@@ -103,7 +107,7 @@ Rectangle {
     QtObject {
         id: fakeMedia
         readonly property bool available: true
-        readonly property var current: ({ name: "Reproductor", title: "Tema de ejemplo", artist: "Artista", album: "Álbum", state: "playing", length_us: 220000000, art_url: "" })   // i18n: no
+        readonly property var current: ({ name: "Reproductor", title: "Tema de ejemplo", artist: "Artista", album: "Álbum", state: sheet.paused ? "paused" : "playing", length_us: 220000000, art_url: sheet.artUrl })   // i18n: no
         function positionOf() { return 134; }
     }
     QtObject {
