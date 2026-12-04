@@ -39,8 +39,9 @@ QtObject {
     // forma (el radio de un mosaico al pasar el mouse). Para `easing.bezierCurve`.
     readonly property var emphasized: [0.2, 0, 0, 1, 1, 1]
 
-    // La curva de lo que entra y de lo que sale.
-    readonly property int easeIn: Easing.OutCubic
+    // La curva de lo que entra y de lo que sale. Según `theme.style` (Style.qml): el vidrio entra con un
+    // rebote corto (como el artboard «Liquid Glass») y el pixel art, parejo y sin suavizar.
+    readonly property int easeIn: Style.glass ? Easing.OutBack : (Style.pixel ? Easing.Linear : Easing.OutCubic)
     readonly property int easeOut: Easing.InCubic
     // Cuánto se desplaza (px) un menú al entrar y la escala de la que parte.
     readonly property real slide: 8

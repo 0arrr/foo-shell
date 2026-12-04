@@ -41,6 +41,13 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
+    // En vidrio (`theme.style`), niri desenfoca lo que queda detrás del panel.
+    BackgroundEffect.blurRegion: Region {
+        item: Style.glass ? card : null
+        radius: card.radius
+    }
+
+
     // --- Las páginas -------------------------------------------------------------------------------
     // `art` es el dibujo (un componente de más abajo); `keys` las teclas a mostrar; `mood` el estado de
     // Robotín (uno de los 13 de los foodies, ver foodies/FoodieDraw.js).
@@ -159,10 +166,13 @@ PanelWindow {
         LayoutMirroring.enabled: Tr.rtl
         LayoutMirroring.childrenInherit: true
         id: card
+        // El borde y la sombra del estilo (`theme.style`, Style.qml).
+        StyleEdge { c: win.palette_ }
+        StyleShadow { c: win.palette_ }
         width: Math.min(760, win.width - 48)
         height: Math.min(500, win.height - 48)
         anchors.centerIn: parent
-        radius: 22
+        radius: Style.r(22)
         color: win.palette_.surface
         border { width: 1; color: Qt.alpha(win.palette_.accent, 0.35) }
         opacity: win.reveal
@@ -245,7 +255,7 @@ PanelWindow {
                             id: cap
                             required property string modelData
                             required property int index
-                            width: capText.implicitWidth + 28; height: 34; radius: 8
+                            width: capText.implicitWidth + 28; height: 34; radius: Style.r(8)
                             color: Qt.alpha(win.palette_.accent, 0.12 + 0.2 * press)
                             border { width: 1; color: win.palette_.accent }
                             property real press: 0
@@ -294,7 +304,7 @@ PanelWindow {
                     Rectangle {
                         required property int index
                         readonly property bool active: index === win.page
-                        width: active ? 26 : 8; height: 8; radius: 4
+                        width: active ? 26 : 8; height: 8; radius: Style.r(4)
                         color: active ? win.palette_.accent : Qt.alpha(win.palette_.dim, 0.5)
                         Behavior on width { NumberAnimation { duration: Motion.fast * 2; easing.type: Easing.OutCubic } }
                         Behavior on color { ColorAnimation { duration: Motion.fast } }
@@ -308,14 +318,14 @@ PanelWindow {
                 spacing: 10
                 Rectangle {
                     visible: win.page > 0
-                    width: 40; height: 36; radius: 18
+                    width: 40; height: 36; radius: Style.r(18)
                     color: backArea.containsMouse ? Qt.alpha(win.palette_.accent, 0.2) : "transparent"
                     border { width: 1; color: Qt.alpha(win.palette_.accent, 0.5) }
                     Text { anchors.centerIn: parent; text: "←"; color: win.palette_.text; font { family: Fonts.family; pixelSize: 16 } }
                     MouseArea { id: backArea; anchors.fill: parent; hoverEnabled: true; onClicked: win.back() }
                 }
                 Rectangle {
-                    width: nextText.implicitWidth + 40; height: 36; radius: 18
+                    width: nextText.implicitWidth + 40; height: 36; radius: Style.r(18)
                     color: win.palette_.accent
                     opacity: nextArea.containsMouse ? 0.85 : 1
                     Text {
@@ -374,7 +384,7 @@ PanelWindow {
         id: barArt
         Rectangle {
             id: mock
-            width: 520; height: 54; radius: 27
+            width: 520; height: 54; radius: Style.r(27)
             color: win.palette_.base
             border { width: 1; color: Qt.alpha(win.palette_.accent, 0.4) }
             property int lit: 0
@@ -390,7 +400,7 @@ PanelWindow {
                     Rectangle {
                         required property int modelData
                         required property int index
-                        width: modelData; height: 26; radius: 13
+                        width: modelData; height: 26; radius: Style.r(13)
                         color: mock.lit === index ? win.palette_.accent : Qt.alpha(win.palette_.accent, 0.18)
                         Behavior on color { ColorAnimation { duration: Motion.normal } }
                     }
@@ -398,7 +408,7 @@ PanelWindow {
             }
             Rectangle {
                 anchors.centerIn: parent
-                width: 90; height: 26; radius: 13
+                width: 90; height: 26; radius: Style.r(13)
                 color: mock.lit === 4 ? win.palette_.accent : Qt.alpha(win.palette_.accent, 0.18)
                 Behavior on color { ColorAnimation { duration: Motion.normal } }
                 Text { anchors.centerIn: parent; text: "12:30"; color: mock.lit === 4 ? win.palette_.base : win.palette_.text; font { family: Fonts.family; pixelSize: 13 } }
@@ -411,7 +421,7 @@ PanelWindow {
                     Rectangle {
                         required property int modelData
                         required property int index
-                        width: modelData; height: 26; radius: 13
+                        width: modelData; height: 26; radius: Style.r(13)
                         color: mock.lit === index + 5 ? win.palette_.accent : Qt.alpha(win.palette_.accent, 0.18)
                         Behavior on color { ColorAnimation { duration: Motion.normal } }
                     }
@@ -425,7 +435,7 @@ PanelWindow {
         id: launcherArt
         Rectangle {
             id: mock
-            width: 420; height: 150; radius: 14
+            width: 420; height: 150; radius: Style.r(14)
             color: win.palette_.base
             border { width: 1; color: Qt.alpha(win.palette_.accent, 0.4) }
             readonly property string query: "firefox"
@@ -460,7 +470,7 @@ PanelWindow {
                     model: 3
                     Rectangle {
                         required property int index
-                        width: 380; height: 24; radius: 8
+                        width: 380; height: 24; radius: Style.r(8)
                         opacity: mock.typed >= 3 ? 1 : 0.0
                         color: index === 0 ? Qt.alpha(win.palette_.accent, 0.35) : Qt.alpha(win.palette_.dim, 0.15)
                         Behavior on opacity { NumberAnimation { duration: Motion.normal } }
@@ -474,7 +484,7 @@ PanelWindow {
     Component {
         id: settingsArt
         Rectangle {
-            width: 420; height: 150; radius: 14
+            width: 420; height: 150; radius: Style.r(14)
             color: win.palette_.base
             border { width: 1; color: Qt.alpha(win.palette_.accent, 0.4) }
             Column {
@@ -490,13 +500,13 @@ PanelWindow {
                             interval: 1400 + row.index * 450; repeat: true; running: win.visible
                             onTriggered: row.on = !row.on
                         }
-                        Rectangle { width: 150 + row.index * 40; height: 10; radius: 5; anchors.verticalCenter: parent.verticalCenter; color: Qt.alpha(win.palette_.dim, 0.35) }
+                        Rectangle { width: 150 + row.index * 40; height: 10; radius: Style.r(5); anchors.verticalCenter: parent.verticalCenter; color: Qt.alpha(win.palette_.dim, 0.35) }
                         Rectangle {
-                            width: 44; height: 24; radius: 12; anchors.right: parent.right
+                            width: 44; height: 24; radius: Style.r(12); anchors.right: parent.right
                             color: row.on ? win.palette_.accent : Qt.alpha(win.palette_.dim, 0.3)
                             Behavior on color { ColorAnimation { duration: Motion.normal } }
                             Rectangle {
-                                width: 18; height: 18; radius: 9; y: 3
+                                width: 18; height: 18; radius: Style.r(9); y: 3
                                 x: row.on ? 23 : 3
                                 color: win.palette_.text
                                 Behavior on x { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
@@ -521,7 +531,7 @@ PanelWindow {
                 Rectangle {
                     required property string modelData
                     required property int index
-                    width: 78; height: 100; radius: 14
+                    width: 78; height: 100; radius: Style.r(14)
                     color: modelData
                     scale: swatches.lit === index ? 1.12 : 1
                     opacity: swatches.lit === index ? 1 : 0.55
@@ -547,7 +557,7 @@ PanelWindow {
             Rectangle {
                 id: term
                 anchors.verticalCenter: parent.verticalCenter
-                width: 300; height: 92; radius: 10
+                width: 300; height: 92; radius: Style.r(10)
                 color: win.palette_.base
                 border { width: 1; color: Qt.alpha(win.palette_.accent, 0.4) }
                 readonly property string command: "$ foo agent status"
@@ -595,7 +605,7 @@ PanelWindow {
                 Rectangle {
                     id: bit
                     required property int index
-                    width: 7; height: 7; radius: 2
+                    width: 7; height: 7; radius: Style.r(2)
                     color: ["#e06c75", "#e5c07b", "#56b6c2", "#c678dd", win.palette_.accent][index % 5]
                     x: 20 + (index * 53) % 280
                     property real t: 0

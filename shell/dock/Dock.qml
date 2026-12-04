@@ -39,6 +39,13 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
+    // En vidrio (`theme.style`), niri desenfoca lo que queda detrás del panel.
+    BackgroundEffect.blurRegion: Region {
+        item: Style.glass ? content.blurPanel : null
+        radius: Style.r(24)
+    }
+
+
     // Se ve si no se esconde solo, o si el mouse está encima (o en el borde).
     property bool hovering: false
     readonly property bool shown: !autohide || hovering

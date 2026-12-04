@@ -20,7 +20,7 @@ qml="$(command -v qml6 || echo /usr/lib/qt6/bin/qml)"
 shot() { # shot <hoja> <nombre> [--SHEET_…=…]
     local sheet="$1" name="$2"
     shift 2
-    QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 timeout 60 "$qml" "$root/shell/$sheet" -- \
+    QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 timeout 60 "$qml" "$root/shell/$sheet" -- "--STYLE=${FOO_STYLE:-material}" \
         "--SHEET_OUT=$out/$name.png" "--SHEET_LANG=$lang" "$@" 2>&1 | grep -E 'SHEET_DONE|rror|arning' || true
 }
 

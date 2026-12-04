@@ -27,7 +27,7 @@ MenuPopup {
         Rectangle {
             width: 96
             height: 96
-            radius: 12
+            radius: Style.r(12)
             color: menu.palette_.surface
             clip: true
 
@@ -142,7 +142,7 @@ MenuPopup {
         Rectangle {
             width: 48
             height: 48
-            radius: 24
+            radius: Style.r(24)
             color: menu.player && (menu.player.can_play || menu.player.can_pause) ? menu.palette_.accent : menu.palette_.surface
             Icon {
                 anchors.centerIn: parent
@@ -207,7 +207,7 @@ MenuPopup {
                 readonly property bool selected: menu.player !== null && menu.player.id === modelData.id
                 width: label.implicitWidth + 20
                 height: 26
-                radius: 13
+                radius: Style.r(13)
                 color: selected ? menu.palette_.accent : menu.palette_.surface
                 Text {
                     id: label

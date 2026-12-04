@@ -11,8 +11,10 @@ QtObject {
     property string requested: "Roboto Flex"
     // Las familias instaladas (se lee una vez).
     readonly property var installed: Qt.fontFamilies()
+    // En pixel art (`theme.style`) manda la letra de píxeles, si está instalada.
     readonly property string family: {
-        for (const name of [requested, "Roboto Flex", "Roboto"]) {
+        const wanted = Style.pixel ? [Style.pixelFamily, requested] : [requested];
+        for (const name of wanted.concat(["Roboto Flex", "Roboto"])) {
             if (installed.indexOf(name) !== -1) return name;
         }
         return "sans-serif";

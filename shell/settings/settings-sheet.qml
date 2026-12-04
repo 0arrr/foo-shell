@@ -7,6 +7,8 @@ import "../"
 
 Item {
     id: sheet
+    // El estilo (`--STYLE=`, de `FOO_STYLE`) y, en vidrio o pixel art, un fondo de mentira detrás.
+    SheetStyle { id: sheetStyle }
     readonly property var theme: Theme {}
     width: 1280
     height: Number(arg("SETTINGS_HEIGHT")) || 800
@@ -26,7 +28,7 @@ Item {
         id: fakeFoo
         property var config: ({
             bar: { style: "modular", island: false, notch: true, expand: true, height: 40, monitors: [] },
-            theme: { name: "foo", auto: false, mode: "dark", scheme: "tonal-spot", font: "Roboto Flex", mono_font: "", apps: true,
+            theme: { name: "foo", style: sheetStyle.kind, auto: false, mode: "dark", scheme: "tonal-spot", font: "Roboto Flex", mono_font: "", apps: true,
                 targets: { gtk: true, qt: true, kitty: true, foot: false, nvim: true, borders: true } },
             dock: { enabled: true, autohide: false, exclusive: false, running: true, size: 48,
                 pinned: ["firefox.desktop", "org.gnome.Nautilus.desktop", "kitty.desktop", "code.desktop"] },

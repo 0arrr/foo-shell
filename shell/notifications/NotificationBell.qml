@@ -22,7 +22,7 @@ Rectangle {
 
     implicitHeight: 32
     implicitWidth: compact ? height : row.implicitWidth + 24
-    radius: 16
+    radius: Style.r(16)
     color: open ? palette_.secondaryContainer : pillColor
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
@@ -46,7 +46,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             height: 18
             width: Math.max(18, countText.implicitWidth + 10)
-            radius: 9
+            radius: Style.r(9)
             color: bell.palette_.error
             Text {
                 id: countText
@@ -63,7 +63,7 @@ Rectangle {
         visible: bell.hasCount && bell.compact
         x: parent.width - width - 5
         y: 5
-        width: 8; height: 8; radius: 4
+        width: 8; height: 8; radius: Style.r(4)
         color: bell.palette_.error
     }
 
@@ -77,7 +77,7 @@ Rectangle {
     Rectangle {
         visible: bell.activeFocus
         anchors { fill: parent; margins: -4 }
-        radius: height / 2
+        radius: Style.r(height / 2)
         color: "transparent"
         border.width: 2
         border.color: bell.palette_.secondary

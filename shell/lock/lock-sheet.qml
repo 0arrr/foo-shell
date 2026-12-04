@@ -9,6 +9,8 @@ import "../"
 
 Rectangle {
     id: sheet
+    // El estilo (`--STYLE=`, de `FOO_STYLE`) y, en vidrio o pixel art, un fondo de mentira detrás.
+    SheetStyle {}
     readonly property var theme: Theme {}
     readonly property bool full: arg("SHEET_FULL") === "yes"
     width: full ? 1920 : 1440

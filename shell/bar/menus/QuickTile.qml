@@ -13,7 +13,7 @@ Rectangle {
     signal clicked()
 
     height: 54
-    radius: 14
+    radius: Style.r(14)
     color: on ? palette_.accent : palette_.surface
     opacity: area.containsMouse ? 0.88 : 1
 

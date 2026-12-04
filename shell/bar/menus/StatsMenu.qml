@@ -45,7 +45,7 @@ MenuPopup {
                 required property int index
                 width: 22
                 height: 40
-                radius: 4
+                radius: Style.r(4)
                 color: menu.palette_.surface
                 Rectangle {
                     anchors { bottom: parent.bottom; left: parent.left; right: parent.right }

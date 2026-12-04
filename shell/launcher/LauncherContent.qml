@@ -15,6 +15,8 @@ import "../"
 
 Item {
     id: root
+    // El panel de afuera: la ventana le pide a niri el desenfoque de lo de atrás (vidrio).
+    readonly property Item blurPanel: card
 
     // config, launcherTab, launcherItems, launcherNote, launcherTotal, searchLauncher(q), act(args),
     // runItem(item), closeLauncher().
@@ -55,7 +57,7 @@ Item {
         primaryContainer: colors.primaryContainer, onPrimaryContainer: colors.onPrimaryContainer,
         tertiaryContainer: colors.tertiaryContainer, jobBg: colors.surfaceContainer,
         logBg: colors.surfaceContainerLowest, error: colors.error, success: colors.success,
-        focus: colors.secondary
+        focus: Style.focusColor(colors)   // según `theme.style` (Style.qml)
     })
     // Los cinco tonos de las iniciales, en el orden del artboard.
     readonly property var tints: [
@@ -198,6 +200,7 @@ Item {
     }
 
     RectangularShadow {
+        visible: !Style.pixel   // en pixel art, la sombra dura (StyleShadow)
         anchors.fill: card
         radius: card.radius
         offset.y: 12
@@ -207,9 +210,12 @@ Item {
 
     Rectangle {
         id: card
+        // El borde y la sombra del estilo (`theme.style`, Style.qml).
+        StyleEdge { c: root.colors }
+        StyleShadow { c: root.colors }
         width: 640
         height: root.cardHeight
-        radius: 28
+        radius: Style.r(28)
         color: root.c.container
         Accessible.role: Accessible.Dialog
         Accessible.name: Tr.t("launcher-tab-apps")
@@ -228,7 +234,7 @@ Item {
             y: 16
             width: 608
             height: 56
-            radius: 28
+            radius: Style.r(28)
             color: root.c.tile
 
             M3.PathIcon {
@@ -244,7 +250,7 @@ Item {
                 anchors { right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter }
                 width: chipText.implicitWidth + 16
                 height: chipText.implicitHeight + 8
-                radius: 8
+                radius: Style.r(8)
                 color: root.c.container
                 Text {
                     id: chipText
@@ -382,8 +388,8 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             width: 56
                             height: 3
-                            topLeftRadius: 3
-                            topRightRadius: 3
+                            topLeftRadius: Style.r(3)
+                            topRightRadius: Style.r(3)
                             color: tabItem.selected ? root.c.primary : "transparent"
                         }
                     }
@@ -448,7 +454,7 @@ Item {
                     Rectangle {
                         width: parent.width - 4
                         height: 56
-                        radius: cellArea.containsMouse ? 24 : 16
+                        radius: Style.r(cellArea.containsMouse ? 24 : 16)
                         color: cell.index === root.current
                             ? (cellArea.containsMouse ? root.bright(root.c.secondaryContainer, 1.15) : root.c.secondaryContainer)
                             : "transparent"
@@ -584,7 +590,7 @@ Item {
             readonly property string iconSource: root.extras && root.iconFor ? root.iconFor(item) : ""
             width: parent ? parent.width : 0
             height: 64
-            radius: 16
+            radius: Style.r(16)
             color: selected ? (rowArea.containsMouse ? root.bright(root.c.secondaryContainer, 1.12) : root.c.secondaryContainer) : "transparent"
             Accessible.role: Accessible.ListItem
             Accessible.name: name
@@ -595,7 +601,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 40
                 height: 40
-                radius: 12
+                radius: Style.r(12)
                 color: row.iconSource !== "" ? "transparent" : row.tint[0]
                 Text {
                     visible: row.iconSource === ""
@@ -681,7 +687,7 @@ Item {
             readonly property bool isBusy: root.busy && root.job && root.job.name === pkg.name
             width: parent ? parent.width : 0
             height: Math.max(root.dense ? 68 : 72, texts.implicitHeight + 16)
-            radius: 16
+            radius: Style.r(16)
             color: index === root.current ? root.c.tile : "transparent"
             Accessible.role: Accessible.ListItem
             Accessible.name: pkg.name
@@ -718,7 +724,7 @@ Item {
                         anchors { left: nameText.right; leftMargin: 8; verticalCenter: parent.verticalCenter }
                         width: repoText.implicitWidth + 16
                         height: repoText.implicitHeight + 6
-                        radius: 8
+                        radius: Style.r(8)
                         color: "transparent"
                         border.width: 1
                         border.color: root.c.outlineVariant
@@ -753,7 +759,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: installedText.implicitWidth + 24
                     height: 32
-                    radius: 8
+                    radius: Style.r(8)
                     color: root.c.secondaryContainer
                     Text {
                         id: installedText
@@ -815,7 +821,7 @@ Item {
             readonly property string kind: item.clip || "text"
             width: parent ? parent.width : 0
             height: Math.max(56, ctexts.implicitHeight + 16)
-            radius: 16
+            radius: Style.r(16)
             color: index === root.current
                 ? (clipArea.containsMouse ? root.bright(root.c.secondaryContainer, 1.12) : root.c.secondaryContainer)
                 : "transparent"
@@ -828,7 +834,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 40
                 height: 40
-                radius: 12
+                radius: Style.r(12)
                 color: crow.kind === "image" ? root.c.tertiaryContainer
                     : (crow.kind === "color" ? root.c.primaryContainer : root.c.tile)
                 M3.PathIcon {

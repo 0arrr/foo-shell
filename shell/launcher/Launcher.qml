@@ -40,6 +40,14 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
+    // En vidrio (`theme.style`), niri desenfoca lo que queda detrás del panel.
+    BackgroundEffect.blurRegion: Region {
+        // Recién cuando terminó de entrar: la región toma la posición del panel al ponerse y no sigue
+        // la animación de entrada.
+        item: Style.glass && win.reveal >= 1 ? content.blurPanel : null
+        radius: Style.r(28)
+    }
+
     // El ícono de una aplicación, una ventana o un archivo (solo se usa con `launcher.extras`).
     function iconFor(item) {
         const fallback = item.kind === "folder" ? "folder"

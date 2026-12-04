@@ -10,14 +10,14 @@ Control {
     property bool checked: false
     width: 52
     height: 32
-    radius: 16
+    radius: Style.r(16)
     Accessible.role: Accessible.CheckBox
     Accessible.checkable: true
     Accessible.checked: checked
 
     Rectangle {
         anchors.fill: parent
-        radius: 16
+        radius: Style.r(16)
         color: root.checked ? root.a.p : root.c.high
         border.width: 2
         border.color: root.checked ? root.a.p : root.c.outline
@@ -27,7 +27,7 @@ Control {
             property real d: root.checked ? 24 : 16
             width: d
             height: d
-            radius: 12
+            radius: Style.r(12)
             anchors.verticalCenter: parent.verticalCenter
             x: root.checked ? parent.width - 5 - d : 5
             color: root.checked ? root.a.op : root.c.outline

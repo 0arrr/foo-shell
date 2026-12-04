@@ -20,7 +20,7 @@ Item {
     Timer { id: flashTimer; interval: 1600; onTriggered: root.flash = false }
     Rectangle {
         anchors { fill: parent; topMargin: 2; bottomMargin: 2; leftMargin: -8; rightMargin: -8 }
-        radius: 10
+        radius: Style.r(10)
         color: root.palette_.accent
         opacity: root.flash ? 0.18 : 0
         Behavior on opacity { NumberAnimation { duration: 250 } }

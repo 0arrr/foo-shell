@@ -1,6 +1,7 @@
 // Los botones segmentados del diseño: alto 40, relleno 0·16, borde de 1 px outline que se pisan (-1 px),
 // los extremos redondeados (20); el elegido en secondaryContainer. `options`: [{ value, label }].
 import QtQuick
+import "../../"
 
 Row {
     id: root
@@ -23,7 +24,7 @@ Row {
             readonly property bool first: index === 0
             readonly property bool last: index === root.options.length - 1
             c: root.c
-            radius: 20
+            radius: Style.r(20)
             height: 40
             width: segLabel.implicitWidth + 32
             accessibleName: modelData.label
@@ -37,10 +38,10 @@ Row {
                 color: seg.on ? (seg.hovered ? Qt.lighter(root.a.sc, 1.15) : root.a.sc) : "transparent"
                 border.width: 1
                 border.color: root.c.outline
-                topLeftRadius: seg.first ? 20 : 0
-                bottomLeftRadius: seg.first ? 20 : 0
-                topRightRadius: seg.last ? 20 : 0
-                bottomRightRadius: seg.last ? 20 : 0
+                topLeftRadius: Style.r(seg.first ? 20 : 0)
+                bottomLeftRadius: Style.r(seg.first ? 20 : 0)
+                topRightRadius: Style.r(seg.last ? 20 : 0)
+                bottomRightRadius: Style.r(seg.last ? 20 : 0)
             }
             Label {
                 id: segLabel

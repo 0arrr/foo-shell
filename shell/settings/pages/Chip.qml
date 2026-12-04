@@ -13,7 +13,7 @@ Control {
     property bool dashed: false       // «+ Agregar»: borde punteado
     property real hpad: 12
     c: s.c
-    radius: corner
+    radius: Style.r(corner)
     property real corner: hovered ? 16 : 8
     Behavior on corner { NumberAnimation { duration: Motion.enabled ? 200 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
     height: 32
@@ -25,7 +25,7 @@ Control {
     Rectangle {
         visible: !root.dashed
         anchors.fill: parent
-        radius: root.corner
+        radius: Style.r(root.corner)
         color: root.selected ? root.s.a.sc : (root.outlined ? "transparent" : root.s.c.card)
         border.width: 1
         border.color: root.selected ? root.s.a.sc : (root.outlined ? root.s.c.outline : root.s.c.outlineVariant)
@@ -33,7 +33,7 @@ Control {
     DashedRect {
         visible: root.dashed
         anchors.fill: parent
-        radius: root.corner
+        radius: Style.r(root.corner)
         strokeColor: root.s.c.outline
     }
     Label {

@@ -73,13 +73,13 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
             height: 8
-            radius: 4
+            radius: Style.r(4)
             color: root.palette_.surface
 
             Rectangle {
                 width: track.width * root.ratio
                 height: parent.height
-                radius: 4
+                radius: Style.r(4)
                 color: root.dimmed ? root.palette_.dim : root.palette_.accent
             }
             // El tirador.
@@ -88,7 +88,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 16
                 height: 16
-                radius: 8
+                radius: Style.r(8)
                 color: root.palette_.text
                 border.width: 2
                 border.color: root.dimmed ? root.palette_.dim : root.palette_.accent

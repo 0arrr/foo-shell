@@ -26,7 +26,7 @@ Rectangle {
     property string localError: ""
 
     implicitHeight: column.implicitHeight + 32
-    radius: 20
+    radius: Style.r(20)
     color: c.jobBg
 
     function focusPassword() { password.forceActiveFocus(); }
@@ -97,7 +97,7 @@ Rectangle {
                 id: badge
                 width: 40
                 height: 40
-                radius: 14
+                radius: Style.r(14)
                 color: root.phase === "done" ? root.c.secondaryContainer : root.c.tile
                 M3.PathIcon {
                     anchors.centerIn: parent
@@ -163,7 +163,7 @@ Rectangle {
             id: track
             width: parent.width
             height: 6
-            radius: 3
+            radius: Style.r(3)
             color: root.c.tile
             clip: true
             readonly property bool indeterminate: root.phase === "waiting" || root.phase === "auth"
@@ -172,7 +172,7 @@ Rectangle {
                 visible: track.indeterminate
                 width: track.width * 0.4
                 height: 6
-                radius: 3
+                radius: Style.r(3)
                 color: root.c.primary
                 // Va de afuera a la izquierda (-100 % de su ancho) a 250 %, en 1,2 s, sin parar.
                 NumberAnimation {
@@ -192,7 +192,7 @@ Rectangle {
                 visible: !track.indeterminate
                 width: track.width * Math.max(0, Math.min(100, root.phase === "done" ? 100 : (root.job ? root.job.progress : 0))) / 100
                 height: 6
-                radius: 3
+                radius: Style.r(3)
                 color: root.phase === "done" ? root.c.success : (root.phase === "failed" ? root.c.error : root.c.primary)
                 Behavior on width {
                     enabled: Motion.enabled
@@ -207,7 +207,7 @@ Rectangle {
             visible: root.phase === "auth"
             width: parent.width
             height: visible ? authColumn.implicitHeight + 32 : 0
-            radius: 16
+            radius: Style.r(16)
             color: root.c.container
 
             Column {
@@ -224,7 +224,7 @@ Rectangle {
                         id: lockBadge
                         width: 36
                         height: 36
-                        radius: 18
+                        radius: Style.r(18)
                         color: root.c.primaryContainer
                         M3.PathIcon {
                             anchors.centerIn: parent
@@ -264,7 +264,7 @@ Rectangle {
                         id: passwordBox
                         width: parent.width
                         height: 52
-                        radius: 12
+                        radius: Style.r(12)
                         color: "transparent"
                         border.width: 2
                         border.color: errorText.visible ? root.c.error : root.c.primary
@@ -351,7 +351,7 @@ Rectangle {
             width: parent.width
             // `max-height: 120px` del artboard es del contenido: el relleno (10 arriba y abajo) va aparte.
             height: visible ? Math.min(120, logColumn.implicitHeight) + 20 : 0
-            radius: 12
+            radius: Style.r(12)
             color: root.c.logBg
             clip: true
             Column {

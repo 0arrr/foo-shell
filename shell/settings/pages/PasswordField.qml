@@ -20,7 +20,7 @@ Item {
         anchors.rightMargin: 16
         anchors.verticalCenter: parent.verticalCenter
         height: 56
-        radius: 4
+        radius: Style.r(4)
         color: "transparent"
         border.width: input.activeFocus ? 2 : 1
         border.color: input.activeFocus ? root.s.a.p : root.s.c.outline

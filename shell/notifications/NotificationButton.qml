@@ -21,7 +21,7 @@ Rectangle {
 
     implicitHeight: 36
     implicitWidth: text !== "" ? textItem.implicitWidth + 2 * hpad : implicitHeight
-    radius: height / 2
+    radius: Style.r(height / 2)
     color: "transparent"
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
@@ -72,7 +72,7 @@ Rectangle {
     Rectangle {
         visible: button.activeFocus
         anchors { fill: parent; margins: -4 }
-        radius: height / 2
+        radius: Style.r(height / 2)
         color: "transparent"
         border.width: 2
         border.color: button.palette_.secondary

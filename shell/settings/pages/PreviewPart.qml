@@ -1,6 +1,7 @@
 // Una pieza de la vista previa de la barra (BarParts.js): un rótulo o un puntito.
 import QtQuick
 import "../m3"
+import "../../"
 
 Rectangle {
     id: root
@@ -9,7 +10,7 @@ Rectangle {
     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
     width: Math.max(part.w, label.implicitWidth + part.pad * 2)
     height: part.h
-    radius: part.r
+    radius: Style.r(part.r)
     color: part.bg
     Label {
         id: label

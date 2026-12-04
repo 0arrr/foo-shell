@@ -153,7 +153,12 @@ FocusScope {
         event.accepted = true;
     }
 
+    // La tarjeta, para que la ventana le pida a niri el desenfoque de lo de atrás (vidrio).
+    readonly property Item blurPanel: card
+
     RectangularShadow {
+        // En pixel art la sombra es dura (StyleShadow, adentro de la tarjeta).
+        visible: !Style.pixel
         anchors.fill: card
         radius: card.radius
         offset.y: 12
@@ -167,10 +172,14 @@ FocusScope {
         anchors.centerIn: parent
         width: 504
         height: column.implicitHeight + 48
-        radius: 28
+        radius: Style.r(28)
         color: root.c.surface   // surfaceContainerHigh
         Accessible.role: Accessible.Dialog
         Accessible.name: Tr.t("power-title")
+
+        // El borde y la sombra del estilo (`theme.style`).
+        StyleEdge { c: root.c }
+        StyleShadow { c: root.c }
 
         // Que un clic en la tarjeta no la cierre.
         MouseArea { anchors.fill: parent }
@@ -188,7 +197,7 @@ FocusScope {
                 Rectangle {
                     width: 48
                     height: 48
-                    radius: 16
+                    radius: Style.r(16)
                     color: root.c.primaryContainer
                     Icon { anchors.centerIn: parent; name: "power"; size: 24; color: root.c.onPrimaryContainer }
                 }
@@ -239,7 +248,7 @@ FocusScope {
                 visible: root.phase === "confirm"
                 width: column.width
                 height: confirmColumn.implicitHeight + 48
-                radius: 20
+                radius: Style.r(20)
                 color: root.c.surfaceContainerHighest
                 Column {
                     id: confirmColumn
@@ -269,11 +278,11 @@ FocusScope {
                     Rectangle {
                         width: parent.width
                         height: 4
-                        radius: 2
+                        radius: Style.r(2)
                         color: root.c.outlineVariant
                         Rectangle {
                             height: 4
-                            radius: 2
+                            radius: Style.r(2)
                             width: parent.width * (root.countdown - root.remaining) / root.countdown
                             color: root.action && root.action.danger ? root.c.error : root.c.primary
                             Behavior on width { NumberAnimation { duration: Motion.enabled ? 300 : 0 } }
@@ -302,7 +311,7 @@ FocusScope {
                 visible: root.phase === "running"
                 width: column.width
                 height: runningColumn.implicitHeight + 64
-                radius: 20
+                radius: Style.r(20)
                 color: root.c.surfaceContainerHighest
                 Column {
                     id: runningColumn
@@ -355,7 +364,7 @@ FocusScope {
         readonly property bool danger: action.danger === true
 
         height: 120
-        radius: area.containsMouse && usable ? 32 : 20
+        radius: Style.r(area.containsMouse && usable ? 32 : 20)
         Behavior on radius {
             NumberAnimation { duration: Motion.enabled ? 220 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized }
         }
@@ -376,9 +385,9 @@ FocusScope {
         // El anillo de foco: 3 px, separado 2 px.
         Rectangle {
             anchors { fill: parent; margins: -5 }
-            radius: parent.radius + 5
+            radius: Style.pixel ? 0 : parent.radius + 5
             color: "transparent"
-            border { width: 3; color: root.c.onSurfaceVariant }
+            border { width: Style.pixel ? Style.focusWidth : 3; color: Style.material ? root.c.onSurfaceVariant : Style.focusColor(root.c) }
             visible: tile.current
         }
 
@@ -389,7 +398,7 @@ FocusScope {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 56
                 height: 56
-                radius: 18
+                radius: Style.r(18)
                 color: tile.danger ? root.c.error : root.c.secondaryContainer
                 Icon {
                     anchors.centerIn: parent
@@ -429,7 +438,7 @@ FocusScope {
         implicitHeight: 40
         width: implicitWidth
         height: implicitHeight
-        radius: 20
+        radius: Style.r(20)
         color: filled ? fill : "transparent"
         Accessible.role: Accessible.Button
         Accessible.name: label

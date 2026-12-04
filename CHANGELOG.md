@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- **Dos estilos nuevos para toda la UI: vidrio y pixel art.** Ajustes › Tema › Estilo (o `foo theme style glass|pixel|material`, también con `--json`) cambia de una vez la barra, el lanzador, las notificaciones, el OSD, los ajustes, el menú de energía, el dock, las capturas, el bloqueo y el resto. Se combina con cualquier tema de colores. **Vidrio**: paneles translúcidos con lo de atrás desenfocado por niri, borde con brillo y esquinas más redondas; la transparencia se calcula para que el texto siga con contraste ≥ 4,5:1. **Pixel art**: esquinas rectas, bordes y sombras duras, íconos sin suavizar y la letra Pixelify Sans si está instalada. Probado con las hojas de prueba de cada módulo en los tres estilos; no en una sesión real. [ADR 0044](docs/adr/0044-glass-and-pixel-styles.md).
+
 ## 0.6.0 — 2026-12-04
 
 - **Los workspaces de la barra se animan al cambiar de uno a otro.** Ajustes › Animaciones › «Cambio de espacio de trabajo» (o `animations.workspace`) elige cómo: **explosión** (por defecto: el que se deja estalla en un destello, una onda y chispas de colores del tema, y el nuevo aparece con un rebote), **deslizar** (la pastilla de color viaja estirándose hasta el nuevo), **rebote** (el nuevo aparece con un salto) o ninguna. Respeta el interruptor general y la velocidad. Solo en la barra del diseño (la de por defecto). Probado con capturas de la hoja de la barra a mitad de cada animación; no en una sesión real. [ADR 0042](docs/adr/0042-workspace-switch-animations.md).

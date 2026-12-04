@@ -114,7 +114,7 @@ FocusScope {
             anchors.horizontalCenter: parent.horizontalCenter
             width: 64
             height: 64
-            radius: 32
+            radius: Style.r(32)
             color: root.c.secondaryContainer
             Accessible.ignored: true
             Text {
@@ -135,11 +135,13 @@ FocusScope {
                 id: box
                 width: parent.width
                 height: parent.height
-                radius: 26
+                radius: Style.r(26)
                 readonly property color lowest: Qt.lighter(root.c.surfaceContainerLowest, 1)
                 color: Qt.rgba(lowest.r, lowest.g, lowest.b, 0.7)
                 border.width: 2
                 border.color: root.error ? root.c.error : root.c.primary
+                // La sombra dura del pixel art (`theme.style`).
+                StyleShadow { c: root.c }
 
                 TextInput {
                     id: field
@@ -198,7 +200,7 @@ FocusScope {
             anchors.horizontalCenter: parent.horizontalCenter
             width: unlockText.implicitWidth + 32
             height: 36
-            radius: 18
+            radius: Style.r(18)
             readonly property bool hovered: unlockMouse.containsMouse
             color: root.lit(root.c.primary, hovered)
             opacity: root.busy ? 0.6 : 1

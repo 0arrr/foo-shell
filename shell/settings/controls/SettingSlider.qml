@@ -55,12 +55,12 @@ SettingRow {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
                 height: 6
-                radius: 3
+                radius: Style.r(3)
                 color: root.palette_.surface
                 Rectangle {
                     width: track.width * root.ratio
                     height: parent.height
-                    radius: 3
+                    radius: Style.r(3)
                     color: root.palette_.accent
                 }
                 Rectangle {
@@ -68,7 +68,7 @@ SettingRow {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 14
                     height: 14
-                    radius: 7
+                    radius: Style.r(7)
                     color: root.palette_.text
                 }
             }

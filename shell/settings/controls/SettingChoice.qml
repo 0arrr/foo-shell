@@ -26,7 +26,7 @@ SettingRow {
             readonly property bool selected: root.current === modelData.value
             width: label.implicitWidth + 22
             height: 28
-            radius: 14
+            radius: Style.r(14)
             color: selected ? root.palette_.accent : (area.containsMouse ? root.palette_.surface : "transparent")
             border.width: selected ? 0 : 1
             border.color: root.palette_.surface

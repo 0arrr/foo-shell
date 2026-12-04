@@ -87,7 +87,7 @@ Row {
                 anchors.bottomMargin: 4
                 height: 22
                 width: bubbleText.implicitWidth + 20
-                radius: 11
+                radius: Style.r(11)
                 color: root.colors.primaryContainer
                 Text {
                     id: bubbleText
@@ -147,7 +147,7 @@ Row {
                     anchors.top: parent.top
                     width: Math.max(nameText.implicitWidth, detailText.implicitWidth) + 20
                     height: labelColumn.implicitHeight + 6
-                    radius: 10
+                    radius: Style.r(10)
                     color: root.colors.surfaceContainerHighest
                     Column {
                         id: labelColumn

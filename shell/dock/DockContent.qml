@@ -11,6 +11,8 @@ import "../"
 
 Item {
     id: root
+    // El panel de afuera: la ventana le pide a niri el desenfoque de lo de atrás (vidrio).
+    readonly property Item blurPanel: barRect
 
     // Los colores del tema (`Theme.colors`).
     required property var palette_
@@ -70,7 +72,8 @@ Item {
     // La sombra del diseño: 0 8px 24px rgba(0,0,0,.35).
     RectangularShadow {
         anchors.fill: barRect
-        visible: barRect.visible
+        // En pixel art, la sombra dura (StyleShadow).
+        visible: barRect.visible && !Style.pixel
         radius: barRect.radius
         offset.y: 8
         blur: 24
@@ -78,11 +81,14 @@ Item {
     }
     Rectangle {
         id: barRect
+        // El borde y la sombra del estilo (`theme.style`, Style.qml).
+        StyleEdge { c: root.palette_ }
+        StyleShadow { c: root.palette_ }
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         width: row.width + 20
         height: row.height + 16
-        radius: 24
+        radius: Style.r(24)
         color: root.c.surfaceContainerHigh
     }
 
@@ -153,7 +159,7 @@ Item {
                             width: root.size
                             height: root.size
                             anchors.horizontalCenter: parent.horizontalCenter
-                            radius: root.size / 3
+                            radius: Style.r(root.size / 3)
                             readonly property string url: button.item.icon ? root.iconSource(button.item.icon) : ""
                             color: icon.status === Image.Ready ? "transparent"
                                 : (button.item.tint || root.c.secondaryContainer)
@@ -185,7 +191,7 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             width: button.windows > 1 ? 14 : 6
                             height: 4
-                            radius: 2
+                            radius: Style.r(2)
                             color: button.windows === 0 ? "transparent"
                                 : (button.item.focused ? root.c.primary : root.c.onSurfaceVariant)
                         }
@@ -196,10 +202,10 @@ Item {
                         visible: button.activeFocus
                         anchors.fill: parent
                         anchors.margins: -4
-                        radius: 4
+                        radius: Style.r(4)
                         color: "transparent"
-                        border.width: 2
-                        border.color: root.c.secondary
+                        border.width: Style.focusWidth
+                        border.color: Style.focusColor(root.c)
                     }
 
                     MouseArea {
@@ -227,7 +233,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: tipText.implicitWidth + 16
                         height: 24
-                        radius: 4
+                        radius: Style.r(4)
                         color: root.c.inverseSurface
                         Text {
                             id: tipText

@@ -55,6 +55,15 @@ Item {
     property var agent: null
 
     readonly property var c: theme.colors
+    // Las cápsulas que se ven (para el desenfoque del vidrio, TopBar.qml).
+    property var capsules: []
+    function track(item, on) {
+        const rest = capsules.filter(x => x !== item);
+        capsules = on ? rest.concat([item]) : rest;
+    }
+    readonly property alias notchBodyItem: notchBody
+    readonly property alias notchEdgeItem: notchEdgeHalf
+    readonly property alias panelCardItem: panelCard
     readonly property var barConfig: foo.config && foo.config.bar ? foo.config.bar : ({})
     readonly property bool solid: barConfig.style === "solid"
     readonly property bool island: barConfig.island === true
@@ -184,7 +193,7 @@ Item {
             signal clicked()
             implicitWidth: 32
             implicitHeight: 32
-            radius: height / 2
+            radius: Style.r(height / 2)
             Accessible.role: Accessible.Button
             Accessible.name: label
             Icon { anchors.centerIn: parent; name: rb.icon; size: rb.iconSize; color: rb.fg; strokeWidth: rb.stroke }
@@ -312,7 +321,7 @@ Item {
                 y: bar.vertical ? start : 0
                 width: bar.vertical ? wsRow.side : end - start
                 height: bar.vertical ? end - start : wsRow.side
-                radius: wsRow.side / 2
+                radius: Style.r(wsRow.side / 2)
                 color: bar.c.primary
                 Behavior on start { enabled: marker.animate; NumberAnimation { duration: marker.startMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
                 Behavior on end { enabled: marker.animate; NumberAnimation { duration: marker.endMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
@@ -342,7 +351,7 @@ Item {
                                         : (wsRow.inNotch ? bar.notchTrack : bar.c.outlineVariant))
                         width: bar.vertical ? wsRow.side : along
                         height: bar.vertical ? along : wsRow.side
-                        radius: wsRow.side / 2
+                        radius: Style.r(wsRow.side / 2)
                         color: active && !wsRow.sliding ? bar.c.primary : idle
                         Behavior on width { NumberAnimation { duration: Motion.enabled ? 260 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
                         Behavior on height { NumberAnimation { duration: Motion.enabled ? 260 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
@@ -403,7 +412,7 @@ Item {
                     readonly property var tints: [bar.c.primary, bar.c.onPrimaryContainer, bar.c.onTertiaryContainer]
                     Rectangle {
                         anchors.centerIn: parent
-                        width: boom.size * (0.6 + 1.6 * boom.t); height: width; radius: width / 2
+                        width: boom.size * (0.6 + 1.6 * boom.t); height: width; radius: Style.r(width / 2)
                         color: bar.c.primary
                         opacity: Math.max(0, 0.9 - boom.t * 3)
                     }
@@ -411,7 +420,7 @@ Item {
                         anchors.centerIn: parent
                         width: bar.vertical ? boom.size * (1 + 2.2 * boom.t) : boom.size * (1 + 2.2 * boom.t) * boom.alongStretch
                         height: bar.vertical ? boom.size * (1 + 2.2 * boom.t) * boom.alongStretch : boom.size * (1 + 2.2 * boom.t)
-                        radius: Math.min(width, height) / 2
+                        radius: Style.r(Math.min(width, height) / 2)
                         color: "transparent"
                         border.width: Math.max(0.5, 2 * (1 - boom.t))
                         border.color: bar.c.primary
@@ -430,7 +439,7 @@ Item {
                             readonly property real dy: Math.sin(angle) * dist * (bar.vertical ? boom.alongStretch : 1)
                             // Un poco de gravedad (solo en la barra horizontal: a un costado no hay «abajo» que se vea).
                             readonly property real fall: bar.vertical ? 0 : boom.size * 0.5 * boom.t * boom.t
-                            width: Math.max(1, (index % 3 === 0 ? 4 : 3) * (1 - 0.6 * k)); height: width; radius: width / 2
+                            width: Math.max(1, (index % 3 === 0 ? 4 : 3) * (1 - 0.6 * k)); height: width; radius: Style.r(width / 2)
                             x: dx - width / 2
                             y: dy + fall - height / 2
                             color: boom.tints[index % 3]
@@ -492,8 +501,16 @@ Item {
             visible: grpRow.implicitWidth > 0
             height: bar.vertical ? length : thick
             width: bar.vertical ? thick : length
-            radius: thick / 2
+            radius: Style.r(thick / 2)
             color: inNotch || roundOnly ? "transparent" : bar.pill
+            // Una cápsula de verdad (no las del notch ni los botones sueltos): lleva el borde y la sombra
+            // del estilo (`theme.style`) y la ventana le pide a niri el desenfoque de lo de atrás.
+            readonly property bool capsule: !inNotch && !roundOnly && bar.pill.a > 0
+            onCapsuleChanged: bar.track(grp, capsule)
+            Component.onCompleted: bar.track(grp, capsule)
+            Component.onDestruction: bar.track(grp, false)
+            StyleEdge { c: bar.c; visible: grp.capsule && (Style.glass || Style.pixel) }
+            StyleShadow { c: bar.c; visible: grp.capsule && Style.pixel }
             Grid {
                 id: grpRow
                 x: bar.vertical ? (grp.width - implicitWidth) / 2 : grp.lead
@@ -589,7 +606,7 @@ Item {
                 implicitHeight: bar.vertical ? cover + (inNotch ? 6 : 8) : (inNotch ? bar.notchBtnH : bar.pillH)
                 implicitWidth: bar.vertical ? (inNotch ? bar.notchBtnH : bar.pillH)
                     : bar.player === null ? cover + (inNotch ? 6 : 8) : mmRow.implicitWidth + (inNotch ? 10 : 16)
-                radius: Math.min(width, height) / 2
+                radius: Style.r(Math.min(width, height) / 2)
                 color: "transparent"
                 Accessible.role: Accessible.Button
                 Accessible.name: Tr.t("topbar-media")
@@ -631,7 +648,7 @@ Item {
                     spacing: mm.inNotch ? 6 : 8
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
-                        width: mm.cover; height: mm.cover; radius: mm.inNotch ? 7 : 8
+                        width: mm.cover; height: mm.cover; radius: Style.r(mm.inNotch ? 7 : 8)
                         color: bar.c.tertiaryContainer
                         Icon {
                             anchors.centerIn: parent; name: "music"
@@ -685,7 +702,7 @@ Item {
                 readonly property Item body: bar.vertical ? ckSide : style === "stacked" ? ckStack : ckRow
                 implicitHeight: bar.vertical ? body.implicitHeight + 12 : bar.pillH
                 implicitWidth: bar.vertical ? (inNotch ? bar.barH : bar.pillH) : body.implicitWidth + 12
-                radius: Math.min(width, height) / 2
+                radius: Style.r(Math.min(width, height) / 2)
                 color: "transparent"
                 Accessible.role: Accessible.Button
                 Accessible.name: Tr.t("topbar-calendar")
@@ -757,7 +774,7 @@ Item {
                 // A un costado: el ícono y, abajo, la temperatura más chica.
                 implicitHeight: bar.vertical ? wtRow.implicitHeight + 12 : bar.pillH
                 implicitWidth: bar.vertical ? (inNotch ? bar.barH : bar.pillH) : wtRow.implicitWidth + 12
-                radius: Math.min(width, height) / 2
+                radius: Style.r(Math.min(width, height) / 2)
                 color: "transparent"
                 Accessible.role: Accessible.Button
                 Accessible.name: bar.weather ? (bar.weather.description || Tr.t("topbar-calendar")) : ""
@@ -817,7 +834,7 @@ Item {
                     delegate: Rectangle {
                         required property int index
                         readonly property bool full: index < Math.round(Math.max(0, Math.min(100, parent.parent.percent)) / 100 * 3)
-                        width: 5; height: 11; radius: 1.5
+                        width: 5; height: 11; radius: Style.r(1.5)
                         color: full ? parent.parent.tint : "transparent"
                         border.width: full ? 0 : 1.2
                         border.color: parent.parent.tint
@@ -839,7 +856,7 @@ Item {
                 readonly property color valueColor: inNotch ? bar.notchText : bar.c.onSurface
                 implicitHeight: bar.vertical ? smSide.implicitHeight + 16 : (inNotch ? bar.notchBtnH : bar.pillH)
                 implicitWidth: bar.vertical ? (inNotch ? bar.notchBtnH : bar.pillH) : smRow.implicitWidth + (inNotch ? 16 : 28)
-                radius: Math.min(width, height) / 2
+                radius: Style.r(Math.min(width, height) / 2)
                 color: !inNotch && bar.panel === "sys" ? bar.c.secondaryContainer : "transparent"
                 Accessible.role: Accessible.Button
                 Accessible.name: Tr.t("topbar-system-monitor")
@@ -881,7 +898,7 @@ Item {
                                         required property int index
                                         readonly property color tint: smItem.modelData.accent ? bar.c.primary : sm.valueColor
                                         readonly property bool full: index < Math.round(Math.max(0, Math.min(100, smItem.modelData.percent)) / 100 * 3)
-                                        width: 5; height: 9; radius: 1.5
+                                        width: 5; height: 9; radius: Style.r(1.5)
                                         color: full ? tint : "transparent"
                                         border.width: full ? 0 : 1.2
                                         border.color: tint
@@ -1108,7 +1125,7 @@ Item {
             width: bar.vertical ? thick : along
             implicitHeight: height
             implicitWidth: width
-            radius: Math.min(width, height) / 2
+            radius: Style.r(Math.min(width, height) / 2)
             color: active ? (inNotch ? bar.notchActive : bar.c.secondaryContainer) : "transparent"
             Accessible.role: Accessible.Button
             Accessible.name: label
@@ -1162,13 +1179,13 @@ Item {
             // Las orejas: el cuarto de círculo cóncavo que une el notch con el borde, a cada lado del notch
             // (a la izquierda y a la derecha; a un costado, arriba y abajo).
             Ear {
-                visible: bar.notchOn
+                visible: bar.notchOn && !Style.pixel
                 x: bar.vertical ? (bar.edge === "right" ? notchBody.width - 16 : 0) : -16
                 y: bar.vertical ? -16 : (bar.edge === "bottom" ? notchBody.height - 16 : 0)
                 corner: ({ top: "tr", bottom: "br", left: "bl", right: "br" })[bar.edge]
             }
             Ear {
-                visible: bar.notchOn
+                visible: bar.notchOn && !Style.pixel
                 x: bar.vertical ? (bar.edge === "right" ? notchBody.width - 16 : 0) : notchBody.width
                 y: bar.vertical ? notchBody.height : (bar.edge === "bottom" ? notchBody.height - 16 : 0)
                 corner: ({ top: "tl", bottom: "bl", left: "tl", right: "tr" })[bar.edge]
@@ -1181,7 +1198,7 @@ Item {
                 property real pad: !bar.notchOn || bar.panel === "agents" ? 0 : bar.panel !== "" ? 16 : (bar.island ? 14 : 22)
                 // A un costado, con un panel abierto: el margen del lado de la pantalla.
                 readonly property real farPad: bar.vertical && bar.notchOn && bar.panel !== "" && bar.panel !== "agents" ? 16 : 0
-                readonly property real radiusOut: bar.panel === "agents" ? 28 : 26
+                readonly property real radiusOut: Style.r(bar.panel === "agents" ? 28 : 26)
                 width: bar.vertical ? content.width + farPad : content.width + 2 * pad
                 height: bar.vertical ? content.height + 2 * pad : content.height
                 color: bar.notchOn ? bar.notch : "transparent"
@@ -1191,6 +1208,23 @@ Item {
                 bottomLeftRadius: bar.edge === "top" || bar.edge === "right" ? radiusOut : 0
                 bottomRightRadius: bar.edge === "top" || bar.edge === "left" ? radiusOut : 0
                 Behavior on pad { NumberAnimation { duration: Motion.enabled ? 320 : 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
+                // El borde y la sombra del estilo (`theme.style`), con las esquinas del notch.
+                StyleEdge {
+                    c: bar.c
+                    visible: bar.notchOn && (Style.glass || Style.pixel)
+                    tl: notchBody.topLeftRadius; tr: notchBody.topRightRadius
+                    bl: notchBody.bottomLeftRadius; br: notchBody.bottomRightRadius
+                }
+                StyleShadow { c: bar.c; visible: bar.notchOn && Style.pixel }
+                // La mitad del notch pegada al borde de la pantalla, recta: el desenfoque del vidrio la
+                // suma a la del notch redondeado, así las esquinas contra el borde no quedan sin desenfocar.
+                Item {
+                    id: notchEdgeHalf
+                    x: bar.edge === "right" ? parent.width / 2 : 0
+                    y: bar.edge === "bottom" ? parent.height / 2 : 0
+                    width: bar.vertical ? parent.width / 2 : parent.width
+                    height: bar.vertical ? parent.height : parent.height / 2
+                }
 
                 // `bar.expand` apagado: el notch no se despliega al pasar el mouse.
                 HoverHandler { onHoveredChanged: bar.hover = hovered && (!bar.foo.config.bar || bar.foo.config.bar.expand !== false) }
@@ -1306,8 +1340,10 @@ Item {
                         visible: panelLoader.active && panelLoader.item !== null
                         width: (panelLoader.item ? panelLoader.item.width : 0) + 2 * pad
                         height: (panelLoader.item ? panelLoader.item.height : 0) + (bar.notchOn ? 0 : 12)
-                        radius: bar.notchOn ? 0 : 26
+                        radius: Style.r(bar.notchOn ? 0 : 26)
                         color: bar.notchOn ? "transparent" : bar.notch
+                        StyleEdge { c: bar.c; visible: !bar.notchOn && (Style.glass || Style.pixel) }
+                        StyleShadow { c: bar.c; visible: !bar.notchOn && Style.pixel }
                         Loader {
                             id: panelLoader
                             x: panelCard.pad
@@ -1404,7 +1440,7 @@ Item {
             signal toggled()
             width: 52
             height: 32
-            radius: 16
+            radius: Style.r(16)
             color: on ? bar.c.primary : bar.notchTrack
             border.width: 2
             border.color: on ? bar.c.primary : bar.c.outline
@@ -1414,7 +1450,7 @@ Item {
             Accessible.name: label
             Rectangle {
                 readonly property real knob: sw.on ? 24 : 16
-                width: knob; height: knob; radius: 12
+                width: knob; height: knob; radius: Style.r(12)
                 anchors.verticalCenter: parent.verticalCenter
                 x: sw.on ? sw.width - 5 - knob : 5
                 color: sw.on ? bar.c.onPrimary : bar.c.outline
@@ -1430,7 +1466,7 @@ Item {
             signal clicked()
             width: parent.width
             height: 40
-            radius: 20
+            radius: Style.r(20)
             color: bar.notchRaised
             Accessible.role: Accessible.Button
             Accessible.name: text
@@ -1450,7 +1486,7 @@ Item {
             signal clicked()
             width: parent.width
             height: twoLines ? 52 : 48
-            radius: 16
+            radius: Style.r(16)
             color: current ? bar.notchActive : "transparent"
             Accessible.role: Accessible.Button
             Accessible.name: name
@@ -1527,7 +1563,7 @@ Item {
                             required property int index
                             readonly property int day: index - grid.parent.lead + 1
                             readonly property bool today: day === bar.now.getDate()
-                            width: grid.cell; height: 36; radius: 18
+                            width: grid.cell; height: 36; radius: Style.r(18)
                             color: today ? bar.c.primary : "transparent"
                             Label {
                                 anchors.centerIn: parent
@@ -1551,7 +1587,7 @@ Item {
                             required property int index
                             width: (372 - 16) / 3
                             height: dayColumn.implicitHeight + 20
-                            radius: 16
+                            radius: Style.r(16)
                             color: bar.notchRaised
                             Column {
                                 id: dayColumn
@@ -1617,7 +1653,7 @@ Item {
                     x: 4
                     spacing: 14
                     Rectangle {
-                        width: 88; height: 88; radius: 20
+                        width: 88; height: 88; radius: Style.r(20)
                         color: bar.c.tertiaryContainer
                         clip: true
                         Icon { anchors.centerIn: parent; visible: art.status !== Image.Ready; name: "music"; size: 36; strokeWidth: 1.8; color: bar.c.onTertiaryContainer }
@@ -1651,9 +1687,9 @@ Item {
                     readonly property real position: bar.player && bar.media ? bar.media.positionOf(bar.player) : 0
                     function clock(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
                     Rectangle {
-                        width: parent.width; height: 6; radius: 3; color: bar.notchTrack; clip: true
+                        width: parent.width; height: 6; radius: Style.r(3); color: bar.notchTrack; clip: true
                         Rectangle {
-                            height: 6; radius: 3; color: bar.c.primary
+                            height: 6; radius: Style.r(3); color: bar.c.primary
                             width: parent.parent.length > 0 ? parent.width * Math.min(1, parent.parent.position / parent.parent.length) : 0
                         }
                     }
@@ -1676,7 +1712,7 @@ Item {
                     }
                     Rectangle {
                         id: playBtn
-                        width: 64; height: 52; radius: 20
+                        width: 64; height: 52; radius: Style.r(20)
                         color: bar.c.primary
                         Accessible.role: Accessible.Button
                         Accessible.name: bar.playing ? Tr.t("topbar-media-pause") : Tr.t("topbar-media-play")
@@ -1795,10 +1831,10 @@ Item {
                 RoundButton { color: "transparent"; fg: bar.notchText; icon: "minus"; iconSize: 16; label: level.down; onClicked: level.minus() }
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - 2 * 32 - 8; height: 16; radius: 8
+                    width: parent.width - 2 * 32 - 8; height: 16; radius: Style.r(8)
                     color: bar.c.secondaryContainer
                     clip: true
-                    Rectangle { height: 16; radius: 8; color: bar.c.primary; width: parent.width * Math.min(100, level.value) / 100 }
+                    Rectangle { height: 16; radius: Style.r(8); color: bar.c.primary; width: parent.width * Math.min(100, level.value) / 100 }
                 }
                 RoundButton { color: "transparent"; fg: bar.notchText; icon: "plus"; iconSize: 16; label: level.up; onClicked: level.plus() }
             }
@@ -1865,8 +1901,8 @@ Item {
                             Label { anchors.right: parent.right; text: modelData.value; size: 13; color: bar.notchTextVariant }
                         }
                         Rectangle {
-                            width: parent.width; height: 6; radius: 3; color: bar.notchTrack; clip: true
-                            Rectangle { height: 6; radius: 3; width: parent.width * Math.max(0, Math.min(100, modelData.p)) / 100; color: modelData.p > 85 ? bar.c.error : bar.c.primary }
+                            width: parent.width; height: 6; radius: Style.r(3); color: bar.notchTrack; clip: true
+                            Rectangle { height: 6; radius: Style.r(3); width: parent.width * Math.max(0, Math.min(100, modelData.p)) / 100; color: modelData.p > 85 ? bar.c.error : bar.c.primary }
                         }
                     }
                 }

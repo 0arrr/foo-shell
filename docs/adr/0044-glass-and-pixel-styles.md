@@ -1,0 +1,95 @@
+# 0044 — Estilos visuales: vidrio y pixel art, aparte de los colores
+
+- Estado: aceptada (pixel art a la espera de que se aprueben sus artboards; ver «Pendiente»)
+- Fecha: 2026-12-04
+
+## Contexto
+
+La persona pidió dos estilos nuevos para toda la UI, **liquid glass** y **pixel art**, que se puedan elegir y que cambien todo el escritorio de una vez, como hace Omarchy con sus temas (de Omarchy, ideas y nunca código). No había ninguna decisión anterior sobre esto, ni en el repo ni en las notas. El canvas de diseño ya tenía una versión «Liquid Glass» de cada artboard (`*Glass.dc.html`), con una paleta propia: fondo de degradados, texto blanco, desenfoque de 28 px y radios de 28 a 36. Del pixel art no había nada.
+
+La persona aprobó esta propuesta (2026-12-04):
+
+1. un eje nuevo, `theme.style`, aparte del color;
+2. artboards de pixel art en el canvas, para revisarlos antes de pasarlos a código;
+3. todos los módulos menos el greeter (SDDM) y el dibujo de los foodies.
+
+## Decisión
+
+- **`theme.style`: `material` (por defecto), `glass` o `pixel`.** Es una clave de la configuración (`ThemeStyle` en `foo-config`) y no es un tema de colores: los colores siguen saliendo de `theme.name` o del fondo de pantalla, así que «vidrio + Nord» o «pixel art + verde» valen. Un estilo que no existe es un error y no se guarda.
+- **Por terminal:**
+  - `foo theme style [list | material | glass | pixel | reset]`, con `--json` (`{"style": …}`; `list` da `{"styles": […], "current": …}`).
+  - `foo theme --json` suma el campo `style`. Solo se suma: el contrato no cambia.
+- **En Ajustes › Tema › Apariencia:** «Estilo», un control segmentado (Material · Vidrio · Pixel art) que corre `foo theme style`.
+- **En la UI**, un singleton nuevo, `shell/Style.qml`, que `shell.qml` alimenta con `theme.style`. Todo pasa por él:
+  - **Esquinas:** cada `radius` de la UI pasa por `Style.r(px)`. En pixel art da 0; en vidrio, ×1,25 (el artboard de vidrio usa 36 donde Material usa 28). Las orejas cóncavas del notch no se dibujan en pixel art.
+  - **Superficies translúcidas (vidrio):** `Theme.qml` les baja la opacidad a `surface` y a sus containers. La calcula color por color (`glassy`): es la más baja, desde 0,6, que deja el texto secundario (`dim`) y el acento con contraste ≥ 4,5:1 en el peor caso, con blanco puro detrás de una superficie oscura o negro puro detrás de una clara.
+    - Con los temas de foo da entre 0,72 y 0,86 en oscuro y entre 0,86 y 0,98 en claro.
+    - Los colores de texto, el acento y los containers de color quedan opacos.
+  - **Desenfoque de lo de atrás (vidrio):** lo hace niri. niri 26.04 implementa `ext-background-effect-v1` y Quickshell 0.3.2 lo expone como `BackgroundEffect.blurRegion`.
+    - Cada ventana de foo pide el desenfoque solo en sus paneles, con su radio: cápsulas, notch, franja y tarjeta de la barra; launcher; tarjetas de notificación; OSD; dock; barra de capturas; menú de energía; visor de fondos; bienvenida; polkit; ajustes (la ventana entera).
+    - La mitad del notch contra el borde de la pantalla se suma recta, para que sus esquinas no queden sin desenfoque.
+    - **La región se pone recién cuando el panel terminó de entrar.** Quickshell toma la posición del ítem en ese momento y no sigue las animaciones de entrada (`Translate`/`Scale`). En el niri anidado, con la región puesta desde el principio, quedaba corrida 12 a 30 px en el launcher, el menú de energía y las notificaciones. El OSD escondido no pide desenfoque.
+    - **`compositors/niri/foo-rules.kdl` apaga «xray»** en las capas de foo (`layer-rule { match namespace="^foo-"; background-effect { xray false } }`). Con xray, que es lo que niri hace por defecto, el desenfoque muestra solo el fondo de pantalla; así muestra también las ventanas que quedan detrás, como el artboard. No hace falta un bloque `blur {}`: lo probamos con y sin él y se ve igual.
+  - **Bordes y sombras:** el panel de afuera de cada módulo lleva `StyleEdge` y `StyleShadow`, y las sombras suaves se apagan en pixel art.
+    - `StyleEdge` dibuja, en vidrio, 1 px blanco al 32 % y un reflejo arriba; en pixel art, 2 px de `outline`.
+    - `StyleShadow` es la sombra dura del pixel art: la misma forma corrida 4 px, color `surfaceContainerLowest`, sin desenfoque.
+  - **Letra:** en pixel art, **Pixelify Sans** (OFL, de Google Fonts) si está instalada. Si no, `Fonts.qml` sigue con la de siempre y Ajustes lo avisa.
+  - **Íconos:** en pixel art, puntas y uniones rectas y sin suavizado.
+  - **Movimiento:** lo que entra usa `Motion.easeIn`. En vidrio es un rebote corto (`OutBack`, como el artboard); en pixel art, lineal.
+  - **Foco visible:**
+    - vidrio: 3 px del color del texto, que se ve sobre cualquier cosa;
+    - pixel art: 2 px del primario, sin redondeo;
+    - Material: igual que antes.
+    - Lo siguen los controles de Ajustes (`m3/Control`), el launcher, el dock, la barra de capturas, el menú de energía y el panel de agentes.
+- **Las hojas de prueba toman el estilo:**
+  - `FOO_STYLE=glass tools/<x>-sheet.sh …` corre cualquier hoja en ese estilo; `tools/style-sheets.sh <carpeta>` corre todas en los tres.
+  - En vidrio y pixel art dibujan detrás un fondo de mentira (`shell/SheetStyle.qml`), con una franja blanca para ver el peor caso del contraste.
+- **Pixel art en el canvas:** `MainPixel`, `LauncherPixel`, `TopbarPixel` y `SettingsPixel`, con los roles de `foo-green`, la grilla de 4 px, bordes de 2 px, sombra dura de 4 px, Pixelify Sans, barras segmentadas, lo seleccionado en `primary` y `steps(3)`.
+
+## Consecuencias
+
+- Un solo control cambia toda la UI y se combina con cualquier tema de colores. El cambio se ve en vivo, sin reiniciar nada.
+- **El vidrio en los temas claros es casi opaco** (0,86–0,98): con negro detrás, más transparencia deja el texto gris por debajo de 4,5:1. En los oscuros se nota mucho más.
+- Cinco temas que no son de foo (`nord`, `gruvbox`, `rose-pine`, `tokyo-night` y `catppuccin-mocha`) ya tienen el texto secundario por debajo de 4,5:1 **sin vidrio** (de 3,3 a 4,4 sobre `surface`). En vidrio esas superficies quedan opacas, así que no empeoran, pero el problema de esos temas sigue ahí.
+- Los menús contextuales (dock y launcher) no tienen su propia región de desenfoque: se desenfoca lo que queda debajo del panel que los contiene.
+- En pixel art, niri igual redondea las ventanas, porque `theme.radius` es aparte del estilo.
+- Mientras un panel entra animado no tiene desenfoque: aparece cuando termina de entrar (220 a 340 ms).
+- Un `radius` nuevo en la UI tiene que pasar por `Style.r()`. Si no, ese elemento queda redondo en pixel art.
+- El greeter (SDDM) y el dibujo de los foodies no cambian con el estilo.
+
+## Cómo se probó
+
+- `cargo test` de `foo-config`, `foo-cli` y `foo-i18n`:
+  - sin configuración, el estilo es `material`;
+  - `glass` y `pixel` se guardan;
+  - `neon` es un error y no se guarda;
+  - `get("theme.style")`, y el id de cada estilo, ida y vuelta por JSON;
+  - los catálogos y el módulo QML al día.
+- **En un niri anidado y aislado** (subagente `foo-screenshots`), con food, foo y foo-shell del worktree y una kitty detrás de los paneles.
+  - En vidrio, niri desenfoca lo que está detrás de las cápsulas, el notch, el launcher, el OSD, el dock y los ajustes; en Material, los mismos paneles son opacos.
+  - Ahí aparecieron los desfasajes de la región durante la entrada y el OSD escondido que seguía desenfocando, y se corrigieron.
+  - No hubo errores de QML en el log, tampoco al cambiar de estilo con el launcher abierto.
+  - Las capturas de cada módulo en los tres estilos están en `docs/media/styles/<estilo>/`. El menú de energía y el bloqueo salen de las hojas offscreen: el de la sesión muestra el usuario y la máquina de verdad, y niri no guarda capturas con la sesión bloqueada.
+- `niri validate` y `tools/check-niri.py` con la regla nueva.
+- Las seis hojas de prueba (menú de energía, launcher, barra, notificaciones y OSD, dock/capturas/bloqueo y ajustes), offscreen con `qml6`, en los tres estilos (`tools/style-sheets.sh`): 90 capturas por estilo, sin errores ni advertencias de QML.
+- **Contraste del vidrio:** una copia en Python de `glassy` sobre los 17 temas que vienen con foo, para los seis roles translúcidos, con blanco o negro puro detrás.
+  - Todos los temas de foo dan ≥ 4,6:1 para `dim` y para el acento.
+  - Los cinco temas de terceros quedan opacos, por lo de «Consecuencias».
+
+**No se probó:**
+- El desenfoque en la sesión real (solo en el niri anidado) y lo que cuesta en GPU sin «xray».
+- El bloqueo en vidrio dentro de niri (se ve con la hoja offscreen).
+- Pixelify Sans dibujada: no está instalada en la máquina de desarrollo y las capturas de pixel art usan Roboto.
+- La transición en vivo de un estilo a otro con la UI abierta.
+- Un monitor con escala fraccionaria (los bordes de 2 px y la grilla de 4 en pixel art pueden quedar borrosos).
+- Que la región siga bien cuando el launcher cambia de alto al cambiar de pestaña.
+
+## Pendiente
+
+- Que la persona apruebe los artboards de pixel art. Después, pasar al QML lo que tienen y la UI todavía no:
+  - esquinas escalonadas en los paneles grandes;
+  - barras y sliders segmentados;
+  - lo seleccionado en `primary`;
+  - el hundido al apretar;
+  - `steps()` en el movimiento.
+- Instalar Pixelify Sans con foo (el paquete o `fooos`).

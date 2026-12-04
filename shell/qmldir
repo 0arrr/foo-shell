@@ -4,5 +4,9 @@ FooClient 1.0 FooClient.qml
 AgentClient 1.0 AgentClient.qml
 singleton Tr 1.0 Tr.qml
 singleton Motion 1.0 Motion.qml
+singleton Style 1.0 Style.qml
+StyleEdge 1.0 StyleEdge.qml
+StyleShadow 1.0 StyleShadow.qml
+SheetStyle 1.0 SheetStyle.qml
 Icon 1.0 Icon.qml
 ContextMenu 1.0 ContextMenu.qml

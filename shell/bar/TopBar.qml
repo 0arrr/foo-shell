@@ -6,6 +6,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import "../tray"
+import "../"
 
 PanelWindow {
     id: win
@@ -43,6 +44,23 @@ PanelWindow {
         Region { item: content.rightItem }
         Region { item: content.notchItem }
     }
+    // En vidrio (`theme.style`), niri desenfoca lo que queda detrás de las cápsulas, el notch y la franja.
+    Variants {
+        id: capsuleBlur
+        model: Style.glass ? content.capsules : []
+        Region {
+            required property var modelData
+            item: modelData
+            radius: modelData.radius
+        }
+    }
+    BackgroundEffect.blurRegion: Region {
+        regions: Style.glass ? capsuleBlur.instances.concat([stripBlur, notchBlur, notchEdgeBlur, panelBlur]) : []
+    }
+    Region { id: stripBlur; item: content.stripItem.visible ? content.stripItem : null }
+    Region { id: notchBlur; item: content.notchBodyItem.color.a > 0 ? content.notchBodyItem : null; radius: content.notchBodyItem.radiusOut }
+    Region { id: notchEdgeBlur; item: content.notchBodyItem.color.a > 0 ? content.notchEdgeItem : null }
+    Region { id: panelBlur; item: content.panelCardItem.visible && content.panelCardItem.color.a > 0 ? content.panelCardItem : null; radius: content.panelCardItem.radius }
 
     TopBarContent {
         id: content

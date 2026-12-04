@@ -19,7 +19,7 @@ out="$(cd "$out" && pwd)"
 qml="$(command -v qml6 || echo /usr/lib/qt6/bin/qml)"
 
 for state in "${states[@]}"; do
-    QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 timeout 60 "$qml" "$root/shell/notifications/notify-sheet.qml" -- \
+    QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 timeout 60 "$qml" "$root/shell/notifications/notify-sheet.qml" -- "--STYLE=${FOO_STYLE:-material}" \
         "--NOTIFY_OUT=$out/notify-$state.png" "--NOTIFY_STATE=$state" "--NOTIFY_LANG=$lang" "--NOTIFY_ROOT=$root" "--NOTIFY_IMAGE=${NOTIFY_IMAGE:-}" \
         2>&1 | grep -E 'NOTIFY_DONE|rror|arning' || true
 done

@@ -24,7 +24,7 @@ Item {
     Control {
         id: minusBtn
         c: root.c
-        radius: 16
+        radius: Style.r(16)
         width: 32; height: 32
         accessibleName: Tr.t("settings-less")
         onClicked: root.minus()
@@ -38,13 +38,13 @@ Item {
         anchors.rightMargin: 10
         anchors.verticalCenter: parent.verticalCenter
         height: 16
-        radius: 8
+        radius: Style.r(8)
         color: root.a.sc
         clip: true
         Rectangle {
             width: Math.max(0, Math.min(1, root.fraction)) * parent.width
             height: 16
-            radius: 8
+            radius: Style.r(8)
             color: root.a.p
         }
         MouseArea {
@@ -59,7 +59,7 @@ Item {
     Control {
         id: plusBtn
         c: root.c
-        radius: 16
+        radius: Style.r(16)
         anchors.right: value.left
         anchors.rightMargin: 10
         width: 32; height: 32

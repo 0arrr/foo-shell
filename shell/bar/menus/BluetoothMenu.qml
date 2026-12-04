@@ -164,7 +164,7 @@ MenuPopup {
         Rectangle {
             width: parent.width
             height: 32
-            radius: 8
+            radius: Style.r(8)
             color: menu.palette_.surface
             border.width: 1
             border.color: pin.activeFocus ? menu.palette_.accent : "transparent"

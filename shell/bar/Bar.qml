@@ -183,7 +183,7 @@ PanelWindow {
     component LauncherButton: Rectangle {
         implicitWidth: 26
         implicitHeight: 26
-        radius: 13
+        radius: Style.r(13)
         color: bar.foo.launcherOpen ? bar.accent : "transparent"
 
         Icon {
@@ -212,7 +212,7 @@ PanelWindow {
         readonly property real maxWidth: vertical ? Math.max(26, bar.thickness - 14) : 150
         implicitHeight: 26
         implicitWidth: vertical ? maxWidth : Math.min(maxWidth, Math.max(26, natural.implicitWidth + 16))
-        radius: 13
+        radius: Style.r(13)
         color: current ? bar.accent : "transparent"
 
         // Medida del nombre completo, para saber si entra.
@@ -347,7 +347,7 @@ PanelWindow {
         Rectangle {
             id: clockBody
             anchors.fill: parent
-            radius: height / 2
+            radius: Style.r(height / 2)
             color: bar.accent
 
             Text {
@@ -472,7 +472,7 @@ PanelWindow {
         implicitHeight: bar.horizontal ? 24 : status.implicitWidth + 24
         Rectangle {
             anchors.fill: parent
-            radius: 12
+            radius: Style.r(12)
             color: bar.foo.connected ? bar.accent : bar.danger
             Text {
                 id: status

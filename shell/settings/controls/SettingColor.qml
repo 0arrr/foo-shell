@@ -22,7 +22,7 @@ SettingRow {
         Rectangle {
             width: 28
             height: 28
-            radius: 14
+            radius: Style.r(14)
             color: root.shownColor
             border.width: 1
             border.color: root.palette_.dim
@@ -30,7 +30,7 @@ SettingRow {
         Rectangle {
             width: 110
             height: 30
-            radius: 8
+            radius: Style.r(8)
             color: root.palette_.surface
             border.width: input.activeFocus ? 1 : 0
             border.color: root.palette_.accent

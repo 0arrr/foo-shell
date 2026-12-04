@@ -58,6 +58,11 @@ Scope {
             WlrLayershell.namespace: "foo-polkit"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+            // En vidrio (`theme.style`), niri desenfoca lo que queda detrás de la tarjeta.
+            BackgroundEffect.blurRegion: Region {
+                item: Style.glass && win.reveal >= 1 ? card : null
+                radius: card.radius
+            }
 
             function submit() {
                 if (!root.flow || !root.flow.isResponseRequired) return;
@@ -102,10 +107,13 @@ Scope {
                 LayoutMirroring.enabled: Tr.rtl
                 LayoutMirroring.childrenInherit: true
                 id: card
+                // El borde y la sombra del estilo (`theme.style`, Style.qml).
+                StyleEdge { c: root.palette_ }
+                StyleShadow { c: root.palette_ }
                 anchors.centerIn: parent
                 width: Math.min(440, parent.width - 40)
                 height: column.implicitHeight + 36
-                radius: 16
+                radius: Style.r(16)
                 color: root.palette_.base
                 border.width: 1
                 border.color: root.palette_.accent
@@ -165,7 +173,7 @@ Scope {
                     Rectangle {
                         width: parent.width
                         height: 40
-                        radius: 10
+                        radius: Style.r(10)
                         color: root.palette_.surface
                         border.width: 1
                         border.color: input.activeFocus ? root.palette_.accent : "transparent"
@@ -222,7 +230,7 @@ Scope {
                                 required property var modelData
                                 width: 96
                                 height: 34
-                                radius: 10
+                                radius: Style.r(10)
                                 color: modelData.primary ? root.palette_.accent : root.palette_.surface
                                 opacity: modelData.primary && !(root.flow && root.flow.isResponseRequired) ? 0.5 : 1
 

@@ -35,6 +35,26 @@ Vienen:
 - `foo-green` (**por defecto**, [ADR 0024](adr/0024-green-by-default.md)) y `foo-green-light`: Material 3 verde, de la semilla `#4caf50` con el esquema tonal-spot de `matugen`.
 - `catppuccin-mocha`, `nord`, `gruvbox`, `tokyo-night` y `rose-pine`.
 
+## Estilos: Material, vidrio y pixel art
+
+Aparte de los colores, toda la UI (la barra y sus paneles, el lanzador, las notificaciones y el OSD, los ajustes, el menú de energía, el dock, las capturas, el bloqueo, el visor de fondos, la bienvenida y polkit) cambia de **estilo** de una vez. Decisión: [ADR 0044](adr/0044-glass-and-pixel-styles.md).
+
+```
+foo theme style                 el estilo en uso (--json para scripts)
+foo theme style list            los tres; * marca el actual
+foo theme style glass           vidrio
+foo theme style pixel           pixel art
+foo theme style reset           vuelve a Material
+```
+
+O en Ajustes › Tema › Apariencia › Estilo. Se combina con cualquier tema de colores.
+
+- **Material** (por defecto): el del diseño.
+- **Vidrio**: los paneles son translúcidos y niri desenfoca lo que queda detrás (hace falta niri 26.04 o más nuevo). Tienen un borde fino con brillo y las esquinas un poco más redondas, y lo que entra lo hace con un rebote corto. La transparencia se calcula para que el texto se lea siempre (contraste ≥ 4,5:1 aunque atrás haya blanco puro), así que con un tema claro el vidrio es casi opaco.
+- **Pixel art**: esquinas rectas, bordes de 2 px, sombras duras sin desenfoque, íconos sin suavizar y la letra **Pixelify Sans** (si no está instalada se usa la de siempre y Ajustes lo avisa; foo todavía no la instala).
+
+El greeter (SDDM) y los foodies no cambian con el estilo.
+
 ## Colores desde el fondo de pantalla
 
 `foo theme auto on` saca los seis colores de la imagen del fondo (con `matugen`) en vez de un tema con nombre, como hace Taurus. Cada vez que cambia el fondo (`foo wallpaper set`, `next`...) los colores cambian solos. Hace falta [`matugen`](https://github.com/InioX/matugen) y un fondo elegido ([wallpaper.md](wallpaper.md)).
@@ -103,7 +123,7 @@ Los colores son `#rrggbb` (o `#rgb`). El nombre del archivo es el nombre del tem
 
 ## Qué no cubre
 
-Los foodies y la carátula de la música tienen sus propios colores. Nada cambia el redondeo ni la transparencia. La tipografía no es parte de un tema: se elige aparte (abajo), una para la UI y otra monoespaciada para terminales y código.
+Los foodies y la carátula de la música tienen sus propios colores. El redondeo y la transparencia los cambia el [estilo](#estilos-material-vidrio-y-pixel-art), no el tema. La tipografía no es parte de un tema: se elige aparte (abajo), una para la UI y otra monoespaciada para terminales y código.
 
 ## Tipografía
 

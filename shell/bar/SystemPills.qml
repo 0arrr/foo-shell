@@ -173,7 +173,7 @@ Item {
         implicitHeight: 24
         implicitWidth: content.implicitWidth + (showText ? 20 : 14)
         width: root.vertical ? 24 : implicitWidth
-        radius: 12
+        radius: Style.r(12)
         color: info.bg
 
         // La carátula de fondo, recortada con las esquinas de la pastilla.

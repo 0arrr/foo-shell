@@ -40,7 +40,7 @@ Item {
         y: header.height + 4
         width: parent.width
         height: root.barHeight
-        radius: height / 2
+        radius: Style.r(height / 2)
         color: root.palette_.surface
         Rectangle {
             width: parent.width * Math.max(0, Math.min(100, root.percent)) / 100

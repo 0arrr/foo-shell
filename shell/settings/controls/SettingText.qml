@@ -32,7 +32,7 @@ SettingRow {
     Rectangle {
         width: root.fieldWidth
         height: 30
-        radius: 8
+        radius: Style.r(8)
         color: root.palette_.surface
         border.width: input.activeFocus ? 1 : 0
         border.color: root.palette_.accent

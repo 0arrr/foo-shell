@@ -2,6 +2,7 @@
 // 0·16 (0·14 en las herramientas), radio 18, 13/500, con borde opcional. Al pasar el mouse, 15 % más
 // claro (como el `brightness(1.15)` del diseño).
 import QtQuick
+import "../../"
 
 Control {
     id: root
@@ -14,7 +15,7 @@ Control {
     property color borderColor: "transparent"
     property real fontSize: small ? 13 : 14
 
-    radius: height / 2
+    radius: Style.r(height / 2)
     height: small ? 36 : 40
     width: label.implicitWidth + hpad * 2
     accessibleName: text

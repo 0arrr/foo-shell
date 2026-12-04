@@ -17,7 +17,7 @@ out="$(cd "$out" && pwd)"
 qml="$(command -v qml6 || echo /usr/lib/qt6/bin/qml)"
 
 for page in "${pages[@]}"; do
-    QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 timeout 60 "$qml" "$root/shell/settings/settings-sheet.qml" -- \
+    QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 timeout 60 "$qml" "$root/shell/settings/settings-sheet.qml" -- "--STYLE=${FOO_STYLE:-material}" \
         "--SETTINGS_OUT=$out/settings-$page.png" "--SETTINGS_PAGE=$page" "--SETTINGS_LANG=$lang" \
         "--SETTINGS_HEIGHT=${SETTINGS_HEIGHT:-800}" 2>&1 | grep -E 'SETTINGS_DONE|rror|arning' || true
 done

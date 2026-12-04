@@ -179,7 +179,7 @@ Column {
             id: desk
             width: parent.width
             height: 96
-            radius: 16
+            radius: Style.r(16)
             color: page.s.c.desk
             clip: true
             Rectangle {
@@ -216,8 +216,8 @@ Column {
                     height: 32
                     width: notchRow.implicitWidth + 28
                     color: page.s.c.notch
-                    bottomLeftRadius: 16
-                    bottomRightRadius: 16
+                    bottomLeftRadius: Style.r(16)
+                    bottomRightRadius: Style.r(16)
                     Ear { anchors.right: parent.left; color: page.s.c.notch; mirrored: false }
                     Ear { anchors.left: parent.right; color: page.s.c.notch; mirrored: true }
                     Row {
@@ -281,7 +281,7 @@ Column {
                     readonly property real natural: groupsColumn.implicitHeight + 24
                     width: (columnsRow.width - 24) / 3
                     height: columnsRow.tallest
-                    radius: 20
+                    radius: Style.r(20)
                     color: page.s.c.low
                     Column {
                         id: groupsColumn
@@ -296,7 +296,7 @@ Column {
                                 required property var modelData
                                 width: groupsColumn.width
                                 height: chipFlow.implicitHeight + 12
-                                DashedRect { anchors.fill: parent; radius: 16; strokeColor: page.s.c.outlineVariant }
+                                DashedRect { anchors.fill: parent; radius: Style.r(16); strokeColor: page.s.c.outlineVariant }
                                 Flow {
                                     id: chipFlow
                                     x: 6; y: 6
@@ -419,7 +419,7 @@ Column {
                     required property var modelData
                     readonly property bool on: page.styles[page.tab] === modelData[0]
                     c: page.s.c
-                    radius: 20
+                    radius: Style.r(20)
                     width: (optionsRow.width - 24) / 3
                     height: optionColumn.implicitHeight + 32
                     accessibleName: Tr.t(modelData[1])
@@ -432,7 +432,7 @@ Column {
                     }
                     Rectangle {
                         anchors.fill: parent
-                        radius: 20
+                        radius: Style.r(20)
                         color: option.hovered ? Qt.lighter(page.s.c.low, 1.15) : page.s.c.low
                         border.width: 2
                         border.color: option.on ? page.s.a.p : "transparent"
@@ -444,7 +444,7 @@ Column {
                         spacing: 12
                         Rectangle {
                             height: 30
-                            radius: 15
+                            radius: Style.r(15)
                             color: page.s.c.pill
                             width: optionParts.implicitWidth + 20
                             Row {

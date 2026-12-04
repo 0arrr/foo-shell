@@ -34,10 +34,18 @@ PanelWindow {
     WlrLayershell.namespace: "foo-osd"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+    // En vidrio (`theme.style`), niri desenfoca lo que queda detrás del panel.
+    BackgroundEffect.blurRegion: Region {
+        item: Style.glass && osdContent.blurReady ? osdContent.blurPanel : null
+        radius: Style.r(28)
+    }
+
     // Una región vacía: ningún clic llega acá, todos pasan a lo que esté debajo.
     mask: Region {}
 
     OsdContent {
+        id: osdContent
         anchors.fill: parent
         osd: win.osd
         palette_: win.palette_

@@ -763,7 +763,7 @@ cli-skills-some-failed = not all the skills could be linked
 
 ## Themes (`foo theme`)
 
-cli-theme-usage = usage: foo theme [list | set <name> | color <color> <#rrggbb|reset> | auto [on|off] | mode dark|light|auto | font [<family>|reset] | mono-font [list|<family>|reset] | radius [<px>] | export | color-scheme | reset]
+cli-theme-usage = usage: foo theme [list | set <name> | color <color> <#rrggbb|reset> | auto [on|off] | mode dark|light|auto | font [<family>|reset] | mono-font [list|<family>|reset] | style [list|material|glass|pixel] | radius [<px>] | export | color-scheme | reset]
 cli-theme-color-invalid = «{ $key }» is not a color (there are: { $keys })
 cli-theme-export-unchanged = no changes: the files already had these colors
 cli-theme-export-written = wrote { $file }
@@ -779,6 +779,11 @@ cli-theme-mono-font-unset = not chosen: each app keeps its own
 cli-theme-overridden = (overridden)
 cli-theme-fallback = using foo's theme because: { $error }
 cli-theme-custom = (custom)
+cli-theme-style = style { $style }
+cli-theme-style-material = Material 3, the design's
+cli-theme-style-glass = glass: translucent panels with what's behind them blurred
+cli-theme-style-pixel = pixel art: square corners, hard edges and a pixel font
+cli-theme-style-invalid = “{ $value }” is not a style (there are: { $styles })
 
 ## Wallpaper (`foo wallpaper`)
 

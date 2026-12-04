@@ -63,7 +63,7 @@ Column {
             id: box
             width: parent.width
             height: 230
-            radius: 16
+            radius: Style.r(16)
             color: page.s.c.low
             // Escala y corrimiento para que entren todos, centrados, con 20 px de separación entre vecinos.
             readonly property var layout: {
@@ -92,7 +92,7 @@ Column {
                     readonly property bool on: modelData.enabled !== false
                     readonly property bool chosen: index === page.selected
                     c: page.s.c
-                    radius: 12
+                    radius: Style.r(12)
                     x: dragArea.drag.active ? x : geo.x
                     y: dragArea.drag.active ? y : geo.y
                     width: geo.w
@@ -103,7 +103,7 @@ Column {
                     onClicked: page.selected = index
                     Rectangle {
                         anchors.fill: parent
-                        radius: 12
+                        radius: Style.r(12)
                         color: !monitor.on ? page.s.c.low : (monitor.chosen ? page.s.a.pc : page.s.c.high)
                         border.width: 2
                         border.color: monitor.chosen ? page.s.a.p : page.s.c.outlineVariant

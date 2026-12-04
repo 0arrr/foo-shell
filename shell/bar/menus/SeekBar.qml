@@ -59,13 +59,13 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
             height: 6
-            radius: 3
+            radius: Style.r(3)
             color: root.palette_.surface
 
             Rectangle {
                 width: track.width * root.ratio
                 height: parent.height
-                radius: 3
+                radius: Style.r(3)
                 color: root.seekable ? root.palette_.accent : root.palette_.dim
             }
             Rectangle {
@@ -74,7 +74,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 12
                 height: 12
-                radius: 6
+                radius: Style.r(6)
                 color: root.palette_.text
             }
         }

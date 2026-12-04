@@ -2,6 +2,7 @@
 // el teclado (Tab llega, Espacio o Enter lo activan) y el anillo de foco del diseño (2 px del color
 // secundario, 2 px afuera). El que lo usa pone el dibujo adentro y escucha `clicked`.
 import QtQuick
+import "../../"
 
 Item {
     id: root
@@ -36,10 +37,11 @@ Item {
     Rectangle {
         anchors.fill: parent
         anchors.margins: -4
-        radius: root.radius + 4
+        radius: Style.pixel ? 0 : root.radius + 4
         color: "transparent"
-        border.width: 2
-        border.color: root.c.secondary || "#ccc2dc"   // i18n: no (color)
+        // El ancho y el color dependen de `theme.style` (Style.qml).
+        border.width: Style.focusWidth
+        border.color: Style.focusColor(root.c)
         visible: root.focusVisible
         z: 10
     }

@@ -29,9 +29,42 @@ QtObject {
         cyan_container: "#0f4c5c", on_cyan_container: "#b8eaff",
         olive_container: "#4c4c1f", on_olive_container: "#e6e6a8", success: "#b7f397"
     })
-    function pick(key) {
+    function raw(key) {
         const c = palette && palette.colors ? palette.colors : null;
         return c && c[key] ? c[key] : fallback[key];
+    }
+    // En el estilo vidrio (`theme.style`, Style.qml) las superficies son translúcidas: lo de atrás se ve
+    // desenfocado. Los colores de texto, el acento y los containers de color quedan opacos.
+    readonly property var translucent: ["base", "surface", "surface_container_lowest", "surface_container_low",
+        "surface_container", "surface_container_highest"]   // i18n: no (claves)
+    function pick(key) {
+        const c = raw(key);
+        return translucent.indexOf(key) >= 0 && Style.glass ? glassy(c) : c;
+    }
+
+    // ---- la opacidad del vidrio, para que el texto se siga leyendo ----
+    // La luminancia relativa de WCAG y el contraste entre dos colores.
+    function lum(k) {
+        const f = v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        return 0.2126 * f(k.r) + 0.7152 * f(k.g) + 0.0722 * f(k.b);
+    }
+    function contrast(a, b) {
+        const la = lum(a), lb = lum(b);
+        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    }
+    // El color de una superficie del tema translúcida sobre lo peor que puede tener atrás: blanco puro si
+    // la superficie es oscura, negro puro si es clara. Se busca la opacidad más baja (desde 0,6) con la
+    // que el texto secundario (`dim`) y el acento siguen con contraste ≥ 4,5:1 sobre esa mezcla.
+    function glassy(color) {
+        const k = Qt.color(color), dim = Qt.color(raw("dim")), accent = Qt.color(raw("accent"));
+        const worst = lum(k) < 0.18 ? 1 : 0;
+        const over = a => Qt.rgba(k.r * a + worst * (1 - a), k.g * a + worst * (1 - a), k.b * a + worst * (1 - a), 1);
+        const ok = a => contrast(dim, over(a)) >= 4.6 && contrast(accent, over(a)) >= 4.6;
+        let alpha = 1;
+        for (let a = 0.6; a < 1; a += 0.02) {
+            if (ok(a)) { alpha = a; break; }
+        }
+        return Qt.rgba(k.r, k.g, k.b, alpha);
     }
 
     readonly property color base: pick("base")

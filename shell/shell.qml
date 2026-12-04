@@ -47,6 +47,14 @@ ShellRoot {
         value: (client.config.theme && client.config.theme.font) || "Roboto Flex"
     }
 
+    // El estilo visual de toda la UI (`theme.style`: material, glass o pixel): se copia al singleton
+    // `Style` (docs/adr/0044-glass-and-pixel-styles.md).
+    Binding {
+        target: Style
+        property: "kind"
+        value: (client.config.theme && client.config.theme.style) || "material"
+    }
+
     // El idioma de toda la UI (`language`): se copia al singleton `Tr`.
     Binding {
         target: Tr

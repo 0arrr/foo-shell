@@ -21,7 +21,7 @@ Rectangle {
     readonly property bool hasDefault: (item.actions || []).some(a => a.key === "default")
 
     implicitHeight: Math.max(36, texts.implicitHeight) + 24
-    radius: 16
+    radius: Style.r(16)
     color: palette_.surfaceContainer
     Accessible.role: Accessible.ListItem
     Accessible.name: (item.app || "") + ": " + (item.summary || "")
@@ -41,7 +41,7 @@ Rectangle {
         palette_: card.palette_
         iconPath: card.iconPath
         size: 36
-        radius: 12
+        radius: Style.r(12)
         letterSize: 15
     }
 

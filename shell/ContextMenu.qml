@@ -7,6 +7,8 @@ import QtQuick.Effects
 
 Item {
     id: menu
+    // El panel de afuera: la ventana le pide a niri el desenfoque de lo de atrás (vidrio).
+    readonly property Item blurPanel: card
 
     // Los colores del tema (`Theme.colors`).
     required property var palette_
@@ -24,6 +26,7 @@ Item {
     HoverHandler { id: hover }
 
     RectangularShadow {
+        visible: !Style.pixel   // en pixel art, la sombra dura (StyleShadow)
         anchors.fill: card
         radius: card.radius
         offset.y: 2
@@ -32,8 +35,11 @@ Item {
     }
     Rectangle {
         id: card
+        // El borde y la sombra del estilo (`theme.style`, Style.qml).
+        StyleEdge { c: menu.palette_ }
+        StyleShadow { c: menu.palette_ }
         anchors.fill: parent
-        radius: 4
+        radius: Style.r(4)
         color: menu.palette_.surfaceContainer
     }
 

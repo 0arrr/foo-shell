@@ -2,6 +2,7 @@
 // sombra; el texto (14) y dos botones de texto en inversePrimary.
 import QtQuick
 import QtQuick.Effects
+import "../../"
 
 Item {
     id: root
@@ -18,7 +19,7 @@ Item {
     Rectangle {
         id: body
         anchors.fill: parent
-        radius: 12
+        radius: Style.r(12)
         color: root.c.inverse
         layer.enabled: true
         layer.effect: MultiEffect {

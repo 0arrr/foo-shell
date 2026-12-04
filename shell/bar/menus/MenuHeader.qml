@@ -36,7 +36,7 @@ Item {
         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
         width: 40
         height: 22
-        radius: 11
+        radius: Style.r(11)
         color: root.on ? root.palette_.accent : root.palette_.surface
 
         Rectangle {
@@ -44,7 +44,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: 16
             height: 16
-            radius: 8
+            radius: Style.r(8)
             color: root.on ? root.palette_.base : root.palette_.dim
             Behavior on x { NumberAnimation { duration: 120 } }
         }

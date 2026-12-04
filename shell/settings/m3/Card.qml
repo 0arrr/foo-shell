@@ -2,6 +2,7 @@
 // relleno 8 arriba y abajo, título 16/500 con relleno 12·20·6. Con `padded`: relleno 20 y separación
 // `spacing` (las tarjetas de Disposición, Colores, Fondo y las de la barra).
 import QtQuick
+import "../../"
 
 Rectangle {
     id: root
@@ -13,7 +14,7 @@ Rectangle {
     default property alias content: column.data
 
     width: parent ? parent.width : 0
-    radius: 24
+    radius: Style.r(24)
     color: c.card
     implicitHeight: column.implicitHeight + (padded ? 40 : 8 + bottomPad)
 

@@ -16,6 +16,8 @@ import "../"
 
 Item {
     id: card
+    // El panel de afuera: la ventana le pide a niri el desenfoque de lo de atrás (vidrio).
+    readonly property Item blurPanel: body
 
     required property var item          // la notificación (docs/notifications.md)
     required property var palette_
@@ -41,6 +43,7 @@ Item {
     Accessible.name: (item.app || "") + ": " + (item.summary || "")
 
     RectangularShadow {
+        visible: !Style.pixel   // en pixel art, la sombra dura (StyleShadow)
         anchors.fill: body
         radius: body.radius
         offset.y: 8
@@ -50,8 +53,11 @@ Item {
 
     Rectangle {
         id: body
+        // El borde y la sombra del estilo (`theme.style`, Style.qml).
+        StyleEdge { c: card.palette_ }
+        StyleShadow { c: card.palette_ }
         anchors.fill: parent
-        radius: 24
+        radius: Style.r(24)
         color: card.c.surfaceContainerHigh
     }
 
@@ -81,7 +87,7 @@ Item {
                 palette_: card.c
                 iconPath: card.iconPath
                 size: 40
-                radius: 14
+                radius: Style.r(14)
                 letterSize: 16
             }
 
@@ -151,13 +157,13 @@ Item {
             visible: card.hasProgress
             width: parent.width
             height: 6
-            radius: 3
+            radius: Style.r(3)
             color: card.c.surfaceContainerHighest
             clip: true
             Rectangle {
                 width: parent.width * card.progress / 100
                 height: 6
-                radius: 3
+                radius: Style.r(3)
                 color: card.c.primary
                 Behavior on width { NumberAnimation { duration: Motion.enabled ? 150 : 0 } }
             }

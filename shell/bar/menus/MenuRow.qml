@@ -19,7 +19,7 @@ Rectangle {
 
     width: parent ? parent.width : 0
     height: 32
-    radius: 8
+    radius: Style.r(8)
     color: area.containsMouse ? palette_.surface : "transparent"
     opacity: busy ? 0.6 : 1
 
