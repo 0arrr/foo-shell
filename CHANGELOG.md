@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+## 0.5.1 — 2026-12-04
+
+- **Una sola ventana en niri va centrada en el medio de la pantalla.** Con `always-center-single-column` en el layout de foo (niri 26.04): si hay una sola ventana en una workspace, esta queda centrada en el medio al abrirla o enfocarla; con varias columnas no cambia nada. Probado con `niri validate` y `tools/check-niri.py`. [ADR 0041](docs/adr/0041-single-window-centered.md).
+
 ## 0.5.0 — 2026-12-03
 
 - **Luces RGB en Ajustes.** Una página nueva, «RGB» (con las extra, `settings.extra_pages`), detecta los componentes con luces de la máquina y deja cambiarles el modo, el color y el brillo: placa madre, RAM, placa de video, ventiladores y AIO, tiras, teclados y mouses que reconoce **OpenRGB**, y los LEDs multicolor del kernel (el teclado de muchas notebooks). Lo que OpenRGB no maneja (o si no está instalado) aparece igual, detectado por USB, con el motivo y un botón para instalar OpenRGB. Lo elegido se guarda en `~/.config/foo/rgb.json` y `food` lo vuelve a poner al arrancar. Con OpenRGB instalado, `food` deja corriendo su servidor: cada cambio es inmediato (sin él, 25 s en una máquina con RAM RGB). También por terminal: `foo rgb`, `foo rgb set <id> --mode … --color RRGGBB --brightness 0-100`, `foo rgb apply` y `foo rgb forget`. Probado con OpenRGB 1.1 de verdad: lista la RAM, el hub Corsair y la placa ASRock, y cambió el color de un módulo de RAM; no se probó el servidor manejado por `food` en una sesión real ni cambiar la placa o los ventiladores. [ADR 0040](docs/adr/0040-rgb-lighting.md).

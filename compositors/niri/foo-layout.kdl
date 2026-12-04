@@ -5,6 +5,8 @@ layout {
     // La misma que escribe `foo theme export` (NIRI_GAPS en crates/foo-config/src/export.rs).
     gaps 8
     center-focused-column "never"
+    // Una sola ventana en una workspace va centrada en el medio de la pantalla; con varias, no.
+    always-center-single-column
     preset-column-widths {
         proportion 0.33333
         proportion 0.5
