@@ -11,23 +11,21 @@ QtObject {
     property string requested: "Roboto Flex"
     // Las familias instaladas (se lee una vez).
     readonly property var installed: Qt.fontFamilies()
-    // La de todos los textos (en pixel art también; la de píxeles va solo en los grandes: `face`).
+
+    // ---- pixel art (`theme.style` = pixel; ADR 0045) ----
+    // Pixelify Sans, en toda la UI cuando el estilo es pixel (también el texto chico: se pidió que la
+    // barra, el launcher y todos los módulos la usen). Sin ligaduras, y el peso sale de sus estilos.
+    readonly property bool pixelReady: Style.pixel && installed.indexOf(Style.pixelFamily) !== -1
+    // La de todos los textos: la de píxeles en pixel art; si no, la elegida (Roboto Flex por defecto).
     readonly property string family: {
+        if (pixelReady) return Style.pixelFamily;
         for (const name of [requested, "Roboto Flex", "Roboto"]) {
             if (installed.indexOf(name) !== -1) return name;
         }
         return "sans-serif";
     }
-
-    // ---- pixel art (`theme.style` = pixel; ADR 0045) ----
-    // Pixelify Sans va solo en los títulos y los números grandes (desde `titleSize` px): en chico sus
-    // dígitos se confunden (el 2 y el 5 parecen 8, la C parece O). El resto sigue con `family`.
-    // Un texto que puede ser grande pide la letra por tamaño: `family: Fonts.face(px)`, y pasa el mismo
-    // tamaño a `weight`, `style`, `strong`, `strongStyle` y `features`.
-    readonly property int titleSize: 20
-    readonly property bool pixelReady: Style.pixel && installed.indexOf(Style.pixelFamily) !== -1
-    function pixelAt(px) { return pixelReady && px >= titleSize; }
-    function face(px) { return pixelAt(px) ? Style.pixelFamily : family; }
+    function pixelAt(px) { return pixelReady; }
+    function face(px) { return family; }
     // Sin ligaduras en la de pixel art: su «fi» es un solo dibujo que parece una «Ä».
     function features(px) { return pixelAt(px) ? ({ "liga": 0, "clig": 0 }) : ({}); }   // i18n: no (etiquetas OpenType)
 

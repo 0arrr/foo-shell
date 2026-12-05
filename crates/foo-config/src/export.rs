@@ -1138,6 +1138,14 @@ mod tests {
             assert!(kitty.contains(&format!("\ncolor{i} {color}\n")), "color{i}");
         }
         assert!(kitty.contains("include foo-theme.conf"), "dice cómo se incluye");
+        assert!(
+            kitty.contains("window_padding_width 8\n")
+                && kitty.contains("adjust_line_height 110%\n")
+                && kitty.contains("cursor_trail 5\n")
+                && kitty.contains("cursor_trail_decay 0.1 0.4\n")
+                && kitty.contains("cursor_trail_start_threshold 2\n"),
+            "aire, alto de línea y estela del cursor: {kitty}"
+        );
         let foot = foot_ini(&c);
         assert!(foot.contains("[colors]\nforeground=e6e0e9\nbackground=141218\n"), "{foot}");
         assert!(foot.contains("regular0=") && foot.contains("bright7=") && foot.contains("urls=d0bcff"));

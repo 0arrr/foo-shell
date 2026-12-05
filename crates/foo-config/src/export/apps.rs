@@ -297,8 +297,9 @@ pub fn qt_conf(colors: &Colors, qt6: bool) -> String {
 }
 
 /// `~/.config/kitty/foo-theme.conf`: los colores de kitty y, si `mono_font` no está vacía, su tipografía
-/// (`font_family`; el tamaño `font_size` y los pesos quedan como los tenga tu `kitty.conf`). El archivo lo
-/// incluye `kitty.conf` (`include foo-theme.conf`).
+/// (`font_family`; el tamaño `font_size` y los pesos quedan como los tenga tu `kitty.conf`). También deja
+/// aire alrededor del texto, más alto de línea y la estela del cursor (smear); todo se puede pisar en
+/// `kitty.conf` después del `include`. El archivo lo incluye `kitty.conf` (`include foo-theme.conf`).
 pub fn kitty_conf(colors: &Colors, mono_font: &str) -> String {
     let c = full(colors);
     let r = &c.roles;
@@ -309,6 +310,12 @@ pub fn kitty_conf(colors: &Colors, mono_font: &str) -> String {
     if !mono_font.is_empty() {
         out.push_str(&format!("font_family {mono_font}\n"));
     }
+    // Aire y estela del cursor (smear, como smear-cursor.nvim). Van antes de los colores y se pueden
+    // pisar en kitty.conf.
+    out.push_str(
+        "window_padding_width 8\nadjust_line_height 110%\n\
+         cursor_trail 5\ncursor_trail_decay 0.1 0.4\ncursor_trail_start_threshold 2\n",
+    );
     let rows = [
         ("foreground", &c.text),
         ("background", &c.base),
