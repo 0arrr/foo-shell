@@ -463,7 +463,7 @@ checksum = "d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2"
 
 [[package]]
 name = "foo-agent"
-version = "0.7.2"
+version = "0.8.0"
 dependencies = [
  "foo-i18n",
  "serde",
@@ -472,7 +472,7 @@ dependencies = [
 
 [[package]]
 name = "foo-apps"
-version = "0.7.2"
+version = "0.8.0"
 dependencies = [
  "foo-i18n",
  "serde",
@@ -481,7 +481,7 @@ dependencies = [
 
 [[package]]
 name = "foo-cli"
-version = "0.7.2"
+version = "0.8.0"
 dependencies = [
  "foo-agent",
  "foo-apps",
@@ -496,7 +496,7 @@ dependencies = [
 
 [[package]]
 name = "foo-compositor"
-version = "0.7.2"
+version = "0.8.0"
 dependencies = [
  "foo-i18n",
  "serde",
@@ -505,7 +505,7 @@ dependencies = [
 
 [[package]]
 name = "foo-config"
-version = "0.7.2"
+version = "0.8.0"
 dependencies = [
  "foo-i18n",
  "serde",
@@ -514,7 +514,7 @@ dependencies = [
 
 [[package]]
 name = "foo-i18n"
-version = "0.7.2"
+version = "0.8.0"
 dependencies = [
  "fluent-bundle",
  "fluent-syntax",
@@ -524,7 +524,7 @@ dependencies = [
 
 [[package]]
 name = "foo-notify"
-version = "0.7.2"
+version = "0.8.0"
 dependencies = [
  "foo-i18n",
  "serde",
@@ -534,7 +534,7 @@ dependencies = [
 
 [[package]]
 name = "foo-system"
-version = "0.7.2"
+version = "0.8.0"
 dependencies = [
  "foo-i18n",
  "libc",
@@ -545,7 +545,7 @@ dependencies = [
 
 [[package]]
 name = "food"
-version = "0.7.2"
+version = "0.8.0"
 dependencies = [
  "foo-agent",
  "foo-apps",
@@ -560,7 +560,7 @@ dependencies = [
 
 [[package]]
 name = "fooos"
-version = "0.7.2"
+version = "0.8.0"
 dependencies = [
  "foo-i18n",
  "ratatui",

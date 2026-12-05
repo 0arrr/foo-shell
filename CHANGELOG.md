@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+## 0.8.0 — 2026-12-04
+
+- **Un solo instalador: `fooos install`.** `foo-installer` (bash, solo CachyOS) se unificó en `fooos install`, que ahora tiene su catálogo de programas (navegadores, gestores de archivos, multimedia, oficina y drivers, con lo detectado por hardware marcado), su lista base de paquetes y servicios (`packages.conf`) y su `pacman.conf` de CachyOS; también instala apps `gh:OWNER/REPO` del último release de GitHub. [ADR 0045](docs/adr/0045-unify-installers-in-fooos.md). Probado con las pruebas de `fooos` (120); no en una instalación real de punta a punta, ni con las apps de GitHub o los drivers detectados en una VM.
+- **`ttf-jetbrains-mono`** entre los paquetes recomendados: la monoespaciada de kitty y las terminales.
+- **Un terminal con tmux vacío se adjunta a la sesión `main`** (la crea si no existe) en vez de abrir una nueva cada vez; un programa (por ejemplo un agente) sigue yendo a una sesión nueva.
+- Se borró el control de Ajustes `SettingColor`, que no usaba ninguna página.
+
 ## 0.7.2 — 2026-12-04
 
 - **Con la barra de antes, un clic en una notificación cierra el menú abierto.** Antes no lo cerraba. Ahora el primer clic en una tarjeta solo cierra el menú (no la descarta ni dispara su acción); el siguiente ya actúa en la tarjeta. Probado en un niri anidado; no en una sesión real, con dos monitores ni con las notificaciones en otra posición. [ADR 0044](docs/adr/0044-one-bar-menu-at-a-time.md).
