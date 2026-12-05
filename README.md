@@ -1,9 +1,9 @@
-<p align="center"><a href="https://0arrr.github.io/foo-shell/"><img src="branding/foo-banner.svg" alt="foo" width="360"></a></p>
+<p align="center"><a href="https://Ilrao.github.io/foo-shell/"><img src="branding/foo-banner.svg" alt="foo" width="360"></a></p>
 
 <p align="center"><b>Una shell para Wayland, hecha para personas y para agentes de IA.</b></p>
 
 <p align="center">
-  <a href="https://0arrr.github.io/foo-shell/">Página y guía</a> ·
+  <a href="https://Ilrao.github.io/foo-shell/">Página y guía</a> ·
   <a href="site/guide/install.md">Instalar</a> ·
   <a href="docs/adr/">Decisiones</a> ·
   <a href="CHANGELOG.md">Cambios</a> ·
@@ -17,7 +17,7 @@ foo es una shell para Wayland (niri primero) sobre Arch Linux: barra, lanzador, 
 Sobre un Arch Linux o CachyOS que ya tenés:
 
 ```sh
-curl -fsSL https://0arrr.github.io/foo-shell/install.sh | sh
+curl -fsSL https://Ilrao.github.io/foo-shell/install.sh | sh
 ```
 
 Instala los paquetes ya compilados y firmados del repositorio `[foo]`; en tu máquina no se compila nada. Pregunta antes de instalar, y con `-- --dry-run` al final solo muestra qué haría.
@@ -61,7 +61,7 @@ La palabra `foo` y la manito son los del instalador. Salen de los mismos píxele
 
 ## Más
 
-- **Página del proyecto y guía:** <https://0arrr.github.io/foo-shell/>
+- **Página del proyecto y guía:** <https://Ilrao.github.io/foo-shell/>
 - **Decisiones:** [docs/adr/](docs/adr/) · **Plan:** [PLAN.md](PLAN.md) · **Cambios:** [CHANGELOG.md](CHANGELOG.md)
 - **Publicar una versión:** [docs/release.md](docs/release.md)
 - La instalación en una línea toma la idea de Serpantinum y lo de pensar primero en agentes, la de Omarchy (solo las ideas: foo es MIT).

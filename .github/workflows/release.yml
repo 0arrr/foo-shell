@@ -91,5 +91,5 @@ jobs:
           cd dist
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
-            || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "foo $TAG" --notes "Paquetes firmados del repositorio [foo]. Instalar: curl -fsSL https://0arrr.github.io/foo-shell/install.sh | sh"
+            || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "foo $TAG" --notes "Paquetes firmados del repositorio [foo]. Instalar: curl -fsSL https://Ilrao.github.io/foo-shell/install.sh | sh"
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber ./*

@@ -10,6 +10,8 @@ foo config set weather.units fahrenheit
 foo config set weather.enabled false
 ```
 
+Al instalar el sistema con `fooos install`, la ciudad se toma de la zona horaria elegida (`America/Argentina/Buenos_Aires` → `Buenos Aires`) y se configura sola con `foo weather set-city`; con `UTC` no se toca.
+
 ## Qué sale de la máquina
 
 - `foo weather search` y `set-city` mandan **el texto que escribiste** a `geocoding-api.open-meteo.com`, con el idioma de la interfaz (`es`, `en`) para que los nombres vengan traducidos («España»).

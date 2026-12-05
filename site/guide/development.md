@@ -30,7 +30,7 @@ site/              esta página
 
 ## Las reglas
 
-Están en [`AGENTS.md`](https://github.com/0arrr/foo-shell/blob/main/AGENTS.md) (la guía para personas y agentes que trabajan en foo):
+Están en [`AGENTS.md`](https://github.com/Ilrao/foo-shell/blob/main/AGENTS.md) (la guía para personas y agentes que trabajan en foo):
 
 - **Todo pasa por `foo`:** si existe en la interfaz, existe como comando con `--json`.
 - **La salida JSON es un contrato:** agregar campos está bien; cambiarlos o quitarlos exige una decisión escrita.

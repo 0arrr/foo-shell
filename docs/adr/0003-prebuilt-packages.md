@@ -14,8 +14,8 @@ Instalar compilando en la máquina (el camino de código fuente del one-liner) i
   - GitHub Actions, al crear una etiqueta `vX.Y.Z`, construye los paquetes en un contenedor de Arch (`makepkg`), los **firma** con la clave GPG de foo, arma la base del repositorio (`repo-add`) y la sube a GitHub Releases (o Pages).
   - Paquetes: `foo-shell` (los binarios `foo`, `food`, `fooos` y la UI), y más adelante uno por pieza si conviene.
   - Arquitectura: `x86_64` primero; `aarch64` cuando haga falta.
-  - Dónde: cada release de [0arrr/foo-shell](https://github.com/0arrr/foo-shell/releases) lleva los paquetes y la base `foo.db`. En `pacman.conf`: `Server = https://github.com/0arrr/foo-shell/releases/latest/download` (la última versión; GitHub redirige y pacman lo sigue). Con `FOO_REF=vX.Y.Z`: `…/releases/download/vX.Y.Z`. **A comprobar** en la fase 1 que pacman siga bien la redirección.
-  - El one-liner: `https://0arrr.github.io/foo-shell/install.sh` (GitHub Pages).
+  - Dónde: cada release de [Ilrao/foo-shell](https://github.com/Ilrao/foo-shell/releases) lleva los paquetes y la base `foo.db`. En `pacman.conf`: `Server = https://github.com/Ilrao/foo-shell/releases/latest/download` (la última versión; GitHub redirige y pacman lo sigue). Con `FOO_REF=vX.Y.Z`: `…/releases/download/vX.Y.Z`. **A comprobar** en la fase 1 que pacman siga bien la redirección.
+  - El one-liner: `https://Ilrao.github.io/foo-shell/install.sh` (GitHub Pages).
 - **El one-liner** (`get.sh`, script POSIX corto) solo prepara el terreno:
   1. importa y firma localmente la clave de foo (`pacman-key --recv-keys` + `--lsign-key`, con la **huella fija en el script**);
   2. agrega `[foo]` a `/etc/pacman.conf`;

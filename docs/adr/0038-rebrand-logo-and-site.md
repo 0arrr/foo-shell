@@ -6,7 +6,7 @@
 
 ## Contexto
 
-El instalador de foo para CachyOS ([foo-installer](https://github.com/0arrr/foo-installer), `lib/tui-foo.sh`) ya tenía una marca propia: la palabra `foo` en píxeles de dos columnas, con degradado azul → violeta, y una manito de píxeles 🤘 con degradado naranja → rosa. foo, en cambio, usaba el ícono 福 sobre un cuadrado verde azulado, que ya no tenía que ver con el nombre. La persona pidió usar **la misma marca en todos los lugares donde foo muestre un logo** y dejar la página «parecida a la de Omarchy».
+El instalador de foo para CachyOS ([foo-installer](https://github.com/Ilrao/foo-installer), `lib/tui-foo.sh`) ya tenía una marca propia: la palabra `foo` en píxeles de dos columnas, con degradado azul → violeta, y una manito de píxeles 🤘 con degradado naranja → rosa. foo, en cambio, usaba el ícono 福 sobre un cuadrado verde azulado, que ya no tenía que ver con el nombre. La persona pidió usar **la misma marca en todos los lugares donde foo muestre un logo** y dejar la página «parecida a la de Omarchy».
 
 ## Decisión
 

@@ -329,6 +329,13 @@ fn file_manager_desktop(apps: &[String]) -> Option<&'static str> {
     })
 }
 
+/// La ciudad del clima a partir de la zona horaria: la última parte, con los `_` como espacios
+/// (`America/Argentina/Buenos_Aires` → `Buenos Aires`). `None` para UTC, que no es una ciudad.
+pub fn timezone_city(timezone: &str) -> Option<String> {
+    let city = timezone.rsplit('/').next()?.replace('_', " ");
+    (!city.is_empty() && city != "UTC").then_some(city)
+}
+
 /// `intel-ucode` o `amd-ucode` según `/proc/cpuinfo`.
 pub fn ucode_for(cpuinfo: &str) -> Option<&'static str> {
     let vendor =
@@ -862,6 +869,15 @@ fn plan(s: &Settings, env: &Env) -> Vec<Step> {
         steps.push(Step::Run {
             title: t!("installer-step-language"),
             cmd: Cmd::new("arch-chroot", &[vec![m.clone()], language_cmd].concat()),
+            warn_only: true,
+        });
+    }
+    // El clima de la ciudad de la zona horaria elegida: `foo weather set-city` busca sus coordenadas.
+    if let Some(city) = timezone_city(&s.timezone) {
+        let weather_cmd = foo_as_user(&["/usr/bin/foo", "weather", "set-city", city.as_str()]);
+        steps.push(Step::Run {
+            title: t!("installer-step-weather", city = city.as_str()),
+            cmd: Cmd::new("arch-chroot", &[vec![m.clone()], weather_cmd].concat()),
             warn_only: true,
         });
     }
@@ -1744,6 +1760,14 @@ mod tests {
     }
 
     #[test]
+    fn the_weather_city_comes_from_the_timezone() {
+        assert_eq!(timezone_city("America/Argentina/Buenos_Aires").as_deref(), Some("Buenos Aires"));
+        assert_eq!(timezone_city("Europe/Madrid").as_deref(), Some("Madrid"));
+        assert_eq!(timezone_city("America/New_York").as_deref(), Some("New York"));
+        assert_eq!(timezone_city("UTC"), None);
+    }
+
+    #[test]
     fn locales_are_uncommented_or_added_without_touching_the_rest() {
         let gen = "# comentario\n#en_US.UTF-8 UTF-8\n#es_AR.UTF-8 UTF-8\n#es_ES.UTF-8 UTF-8\nya_activo.UTF-8 UTF-8\n";
         let out = enable_locales(gen, &["en_US.UTF-8".into(), "es_AR.UTF-8".into()]);
@@ -2371,6 +2395,27 @@ binds {
         let (result, _) = go(&o, &env, &mut fake, PASS);
         assert!(matches!(result, Err(Error::Refused(_))));
         assert!(!fake.calls.iter().any(|c| c.starts_with("wipefs")));
+    }
+
+    #[test]
+    fn the_weather_is_set_for_the_city_of_the_chosen_timezone() {
+        let env = test_env("weather");
+        let mut fake = Fake::new(&env);
+        go(&opts(), &env, &mut fake, PASS).0.unwrap();
+        let set = fake.calls.iter().find(|c| c.contains("weather set-city")).unwrap();
+        assert!(
+            set.contains("runuser -u ana --")
+                && set.contains("foo weather set-city")
+                && set.contains("Buenos Aires"),
+            "{set}"
+        );
+        // Con UTC no hay ciudad: no se configura nada.
+        let env = test_env("weather-utc");
+        let mut o = opts();
+        o.timezone = Some("UTC".into());
+        let mut fake = Fake::new(&env);
+        go(&o, &env, &mut fake, PASS).0.unwrap();
+        assert!(!fake.calls.iter().any(|c| c.contains("weather set-city")), "{:?}", fake.calls);
     }
 
     #[test]

@@ -14,7 +14,7 @@ resumen: foo es una shell para escritorios Wayland, modular y pensada para que l
 <div class="botones">
 <a class="boton" href="install.md">Instalar foo</a>
 <a class="boton sec" href="first-steps.md">Primeros pasos</a>
-<a class="boton sec" href="https://github.com/0arrr/foo-shell">Código en GitHub ↗</a>
+<a class="boton sec" href="https://github.com/Ilrao/foo-shell">Código en GitHub ↗</a>
 </div>
 
 </div>

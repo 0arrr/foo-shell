@@ -13,7 +13,7 @@ Va en tres etapas, todas hechas.
 ## Un solo comando: `get.sh`
 
 ```sh
-curl -fsSL https://0arrr.github.io/foo-shell/install.sh | sh
+curl -fsSL https://Ilrao.github.io/foo-shell/install.sh | sh
 sh install/get.sh update              # actualizar (trae el código nuevo y repite `fooos setup`)
 sh install/get.sh install -- --dry-run --compositor none   # lo que sigue a `--` va a `fooos setup`
 ```

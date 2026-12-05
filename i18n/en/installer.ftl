@@ -219,6 +219,7 @@ installer-step-enable-global = Enable food and foo-shell for all users
 installer-step-enable-global-user = Enable PipeWire and its user services
 installer-step-terminal = The Mod+Return terminal (foo config set launcher.terminal)
 installer-step-language = foo's language (foo config set language)
+installer-step-weather = The weather for { $city } (foo weather set-city)
 installer-step-file-manager = The Mod+F file manager (xdg-mime)
 installer-step-theme-export = Generate the look of the windows (foo theme export)
 installer-step-aur = Install { $package } from the AUR (makepkg)
