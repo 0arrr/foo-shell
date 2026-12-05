@@ -9,7 +9,7 @@ Los deja `fooos setup` en niri (`compositors/niri/foo-binds.kdl`, [ADR 0005](adr
 | `Mod+Space` | Abre y cierra el lanzador |
 | `Ctrl+Mod+Space` | El lanzador para abrir una aplicación **al lado** de la ventana con foco: las dos quedan con la mitad del ancho (`foo launcher toggle --beside`) |
 | `Mod+Ctrl+P` | El lanzador en la pestaña de paquetes, para buscar e instalar (`foo launcher toggle packages`) |
-| `Mod+Return` | Abre una terminal en una **sesión nueva de tmux** (`foo terminal --tmux`). Si cerrás la ventana, la sesión sigue: `tmux attach` la recupera. Sin tmux instalado, abre una terminal común |
+| `Mod+Return` | Abre una terminal en la **misma sesión de tmux** (`main`; `foo terminal --tmux`). Si cerrás la ventana, la sesión sigue: `tmux attach -t main` la recupera. Sin tmux instalado, abre una terminal común |
 | `Mod+H` | Abre los ajustes |
 | `Mod+F` | Abre el gestor de archivos |
 | `Mod+Ctrl+F` | Abre el navegador por defecto (`foo browser`, el de `xdg-settings get default-web-browser`) |

@@ -97,9 +97,9 @@ pub fn spawn_terminal(preferred: Option<&str>, path: &[PathBuf]) -> Result<u32> 
     spawn_terminal_running(preferred, path, false, &[])
 }
 
-/// Abre un terminal y devuelve su pid. Con `tmux`, adentro corre una sesión nueva de tmux (si tmux
-/// no está instalado, el terminal se abre igual, sin tmux). Con `program` (`["claude"]`), corre ese
-/// programa en vez de la shell, dentro de tmux si se pidió.
+/// Abre un terminal y devuelve su pid. Con `tmux`, un terminal vacío se adjunta a la sesión `main`
+/// (la crea si no existe); con `program` (`["claude"]`), ese programa corre en una sesión nueva.
+/// Si tmux no está instalado, el terminal se abre igual, sin tmux.
 pub fn spawn_terminal_running(
     preferred: Option<&str>,
     path: &[PathBuf],
@@ -124,6 +124,11 @@ pub fn terminal_argv(
     let mut inside: Vec<String> = Vec::new();
     if tmux && in_path("tmux", path) {
         inside.extend(["tmux".to_string(), "new-session".to_string()]);
+        // Un terminal vacío siempre cae en la misma sesión (`-A`: si ya existe, se adjunta). Un
+        // programa (un agente, por ejemplo) sigue yendo a una sesión nueva, para no pisar la shell.
+        if program.is_empty() {
+            inside.extend(["-A".to_string(), "-s".to_string(), "main".to_string()]);
+        }
     }
     inside.extend(program.iter().cloned());
     if inside.is_empty() {
@@ -313,7 +318,7 @@ mod tests {
         assert_eq!(terminal_argv(kitty, &path, false, &[]).unwrap(), words(&["kitty"]));
         assert_eq!(
             terminal_argv(kitty, &path, true, &[]).unwrap(),
-            words(&["kitty", "-e", "tmux", "new-session"])
+            words(&["kitty", "-e", "tmux", "new-session", "-A", "-s", "main"])
         );
         assert_eq!(
             terminal_argv(kitty, &path, false, &words(&["claude"])).unwrap(),

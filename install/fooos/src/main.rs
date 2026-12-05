@@ -19,6 +19,7 @@ macro_rules! t {
     };
 }
 
+mod catalog;
 mod device;
 mod distro;
 mod install;
@@ -236,6 +237,7 @@ fn guided(opts: &mut install::Options, env: &install::Env) -> Result<Option<Stri
         prompt: opts.prompt.clone(),
         disk: opts.disk.clone(),
         language: opts.language.clone(),
+        hardware: crate::catalog::detect(),
     };
     let wiz = wizard::Wizard::new(
         &prefill,

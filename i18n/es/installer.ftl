@@ -200,7 +200,7 @@ installer-step-hosts = Archivo hosts
 installer-step-bootctl = Instalar systemd-boot
 installer-step-loader = Configuración del arranque
 installer-step-mkinitcpio = Generar la imagen inicial del kernel
-installer-step-services = Habilitar la red y la hora
+installer-step-services = Habilitar los servicios del sistema
 installer-step-useradd = Crear el usuario
 installer-step-useradd-no-sudo = Crear el usuario (sin sudo)
 installer-step-password = Contraseña del usuario
@@ -211,15 +211,19 @@ installer-step-temp-sudo = sudo sin contraseña mientras se instala foo
 installer-step-shell-framework = Instalar el framework de la shell (oh-my-{ $shell }) de fondo
 installer-step-omf = Instalar oh-my-fish para el usuario
 installer-step-rc = Archivo de arranque de { $shell } con el prompt
+installer-step-tmux = Configuración de tmux (bindings de Omarchy)
+installer-step-kitty = Configuración de kitty (tema de foo y atajo de tmux)
 installer-step-chown-source = Dueño del código copiado
 installer-step-setup = Instalar foo (fooos setup, adentro del sistema nuevo)
 installer-step-enable-global = Habilitar food y foo-shell para todos los usuarios
+installer-step-enable-global-user = Habilitar PipeWire y sus servicios de usuario
 installer-step-terminal = El terminal de Mod+Return (foo config set launcher.terminal)
 installer-step-language = El idioma de foo (foo config set language)
 installer-step-file-manager = El gestor de archivos de Mod+F (xdg-mime)
 installer-step-theme-export = Generar el aspecto de las ventanas (foo theme export)
 installer-step-aur = Instalar { $package } del AUR (makepkg)
 installer-step-any = Instalar { $package } (pacman o AUR)
+installer-step-gh = Instalar { $package } desde GitHub
 installer-step-engram = Configurar Engram para { $agent } (engram setup)
 installer-step-claude-hooks = Conectar Claude Code con los foodies (foo agent install-hooks)
 installer-step-opencode-plugin = Conectar OpenCode con los foodies (plugin foo-agent)
@@ -233,7 +237,6 @@ installer-step-kill = Cerrar los procesos que usan el disco
 installer-step-umount = Desmontar todo
 installer-step-warning = aviso: `{ $command }` terminó con código { $code }; sigo
 installer-no-uuid = no pude leer el UUID de { $partition } (blkid dio «{ $output }»)
-installer-no-cachyos-repo = { $path } no tiene el repositorio de CachyOS: ¿es de verdad el live ISO de CachyOS?
 installer-cannot-copy-source = no pude copiar el código de foo: { $error }
 installer-cannot-copy-fooos = no pude copiar fooos: { $error }
 installer-niri-config-missing = aviso: no encontré la configuración de niri o la de foo: niri va a usar la suya sin los atajos de foo
@@ -411,13 +414,20 @@ installer-keymap-it = Italiano
 installer-keymap-uk = Inglés (Reino Unido)
 installer-keymap-other = Otro…
 installer-keymap-other-note = escribir el nombre
+# @dynamic
 installer-browser-zen-note = del AUR: se construye con makepkg al instalar
+# @dynamic
 installer-browser-qutebrowser-note = se maneja con el teclado
+# @dynamic
 installer-browser-epiphany-note = liviano
 installer-editor-terminal-note = editor en la terminal
+# @dynamic
 installer-files-thunar-note = gestor de archivos gráfico, liviano
+# @dynamic
 installer-files-nautilus-note = gestor de archivos de GNOME
+# @dynamic
 installer-files-nemo-note = gestor de archivos de Cinnamon
+# @dynamic
 installer-files-yazi-note = gestor de archivos en la terminal
 installer-editor-micro-note = editor en la terminal, fácil
 installer-extra-service-note = se activa el servicio
@@ -465,8 +475,28 @@ installer-wizard-terminal-title = Terminal
 installer-wizard-shell-title = Shell (la línea de comandos)
 installer-wizard-shell-help = Se instala de fondo oh-my-bash, oh-my-zsh u oh-my-fish. ↑↓ mover · Enter elegir · Esc volver
 installer-wizard-prompt-title = Prompt
+# @dynamic
 installer-wizard-browsers-title = Navegadores
+# @dynamic
 installer-wizard-browsers-help = ↑↓ mover · Espacio marcar · Enter seguir (sin marcar ninguno, no se instala) · Esc volver
+# @dynamic
+installer-catalog-filemanagers-title = Gestores de archivos
+# @dynamic
+installer-catalog-media-title = Multimedia
+# @dynamic
+installer-catalog-office-title = Oficina (ArtCraft)
+# @dynamic
+installer-catalog-office-help = Apps libres de getartcraft.com, del AUR (paquetes de la comunidad). Casi todas están en desarrollo.
+# @dynamic
+installer-catalog-drivers-gpu-title = Drivers: gráficos
+# @dynamic
+installer-catalog-drivers-gpu-help = Lo detectado viene marcado. Los de 32 bits son para Steam y Wine.
+# @dynamic
+installer-catalog-drivers-cpu-title = Drivers: microcódigo del procesador
+# @dynamic
+installer-catalog-drivers-firmware-title = Drivers: firmware
+# @dynamic
+installer-catalog-drivers-firmware-help = WiFi, Ethernet, Bluetooth y GPU. Solo el de tu hardware, no los 12 subpaquetes de linux-firmware.
 installer-wizard-files-title = Archivos y editores
 installer-wizard-extras-title = Extras
 installer-wizard-extras-help = Lo que foo aprovecha. ↑↓ mover · Espacio marcar · Enter seguir · Esc volver

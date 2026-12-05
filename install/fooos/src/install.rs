@@ -300,6 +300,20 @@ impl Settings {
         if let Some(u) = self.ucode {
             pkgs.push(u);
         }
+        // Lo de `catalog/packages.conf` (heredado de foo-installer): la base relevada de la máquina.
+        // Solo con CachyOS, que es de donde salió la lista; en Arch algunos paquetes no están en los
+        // repositorios y `pacstrap` fallaría. Lo que decide una opción no se duplica: el kernel lo
+        // elige la distro, y el compositor, el terminal y SDDM sus opciones.
+        if self.flavor == Flavor::CachyOs {
+            for pkg in crate::catalog::packages().packages.iter().map(String::as_str) {
+                let owned = (pkg == "niri" && self.compositor != Compositor::Niri)
+                    || (pkg == "sddm" && !self.sddm)
+                    || (pkg == "kitty" && self.terminal != "kitty");
+                if !owned && !pkgs.contains(&pkg) {
+                    pkgs.push(pkg);
+                }
+            }
+        }
         pkgs.into_iter().map(String::from).collect()
     }
 }
@@ -401,6 +415,137 @@ fn boot_entry(s: &Settings, uuid: &str) -> String {
     text
 }
 
+/// `~/.config/tmux/tmux.conf`: las bindings de Omarchy (basecamp/omarchy). El popup de ayuda usa
+/// `tmux list-keys` porque `omarchy-menu-tmux-keybindings` no existe en foo.
+fn tmux_conf() -> &'static str {
+    r##"# tmux: las bindings de Omarchy (basecamp/omarchy, config/tmux/tmux.conf).
+
+# Prefix
+set -g prefix C-Space
+set -g prefix2 C-b
+bind C-Space send-prefix
+
+# Config and help
+bind q source-file ~/.config/tmux/tmux.conf \; display "Configuration reloaded"
+bind ? display-popup -E -w 80% -h 70% -T "Tmux keybindings" "tmux list-keys | less -R"
+
+# Vi mode for copy
+setw -g mode-keys vi
+bind -T copy-mode-vi v send -X begin-selection
+bind -T copy-mode-vi y send -X copy-selection-and-cancel
+
+# Pane Controls
+bind -n M-Enter split-window -v -c "#{pane_current_path}"
+bind -n M-S-Enter split-window -h -c "#{pane_current_path}"
+bind -n M-Escape kill-pane
+
+bind h split-window -v -c "#{pane_current_path}"
+bind v split-window -h -c "#{pane_current_path}"
+bind x kill-pane
+
+bind -n C-M-Left select-pane -L
+bind -n C-M-Right select-pane -R
+bind -n C-M-Up select-pane -U
+bind -n C-M-Down select-pane -D
+
+bind -n C-M-S-Left resize-pane -L 5
+bind -n C-M-S-Down resize-pane -D 5
+bind -n C-M-S-Up resize-pane -U 5
+bind -n C-M-S-Right resize-pane -R 5
+
+# Window navigation
+bind r command-prompt -I "#W" "rename-window -- '%%'"
+bind c new-window -c "#{pane_current_path}"
+bind k kill-window
+
+bind -n M-1 select-window -t 1
+bind -n M-2 select-window -t 2
+bind -n M-3 select-window -t 3
+bind -n M-4 select-window -t 4
+bind -n M-5 select-window -t 5
+bind -n M-6 select-window -t 6
+bind -n M-7 select-window -t 7
+bind -n M-8 select-window -t 8
+bind -n M-9 select-window -t 9
+
+bind -n M-Left select-window -t -1
+bind -n M-Right select-window -t +1
+bind -n M-S-Left swap-window -t -1 \; select-window -t -1
+bind -n M-S-Right swap-window -t +1 \; select-window -t +1
+
+# Session controls
+bind R command-prompt -I "#S" "rename-session -- '%%'"
+bind C new-session -c "#{pane_current_path}"
+bind K kill-session
+bind P switch-client -p
+bind N switch-client -n
+
+bind -n M-Up switch-client -p
+bind -n M-Down switch-client -n
+
+# General
+set -g default-terminal "tmux-256color"
+set -ag terminal-overrides ",*:RGB"
+set -g mouse on
+set -g base-index 1
+setw -g pane-base-index 1
+set -g renumber-windows on
+set -g history-limit 50000
+set -g escape-time 0
+set -g focus-events on
+set -g set-clipboard on
+set -g allow-passthrough on
+setw -g aggressive-resize on
+set -g detach-on-destroy off
+set -g extended-keys on
+set -g extended-keys-format csi-u
+set -sg escape-time 10
+
+# Status bar
+set -g status-position top
+set -g status-interval 5
+set -g status-left-length 30
+set -g status-right-length 50
+set -g window-status-separator ""
+set -gw automatic-rename on
+set -gw automatic-rename-format '#{b:pane_current_path}'
+
+# Theme
+set -g status-style "bg=default,fg=default"
+set -g status-left "#[fg=black,bg=blue,bold] #S #[bg=default] "
+set -g status-right "#[fg=blue]#{?pane_in_mode,COPY ,}#{?client_prefix,PREFIX ,}#{?window_zoomed_flag,ZOOM ,}#[fg=brightblack]#h "
+set -g window-status-format "#[fg=brightblack] #I:#W "
+set -g window-status-current-format "#[fg=blue,bold] #I:#W "
+set -g pane-border-style "fg=brightblack"
+set -g pane-active-border-style "fg=blue"
+set -g message-style "bg=default,fg=blue"
+set -g message-command-style "bg=default,fg=blue"
+set -g mode-style "bg=blue,fg=black"
+setw -g clock-mode-colour blue
+"##
+}
+
+/// `~/.config/kitty/kitty.conf`: incluye el tema de foo y abre siempre la misma sesión de tmux.
+fn kitty_conf() -> &'static str {
+    r#"# ~/.config/kitty/kitty.conf: written by `fooos install`.
+
+include foo-theme.conf
+
+font_family JetBrains Mono
+
+# Aire y estela del cursor (smear). foo-theme.conf también los escribe; quedan como override.
+window_padding_width 8
+adjust_line_height 110%
+cursor_trail 5
+cursor_trail_decay 0.1 0.4
+cursor_trail_start_threshold 2
+confirm_os_window_close 0
+
+# tmux: siempre la misma sesión. El `--` evita que kitty se coma `-A -s main` como opciones de launch.
+map ctrl+shift+alt+t launch --type=window --cwd=current -- tmux new-session -A -s main
+"#
+}
+
 /// Todos los pasos, en orden.
 fn plan(s: &Settings, env: &Env) -> Vec<Step> {
     let mnt = env.mnt.as_path();
@@ -496,12 +641,34 @@ fn plan(s: &Settings, env: &Env) -> Vec<Step> {
         ),
         Step::BootEntry,
         chroot(t!("installer-step-mkinitcpio"), mnt, &["mkinitcpio", "-P"]),
-        chroot(
-            t!("installer-step-services"),
-            mnt,
-            &["systemctl", "enable", "NetworkManager.service", "systemd-timesyncd.service"],
-        ),
     ]);
+    // Los servicios del sistema: los de siempre y, con CachyOS, los de `packages.conf`. SDDM va aparte
+    // (solo con `--sddm`, con `-f`).
+    let mut services = vec!["NetworkManager.service".to_string(), "systemd-timesyncd.service".to_string()];
+    if s.flavor == Flavor::CachyOs {
+        for service in &crate::catalog::packages().services {
+            if service != "sddm.service" && !services.contains(service) {
+                services.push(service.clone());
+            }
+        }
+    }
+    services.insert(0, "systemctl".into());
+    services.insert(1, "enable".into());
+    steps.push(chroot(
+        t!("installer-step-services"),
+        mnt,
+        &services.iter().map(String::as_str).collect::<Vec<_>>(),
+    ));
+    // Los servicios de usuario para todos (`pipewire`, `wireplumber`): arrancan con cada sesión.
+    if s.flavor == Flavor::CachyOs && !crate::catalog::packages().user_services.is_empty() {
+        let mut cmd = vec!["systemctl".to_string(), "--global".to_string(), "enable".to_string()];
+        cmd.extend(crate::catalog::packages().user_services.iter().cloned());
+        steps.push(chroot(
+            t!("installer-step-enable-global-user"),
+            mnt,
+            &cmd.iter().map(String::as_str).collect::<Vec<_>>(),
+        ));
+    }
     // 5. El usuario.
     steps.extend([
         if s.sudo {
@@ -577,6 +744,21 @@ fn plan(s: &Settings, env: &Env) -> Vec<Step> {
             0o644,
         ));
     }
+    // tmux (bindings de Omarchy) y, con kitty, su configuración con el atajo a la sesión `main`.
+    steps.push(write(
+        t!("installer-step-tmux"),
+        &format!("{home}/.config/tmux/tmux.conf"),
+        tmux_conf(),
+        0o644,
+    ));
+    if s.terminal == "kitty" {
+        steps.push(write(
+            t!("installer-step-kitty"),
+            &format!("{home}/.config/kitty/kitty.conf"),
+            kitty_conf(),
+            0o644,
+        ));
+    }
     // 6. foo.
     let compositor = match s.compositor {
         Compositor::Niri => "niri",
@@ -615,11 +797,17 @@ fn plan(s: &Settings, env: &Env) -> Vec<Step> {
         .apps
         .iter()
         .map(String::as_str)
-        .filter(|a| crate::setup::aur_name(a).is_none() && crate::setup::any_name(a).is_none())
+        .filter(|a| {
+            crate::setup::aur_name(a).is_none()
+                && crate::setup::any_name(a).is_none()
+                && crate::setup::gh_name(a).is_none()
+        })
         .collect();
     let aur_apps: Vec<&str> = s.apps.iter().filter_map(|a| crate::setup::aur_name(a)).collect();
     // `any:`: de pacman si está en los repositorios y, si no, del AUR (CachyOS trae algunos que Arch no).
     let any_apps: Vec<&str> = s.apps.iter().filter_map(|a| crate::setup::any_name(a)).collect();
+    // `gh:`: el último release de GitHub (el tar.gz x86_64), extraído en el sistema nuevo.
+    let gh_apps: Vec<&str> = s.apps.iter().filter_map(|a| crate::setup::gh_name(a)).collect();
     if !repo_apps.is_empty() {
         setup_args.push("--with".into());
         setup_args.push(repo_apps.join(","));
@@ -740,6 +928,16 @@ fn plan(s: &Settings, env: &Env) -> Vec<Step> {
             warn_only: true,
         });
     }
+    // Programas de GitHub (`gh:OWNER/REPO`): se baja el tar.gz x86_64 del último release desde el live y se
+    // extrae en el sistema nuevo (los tarballs traen usr/bin, .desktop, íconos...). Si uno falla, es un aviso.
+    for repo in &gh_apps {
+        let script = r#"set -e; url=$(curl -fsS "https://api.github.com/repos/$1/releases/latest" | grep -o '"browser_download_url": *"[^"]*"' | sed 's/.*"\(https[^"]*\)"/\1/' | grep -E 'x86_64-linux\.tar\.gz$' | head -n1); [ -n "$url" ]; t=$(mktemp); curl -fsSL "$url" -o "$t"; tar --no-same-owner -xzf "$t" -C "$2"; rm -f "$t""#;
+        steps.push(Step::Run {
+            title: t!("installer-step-gh", package = *repo),
+            cmd: Cmd::new("sh", &["-c", script, "sh", repo, m.as_str()]),
+            warn_only: true,
+        });
+    }
     // Engram (la memoria de los agentes) en cada agente de terminal elegido, y las skills de foo en los que las leen.
     // Si algo falla es un aviso: el agente se configura a mano con `engram setup <agente>` y `foo skills sync`.
     for slug in shells::engram_slugs(&s.agents) {
@@ -789,6 +987,9 @@ fn plan(s: &Settings, env: &Env) -> Vec<Step> {
     }
     // Servicios de lo que se eligió (si el paquete no estaba en los repositorios, no se habilita nada: es solo un aviso).
     for (pkg, unit) in [("bluez", "bluetooth.service"), ("cups", "cups.service")] {
+        if services.iter().any(|s| s == unit) {
+            continue; // ya se habilitó con los servicios del sistema
+        }
         // También si viene en la lista recomendada (sin `--minimal`): `fooos setup` lo instala.
         if s.apps.iter().any(|a| a == pkg) || (!s.minimal && crate::setup::RECOMMENDED.contains(&pkg)) {
             steps.push(Step::Run {
@@ -940,9 +1141,9 @@ fn exec(
             let text = fs::read_to_string(&conf).map_err(|e| {
                 Error::Io(t!("installer-cannot-read", path = path.as_str(), error = e.to_string()))
             })?;
-            if !text.contains("[cachyos") {
-                return Err(Error::Refused(t!("installer-no-cachyos-repo", path = path)));
-            }
+            // Si el live no trae el repositorio de CachyOS configurado, se usa el pacman.conf que trae
+            // fooos (el del catálogo de foo-installer): así no queda un sistema sin actualizaciones.
+            let text = if text.contains("[cachyos") { text } else { crate::catalog::PACMAN_CONF.to_string() };
             write_file(env, "/etc/pacman.conf", &text, 0o644)?;
             // Las listas de espejos de CachyOS, las que haya (la genérica y las de las variantes v3 y v4).
             for name in ["cachyos-mirrorlist", "cachyos-v3-mirrorlist", "cachyos-v4-mirrorlist"] {
@@ -2216,6 +2417,32 @@ binds {
     }
 
     #[test]
+    fn a_github_app_is_downloaded_and_extracted_into_the_new_system() {
+        let env = test_env("gh");
+        let mut fake = Fake::new(&env);
+        let mut o = opts();
+        o.minimal = true;
+        o.apps = vec!["firefox".into(), "gh:ilyamiro/Ski".into()];
+        let (result, _) = go(&o, &env, &mut fake, PASS);
+        result.unwrap();
+        // `fooos setup` no lo ve: se baja aparte, desde el live, y se extrae en /mnt.
+        let setup = fake.calls.iter().find(|c| c.contains("fooos setup")).unwrap();
+        assert!(setup.ends_with("--minimal --with firefox"), "{setup}");
+        let gh = fake.calls.iter().find(|c| c.contains("api.github.com")).unwrap();
+        assert!(gh.contains("sh ilyamiro/Ski ") && gh.ends_with("/mnt"), "{gh}");
+        assert!(gh.contains("x86_64-linux") && gh.contains("tar --no-same-owner"), "{gh}");
+        // Nombres que no son `OWNER/REPO`, rechazados antes de tocar el disco.
+        for bad in ["gh:", "gh:owner", "gh:a/b/c", "gh:-x/y"] {
+            let env = test_env("gh-bad");
+            let mut fake = Fake::new(&env);
+            o.apps = vec![bad.into()];
+            let (result, _) = go(&o, &env, &mut fake, PASS);
+            assert!(matches!(result, Err(Error::Refused(_))), "{bad}");
+            assert!(!fake.calls.iter().any(|c| c.starts_with("wipefs")));
+        }
+    }
+
+    #[test]
     fn an_aur_app_is_built_with_makepkg_as_the_user_after_fooos_setup_and_never_stops_the_install() {
         let env = test_env("aur");
         let mut fake = Fake::new(&env);
@@ -2745,23 +2972,63 @@ binds {
         assert!(read("etc/pacman.d/cachyos-mirrorlist").contains("cdn77"));
         assert_eq!(read("etc/pacman.d/cachyos-v3-mirrorlist"), "Server = v3\n");
         assert!(!env.mnt.join("etc/pacman.d/cachyos-v4-mirrorlist").exists());
-        // Un live ISO que no trae el repositorio de CachyOS: se niega, no deja un sistema sin actualizaciones.
+        // Un live ISO que no trae el repositorio de CachyOS: se usa el pacman.conf que trae fooos.
         let env = test_env("cachyos2");
         fs::create_dir_all(&env.host_etc).unwrap();
         fs::write(env.host_etc.join("pacman.conf"), "[core]\n[extra]\n").unwrap();
         let mut o = opts();
         o.flavor = Some(Flavor::CachyOs);
         let mut fake = Fake::new(&env);
-        let (result, _) = go(&o, &env, &mut fake, PASS);
+        go(&o, &env, &mut fake, PASS).0.unwrap();
+        let installed = fs::read_to_string(env.mnt.join("etc/pacman.conf")).unwrap();
         assert!(
-            matches!(&result, Err(Error::Refused(m)) if m.contains("repositorio de CachyOS")),
-            "{result:?}"
+            installed.contains("[cachyos]") && installed.contains("cachyos-mirrorlist"),
+            "se escribe el pacman.conf del catálogo: {installed}"
         );
         // Arch no copia nada ni pide las claves de CachyOS.
         let env = test_env("cachyos3");
         let mut fake = Fake::new(&env);
         go(&opts(), &env, &mut fake, PASS).0.unwrap();
         assert!(!fake.ran("--populate") && !fake.ran("cachyos-keyring"), "{:?}", fake.calls);
+    }
+
+    #[test]
+    fn cachyos_gets_the_packages_and_services_of_packages_conf() {
+        let env = test_env("base-packages");
+        fs::write(&env.os_release, "ID=cachyos\nID_LIKE=arch\n").unwrap();
+        fs::create_dir_all(env.host_etc.join("pacman.d")).unwrap();
+        fs::write(env.host_etc.join("pacman.conf"), "[cachyos]\n[core]\n").unwrap();
+        let mut fake = Fake::new(&env);
+        go(&opts(), &env, &mut fake, PASS).0.unwrap();
+        // La base relevada va al pacstrap, sin repetir lo que ya estaba.
+        let pacstrap = fake.calls.iter().find(|c| c.starts_with("pacstrap")).unwrap();
+        for pkg in ["neovim", "github-cli", "bluez-utils", "adwaita-fonts", "pipewire-alsa"] {
+            assert!(pacstrap.contains(pkg), "{pkg} en {pacstrap}");
+        }
+        let count = |p: &str| pacstrap.matches(&format!(" {p} ")).count();
+        assert_eq!(count("base"), 1, "sin repetir: {pacstrap}");
+        // SDDM solo con `--sddm`; el terminal elegido no trae `kitty` de más.
+        assert!(!pacstrap.contains(" sddm "), "{pacstrap}");
+        assert!(!pacstrap.contains(" kitty "), "el terminal por defecto no es kitty: {pacstrap}");
+        // Los servicios del sistema (SDDM va aparte) y los de usuario para todos.
+        let services = fake.calls.iter().find(|c| c.contains("systemctl enable NetworkManager")).unwrap();
+        assert!(
+            services.ends_with("enable NetworkManager.service systemd-timesyncd.service bluetooth.service"),
+            "{services}"
+        );
+        let user = fake.calls.iter().find(|c| c.contains("--global enable")).unwrap();
+        assert!(user.ends_with("pipewire.socket pipewire-pulse.socket wireplumber.service"), "{user}");
+        // Arch no usa esta lista: es de CachyOS.
+        let env = test_env("base-packages-arch");
+        let mut fake = Fake::new(&env);
+        go(&opts(), &env, &mut fake, PASS).0.unwrap();
+        let pacstrap = fake.calls.iter().find(|c| c.starts_with("pacstrap")).unwrap();
+        assert!(!pacstrap.contains(" adwaita-fonts"), "{pacstrap}");
+        assert!(
+            !fake.calls.iter().any(|c| c.contains("--global enable") && c.contains("pipewire")),
+            "{:?}",
+            fake.calls
+        );
     }
 
     #[test]

@@ -19,7 +19,7 @@ use crate::runner::{Cmd, Runner};
 /// le falta su herramienta, y esto es lo que hace que ninguno falte (red, audio, Bluetooth,
 /// emojis, colores del fondo, videos de fondo y las notificaciones de prueba). Lo que no esté en
 /// los repositorios se saltea y se avisa.
-pub const RECOMMENDED: [&str; 17] = [
+pub const RECOMMENDED: [&str; 18] = [
     "networkmanager",
     // `wireplumber` solo no alcanza: sin `pipewire-audio` faltan los plugins de ALSA y Bluetooth, y
     // sin `pipewire-pulse` no responde `pactl` (lo que usa `foo volume`).
@@ -37,6 +37,8 @@ pub const RECOMMENDED: [&str; 17] = [
     "tmux",
     "noto-fonts-emoji",
     "ttf-roboto",
+    // La letra monoespaciada de kitty y de las terminales.
+    "ttf-jetbrains-mono",
     "matugen",
     "ffmpeg",
     "qt6-multimedia-ffmpeg",
@@ -114,9 +116,22 @@ pub fn any_name(app: &str) -> Option<&str> {
     app.strip_prefix("any:").filter(|n| valid_package(n))
 }
 
-/// ¿Es una app que `fooos install` sabe instalar? Un paquete de pacman, `aur:nombre` o `any:nombre`.
+/// El `OWNER/REPO` de una app pedida como `gh:OWNER/REPO`: el tar.gz x86_64 del último release de
+/// GitHub, que se extrae en el sistema nuevo (como hacía foo-installer).
+pub fn gh_name(app: &str) -> Option<&str> {
+    let repo = app.strip_prefix("gh:")?;
+    let (owner, name) = repo.split_once('/')?;
+    let ok = |s: &str| {
+        s.chars().next().is_some_and(|c| c.is_ascii_alphanumeric())
+            && s.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+    };
+    (ok(owner) && ok(name)).then_some(repo)
+}
+
+/// ¿Es una app que `fooos install` sabe instalar? Un paquete de pacman, `aur:nombre`, `any:nombre` o
+/// `gh:OWNER/REPO`.
 pub fn valid_app(app: &str) -> bool {
-    valid_package(app) || aur_name(app).is_some() || any_name(app).is_some()
+    valid_package(app) || aur_name(app).is_some() || any_name(app).is_some() || gh_name(app).is_some()
 }
 
 /// El entorno del que depende (para poder probarlo).

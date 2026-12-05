@@ -12,7 +12,7 @@ binds {
     Mod+Ctrl+Space hotkey-overlay-title="foo: open an app beside" { spawn "foo" "launcher" "toggle" "--beside"; }
     // El lanzador, directo en la pestaña de paquetes (instalar con pacman, AUR o Flatpak).
     Mod+Ctrl+P hotkey-overlay-title="foo: packages" { spawn "foo" "launcher" "toggle" "packages"; }
-    // Cada terminal en una sesión nueva de tmux (sin tmux instalado, un terminal común).
+    // Cada terminal en la misma sesión de tmux, `main` (sin tmux instalado, un terminal común).
     Mod+Return hotkey-overlay-title="foo: terminal (tmux)" { spawn "foo" "terminal" "--tmux"; }
     Mod+H hotkey-overlay-title="foo: settings" { spawn "foo" "settings"; }
     Mod+F hotkey-overlay-title="foo: file manager" { spawn "foo" "files"; }

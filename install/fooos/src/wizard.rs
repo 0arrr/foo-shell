@@ -57,7 +57,8 @@ enum Id {
     Terminal,
     Shell,
     Prompt,
-    Browsers,
+    /// Un grupo del catálogo de programas (`catalog::groups()[n]`).
+    Catalog(usize),
     Files,
     Extras,
     Sddm,
@@ -191,6 +192,8 @@ pub struct Prefill {
     pub disk: Option<String>,
     /// El idioma con el que arranca (`--lang`); sin esto, el del programa (que sigue al sistema).
     pub language: Option<String>,
+    /// El hardware detectado (`catalog::detect()`): qué opciones `auto:` del catálogo vienen marcadas.
+    pub hardware: Vec<String>,
 }
 
 pub struct Wizard {
@@ -235,24 +238,10 @@ fn keymaps(loc: &Localizer) -> Vec<Choice> {
         .collect()
 }
 
-/// Navegadores: los de los repositorios oficiales y, con `aur:`, los del AUR (se construyen con `makepkg`).
-fn browsers(loc: &Localizer) -> Vec<Choice> {
-    vec![
-        choice("firefox", "Firefox", ""),
-        choice("aur:zen-browser-bin", "Zen Browser", &t!("installer-browser-zen-note" in loc)),
-        choice("chromium", "Chromium", ""),
-        choice("qutebrowser", "qutebrowser", &t!("installer-browser-qutebrowser-note" in loc)),
-        choice("epiphany", "GNOME Web", &t!("installer-browser-epiphany-note" in loc)),
-    ]
-}
-
+/// Editores de terminal (los gestores de archivos están en el catálogo, `catalog/apps.conf`).
 fn files_and_editors(loc: &Localizer) -> Vec<Choice> {
     let terminal_editor = t!("installer-editor-terminal-note" in loc);
     vec![
-        choice("thunar", "Thunar", &t!("installer-files-thunar-note" in loc)),
-        choice("nautilus", "Nautilus", &t!("installer-files-nautilus-note" in loc)),
-        choice("nemo", "Nemo", &t!("installer-files-nemo-note" in loc)),
-        choice("yazi", "yazi", &t!("installer-files-yazi-note" in loc)),
         choice("neovim", "Neovim", &terminal_editor),
         choice("helix", "Helix", &terminal_editor),
         choice("micro", "micro", &t!("installer-editor-micro-note" in loc)),
@@ -490,8 +479,67 @@ fn screens(
     let prompt_cursor = pick(&prompts, prefill.prompt.as_deref());
     let prefill_agents: Vec<String> = Vec::new();
     let extras = extras(loc);
+    // Los grupos del catálogo que no tengan su propia pantalla (los agentes y el helper del AUR no se
+    // muestran: los agentes tienen la suya y el AUR se construye con `makepkg`, sin helper).
+    let catalog_screens: Vec<Screen> = crate::catalog::groups()
+        .iter()
+        .enumerate()
+        .filter(|(_, g)| {
+            matches!(
+                g.key.as_str(),
+                "browsers"
+                    | "filemanagers"
+                    | "media"
+                    | "office"
+                    | "drivers_gpu"
+                    | "drivers_cpu"
+                    | "drivers_firmware"
+            )
+        })
+        .map(|(i, g)| {
+            // Los ids de i18n son en minúsculas con guiones: `drivers_gpu` → `drivers-gpu`.
+            let slug = g.key.replace('_', "-");
+            let (title_key, help_key) = if g.key == "browsers" {
+                ("installer-wizard-browsers-title".to_string(), "installer-wizard-browsers-help".to_string())
+            } else {
+                (format!("installer-catalog-{slug}-title"), format!("installer-catalog-{slug}-help"))
+            };
+            let title = if loc.has(&title_key) { loc.format(&title_key, &[]) } else { g.title.clone() };
+            let help = if loc.has(&help_key) {
+                loc.format(&help_key, &[])
+            } else if !g.help.is_empty() {
+                g.help.clone()
+            } else {
+                t!("installer-wizard-help-multi" in loc)
+            };
+            let items = g
+                .entries
+                .iter()
+                .map(|e| {
+                    // La nota del catálogo si está traducida; si no, la que ya tenía el asistente.
+                    let own = format!("installer-catalog-{}-note", e.key);
+                    let legacy = match g.key.as_str() {
+                        "browsers" => format!("installer-browser-{}-note", e.key),
+                        "filemanagers" => format!("installer-files-{}-note", e.key),
+                        _ => String::new(),
+                    };
+                    let note = if loc.has(&own) {
+                        loc.format(&own, &[])
+                    } else if !legacy.is_empty() && loc.has(&legacy) {
+                        loc.format(&legacy, &[])
+                    } else {
+                        String::new()
+                    };
+                    choice(&e.packages.join(","), &e.label, &note)
+                })
+                .collect();
+            let checked =
+                g.entries.iter().map(|e| crate::catalog::is_checked(e, &prefill.hardware)).collect();
+            screen(Id::Catalog(i), title, help, Kind::Multi { items, checked, cursor: 0 })
+        })
+        .collect();
     let single_help = t!("installer-wizard-help-single" in loc);
-    vec![
+    let mut screens = vec![
         screen(
             Id::Language,
             t!("installer-wizard-language-title" in loc),
@@ -533,12 +581,6 @@ fn screens(
             t!("installer-wizard-prompt-title" in loc),
             single_help.clone(),
             Kind::Single { items: prompts, cursor: prompt_cursor },
-        ),
-        screen(
-            Id::Browsers,
-            t!("installer-wizard-browsers-title" in loc),
-            t!("installer-wizard-browsers-help" in loc),
-            multi(browsers(loc)),
         ),
         screen(
             Id::Files,
@@ -646,7 +688,11 @@ fn screens(
             t!("installer-wizard-summary-help" in loc),
             Kind::Summary,
         ),
-    ]
+    ];
+    // El catálogo va antes de los editores.
+    let at = screens.iter().position(|s| s.id == Id::Files).unwrap_or(screens.len());
+    screens.splice(at..at, catalog_screens);
+    screens
 }
 
 impl Wizard {
@@ -789,7 +835,12 @@ impl Wizard {
             },
             apps: {
                 let mut all = Vec::new();
-                for id in [Id::Browsers, Id::Files, Id::Extras] {
+                let mut ids = vec![Id::Files, Id::Extras];
+                ids.extend((0..crate::catalog::groups().len()).map(Id::Catalog));
+                for id in ids {
+                    if !self.screens.iter().any(|s| s.id == id) {
+                        continue;
+                    }
                     for p in self.picked(id) {
                         if !all.contains(&p) {
                             all.push(p);
@@ -1271,13 +1322,13 @@ mod tests {
         press(w, KeyCode::Enter);
         press(w, KeyCode::Down); // starship
         press(w, KeyCode::Enter);
-        press(w, KeyCode::Char(' ')); // firefox
-        press(w, KeyCode::Enter);
-        press(w, KeyCode::Down);
-        press(w, KeyCode::Down);
-        press(w, KeyCode::Down);
-        press(w, KeyCode::Down); // neovim
+        press(w, KeyCode::Down); // firefox (el primero, Zen, viene marcado)
         press(w, KeyCode::Char(' '));
+        press(w, KeyCode::Enter);
+        for _ in 0..6 {
+            press(w, KeyCode::Enter); // gestores de archivos, multimedia, oficina y los tres de drivers, como vienen
+        }
+        press(w, KeyCode::Char(' ')); // neovim (el primero de los editores)
         press(w, KeyCode::Enter);
         press(w, KeyCode::Enter); // extras como vienen
         press(w, KeyCode::Down); // SDDM: sí
@@ -1388,8 +1439,12 @@ mod tests {
     #[test]
     fn what_is_typed_is_validated_before_moving_on() {
         let mut w = wizard();
-        for _ in 0..12 {
-            press(&mut w, KeyCode::Enter); // idioma, teclado, escritorio, terminal, shell, prompt, navegadores, archivos, extras, SDDM, agentes
+        // Todas las pantallas de opciones con lo que traen, hasta el usuario.
+        for _ in 0..40 {
+            if w.current_title() == "Usuario" {
+                break;
+            }
+            press(&mut w, KeyCode::Enter);
         }
         assert_eq!(w.current_title(), "Usuario");
         type_text(&mut w, "root");

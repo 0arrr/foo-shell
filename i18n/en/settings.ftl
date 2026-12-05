@@ -14,8 +14,6 @@ settings-tab-rgb = RGB
 
 ## The controls
 
-settings-color-from-theme = from the theme
-settings-color-remove = Remove
 # @dynamic What a slider shows next to the number (SettingSlider, `unitId`).
 settings-unit-percent = { $value } %
 # @dynamic

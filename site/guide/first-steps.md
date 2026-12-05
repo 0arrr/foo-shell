@@ -37,7 +37,7 @@ Los principales (todos están en [la tabla de atajos](../../docs/keybindings.md)
 |---|---|
 | `Mod+Space` | Abre y cierra el lanzador |
 | `Mod+H` | Abre los ajustes |
-| `Mod+Return` | Abre un terminal, en una sesión nueva de tmux |
+| `Mod+Return` | Abre un terminal, siempre en la misma sesión de tmux (`main`) |
 | `Mod+F` | Abre el gestor de archivos |
 | `Mod+Ctrl+F` | Abre el navegador |
 | `Mod+Q` | Cierra la ventana con foco |

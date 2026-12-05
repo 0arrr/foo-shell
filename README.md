@@ -7,7 +7,7 @@
   <a href="site/guide/install.md">Instalar</a> ·
   <a href="docs/adr/">Decisiones</a> ·
   <a href="CHANGELOG.md">Cambios</a> ·
-  <a href="https://github.com/0arrr/foo-installer">foo-installer</a>
+  <a href="install/README.md">fooos</a>
 </p>
 
 foo es una shell para Wayland (niri primero) sobre Arch Linux: barra, lanzador, notificaciones, calendario, fondos, temas, bloqueo e inicio de sesión. Todo lo que hace la interfaz lo hace también el comando `foo`, siempre con salida `--json`, así que lo maneja igual una persona que un agente. Deja listos el compositor con sus atajos, los agentes de IA que elijas, su memoria con [engram](https://github.com/Gentleman-Programming/engram) y los **foodies**: mascotas animadas que muestran qué está haciendo cada agente.
@@ -22,9 +22,9 @@ curl -fsSL https://0arrr.github.io/foo-shell/install.sh | sh
 
 Instala los paquetes ya compilados y firmados del repositorio `[foo]`; en tu máquina no se compila nada. Pregunta antes de instalar, y con `-- --dry-run` al final solo muestra qué haría.
 
-Para instalar el **sistema completo** desde el live de CachyOS (particiona el disco, instala CachyOS y le pone foo) está [foo-installer](https://github.com/0arrr/foo-installer): detecta el sistema y hace la instalación; por ahora solo CachyOS. Todas las formas, con sus riesgos, en [Instalar foo](site/guide/install.md).
+Para instalar el **sistema completo** desde el live ISO (particiona el disco, instala el sistema y le pone foo) está `fooos install`, el instalador de foo (`install/fooos`): funciona en Arch y CachyOS, `fooos install --dry-run` muestra el plan y `fooos install` abre el asistente. El instalador viejo de CachyOS en bash (foo-installer) quedó archivado. Todas las formas, con sus riesgos, en [Instalar foo](site/guide/install.md).
 
-> **Estado: 0.2.0.** Probado con pruebas automáticas, hojas sin sesión y Quickshell de verdad en un niri aislado. El instalador de foo-installer se probó en una máquina virtual con la ISO de CachyOS: termina con la shell instalada y aparece el inicio de sesión de foo. **Todavía no se vio la sesión de niri en esa VM** (la pantalla quedó negra: sin un dispositivo de gráficos que niri pueda usar) **ni en hardware real**, y falta probar una contraseña real al desbloquear, varios monitores y Hyprland. Lo que falta probar está en cada [ADR](docs/adr/) y en [docs/todo.md](docs/todo.md).
+> **Estado: 0.2.0.** Probado con pruebas automáticas, hojas sin sesión y Quickshell de verdad en un niri aislado. El instalador se probó en una máquina virtual con la ISO de CachyOS: termina con la shell instalada y aparece el inicio de sesión de foo. **Todavía no se vio la sesión de niri en esa VM** (la pantalla quedó negra: sin un dispositivo de gráficos que niri pueda usar) **ni en hardware real**, y falta probar una contraseña real al desbloquear, varios monitores y Hyprland. Lo que falta probar está en cada [ADR](docs/adr/) y en [docs/todo.md](docs/todo.md).
 
 ![Ajustes de foo: la página Barra](docs/media/settings/settings-bar.png)
 
